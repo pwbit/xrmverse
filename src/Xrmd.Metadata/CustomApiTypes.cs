@@ -1,3 +1,5 @@
+using Xrmd.Model.Records;
+
 namespace Xrmd.Metadata;
 
 /// <summary>
@@ -29,6 +31,30 @@ public static partial class CustomApiTypes
         CustomApiType.String => "Edm.String",
         CustomApiType.StringArray => "Collection(Edm.String)",
         CustomApiType.Guid => "Edm.Guid",
+        _ => throw OutOfRange(type),
+    };
+
+    /// <summary>
+    /// The model type a value of <paramref name="type"/> must have, with no conversion (S.2h1d, Decision 7): the model counterpart of
+    /// <see cref="SdkType"/>, which the SDK mirror reads a value of that type in as (<see cref="Record"/>, <see cref="RecordCollection"/>,
+    /// <see cref="RecordReference"/>, <see cref="ChoiceValue"/>, <see cref="MoneyValue"/>; the primitives and <c>string[]</c> as they are).
+    /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException">A value outside 0–12.</exception>
+    public static Type ModelType(CustomApiType type) => type switch
+    {
+        CustomApiType.Boolean => typeof(bool),
+        CustomApiType.DateTime => typeof(DateTime),
+        CustomApiType.Decimal => typeof(decimal),
+        CustomApiType.Entity => typeof(Record),
+        CustomApiType.EntityCollection => typeof(RecordCollection),
+        CustomApiType.EntityReference => typeof(RecordReference),
+        CustomApiType.Float => typeof(double),
+        CustomApiType.Integer => typeof(int),
+        CustomApiType.Money => typeof(MoneyValue),
+        CustomApiType.Picklist => typeof(ChoiceValue),
+        CustomApiType.String => typeof(string),
+        CustomApiType.StringArray => typeof(string[]),
+        CustomApiType.Guid => typeof(Guid),
         _ => throw OutOfRange(type),
     };
 

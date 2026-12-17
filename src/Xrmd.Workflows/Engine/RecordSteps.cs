@@ -1,13 +1,13 @@
-using Microsoft.Crm.Sdk.Messages;
-using Microsoft.Xrm.Sdk;
-using Microsoft.Xrm.Sdk.Messages;
 using Xrmd.Core.Errors;
-using Xrmd.Metadata.Sdk;
+using Xrmd.Model.Records;
 using Xrmd.Workflows.Xaml;
 
 namespace Xrmd.Workflows.Engine;
 
-/// <summary>The record steps: create, update, assign, set state, the action call (W13) and the business rule values (W15).</summary>
+/// <summary>
+/// The record steps: create, update, assign, set state, the action call (W13) and the business rule values (W15), each a model request
+/// whose name and parameters, in their order, are those of the SDK request it replaces (S.2h1d, Decision 3).
+/// </summary>
 public sealed partial class WorkflowEngine
 {
     /// <summary>The column a workflow sets on the activities it creates (checklist 1e).</summary>
@@ -17,10 +17,10 @@ public sealed partial class WorkflowEngine
     /// The columns of <paramref name="values"/>, evaluated; a null value is left out (<paramref name="keepNulls"/> false: a create) or
     /// clears the column (an update).
     /// </summary>
-    private static async Task<Entity> EntityOfAsync(string entity, Guid id, IReadOnlyDictionary<string, ValueExpr> values, StepReader reader,
+    private static async Task<Record> EntityOfAsync(string entity, Guid id, IReadOnlyDictionary<string, ValueExpr> values, StepReader reader,
         bool keepNulls, CancellationToken ct)
     {
-        var record = new Entity(entity, id);
+        var record = new Record(entity, id);
         foreach (var (column, value) in values)
             if (await reader.EvaluateAsync(value, ct) is var evaluated && (evaluated is not null || keepNulls))
                 record[column] = evaluated;
@@ -28,17 +28,17 @@ public sealed partial class WorkflowEngine
     }
 
     /// <summary>A new record of an activity table is marked as created by a workflow (<c>isworkflowcreated</c>, checklist 1e).</summary>
-    private void MarkWorkflowCreated(Entity record)
+    private void MarkWorkflowCreated(Record record)
     {
-        if (metadata.GetEntity(record.LogicalName)?.IsActivity == true && !record.Contains(IsWorkflowCreated))
+        if (metadata.GetTable(record.LogicalName)?.IsActivity == true && !record.Contains(IsWorkflowCreated))
             record[IsWorkflowCreated] = true;
     }
 
-    private async Task<EntityReference> CreateRecordAsync(Entity record, WorkflowRun run, CancellationToken ct)
+    private async Task<RecordReference> CreateRecordAsync(Record record, WorkflowRun run, CancellationToken ct)
     {
         MarkWorkflowCreated(record);
-        var response = await ExecuteRequestAsync(new CreateRequest { Target = record }, run, ct);
-        return new EntityReference(record.LogicalName, (Guid)response.Results["id"]);
+        var response = await ExecuteRequestAsync(NewRequest("Create", ("Target", record)), run, ct);
+        return new RecordReference { LogicalName = record.LogicalName, Id = (Guid)response.Results["id"]! };
     }
 
     private async Task CreateAsync(CreateStep step, StepReader reader, WorkflowRun run, CancellationToken ct)
@@ -62,30 +62,28 @@ public sealed partial class WorkflowEngine
         }
         var target = await RecordOfAsync(step, step.Record, reader, run, ct);
         var record = await EntityOfAsync(target.LogicalName, target.Id, step.Values, reader, keepNulls: true, ct);
-        await ExecuteRequestAsync(new UpdateRequest { Target = record }, run, ct);
+        await ExecuteRequestAsync(NewRequest("Update", ("Target", record)), run, ct);
     }
 
     private async Task AssignAsync(AssignStep step, StepReader reader, WorkflowRun run, CancellationToken ct)
     {
         var target = await RecordOfAsync(step, step.Record, reader, run, ct);
         var value = await reader.EvaluateAsync(step.Owner, ct);
-        if (value is not EntityReference { LogicalName: "systemuser" or "team" } owner)
+        if (value is not RecordReference { LogicalName: "systemuser" or "team" } owner)
             throw XrmdFaultException.InvalidArgument($"Workflow '{run.Workflow.Name}': the step '{step.Label}' assigns to " + value switch
             {
                 null => "no one",
-                EntityReference other => $"a {other.LogicalName} record",
+                RecordReference other => $"a {other.LogicalName} record",
                 _ => $"a value of type {ExpressionEvaluator.TypeName(value)}",
             } + ", not to a user or a team.");
-        await ExecuteRequestAsync(new AssignRequest { Target = target, Assignee = owner }, run, ct);
+        await ExecuteRequestAsync(NewRequest("Assign", ("Target", target), ("Assignee", owner)), run, ct);
     }
 
     private async Task SetStateAsync(SetStateStep step, StepReader reader, WorkflowRun run, CancellationToken ct)
     {
         var target = await RecordOfAsync(step, step.Record, reader, run, ct);
-        await ExecuteRequestAsync(new SetStateRequest
-        {
-            EntityMoniker = target, State = new OptionSetValue(step.State), Status = new OptionSetValue(step.Status),
-        }, run, ct);
+        await ExecuteRequestAsync(NewRequest("SetState",
+            ("EntityMoniker", target), ("State", new ChoiceValue(step.State)), ("Status", new ChoiceValue(step.Status))), run, ct);
     }
 
     /// <summary>
@@ -97,7 +95,7 @@ public sealed partial class WorkflowEngine
     /// </summary>
     private async Task CallActionAsync(ActionStep step, StepReader reader, WorkflowRun run, CancellationToken ct)
     {
-        var request = new OrganizationRequest(step.Message);
+        var request = NewRequest(step.Message);
         foreach (var (name, value) in step.Inputs)
             if (await reader.EvaluateAsync(value, ct) is { } evaluated)
                 request[name] = evaluated;
@@ -122,7 +120,7 @@ public sealed partial class WorkflowEngine
     }
 
     /// <summary>The record a step acts on; a related record whose lookup is empty fails the step.</summary>
-    private static async Task<EntityReference> RecordOfAsync(WorkflowStep step, RecordRef record, StepReader reader, WorkflowRun run, CancellationToken ct) =>
+    private static async Task<RecordReference> RecordOfAsync(WorkflowStep step, RecordRef record, StepReader reader, WorkflowRun run, CancellationToken ct) =>
         await reader.ResolveAsync(record, ct) is { Id: var id } reference && id != Guid.Empty
             ? reference
             : throw XrmdFaultException.InvalidArgument(

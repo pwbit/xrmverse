@@ -248,7 +248,7 @@ public static class XrmdHost
         services.AddScoped<Xrmd.Workflows.Actions.ActionMessages>();
         services.AddScoped<Xrmd.Workflows.WorkflowActivation>();
         // Plan 2.14, W17: runs the custom workflow activities; the engine passes it the executor of the run (never resolved here).
-        services.AddScoped<Xrmd.Workflows.Custom.CustomActivityRunner>();
+        services.AddScoped<Xrmd.Workflows.Engine.ICustomActivityHost, Xrmd.Workflows.Custom.CustomActivityRunner>();
         services.AddScoped<Xrmd.Pipeline.Workflows.IWorkflowPipelineHook, Xrmd.Workflows.WorkflowPipelineHook>();
         // Workflow authoring as code (plan 2.21, A18, A19): the service runs every write as the caller through the executor; the
         // solution component writes it needs outside the pipeline go through the metadata operations (Xrmd.Admin).

@@ -1,0 +1,1246 @@
+=== create a task (string and reference inputs, the output read by the next step), real time ===
+--- dump Create|20|0|2 ---
+Context: @1
+  AuthenticatedUserId: Guid:{user}
+  BusinessUnitId: Guid:{businessunit}
+  CorrelationId: Guid:{id1}
+  Depth: Int32:2
+  EnvironmentId: null
+  InitiatingUserAgent: null
+  InitiatingUserApplicationId: Guid:{empty}
+  InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+  InitiatingUserId: Guid:{user}
+  InputParameters: ParameterCollection[1] @2
+    Target: Entity(task) @3
+      Id: Guid:{empty}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[2] @4
+        (order) subject, regardingobjectid
+        regardingobjectid: EntityReference @5
+          LogicalName: String:"account"
+          Id: Guid:{id2}
+          Name: null
+          KeyAttributes: KeyAttributeCollection[0] @6
+          RowVersion: null
+        subject: String:"Follow up {run}"
+      FormattedValues: FormattedValueCollection[0] @7
+      KeyAttributes: KeyAttributeCollection[0] @8
+      RelatedEntities: RelatedEntityCollection[0] @9
+  IsApplicationUser: Boolean:False
+  IsExecutingOffline: Boolean:False
+  IsInTransaction: Boolean:True
+  IsOfflinePlayback: Boolean:False
+  IsPortalsClientCall: Boolean:False
+  IsolationMode: Int32:2
+  MessageName: String:"Create"
+  Mode: Int32:0
+  OperationCreatedOn: DateTime:{date}
+  OperationId: Guid:{id3}
+  OrganizationId: Guid:{organization}
+  OrganizationName: String:"Test Org"
+  OutputParameters: ParameterCollection[0] @10
+  OwningExtension: EntityReference @11
+    LogicalName: String:"sdkmessageprocessingstep"
+    Id: Guid:{id4}
+    Name: String:"Create:task:20"
+    KeyAttributes: KeyAttributeCollection[0] @12
+    RowVersion: null
+  ParentContext: Context @13
+    AuthenticatedUserId: Guid:{user}
+    BusinessUnitId: Guid:{businessunit}
+    CorrelationId: Guid:{id1}
+    Depth: Int32:1
+    EnvironmentId: null
+    InitiatingUserAgent: null
+    InitiatingUserApplicationId: Guid:{empty}
+    InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+    InitiatingUserId: Guid:{user}
+    InputParameters: ParameterCollection[1] @14
+      Target: Entity(account) @15
+        Id: Guid:{empty}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[1] @16
+          name: String:"Task now {run}"
+        FormattedValues: FormattedValueCollection[0] @17
+        KeyAttributes: KeyAttributeCollection[0] @18
+        RelatedEntities: RelatedEntityCollection[0] @19
+    IsApplicationUser: Boolean:False
+    IsExecutingOffline: Boolean:False
+    IsInTransaction: Boolean:True
+    IsOfflinePlayback: Boolean:False
+    IsPortalsClientCall: Boolean:False
+    IsolationMode: Int32:2
+    MessageName: String:"Create"
+    Mode: Int32:0
+    OperationCreatedOn: DateTime:{date}
+    OperationId: Guid:{id5}
+    OrganizationId: Guid:{organization}
+    OrganizationName: String:"Test Org"
+    OutputParameters: ParameterCollection[1] @20
+      id: Guid:{id2}
+    OwningExtension: EntityReference @21
+      LogicalName: String:"workflow"
+      Id: Guid:{id6}
+      Name: String:"Task now {run}"
+      KeyAttributes: KeyAttributeCollection[0] @22
+      RowVersion: null
+    ParentContext: null
+    PortalsContactId: Guid:{empty}
+    PostEntityImages: EntityImageCollection[0] @23
+    PostEntityImagesCollection: EntityImageCollection[][0] @24
+    PreEntityImages: EntityImageCollection[0] @25
+    PreEntityImagesCollection: EntityImageCollection[][0] @26
+    PrimaryEntityId: Guid:{id2}
+    PrimaryEntityName: String:"account"
+    RequestId: Guid:{id7}
+    SecondaryEntityName: String:"none"
+    SharedVariables: ParameterCollection[0] @27
+    Stage: Int32:40
+    TenantId: Guid:{empty}
+    UserAzureActiveDirectoryObjectId: Guid:{empty}
+    UserId: Guid:{user}
+  PortalsContactId: Guid:{empty}
+  PostEntityImages: EntityImageCollection[0] @28
+  PostEntityImagesCollection: EntityImageCollection[][0] @29
+  PreEntityImages: EntityImageCollection[0] @30
+  PreEntityImagesCollection: EntityImageCollection[][0] @31
+  PrimaryEntityId: Guid:{empty}
+  PrimaryEntityName: String:"task"
+  RequestId: Guid:{id8}
+  SecondaryEntityName: String:"none"
+  SharedVariables: ParameterCollection[1] @32
+    dump: Int32:20
+  Stage: Int32:20
+  TenantId: Guid:{empty}
+  UserAzureActiveDirectoryObjectId: Guid:{empty}
+  UserId: Guid:{user}
+--- dump Create|40|0|2 ---
+Context: @33
+  AuthenticatedUserId: Guid:{user}
+  BusinessUnitId: Guid:{businessunit}
+  CorrelationId: Guid:{id1}
+  Depth: Int32:2
+  EnvironmentId: null
+  InitiatingUserAgent: null
+  InitiatingUserApplicationId: Guid:{empty}
+  InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+  InitiatingUserId: Guid:{user}
+  InputParameters: ParameterCollection[1] @2
+    Target: Entity(task) @3
+      Id: Guid:{empty}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[2] @4
+        (order) subject, regardingobjectid
+        regardingobjectid: EntityReference @5
+          LogicalName: String:"account"
+          Id: Guid:{id2}
+          Name: null
+          KeyAttributes: KeyAttributeCollection[0] @6
+          RowVersion: null
+        subject: String:"Follow up {run}"
+      FormattedValues: FormattedValueCollection[0] @7
+      KeyAttributes: KeyAttributeCollection[0] @8
+      RelatedEntities: RelatedEntityCollection[0] @9
+  IsApplicationUser: Boolean:False
+  IsExecutingOffline: Boolean:False
+  IsInTransaction: Boolean:True
+  IsOfflinePlayback: Boolean:False
+  IsPortalsClientCall: Boolean:False
+  IsolationMode: Int32:2
+  MessageName: String:"Create"
+  Mode: Int32:0
+  OperationCreatedOn: DateTime:{date}
+  OperationId: Guid:{id3}
+  OrganizationId: Guid:{organization}
+  OrganizationName: String:"Test Org"
+  OutputParameters: ParameterCollection[1] @10
+    id: Guid:{id9}
+  OwningExtension: EntityReference @34
+    LogicalName: String:"sdkmessageprocessingstep"
+    Id: Guid:{id10}
+    Name: String:"Create:task:40"
+    KeyAttributes: KeyAttributeCollection[0] @35
+    RowVersion: null
+  ParentContext: Context @13
+    AuthenticatedUserId: Guid:{user}
+    BusinessUnitId: Guid:{businessunit}
+    CorrelationId: Guid:{id1}
+    Depth: Int32:1
+    EnvironmentId: null
+    InitiatingUserAgent: null
+    InitiatingUserApplicationId: Guid:{empty}
+    InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+    InitiatingUserId: Guid:{user}
+    InputParameters: ParameterCollection[1] @14
+      Target: Entity(account) @15
+        Id: Guid:{empty}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[1] @16
+          name: String:"Task now {run}"
+        FormattedValues: FormattedValueCollection[0] @17
+        KeyAttributes: KeyAttributeCollection[0] @18
+        RelatedEntities: RelatedEntityCollection[0] @19
+    IsApplicationUser: Boolean:False
+    IsExecutingOffline: Boolean:False
+    IsInTransaction: Boolean:True
+    IsOfflinePlayback: Boolean:False
+    IsPortalsClientCall: Boolean:False
+    IsolationMode: Int32:2
+    MessageName: String:"Create"
+    Mode: Int32:0
+    OperationCreatedOn: DateTime:{date}
+    OperationId: Guid:{id5}
+    OrganizationId: Guid:{organization}
+    OrganizationName: String:"Test Org"
+    OutputParameters: ParameterCollection[1] @20
+      id: Guid:{id2}
+    OwningExtension: EntityReference @21
+      LogicalName: String:"workflow"
+      Id: Guid:{id6}
+      Name: String:"Task now {run}"
+      KeyAttributes: KeyAttributeCollection[0] @22
+      RowVersion: null
+    ParentContext: null
+    PortalsContactId: Guid:{empty}
+    PostEntityImages: EntityImageCollection[0] @23
+    PostEntityImagesCollection: EntityImageCollection[][0] @24
+    PreEntityImages: EntityImageCollection[0] @25
+    PreEntityImagesCollection: EntityImageCollection[][0] @26
+    PrimaryEntityId: Guid:{id2}
+    PrimaryEntityName: String:"account"
+    RequestId: Guid:{id7}
+    SecondaryEntityName: String:"none"
+    SharedVariables: ParameterCollection[0] @27
+    Stage: Int32:40
+    TenantId: Guid:{empty}
+    UserAzureActiveDirectoryObjectId: Guid:{empty}
+    UserId: Guid:{user}
+  PortalsContactId: Guid:{empty}
+  PostEntityImages: EntityImageCollection[0] @36
+  PostEntityImagesCollection: EntityImageCollection[][0] @37
+  PreEntityImages: EntityImageCollection[0] @38
+  PreEntityImagesCollection: EntityImageCollection[][0] @39
+  PrimaryEntityId: Guid:{id9}
+  PrimaryEntityName: String:"task"
+  RequestId: Guid:{id8}
+  SecondaryEntityName: String:"none"
+  SharedVariables: ParameterCollection[2] @32
+    (order) dump, dumped
+    dump: Int32:40
+    dumped: String:"20"
+  Stage: Int32:40
+  TenantId: Guid:{empty}
+  UserAzureActiveDirectoryObjectId: Guid:{empty}
+  UserId: Guid:{user}
+answer: 204 {id2}
+accounts {id2}:
+  name: "Task now {run}"
+tasks {id9}:
+  subject: "Follow up {run}"
+  description: null
+  regardingobjectid: account {id2}
+  ownerid: systemuser {user}
+  createdby: systemuser {user}
+  statecode: 0
+  statuscode: 2
+annotations {id11}:
+  subject: "Note {run}"
+  notetext: null
+  objectid: task {id9}
+  objecttypecode: "task"
+  createdby: systemuser {user}
+plugintracelogs {id12}:
+  typename: "Xrmd.TestPlugins.ContextDumpPlugin"
+  operationtype: 1
+  messagename: "Create"
+  primaryentity: "task"
+  depth: 2
+  mode: 0
+  exceptiondetails: null
+  messageblock: ""
+plugintracelogs {id13}:
+  typename: "Xrmd.TestPlugins.ContextDumpPlugin"
+  operationtype: 1
+  messagename: "Create"
+  primaryentity: "task"
+  depth: 2
+  mode: 0
+  exceptiondetails: null
+  messageblock: ""
+plugintracelogs {id14}:
+  typename: "Xrmd.TestWorkflowActivities.CreateTaskActivity"
+  operationtype: 2
+  messagename: "Create"
+  primaryentity: "account"
+  depth: 1
+  mode: 0
+  exceptiondetails: null
+  messageblock: "Created task {id9} at depth 1 in stage PostOperation."
+=== create a task, background ===
+--- dump Create|20|0|2 ---
+Context: @40
+  AuthenticatedUserId: Guid:{user}
+  BusinessUnitId: Guid:{businessunit}
+  CorrelationId: Guid:{id15}
+  Depth: Int32:2
+  EnvironmentId: null
+  InitiatingUserAgent: null
+  InitiatingUserApplicationId: Guid:{empty}
+  InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+  InitiatingUserId: Guid:{user}
+  InputParameters: ParameterCollection[1] @41
+    Target: Entity(task) @42
+      Id: Guid:{empty}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[2] @43
+        (order) subject, regardingobjectid
+        regardingobjectid: EntityReference @44
+          LogicalName: String:"account"
+          Id: Guid:{id16}
+          Name: null
+          KeyAttributes: KeyAttributeCollection[0] @45
+          RowVersion: null
+        subject: String:"Follow up {run}"
+      FormattedValues: FormattedValueCollection[0] @46
+      KeyAttributes: KeyAttributeCollection[0] @47
+      RelatedEntities: RelatedEntityCollection[0] @48
+  IsApplicationUser: Boolean:False
+  IsExecutingOffline: Boolean:False
+  IsInTransaction: Boolean:True
+  IsOfflinePlayback: Boolean:False
+  IsPortalsClientCall: Boolean:False
+  IsolationMode: Int32:2
+  MessageName: String:"Create"
+  Mode: Int32:0
+  OperationCreatedOn: DateTime:{date}
+  OperationId: Guid:{id17}
+  OrganizationId: Guid:{organization}
+  OrganizationName: String:"Test Org"
+  OutputParameters: ParameterCollection[0] @49
+  OwningExtension: EntityReference @50
+    LogicalName: String:"sdkmessageprocessingstep"
+    Id: Guid:{id4}
+    Name: String:"Create:task:20"
+    KeyAttributes: KeyAttributeCollection[0] @51
+    RowVersion: null
+  ParentContext: null
+  PortalsContactId: Guid:{empty}
+  PostEntityImages: EntityImageCollection[0] @52
+  PostEntityImagesCollection: EntityImageCollection[][0] @53
+  PreEntityImages: EntityImageCollection[0] @54
+  PreEntityImagesCollection: EntityImageCollection[][0] @55
+  PrimaryEntityId: Guid:{empty}
+  PrimaryEntityName: String:"task"
+  RequestId: Guid:{id18}
+  SecondaryEntityName: String:"none"
+  SharedVariables: ParameterCollection[1] @56
+    dump: Int32:20
+  Stage: Int32:20
+  TenantId: Guid:{empty}
+  UserAzureActiveDirectoryObjectId: Guid:{empty}
+  UserId: Guid:{user}
+--- dump Create|40|0|2 ---
+Context: @57
+  AuthenticatedUserId: Guid:{user}
+  BusinessUnitId: Guid:{businessunit}
+  CorrelationId: Guid:{id15}
+  Depth: Int32:2
+  EnvironmentId: null
+  InitiatingUserAgent: null
+  InitiatingUserApplicationId: Guid:{empty}
+  InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+  InitiatingUserId: Guid:{user}
+  InputParameters: ParameterCollection[1] @41
+    Target: Entity(task) @42
+      Id: Guid:{empty}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[2] @43
+        (order) subject, regardingobjectid
+        regardingobjectid: EntityReference @44
+          LogicalName: String:"account"
+          Id: Guid:{id16}
+          Name: null
+          KeyAttributes: KeyAttributeCollection[0] @45
+          RowVersion: null
+        subject: String:"Follow up {run}"
+      FormattedValues: FormattedValueCollection[0] @46
+      KeyAttributes: KeyAttributeCollection[0] @47
+      RelatedEntities: RelatedEntityCollection[0] @48
+  IsApplicationUser: Boolean:False
+  IsExecutingOffline: Boolean:False
+  IsInTransaction: Boolean:True
+  IsOfflinePlayback: Boolean:False
+  IsPortalsClientCall: Boolean:False
+  IsolationMode: Int32:2
+  MessageName: String:"Create"
+  Mode: Int32:0
+  OperationCreatedOn: DateTime:{date}
+  OperationId: Guid:{id17}
+  OrganizationId: Guid:{organization}
+  OrganizationName: String:"Test Org"
+  OutputParameters: ParameterCollection[1] @49
+    id: Guid:{id19}
+  OwningExtension: EntityReference @58
+    LogicalName: String:"sdkmessageprocessingstep"
+    Id: Guid:{id10}
+    Name: String:"Create:task:40"
+    KeyAttributes: KeyAttributeCollection[0] @59
+    RowVersion: null
+  ParentContext: null
+  PortalsContactId: Guid:{empty}
+  PostEntityImages: EntityImageCollection[0] @60
+  PostEntityImagesCollection: EntityImageCollection[][0] @61
+  PreEntityImages: EntityImageCollection[0] @62
+  PreEntityImagesCollection: EntityImageCollection[][0] @63
+  PrimaryEntityId: Guid:{id19}
+  PrimaryEntityName: String:"task"
+  RequestId: Guid:{id18}
+  SecondaryEntityName: String:"none"
+  SharedVariables: ParameterCollection[2] @56
+    (order) dump, dumped
+    dump: Int32:40
+    dumped: String:"20"
+  Stage: Int32:40
+  TenantId: Guid:{empty}
+  UserAzureActiveDirectoryObjectId: Guid:{empty}
+  UserId: Guid:{user}
+answer: 204 {id16}
+accounts {id16}:
+  name: "Task later {run}"
+tasks {id19}:
+  subject: "Follow up {run}"
+  description: null
+  regardingobjectid: account {id16}
+  ownerid: systemuser {user}
+  createdby: systemuser {user}
+  statecode: 0
+  statuscode: 2
+annotations {id20}:
+  subject: "Note {run}"
+  notetext: null
+  objectid: task {id19}
+  objecttypecode: "task"
+  createdby: systemuser {user}
+asyncoperations {id21}:
+  name: "Task later {run}"
+  operationtype: 10
+  statecode: 3
+  statuscode: 30
+  message: null
+  friendlymessage: null
+  errorcode: null
+  data: null
+  depth: 2
+  messagename: "Create"
+  primaryentitytype: "account"
+  retrycount: 0
+  regardingobjectid: "{id16}"
+  ownerid: systemuser {user}
+  workflowactivationid: workflow {id22}
+plugintracelogs {id23}:
+  typename: "Xrmd.TestPlugins.ContextDumpPlugin"
+  operationtype: 1
+  messagename: "Create"
+  primaryentity: "task"
+  depth: 2
+  mode: 0
+  exceptiondetails: null
+  messageblock: ""
+plugintracelogs {id24}:
+  typename: "Xrmd.TestPlugins.ContextDumpPlugin"
+  operationtype: 1
+  messagename: "Create"
+  primaryentity: "task"
+  depth: 2
+  mode: 0
+  exceptiondetails: null
+  messageblock: ""
+plugintracelogs {id25}:
+  typename: "Xrmd.TestWorkflowActivities.CreateTaskActivity"
+  operationtype: 2
+  messagename: "Create"
+  primaryentity: "account"
+  depth: 1
+  mode: 1
+  exceptiondetails: null
+  messageblock: "Created task {id19} at depth 1 in stage PostOperation."
+=== a reference to the wrong table (the owner, a systemuser), real time ===
+fault: 400 0x80040203 Workflow 'Wrong table {run}': the step '0/0 (CustomActivityStep1: create a task)': the input argument 'Account' of the custom workflow activity 'Xrmd.TestWorkflowActivities.CreateTaskActivity' takes a reference to 'account', not to 'systemuser'.
+=== a missing required input, real time ===
+fault: 400 0x80040203 Workflow 'No subject now {run}': the step '0/0 (CustomActivityStep1: create a task)': the step does not set the required input argument 'Subject' of the custom workflow activity 'Xrmd.TestWorkflowActivities.CreateTaskActivity'.
+=== a missing required input, background ===
+answer: 204 {id26}
+accounts {id26}:
+  name: "No subject later {run}"
+asyncoperations {id27}:
+  name: "No subject later {run}"
+  operationtype: 10
+  statecode: 3
+  statuscode: 31
+  message: "Workflow \u0027No subject later {run}\u0027: the step \u00270/0 (CustomActivityStep1: create a task)\u0027: the step does not set the required input argument \u0027Subject\u0027 of the custom workflow activity \u0027Xrmd.TestWorkflowActivities.CreateTaskActivity\u0027."
+  friendlymessage: null
+  errorcode: -2147220989
+  data: null
+  depth: 2
+  messagename: "Create"
+  primaryentitytype: "account"
+  retrycount: 0
+  regardingobjectid: "{id26}"
+  ownerid: systemuser {user}
+  workflowactivationid: workflow {id28}
+=== a whole number input, real time ===
+--- dump Create|20|0|2 ---
+Context: @64
+  AuthenticatedUserId: Guid:{user}
+  BusinessUnitId: Guid:{businessunit}
+  CorrelationId: Guid:{id29}
+  Depth: Int32:2
+  EnvironmentId: null
+  InitiatingUserAgent: null
+  InitiatingUserApplicationId: Guid:{empty}
+  InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+  InitiatingUserId: Guid:{user}
+  InputParameters: ParameterCollection[1] @65
+    Target: Entity(task) @66
+      Id: Guid:{empty}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[1] @67
+        subject: String:"Slept"
+      FormattedValues: FormattedValueCollection[0] @68
+      KeyAttributes: KeyAttributeCollection[0] @69
+      RelatedEntities: RelatedEntityCollection[0] @70
+  IsApplicationUser: Boolean:False
+  IsExecutingOffline: Boolean:False
+  IsInTransaction: Boolean:True
+  IsOfflinePlayback: Boolean:False
+  IsPortalsClientCall: Boolean:False
+  IsolationMode: Int32:2
+  MessageName: String:"Create"
+  Mode: Int32:0
+  OperationCreatedOn: DateTime:{date}
+  OperationId: Guid:{id30}
+  OrganizationId: Guid:{organization}
+  OrganizationName: String:"Test Org"
+  OutputParameters: ParameterCollection[0] @71
+  OwningExtension: EntityReference @72
+    LogicalName: String:"sdkmessageprocessingstep"
+    Id: Guid:{id4}
+    Name: String:"Create:task:20"
+    KeyAttributes: KeyAttributeCollection[0] @73
+    RowVersion: null
+  ParentContext: Context @74
+    AuthenticatedUserId: Guid:{user}
+    BusinessUnitId: Guid:{businessunit}
+    CorrelationId: Guid:{id29}
+    Depth: Int32:1
+    EnvironmentId: null
+    InitiatingUserAgent: null
+    InitiatingUserApplicationId: Guid:{empty}
+    InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+    InitiatingUserId: Guid:{user}
+    InputParameters: ParameterCollection[1] @75
+      Target: Entity(account) @76
+        Id: Guid:{empty}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[1] @77
+          name: String:"Sleep now {run}"
+        FormattedValues: FormattedValueCollection[0] @78
+        KeyAttributes: KeyAttributeCollection[0] @79
+        RelatedEntities: RelatedEntityCollection[0] @80
+    IsApplicationUser: Boolean:False
+    IsExecutingOffline: Boolean:False
+    IsInTransaction: Boolean:True
+    IsOfflinePlayback: Boolean:False
+    IsPortalsClientCall: Boolean:False
+    IsolationMode: Int32:2
+    MessageName: String:"Create"
+    Mode: Int32:0
+    OperationCreatedOn: DateTime:{date}
+    OperationId: Guid:{id31}
+    OrganizationId: Guid:{organization}
+    OrganizationName: String:"Test Org"
+    OutputParameters: ParameterCollection[1] @81
+      id: Guid:{id32}
+    OwningExtension: EntityReference @82
+      LogicalName: String:"workflow"
+      Id: Guid:{id33}
+      Name: String:"Sleep now {run}"
+      KeyAttributes: KeyAttributeCollection[0] @83
+      RowVersion: null
+    ParentContext: null
+    PortalsContactId: Guid:{empty}
+    PostEntityImages: EntityImageCollection[0] @84
+    PostEntityImagesCollection: EntityImageCollection[][0] @85
+    PreEntityImages: EntityImageCollection[0] @86
+    PreEntityImagesCollection: EntityImageCollection[][0] @87
+    PrimaryEntityId: Guid:{id32}
+    PrimaryEntityName: String:"account"
+    RequestId: Guid:{id34}
+    SecondaryEntityName: String:"none"
+    SharedVariables: ParameterCollection[0] @88
+    Stage: Int32:40
+    TenantId: Guid:{empty}
+    UserAzureActiveDirectoryObjectId: Guid:{empty}
+    UserId: Guid:{user}
+  PortalsContactId: Guid:{empty}
+  PostEntityImages: EntityImageCollection[0] @89
+  PostEntityImagesCollection: EntityImageCollection[][0] @90
+  PreEntityImages: EntityImageCollection[0] @91
+  PreEntityImagesCollection: EntityImageCollection[][0] @92
+  PrimaryEntityId: Guid:{empty}
+  PrimaryEntityName: String:"task"
+  RequestId: Guid:{id35}
+  SecondaryEntityName: String:"none"
+  SharedVariables: ParameterCollection[1] @93
+    dump: Int32:20
+  Stage: Int32:20
+  TenantId: Guid:{empty}
+  UserAzureActiveDirectoryObjectId: Guid:{empty}
+  UserId: Guid:{user}
+--- dump Create|40|0|2 ---
+Context: @94
+  AuthenticatedUserId: Guid:{user}
+  BusinessUnitId: Guid:{businessunit}
+  CorrelationId: Guid:{id29}
+  Depth: Int32:2
+  EnvironmentId: null
+  InitiatingUserAgent: null
+  InitiatingUserApplicationId: Guid:{empty}
+  InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+  InitiatingUserId: Guid:{user}
+  InputParameters: ParameterCollection[1] @65
+    Target: Entity(task) @66
+      Id: Guid:{empty}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[1] @67
+        subject: String:"Slept"
+      FormattedValues: FormattedValueCollection[0] @68
+      KeyAttributes: KeyAttributeCollection[0] @69
+      RelatedEntities: RelatedEntityCollection[0] @70
+  IsApplicationUser: Boolean:False
+  IsExecutingOffline: Boolean:False
+  IsInTransaction: Boolean:True
+  IsOfflinePlayback: Boolean:False
+  IsPortalsClientCall: Boolean:False
+  IsolationMode: Int32:2
+  MessageName: String:"Create"
+  Mode: Int32:0
+  OperationCreatedOn: DateTime:{date}
+  OperationId: Guid:{id30}
+  OrganizationId: Guid:{organization}
+  OrganizationName: String:"Test Org"
+  OutputParameters: ParameterCollection[1] @71
+    id: Guid:{id36}
+  OwningExtension: EntityReference @95
+    LogicalName: String:"sdkmessageprocessingstep"
+    Id: Guid:{id10}
+    Name: String:"Create:task:40"
+    KeyAttributes: KeyAttributeCollection[0] @96
+    RowVersion: null
+  ParentContext: Context @74
+    AuthenticatedUserId: Guid:{user}
+    BusinessUnitId: Guid:{businessunit}
+    CorrelationId: Guid:{id29}
+    Depth: Int32:1
+    EnvironmentId: null
+    InitiatingUserAgent: null
+    InitiatingUserApplicationId: Guid:{empty}
+    InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+    InitiatingUserId: Guid:{user}
+    InputParameters: ParameterCollection[1] @75
+      Target: Entity(account) @76
+        Id: Guid:{empty}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[1] @77
+          name: String:"Sleep now {run}"
+        FormattedValues: FormattedValueCollection[0] @78
+        KeyAttributes: KeyAttributeCollection[0] @79
+        RelatedEntities: RelatedEntityCollection[0] @80
+    IsApplicationUser: Boolean:False
+    IsExecutingOffline: Boolean:False
+    IsInTransaction: Boolean:True
+    IsOfflinePlayback: Boolean:False
+    IsPortalsClientCall: Boolean:False
+    IsolationMode: Int32:2
+    MessageName: String:"Create"
+    Mode: Int32:0
+    OperationCreatedOn: DateTime:{date}
+    OperationId: Guid:{id31}
+    OrganizationId: Guid:{organization}
+    OrganizationName: String:"Test Org"
+    OutputParameters: ParameterCollection[1] @81
+      id: Guid:{id32}
+    OwningExtension: EntityReference @82
+      LogicalName: String:"workflow"
+      Id: Guid:{id33}
+      Name: String:"Sleep now {run}"
+      KeyAttributes: KeyAttributeCollection[0] @83
+      RowVersion: null
+    ParentContext: null
+    PortalsContactId: Guid:{empty}
+    PostEntityImages: EntityImageCollection[0] @84
+    PostEntityImagesCollection: EntityImageCollection[][0] @85
+    PreEntityImages: EntityImageCollection[0] @86
+    PreEntityImagesCollection: EntityImageCollection[][0] @87
+    PrimaryEntityId: Guid:{id32}
+    PrimaryEntityName: String:"account"
+    RequestId: Guid:{id34}
+    SecondaryEntityName: String:"none"
+    SharedVariables: ParameterCollection[0] @88
+    Stage: Int32:40
+    TenantId: Guid:{empty}
+    UserAzureActiveDirectoryObjectId: Guid:{empty}
+    UserId: Guid:{user}
+  PortalsContactId: Guid:{empty}
+  PostEntityImages: EntityImageCollection[0] @97
+  PostEntityImagesCollection: EntityImageCollection[][0] @98
+  PreEntityImages: EntityImageCollection[0] @99
+  PreEntityImagesCollection: EntityImageCollection[][0] @100
+  PrimaryEntityId: Guid:{id36}
+  PrimaryEntityName: String:"task"
+  RequestId: Guid:{id35}
+  SecondaryEntityName: String:"none"
+  SharedVariables: ParameterCollection[2] @93
+    (order) dump, dumped
+    dump: Int32:40
+    dumped: String:"20"
+  Stage: Int32:40
+  TenantId: Guid:{empty}
+  UserAzureActiveDirectoryObjectId: Guid:{empty}
+  UserId: Guid:{user}
+answer: 204 {id32}
+accounts {id32}:
+  name: "Sleep now {run}"
+tasks {id36}:
+  subject: "Slept"
+  description: null
+  regardingobjectid: null
+  ownerid: systemuser {user}
+  createdby: systemuser {user}
+  statecode: 0
+  statuscode: 2
+annotations {id37}:
+  subject: null
+  notetext: "After {run}"
+  objectid: account {id32}
+  objecttypecode: "account"
+  createdby: systemuser {user}
+plugintracelogs {id38}:
+  typename: "Xrmd.TestPlugins.ContextDumpPlugin"
+  operationtype: 1
+  messagename: "Create"
+  primaryentity: "task"
+  depth: 2
+  mode: 0
+  exceptiondetails: null
+  messageblock: ""
+plugintracelogs {id39}:
+  typename: "Xrmd.TestPlugins.ContextDumpPlugin"
+  operationtype: 1
+  messagename: "Create"
+  primaryentity: "task"
+  depth: 2
+  mode: 0
+  exceptiondetails: null
+  messageblock: ""
+plugintracelogs {id40}:
+  typename: "Xrmd.TestWorkflowActivities.SleepActivity"
+  operationtype: 2
+  messagename: "Create"
+  primaryentity: "account"
+  depth: 1
+  mode: 0
+  exceptiondetails: null
+  messageblock: ""
+=== a whole number input given a text, real time ===
+fault: 400 0x80040203 Workflow 'Sleep text {run}' cannot run on xrmverse: 0/0 (CustomActivityStep1: the activity): converting System.String to the TargetType System.Int32 is not supported
+=== the context values, real time ===
+answer: 204 {id41}
+accounts {id41}:
+  name: "Describe now {run}"
+annotations {id42}:
+  subject: null
+  notetext: "depth=1;stage=PostOperation;entity=account;id={id41};message=Create;mode=0;workflowmode=1;category=0;user={user};service={user};parent=null"
+  objectid: account {id41}
+  objecttypecode: "account"
+  createdby: systemuser {user}
+plugintracelogs {id43}:
+  typename: "Xrmd.TestWorkflowActivities.DescribeContextActivity"
+  operationtype: 2
+  messagename: "Create"
+  primaryentity: "account"
+  depth: 1
+  mode: 0
+  exceptiondetails: null
+  messageblock: ""
+=== the context values, background ===
+answer: 204 {id44}
+accounts {id44}:
+  name: "Describe later {run}"
+annotations {id45}:
+  subject: null
+  notetext: "depth=1;stage=PostOperation;entity=account;id={id44};message=Create;mode=1;workflowmode=0;category=0;user={user};service={user};parent=null"
+  objectid: account {id44}
+  objecttypecode: "account"
+  createdby: systemuser {user}
+asyncoperations {id46}:
+  name: "Describe later {run}"
+  operationtype: 10
+  statecode: 3
+  statuscode: 30
+  message: null
+  friendlymessage: null
+  errorcode: null
+  data: null
+  depth: 2
+  messagename: "Create"
+  primaryentitytype: "account"
+  retrycount: 0
+  regardingobjectid: "{id44}"
+  ownerid: systemuser {user}
+  workflowactivationid: workflow {id47}
+plugintracelogs {id48}:
+  typename: "Xrmd.TestWorkflowActivities.DescribeContextActivity"
+  operationtype: 2
+  messagename: "Create"
+  primaryentity: "account"
+  depth: 1
+  mode: 1
+  exceptiondetails: null
+  messageblock: ""
+=== a stop that succeeds, real time ===
+answer: 204 {id49}
+accounts {id49}:
+  name: "Stop ok now {run}"
+plugintracelogs {id50}:
+  typename: "Xrmd.TestWorkflowActivities.ThrowActivity"
+  operationtype: 2
+  messagename: "Create"
+  primaryentity: "account"
+  depth: 1
+  mode: 0
+  exceptiondetails: null
+  messageblock: ""
+=== a stop that succeeds, background ===
+answer: 204 {id51}
+accounts {id51}:
+  name: "Stop ok later {run}"
+asyncoperations {id52}:
+  name: "Stop ok later {run}"
+  operationtype: 10
+  statecode: 3
+  statuscode: 30
+  message: null
+  friendlymessage: null
+  errorcode: null
+  data: null
+  depth: 2
+  messagename: "Create"
+  primaryentitytype: "account"
+  retrycount: 0
+  regardingobjectid: "{id51}"
+  ownerid: systemuser {user}
+  workflowactivationid: workflow {id53}
+plugintracelogs {id54}:
+  typename: "Xrmd.TestWorkflowActivities.ThrowActivity"
+  operationtype: 2
+  messagename: "Create"
+  primaryentity: "account"
+  depth: 1
+  mode: 1
+  exceptiondetails: null
+  messageblock: ""
+=== a stop that cancels, real time ===
+fault: 400 0x80040265 Halt {run}
+plugintracelogs {id55}:
+  typename: "Xrmd.TestWorkflowActivities.ThrowActivity"
+  operationtype: 2
+  messagename: "Create"
+  primaryentity: "account"
+  depth: 1
+  mode: 0
+  exceptiondetails: null
+  messageblock: ""
+=== a stop that cancels, background ===
+answer: 204 {id56}
+accounts {id56}:
+  name: "Stop cancel later {run}"
+asyncoperations {id57}:
+  name: "Stop cancel later {run}"
+  operationtype: 10
+  statecode: 3
+  statuscode: 32
+  message: "Halt {run}"
+  friendlymessage: null
+  errorcode: null
+  data: null
+  depth: 2
+  messagename: "Create"
+  primaryentitytype: "account"
+  retrycount: 0
+  regardingobjectid: "{id56}"
+  ownerid: systemuser {user}
+  workflowactivationid: workflow {id58}
+plugintracelogs {id59}:
+  typename: "Xrmd.TestWorkflowActivities.ThrowActivity"
+  operationtype: 2
+  messagename: "Create"
+  primaryentity: "account"
+  depth: 1
+  mode: 1
+  exceptiondetails: null
+  messageblock: ""
+=== a stop that fails, real time ===
+fault: 400 0x80040265 Failed {run}
+plugintracelogs {id60}:
+  typename: "Xrmd.TestWorkflowActivities.ThrowActivity"
+  operationtype: 2
+  messagename: "Create"
+  primaryentity: "account"
+  depth: 1
+  mode: 0
+  exceptiondetails: (first line) "Microsoft.Xrm.Sdk.Workflow.StopWorkflowException: Failed {run}"
+  messageblock: ""
+=== a stop that fails, background ===
+answer: 204 {id61}
+accounts {id61}:
+  name: "Stop failed later {run}"
+asyncoperations {id62}:
+  name: "Stop failed later {run}"
+  operationtype: 10
+  statecode: 3
+  statuscode: 31
+  message: "Failed {run}"
+  friendlymessage: null
+  errorcode: -2147220891
+  data: null
+  depth: 2
+  messagename: "Create"
+  primaryentitytype: "account"
+  retrycount: 0
+  regardingobjectid: "{id61}"
+  ownerid: systemuser {user}
+  workflowactivationid: workflow {id63}
+plugintracelogs {id64}:
+  typename: "Xrmd.TestWorkflowActivities.ThrowActivity"
+  operationtype: 2
+  messagename: "Create"
+  primaryentity: "account"
+  depth: 1
+  mode: 1
+  exceptiondetails: (first line) "Microsoft.Xrm.Sdk.Workflow.StopWorkflowException: Failed {run}"
+  messageblock: ""
+=== an abort, real time ===
+fault: 400 0x80040265 Refused {run}
+plugintracelogs {id65}:
+  typename: "Xrmd.TestWorkflowActivities.ThrowActivity"
+  operationtype: 2
+  messagename: "Create"
+  primaryentity: "account"
+  depth: 1
+  mode: 0
+  exceptiondetails: (first line) "Microsoft.Xrm.Sdk.InvalidPluginExecutionException: Refused {run}"
+  messageblock: ""
+=== an abort, background ===
+answer: 204 {id66}
+accounts {id66}:
+  name: "Abort later {run}"
+asyncoperations {id67}:
+  name: "Abort later {run}"
+  operationtype: 10
+  statecode: 3
+  statuscode: 31
+  message: "Refused {run}"
+  friendlymessage: null
+  errorcode: -2147220891
+  data: null
+  depth: 2
+  messagename: "Create"
+  primaryentitytype: "account"
+  retrycount: 0
+  regardingobjectid: "{id66}"
+  ownerid: systemuser {user}
+  workflowactivationid: workflow {id68}
+plugintracelogs {id69}:
+  typename: "Xrmd.TestWorkflowActivities.ThrowActivity"
+  operationtype: 2
+  messagename: "Create"
+  primaryentity: "account"
+  depth: 1
+  mode: 1
+  exceptiondetails: (first line) "Microsoft.Xrm.Sdk.InvalidPluginExecutionException: Refused {run}"
+  messageblock: ""
+=== a crash (its trace row), real time ===
+fault: 500 0x80040224 Unexpected exception from plug-in (Execute): Xrmd.TestWorkflowActivities.ThrowActivity: System.InvalidOperationException: Broken {run}
+plugintracelogs {id70}:
+  typename: "Xrmd.TestWorkflowActivities.ThrowActivity"
+  operationtype: 2
+  messagename: "Create"
+  primaryentity: "account"
+  depth: 1
+  mode: 0
+  exceptiondetails: (first line) "System.InvalidOperationException: Broken {run}"
+  messageblock: ""
+=== a crash, background ===
+answer: 204 {id71}
+accounts {id71}:
+  name: "Crash later {run}"
+asyncoperations {id72}:
+  name: "Crash later {run}"
+  operationtype: 10
+  statecode: 3
+  statuscode: 31
+  message: "Unexpected exception from plug-in (Execute): Xrmd.TestWorkflowActivities.ThrowActivity: System.InvalidOperationException: Broken {run}"
+  friendlymessage: null
+  errorcode: -2147220956
+  data: null
+  depth: 2
+  messagename: "Create"
+  primaryentitytype: "account"
+  retrycount: 0
+  regardingobjectid: "{id71}"
+  ownerid: systemuser {user}
+  workflowactivationid: workflow {id73}
+plugintracelogs {id74}:
+  typename: "Xrmd.TestWorkflowActivities.ThrowActivity"
+  operationtype: 2
+  messagename: "Create"
+  primaryentity: "account"
+  depth: 1
+  mode: 1
+  exceptiondetails: (first line) "System.InvalidOperationException: Broken {run}"
+  messageblock: ""
+=== a failure of the activity's service, swallowed, real time ===
+fault: 500 0x80040224 There is no active transaction. This error is usually caused by custom plug-ins that ignore errors from service calls and continue processing.
+plugintracelogs {id75}:
+  typename: "Xrmd.TestWorkflowActivities.ThrowActivity"
+  operationtype: 2
+  messagename: "Create"
+  primaryentity: "account"
+  depth: 1
+  mode: 0
+  exceptiondetails: null
+  messageblock: ""
+=== an unknown kind (an argument exception), real time ===
+fault: 500 0x80040224 Unexpected exception from plug-in (Execute): Xrmd.TestWorkflowActivities.ThrowActivity: System.ArgumentException: Unknown kind.
+plugintracelogs {id76}:
+  typename: "Xrmd.TestWorkflowActivities.ThrowActivity"
+  operationtype: 2
+  messagename: "Create"
+  primaryentity: "account"
+  depth: 1
+  mode: 0
+  exceptiondetails: (first line) "System.ArgumentException: Unknown kind."
+  messageblock: ""
+=== an unregistered type, real time ===
+fault: 400 0x80040203 Workflow 'Unregistered now {run}': the step '0/0 (CustomActivityStep1: the activity)': the custom workflow activity 'Xrmd.TestWorkflowActivities.NotAnActivity' of the assembly 'Xrmd.TestWorkflowActivities' is not registered.
+=== an input and an output of each kind, read by a later activity, real time ===
+answer: 204 {id77}
+accounts {id77}:
+  name: "Echo now {run}"
+annotations {id78}:
+  subject: "Echo First"
+  notetext: "label=First\nInMoney=Microsoft.Xrm.Sdk.Money 3.5\nInOption=Microsoft.Xrm.Sdk.OptionSetValue 2\nInDecimal=System.Decimal 2.5\nInDouble=System.Double 0.25\nInFlag=System.Boolean True\nInDate=System.DateTime 2001-02-03T04:05:06.0000000Z Utc\nInAccount=Microsoft.Xrm.Sdk.EntityReference account {id77}\nInCount=System.Int32 7\nInText=System.String Hello\nInputParameters=[Target:Microsoft.Xrm.Sdk.Entity]\nOutputParameters=[id:System.Guid]\nSharedVariables=[]\nPreEntityImages=[]\nPostEntityImages=[]"
+  objectid: account {id77}
+  objecttypecode: "account"
+  createdby: systemuser {user}
+annotations {id79}:
+  subject: "Echo Second"
+  notetext: "label=Second\nInMoney=Microsoft.Xrm.Sdk.Money 3.5\nInOption=Microsoft.Xrm.Sdk.OptionSetValue 2\nInDecimal=System.Decimal 2.5\nInDouble=System.Double 0.25\nInFlag=System.Boolean True\nInDate=System.DateTime 2001-02-03T04:05:06.0000000Z Utc\nInAccount=Microsoft.Xrm.Sdk.EntityReference account {id77}\nInCount=System.Int32 7\nInText=System.String Hello\nInputParameters=[Target:Microsoft.Xrm.Sdk.Entity]\nOutputParameters=[id:System.Guid]\nSharedVariables=[]\nPreEntityImages=[]\nPostEntityImages=[]"
+  objectid: account {id77}
+  objecttypecode: "account"
+  createdby: systemuser {user}
+plugintracelogs {id80}:
+  typename: "Xrmd.TestWorkflowActivities.EchoTypesActivity"
+  operationtype: 2
+  messagename: "Create"
+  primaryentity: "account"
+  depth: 1
+  mode: 0
+  exceptiondetails: null
+  messageblock: ""
+plugintracelogs {id81}:
+  typename: "Xrmd.TestWorkflowActivities.EchoTypesActivity"
+  operationtype: 2
+  messagename: "Create"
+  primaryentity: "account"
+  depth: 1
+  mode: 0
+  exceptiondetails: null
+  messageblock: ""
+=== an input and an output of each kind, read by a later activity, background ===
+answer: 204 {id82}
+accounts {id82}:
+  name: "Echo later {run}"
+annotations {id83}:
+  subject: "Echo First"
+  notetext: "label=First\nInMoney=Microsoft.Xrm.Sdk.Money 3.5\nInOption=Microsoft.Xrm.Sdk.OptionSetValue 2\nInDecimal=System.Decimal 2.5\nInDouble=System.Double 0.25\nInFlag=System.Boolean True\nInDate=System.DateTime 2001-02-03T04:05:06.0000000Z Utc\nInAccount=Microsoft.Xrm.Sdk.EntityReference account {id82}\nInCount=System.Int32 7\nInText=System.String Hello\nInputParameters=[]\nOutputParameters=[]\nSharedVariables=[]\nPreEntityImages=[]\nPostEntityImages=[]"
+  objectid: account {id82}
+  objecttypecode: "account"
+  createdby: systemuser {user}
+annotations {id84}:
+  subject: "Echo Second"
+  notetext: "label=Second\nInMoney=Microsoft.Xrm.Sdk.Money 3.5\nInOption=Microsoft.Xrm.Sdk.OptionSetValue 2\nInDecimal=System.Decimal 2.5\nInDouble=System.Double 0.25\nInFlag=System.Boolean True\nInDate=System.DateTime 2001-02-03T04:05:06.0000000Z Utc\nInAccount=Microsoft.Xrm.Sdk.EntityReference account {id82}\nInCount=System.Int32 7\nInText=System.String Hello\nInputParameters=[]\nOutputParameters=[]\nSharedVariables=[]\nPreEntityImages=[]\nPostEntityImages=[]"
+  objectid: account {id82}
+  objecttypecode: "account"
+  createdby: systemuser {user}
+asyncoperations {id85}:
+  name: "Echo later {run}"
+  operationtype: 10
+  statecode: 3
+  statuscode: 30
+  message: null
+  friendlymessage: null
+  errorcode: null
+  data: null
+  depth: 2
+  messagename: "Create"
+  primaryentitytype: "account"
+  retrycount: 0
+  regardingobjectid: "{id82}"
+  ownerid: systemuser {user}
+  workflowactivationid: workflow {id86}
+plugintracelogs {id87}:
+  typename: "Xrmd.TestWorkflowActivities.EchoTypesActivity"
+  operationtype: 2
+  messagename: "Create"
+  primaryentity: "account"
+  depth: 1
+  mode: 1
+  exceptiondetails: null
+  messageblock: ""
+plugintracelogs {id88}:
+  typename: "Xrmd.TestWorkflowActivities.EchoTypesActivity"
+  operationtype: 2
+  messagename: "Create"
+  primaryentity: "account"
+  depth: 1
+  mode: 1
+  exceptiondetails: null
+  messageblock: ""
+=== a decimal input given money, real time ===
+fault: 400 0x80040203 Workflow 'Echo money as decimal {run}': the step '0/0 (CustomActivityStep1: echo a value of each kind)': the input argument 'InDecimal' of the custom workflow activity 'Xrmd.TestWorkflowActivities.EchoTypesActivity' is of type System.Decimal, but its value is of type Microsoft.Xrm.Sdk.Money. xrmverse converts no value.
+=== an option input given a whole number, real time ===
+fault: 400 0x80040203 Workflow 'Echo count as option {run}': the step '0/0 (CustomActivityStep1: echo a value of each kind)': the input argument 'InOption' of the custom workflow activity 'Xrmd.TestWorkflowActivities.EchoTypesActivity' is of type Microsoft.Xrm.Sdk.OptionSetValue, but its value is of type System.Int32. xrmverse converts no value.
+=== an empty value for a date input, real time ===
+fault: 400 0x80040203 Workflow 'Echo no date {run}': the step '0/0 (CustomActivityStep1: echo a value of each kind)': the value of the input argument 'InDate' of the custom workflow activity 'Xrmd.TestWorkflowActivities.EchoTypesActivity' is empty, and its type System.DateTime cannot be empty. xrmverse converts no value.
+=== an empty value for a money input, real time ===
+answer: 204 {id89}
+accounts {id89}:
+  name: "Echo no money {run}"
+annotations {id90}:
+  subject: "Echo First"
+  notetext: "label=First\nInMoney=null\nInOption=Microsoft.Xrm.Sdk.OptionSetValue 2\nInDecimal=System.Decimal 2.5\nInDouble=System.Double 0.25\nInFlag=System.Boolean True\nInDate=System.DateTime 2001-02-03T04:05:06.0000000Z Utc\nInAccount=Microsoft.Xrm.Sdk.EntityReference account {id89}\nInCount=System.Int32 7\nInText=System.String Hello\nInputParameters=[Target:Microsoft.Xrm.Sdk.Entity]\nOutputParameters=[id:System.Guid]\nSharedVariables=[]\nPreEntityImages=[]\nPostEntityImages=[]"
+  objectid: account {id89}
+  objecttypecode: "account"
+  createdby: systemuser {user}
+annotations {id91}:
+  subject: "Echo Second"
+  notetext: "label=Second\nInMoney=null\nInOption=Microsoft.Xrm.Sdk.OptionSetValue 2\nInDecimal=System.Decimal 2.5\nInDouble=System.Double 0.25\nInFlag=System.Boolean True\nInDate=System.DateTime 2001-02-03T04:05:06.0000000Z Utc\nInAccount=Microsoft.Xrm.Sdk.EntityReference account {id89}\nInCount=System.Int32 7\nInText=System.String Hello\nInputParameters=[Target:Microsoft.Xrm.Sdk.Entity]\nOutputParameters=[id:System.Guid]\nSharedVariables=[]\nPreEntityImages=[]\nPostEntityImages=[]"
+  objectid: account {id89}
+  objecttypecode: "account"
+  createdby: systemuser {user}
+plugintracelogs {id92}:
+  typename: "Xrmd.TestWorkflowActivities.EchoTypesActivity"
+  operationtype: 2
+  messagename: "Create"
+  primaryentity: "account"
+  depth: 1
+  mode: 0
+  exceptiondetails: null
+  messageblock: ""
+plugintracelogs {id93}:
+  typename: "Xrmd.TestWorkflowActivities.EchoTypesActivity"
+  operationtype: 2
+  messagename: "Create"
+  primaryentity: "account"
+  depth: 1
+  mode: 0
+  exceptiondetails: null
+  messageblock: ""
+=== an optional date input left out, real time ===
+answer: 204 {id94}
+accounts {id94}:
+  name: "Echo date left out {run}"
+annotations {id95}:
+  subject: "Echo First"
+  notetext: "label=First\nInMoney=Microsoft.Xrm.Sdk.Money 3.5\nInOption=Microsoft.Xrm.Sdk.OptionSetValue 2\nInDecimal=System.Decimal 2.5\nInDouble=System.Double 0.25\nInFlag=System.Boolean True\nInDate=System.DateTime 0001-01-01T00:00:00.0000000 Unspecified\nInAccount=Microsoft.Xrm.Sdk.EntityReference account {id94}\nInCount=System.Int32 7\nInText=System.String Hello\nInputParameters=[Target:Microsoft.Xrm.Sdk.Entity]\nOutputParameters=[id:System.Guid]\nSharedVariables=[]\nPreEntityImages=[]\nPostEntityImages=[]"
+  objectid: account {id94}
+  objecttypecode: "account"
+  createdby: systemuser {user}
+annotations {id96}:
+  subject: "Echo Second"
+  notetext: "label=Second\nInMoney=Microsoft.Xrm.Sdk.Money 3.5\nInOption=Microsoft.Xrm.Sdk.OptionSetValue 2\nInDecimal=System.Decimal 2.5\nInDouble=System.Double 0.25\nInFlag=System.Boolean True\nInDate=System.DateTime 0001-01-01T00:00:00.0000000 Unspecified\nInAccount=Microsoft.Xrm.Sdk.EntityReference account {id94}\nInCount=System.Int32 7\nInText=System.String Hello\nInputParameters=[Target:Microsoft.Xrm.Sdk.Entity]\nOutputParameters=[id:System.Guid]\nSharedVariables=[]\nPreEntityImages=[]\nPostEntityImages=[]"
+  objectid: account {id94}
+  objecttypecode: "account"
+  createdby: systemuser {user}
+plugintracelogs {id97}:
+  typename: "Xrmd.TestWorkflowActivities.EchoTypesActivity"
+  operationtype: 2
+  messagename: "Create"
+  primaryentity: "account"
+  depth: 1
+  mode: 0
+  exceptiondetails: null
+  messageblock: ""
+plugintracelogs {id98}:
+  typename: "Xrmd.TestWorkflowActivities.EchoTypesActivity"
+  operationtype: 2
+  messagename: "Create"
+  primaryentity: "account"
+  depth: 1
+  mode: 0
+  exceptiondetails: null
+  messageblock: ""
+=== an activity that runs longer than the plug-in timeout (12 s), real time ===
+fault: 500 0x80040224 The plug-in execution failed because the operation has timed-out at the Sandbox Host.
+plugintracelogs {id99}:
+  typename: "Xrmd.TestWorkflowActivities.SleepActivity"
+  operationtype: 2
+  messagename: "Create"
+  primaryentity: "account"
+  depth: 1
+  mode: 0
+  exceptiondetails: (first line) "The plug-in execution failed because the operation has timed-out at the Sandbox Host."
+  messageblock: ""
+=== an organization on the xrmverse SDK: the import of a definition with a custom activity step ===
+answer: 204
+workflow {workflow Sdk free}:
+  name: "Sdk free {run}"
+  statecode: 1
+  statuscode: 2
+  mode: 1
+  category: 0
+  xrmverse_unsupportedsteps: "0/0 (CustomActivityStep1: create a task): custom workflow activities need the Microsoft workflow SDK: run xrmd sdk install\n0/1 (CreateStep2: note on the task): the variable \u0027CustomActivityStep1_TaskId\u0027 is not defined"
+=== an organization on the xrmverse SDK: a create of an account, which the definition runs on ===
+fault: 400 0x80040203 Workflow 'Sdk free {run}' cannot run on xrmverse: 0/0 (CustomActivityStep1: create a task): custom workflow activities need the Microsoft workflow SDK: run xrmd sdk install; 0/1 (CreateStep2: note on the task): the variable 'CustomActivityStep1_TaskId' is not defined
+=== an organization on the xrmverse SDK: its deactivation ===
+answer: 204
+workflow {workflow Sdk free}:
+  name: "Sdk free {run}"
+  statecode: 0
+  statuscode: 1
+  mode: 1
+  category: 0
+  xrmverse_unsupportedsteps: "0/0 (CustomActivityStep1: create a task): custom workflow activities need the Microsoft workflow SDK: run xrmd sdk install\n0/1 (CreateStep2: note on the task): the variable \u0027CustomActivityStep1_TaskId\u0027 is not defined"
+=== an organization on the xrmverse SDK: its activation ===
+answer: 204
+workflow {workflow Sdk free}:
+  name: "Sdk free {run}"
+  statecode: 1
+  statuscode: 2
+  mode: 1
+  category: 0
+  xrmverse_unsupportedsteps: "0/0 (CustomActivityStep1: create a task): custom workflow activities need the Microsoft workflow SDK: run xrmd sdk install\n0/1 (CreateStep2: note on the task): the variable \u0027CustomActivityStep1_TaskId\u0027 is not defined"
+=== an organization on the xrmverse SDK: a create of an account after the activation ===
+fault: 400 0x80040203 Workflow 'Sdk free {run}' cannot run on xrmverse: 0/0 (CustomActivityStep1: create a task): custom workflow activities need the Microsoft workflow SDK: run xrmd sdk install; 0/1 (CreateStep2: note on the task): the variable 'CustomActivityStep1_TaskId' is not defined

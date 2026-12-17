@@ -1,9 +1,9 @@
 using System.Data;
-using Microsoft.Xrm.Sdk;
 using Xrmd.Abstractions;
 using Xrmd.Abstractions.Storage;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
+using Xrmd.Model.Records;
 using Xrmd.Pipeline;
 using Xrmd.Pipeline.Async;
 using Xrmd.Workflows.Engine;
@@ -30,11 +30,11 @@ public sealed class WorkflowJobs(AsyncOperationQueue queue, WorkflowRegistry reg
     public const string WaitRecordDeletedMessage = "The record of the wait was deleted.";
 
     /// <summary>
-    /// Queues the job of <paramref name="activation"/> on <paramref name="primary"/> in <paramref name="s"/> (the triggering
-    /// transaction, W9); the worker is woken once it commits.
+    /// Queues the job of <paramref name="activation"/> on <paramref name="primary"/> (a model reference, S.2h1d, Decision 10) in
+    /// <paramref name="s"/> (the triggering transaction, W9); the worker is woken once it commits.
     /// </summary>
     /// <exception cref="XrmdFaultException">400 when the workflow is not owned by a user (a job runs as its owner, W7).</exception>
-    public async Task<Guid> QueueAsync(DataSession s, WorkflowRow activation, EntityReference primary, string messageName, Guid createdBy,
+    public async Task<Guid> QueueAsync(DataSession s, WorkflowRow activation, RecordReference primary, string messageName, Guid createdBy,
         int depth, CancellationToken ct, Guid? runAs = null)
     {
         ArgumentNullException.ThrowIfNull(s);
@@ -60,7 +60,7 @@ public sealed class WorkflowJobs(AsyncOperationQueue queue, WorkflowRegistry reg
     /// its transaction; a background run in a transaction of its own.
     /// </summary>
     /// <exception cref="XrmdFaultException">400 naming the reason the child cannot start; <c>InfiniteLoopDetected</c> above depth 8.</exception>
-    public async Task<Guid> QueueChildAsync(Guid workflowId, EntityReference record, WorkflowRun run, CancellationToken ct)
+    public async Task<Guid> QueueChildAsync(Guid workflowId, RecordReference record, WorkflowRun run, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(record);
         ArgumentNullException.ThrowIfNull(run);

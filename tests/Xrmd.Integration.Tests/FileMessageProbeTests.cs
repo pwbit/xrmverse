@@ -2002,7 +2002,7 @@ public sealed class FileMessageProbeTests(XrmdFixture fx)
     /// Review Focus 4 (replaces <c>CoreHandOffTests</c>): the held window is kept only for a stage 30 that is not the core's dispatch.
     /// The <c>ExecuteWorkflow</c> scenario of <see cref="CoreScenarios"/> through the pipeline is refused by the guard before stage 20, as
     /// <c>core-response-golden/ExecuteWorkflow.txt</c> pins, and opens no window; with a Draft process (<see cref="DraftWorkflowAsync"/>) it
-    /// opens the window once, with its request, and fails at stage 30. An InitializeFileBlocksUpload opens none.
+    /// fails at stage 30 and opens no window either (S.2h1d, Decision 6). An InitializeFileBlocksUpload opens none.
     /// </summary>
     [Fact]
     public async Task Held_window_is_only_for_custom_stage_30()
@@ -2036,10 +2036,7 @@ public sealed class FileMessageProbeTests(XrmdFixture fx)
             var fault = await ViaPipelineAsync(kit, request);
             fault.Should().BeOfType<Xrmd.Core.Errors.XrmdFaultException>("the workflows' hook refuses a Draft process at stage 30")
                 .Which.Message.Should().Match("The workflow 'f4 draft *' cannot run on demand: it is not activated.");
-            var window = held.Should().ContainSingle("ExecuteWorkflow keeps its window (S.2h)").Subject;
-            window.Name.Should().Be(PipelineExecutor.ExecuteWorkflowMessage);
-            window.Parameters["WorkflowId"].Should().Be(request.WorkflowId);
-            window.Parameters["EntityId"].Should().Be(request.EntityId);
+            held.Should().BeEmpty("ExecuteWorkflow runs its hook on the model request (S.2h1d, Decision 6)");
         }
 
         var file = CoreScenarios.All.Single(s => s.Message == "InitializeFileBlocksUpload");

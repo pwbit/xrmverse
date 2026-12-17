@@ -1,10 +1,10 @@
 using System.Data;
-using Microsoft.Xrm.Sdk;
 using Xrmd.Abstractions;
-using Xrmd.Abstractions.Sdk;
 using Xrmd.Abstractions.Storage;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
+using Xrmd.Model.Messages;
+using Xrmd.Model.Records;
 using Xrmd.Pipeline;
 using Xrmd.Pipeline.Sandbox;
 using Xrmd.Pipeline.Workflows;
@@ -13,7 +13,6 @@ using Xrmd.Workflows.Actions;
 using Xrmd.Workflows.Engine;
 using Xrmd.Workflows.OnDemand;
 using Xrmd.Workflows.Xaml;
-using Record = Xrmd.Model.Records.Record;
 using S = Xrmd.Metadata.WorkflowSchema;
 
 namespace Xrmd.Workflows;
@@ -31,7 +30,7 @@ namespace Xrmd.Workflows;
 /// </remarks>
 public sealed class WorkflowPipelineHook(WorkflowRegistry registry, WorkflowActivation activation, IPipelineCore core,
     IMetadataStore metadata, SecurityCache security, Background.WorkflowJobs jobs, WorkflowStore store, SecurityGuard guard,
-    Custom.CustomActivityRunner? activities = null) : IWorkflowPipelineHook
+    ICustomActivityHost? activities = null) : IWorkflowPipelineHook
 {
     private const string Target = "Target";
 
@@ -62,9 +61,10 @@ public sealed class WorkflowPipelineHook(WorkflowRegistry registry, WorkflowActi
     /// sends a column of <see cref="DefinitionColumns"/>. An edit of other columns (a rename, a description) of an imported Draft that
     /// has unsupported steps, or is of a category xrmverse does not run (1, 4, 5), is accepted: SetState validates the definition again
     /// before anything runs, so nothing invalid can execute, and Dataverse lets a deactivated definition be edited. The Draft check,
-    /// the immutable columns, the server-written columns and the sent <c>category</c> are checked on every Update.
+    /// the immutable columns, the server-written columns and the sent <c>category</c> are checked on every Update. The Target is the
+    /// model Target of the request (S.2h1d, Decision 5).
     /// </remarks>
-    public async Task ValidateWriteAsync(DataSession s, Caller caller, string message, Entity target, CancellationToken ct)
+    public async Task ValidateWriteAsync(DataSession s, Caller caller, string message, Record target, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(s);
         ArgumentNullException.ThrowIfNull(caller);
@@ -77,7 +77,7 @@ public sealed class WorkflowPipelineHook(WorkflowRegistry registry, WorkflowActi
         var stale = false;
         if (message == "Create")
         {
-            row = WorkflowStore.FromRecord(TargetRecord(target)); // (S.2h1c, Decision 2)
+            row = WorkflowStore.FromRecord(target); // (S.2h1d, Decision 5)
         }
         else
         {
@@ -99,9 +99,9 @@ public sealed class WorkflowPipelineHook(WorkflowRegistry registry, WorkflowActi
             if (stored.StateCode == S.ActivatedState)
                 throw XrmdFaultException.InvalidArgument(
                     $"The process '{stored.Name ?? stored.Id.ToString()}' is Activated: a process is edited only while Draft; deactivate it with SetState first.");
-            // (S.2h1c, Decision 2): the SDK Target converted once, its columns copied over the stored row's record.
+            // (S.2h1d, Decision 5): the model Target's columns copied over the stored row's record.
             var merged = WorkflowStore.ToRecord(stored);
-            foreach (var (column, value) in TargetRecord(target).Attributes) merged[column] = value;
+            foreach (var (column, value) in target.Attributes) merged[column] = value;
             row = WorkflowStore.FromRecord(merged) with { Id = id, OwnerId = stored.OwnerId };
             if (row.Category != stored.Category) problems.Add($"The column {S.CategoryColumn} cannot change ({stored.Category} to {row.Category}).");
             if (!string.Equals(row.PrimaryEntity, stored.PrimaryEntity, StringComparison.Ordinal))
@@ -122,13 +122,6 @@ public sealed class WorkflowPipelineHook(WorkflowRegistry registry, WorkflowActi
                 $"The {message} of the process '{row.Name ?? row.Id.ToString()}' is refused: {string.Join(" ", problems)}");
         if (stale) await MarkLabelsStaleAsync(s, row.Id, ct);
     }
-
-    /// <summary>
-    /// The model record of a write's SDK Target, read in once with a fresh <see cref="SdkMirror"/>, which keeps a collection's null
-    /// elements (a pre-operation plug-in may have put one there), so a column the row does not read reaches the core as before and a
-    /// column it reads gives the same cast text (S.2h1c, Decision 2).
-    /// </summary>
-    internal static Record TargetRecord(Entity target) => (Record)new SdkMirror().In(target)!;
 
     /// <summary>
     /// Ruling R10: the kept XML of an imported process whose name, description or XAML an accepted Update changes is marked
@@ -227,7 +220,7 @@ public sealed class WorkflowPipelineHook(WorkflowRegistry registry, WorkflowActi
         (await registry.GetActivatedForEntityAsync(entity, ct)).Any(a => IsBackground(a.Row));
 
     public async Task QueueBackgroundAsync(string message, string? entity, IReadOnlyCollection<string> sentColumns, RecordOwner? recordOwner,
-        XrmdPluginExecutionContext context, InvocationContext invocation, DataSession s, CancellationToken ct)
+        StepContext context, InvocationContext invocation, DataSession s, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(invocation);
@@ -235,7 +228,7 @@ public sealed class WorkflowPipelineHook(WorkflowRegistry registry, WorkflowActi
         if (invocation.IsCoreCascade || entity is null || context.PrimaryEntityId == Guid.Empty) return;
         var rows = await MatchAsync(message, entity, null, (int)S.Mode.Background, IsBackground, sentColumns, recordOwner, ct);
         foreach (var row in rows)
-            await jobs.QueueAsync(s, row, new EntityReference(entity, context.PrimaryEntityId), message,
+            await jobs.QueueAsync(s, row, new RecordReference { LogicalName = entity, Id = context.PrimaryEntityId }, message,
                 invocation.Caller.UserId, invocation.Depth + 1, ct);
     }
 
@@ -260,7 +253,7 @@ public sealed class WorkflowPipelineHook(WorkflowRegistry registry, WorkflowActi
             .Match(candidates, message, entity, sentColumns, recordOwner?.OwnerId ?? Guid.Empty, BusinessUnitOf, stage, mode);
     }
 
-    public async Task RunRealtimeAsync(PipelineExecutor executor, RealtimeWorkflow w, XrmdPluginExecutionContext context,
+    public async Task RunRealtimeAsync(PipelineExecutor executor, RealtimeWorkflow w, StepContext context,
         InvocationContext invocation, DataSession s, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(executor);
@@ -274,12 +267,13 @@ public sealed class WorkflowPipelineHook(WorkflowRegistry registry, WorkflowActi
         var run = new WorkflowRun
         {
             Workflow = row,
-            Primary = new EntityReference(context.PrimaryEntityName, context.PrimaryEntityId),
-            // W8 and W15: at stage 20 the steps read and write the message's Target (shared with the plug-ins of the stage).
-            Target = context.Stage == (int)S.Stage.Pre && context.InputParameters.TryGetValue(Target, out var t) ? t as Entity : null,
+            Primary = new RecordReference { LogicalName = context.PrimaryEntityName!, Id = context.PrimaryEntityId },
+            // W8 and W15: at stage 20 the steps read and write the message's model Target (shared with the plug-ins of the stage, whose
+            // next view is written from it: S.2h1d, Decision 5).
+            Target = context.Stage == (int)S.Stage.Pre && context.InputParameters.TryGetValue(Target, out var t) ? t as Record : null,
             Caller = await CallerAsync(row, invocation.Caller, s, ct),
-            // W19: the message's transaction; the steps' requests are nested in the message (its context as their parent).
-            Invocation = invocation with { Session = s, Parent = context.Model! },
+            // W19: the message's transaction; the steps' requests are nested in the message (its model context as their parent).
+            Invocation = invocation with { Session = s, Parent = context },
             Stage = context.Stage,
             MessageName = context.MessageName,
         };
@@ -317,7 +311,7 @@ public sealed class WorkflowPipelineHook(WorkflowRegistry registry, WorkflowActi
     /// <c>Target</c>; the primary record is the bound record (none for a global action). An output argument the steps did not set is
     /// left out of the response (from memory, checklist 1d); one they set must be of its declared type, with no conversion (400).
     /// </remarks>
-    public async Task RunActionAsync(PipelineExecutor executor, ActionDefinition action, XrmdPluginExecutionContext context,
+    public async Task RunActionAsync(PipelineExecutor executor, ActionDefinition action, StepContext context,
         InvocationContext invocation, DataSession s, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(executor);
@@ -332,15 +326,16 @@ public sealed class WorkflowPipelineHook(WorkflowRegistry registry, WorkflowActi
         {
             Workflow = row,
             Primary = action.BoundEntity is { } bound
-                ? new EntityReference(bound, context.PrimaryEntityId)
-                : new EntityReference(S.NoPrimaryEntity, Guid.Empty),
+                ? new RecordReference { LogicalName = bound, Id = context.PrimaryEntityId }
+                : new RecordReference { LogicalName = S.NoPrimaryEntity, Id = Guid.Empty },
             // Learn (create-actions): "Actions always run in the context of the calling user": runas is ignored for an action.
             Caller = invocation.Caller,
-            // W14: the caller's transaction; the steps' requests are nested in the action's message.
-            Invocation = invocation with { Session = s, Parent = context.Model! },
+            // W14: the caller's transaction; the steps' requests are nested in the action's message (its model context).
+            Invocation = invocation with { Session = s, Parent = context },
             Stage = 30,
             MessageName = action.Message,
         };
+        // (S.2h1d, Decision 7): the model values of the input arguments.
         foreach (var argument in definition.Arguments.Where(a => a.IsInput))
             run.Variables[argument.Name] = context.InputParameters.TryGetValue(argument.Name, out var value) ? value : null;
 
@@ -357,15 +352,16 @@ public sealed class WorkflowPipelineHook(WorkflowRegistry registry, WorkflowActi
         foreach (var output in action.Outputs)
         {
             if (!run.Variables.TryGetValue(output.UniqueName, out var value)) continue;
-            if (value is not null && !Pipeline.CustomApis.CustomApiValidator.Fits(output, value))
+            // (S.2h1d, Decision 7): checked on the model; the type is printed by its SDK name, as the SDK value printed it.
+            if (value is not null && !CustomApiTypes.ModelType(output.Type).IsInstanceOfType(value))
                 throw XrmdFaultException.InvalidArgument(
-                    $"The action '{action.Name}' set its output argument '{output.UniqueName}' to a value of type {value.GetType().Name}, " +
+                    $"The action '{action.Name}' set its output argument '{output.UniqueName}' to a value of type {SdkTypeNames.Of(value.GetType())}, " +
                     $"not {Pipeline.CustomApis.CustomApiValidator.Describe(output.Type)}. xrmverse converts no value.");
             context.OutputParameters[output.UniqueName] = value;
         }
     }
 
-    public Task<Guid> ExecuteWorkflowAsync(PipelineExecutor executor, OrganizationRequest request, XrmdPluginExecutionContext context,
+    public Task<Guid> ExecuteWorkflowAsync(PipelineExecutor executor, Request request, StepContext context,
         InvocationContext invocation, DataSession s, CancellationToken ct) =>
         ExecuteWorkflow.ExecuteAsync(executor, request, context, invocation, s, ct);
 

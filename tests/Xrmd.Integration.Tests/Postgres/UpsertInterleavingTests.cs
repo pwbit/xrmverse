@@ -4,10 +4,10 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Xrm.Sdk;
 using Xrmd.Abstractions;
 using Xrmd.Abstractions.Storage;
-using Xrmd.Metadata.Sdk;
 using Xrmd.Pipeline.Async;
 using Xrmd.Pipeline.Webhooks;
 using Xrmd.Metadata;
+using Xrmd.Model.Records;
 using Xrmd.Workflows.Background;
 
 namespace Xrmd.Integration.Tests.Postgres;
@@ -31,7 +31,7 @@ public sealed class UpsertInterleavingTests(XrmdFixture fx)
         Guid job;
         await using (var conn = await Factory.OpenAsync())
             job = await fx.App.Services.GetRequiredService<AsyncOperationQueue>().EnqueueWorkflowAsync(new DataSession(conn, null),
-                new WorkflowJobRequest(Guid.NewGuid(), name, "Create", new EntityReference("account", Guid.NewGuid()), admin.UserId,
+                new WorkflowJobRequest(Guid.NewGuid(), name, "Create", new RecordReference { LogicalName = "account", Id = Guid.NewGuid() }, admin.UserId,
                     admin.UserId, 1, "{}"), default);
         await TestSql.ExecAsync(fx.ConnectionString,
             "UPDATE data.asyncoperation SET statecode = 2, statuscode = 20 WHERE asyncoperationid = @job", ("@job", job));
@@ -106,7 +106,7 @@ public sealed class UpsertInterleavingTests(XrmdFixture fx)
         try
         {
             var deleted = Guid.NewGuid();
-            var waitedOn = new EntityReference("contact", Guid.NewGuid());
+            var waitedOn = new RecordReference { LogicalName = "contact", Id = Guid.NewGuid() };
             await InterleaveAsync(s => Waits.WakeRunningAsync(s, [job], "account", deleted, default),
                 conn => Waits.RegisterAsync(new DataSession(conn, null), job, waitedOn, null, default),
                 "the registration waits for the key the wake holds");
@@ -127,7 +127,7 @@ public sealed class UpsertInterleavingTests(XrmdFixture fx)
         var job = await RunningJobAsync("Wake after register");
         try
         {
-            var waitedOn = new EntityReference("contact", Guid.NewGuid());
+            var waitedOn = new RecordReference { LogicalName = "contact", Id = Guid.NewGuid() };
             await InterleaveAsync(s => Waits.RegisterAsync(s, job, waitedOn, null, default), async conn =>
             {
                 await using var tx = await conn.BeginTransactionAsync();
@@ -153,8 +153,8 @@ public sealed class UpsertInterleavingTests(XrmdFixture fx)
         var job = await RunningJobAsync("Register during delete");
         try
         {
-            var deleted = new EntityReference("account", Guid.NewGuid());
-            var next = new EntityReference("contact", Guid.NewGuid());
+            var deleted = new RecordReference { LogicalName = "account", Id = Guid.NewGuid() };
+            var next = new RecordReference { LogicalName = "contact", Id = Guid.NewGuid() };
             await using (var conn = await Factory.OpenAsync())
                 await Waits.RegisterAsync(new DataSession(conn, null), job, deleted, null, default);
 
@@ -191,8 +191,8 @@ public sealed class UpsertInterleavingTests(XrmdFixture fx)
         var job = await RunningJobAsync("Delete during register");
         try
         {
-            var deleted = new EntityReference("account", Guid.NewGuid());
-            var next = new EntityReference("contact", Guid.NewGuid());
+            var deleted = new RecordReference { LogicalName = "account", Id = Guid.NewGuid() };
+            var next = new RecordReference { LogicalName = "contact", Id = Guid.NewGuid() };
             await using (var conn = await Factory.OpenAsync())
                 await Waits.RegisterAsync(new DataSession(conn, null), job, deleted, null, default);
 
@@ -220,8 +220,8 @@ public sealed class UpsertInterleavingTests(XrmdFixture fx)
         // writer of the record in flight, then reads the version it committed, not the one before.
         var account = await TestServices.NewOrganizationService(fx.App.Services, fx.AdminObjectId)
             .CreateAsync(new Entity("account") { ["name"] = "Version read" });
-        var record = new EntityReference("account", account);
-        var m = fx.App.Services.GetRequiredService<IMetadataStore>().GetEntity("account");
+        var record = new RecordReference { LogicalName = "account", Id = account };
+        var m = fx.App.Services.GetRequiredService<IMetadataStore>().GetTable("account");
         try
         {
             long? before;

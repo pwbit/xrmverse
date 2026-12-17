@@ -33,6 +33,7 @@ Xrmd.Integration.Tests.McpMigrationToolsTests	99.8
 Xrmd.Integration.Tests.MigrationVerificationTests	95.2
 Xrmd.Integration.Tests.SystemSeedTests	93.2
 Xrmd.Integration.Tests.CurrencyColumnsTests	92.7
+Xrmd.Integration.Tests.WorkflowEngineTwinTests	120.0
 Xrmd.Integration.Tests.SolutionExportProbeTests	89.7
 Xrmd.Integration.Tests.Metadata.MetadataEdgeProbeTests	89.5
 Xrmd.Integration.Tests.SettingsUpgradeProbeTests	85.1

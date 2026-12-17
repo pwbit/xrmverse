@@ -1,5 +1,6 @@
-using Microsoft.Xrm.Sdk;
 using Xrmd.Abstractions;
+using Xrmd.Model.Messages;
+using Xrmd.Model.Records;
 using Xrmd.Pipeline.CustomApis;
 
 namespace Xrmd.Pipeline.Workflows;
@@ -54,8 +55,9 @@ public interface IWorkflowPipelineHook
     /// runs). The record of an Update is the Target's Id, else its <c>workflowid</c> attribute.
     /// </summary>
     /// <param name="message">Create or Update.</param>
+    /// <param name="target">The model Target of the request as it is now (S.2h1d, Decision 5).</param>
     /// <exception cref="Xrmd.Core.Errors.XrmdFaultException">400 listing every problem.</exception>
-    Task ValidateWriteAsync(DataSession s, Caller caller, string message, Entity target, CancellationToken ct);
+    Task ValidateWriteAsync(DataSession s, Caller caller, string message, Record target, CancellationToken ct);
 
     /// <summary>
     /// Called at the internal check of stage 20 of an Update of <c>workflow</c> that changes its <c>statecode</c> (SetState),
@@ -94,14 +96,14 @@ public interface IWorkflowPipelineHook
     /// than <paramref name="invocation"/>.
     /// </summary>
     /// <remarks>
-    /// <paramref name="context"/> is the plug-in view the executor lends of a copy of the stage's model context (S.2e2c): it is read back
-    /// into the model when the call ends. A request of the run names the model context (<see cref="XrmdPluginExecutionContext.Model"/>) as
-    /// its <see cref="InvocationContext.Parent"/> and keeps the <see cref="InvocationContext.Mirror"/> of <paramref name="invocation"/>, so
-    /// the executor reads the view back before it and writes it again after it. The same holds for the other hooks that take a context.
+    /// <paramref name="context"/> is a copy of the stage's model context (S.2h1d, Decision 5): its bags and its <c>Target</c> are the
+    /// stage's, so what the run writes there is in the model when it ends. A request of the run names that context as its
+    /// <see cref="InvocationContext.Parent"/> and keeps the <see cref="InvocationContext.Mirror"/> of <paramref name="invocation"/> (the
+    /// pipeline's model entry). The same holds for the other hooks that take a context.
     /// </remarks>
     /// <exception cref="Xrmd.Core.Errors.XrmdFaultException">A step's fault; the plug-in abort (400, ISVAborted, the step's text) for a
     /// stop step that cancels or a business rule's error (W11, W15); 400 for a process with steps xrmverse cannot run (W20).</exception>
-    Task RunRealtimeAsync(PipelineExecutor executor, RealtimeWorkflow w, XrmdPluginExecutionContext context, InvocationContext invocation,
+    Task RunRealtimeAsync(PipelineExecutor executor, RealtimeWorkflow w, StepContext context, InvocationContext invocation,
         DataSession s, CancellationToken ct);
 
     /// <summary>
@@ -119,7 +121,7 @@ public interface IWorkflowPipelineHook
     /// </summary>
     /// <exception cref="Xrmd.Core.Errors.XrmdFaultException">400 when a triggered workflow is not owned by a user.</exception>
     Task QueueBackgroundAsync(string message, string? entity, IReadOnlyCollection<string> sentColumns, RecordOwner? recordOwner,
-        XrmdPluginExecutionContext context, InvocationContext invocation, DataSession s, CancellationToken ct);
+        StepContext context, InvocationContext invocation, DataSession s, CancellationToken ct);
 
     /// <summary>
     /// The activated XAML action whose message is <paramref name="message"/> (ignoring case, ruling W14); null when no action has that
@@ -136,17 +138,18 @@ public interface IWorkflowPipelineHook
     /// </summary>
     /// <exception cref="Xrmd.Core.Errors.XrmdFaultException">A step's fault; the plug-in abort (400, ISVAborted) for a stop step that
     /// cancels; 400 for an output of another type than declared or a step xrmverse cannot run.</exception>
-    Task RunActionAsync(PipelineExecutor executor, ActionDefinition action, XrmdPluginExecutionContext context, InvocationContext invocation,
+    Task RunActionAsync(PipelineExecutor executor, ActionDefinition action, StepContext context, InvocationContext invocation,
         DataSession s, CancellationToken ct);
 
     /// <summary>
     /// Stage 30 of <c>ExecuteWorkflow</c> (W21), in the message's transaction (<paramref name="s"/>): queues a job of a background
-    /// on-demand workflow, or runs a real-time one, on the request's <c>EntityId</c>.
+    /// on-demand workflow, or runs a real-time one, on the request's <c>EntityId</c>. <paramref name="request"/> is the model request
+    /// (S.2h1d, Decisions 5 and 6).
     /// </summary>
     /// <returns>The id of the queued job; <see cref="Guid.Empty"/> for a real-time workflow, which has run.</returns>
     /// <exception cref="Xrmd.Core.Errors.XrmdFaultException">400 for a request or a workflow that cannot run on demand; 404 or 403 for
     /// the record; the run's faults.</exception>
-    Task<Guid> ExecuteWorkflowAsync(PipelineExecutor executor, OrganizationRequest request, XrmdPluginExecutionContext context,
+    Task<Guid> ExecuteWorkflowAsync(PipelineExecutor executor, Request request, StepContext context,
         InvocationContext invocation, DataSession s, CancellationToken ct);
 }
 
@@ -162,7 +165,7 @@ public sealed class NoWorkflowPipelineHook : IWorkflowPipelineHook
     {
     }
 
-    public Task ValidateWriteAsync(DataSession s, Caller caller, string message, Entity target, CancellationToken ct) => Task.CompletedTask;
+    public Task ValidateWriteAsync(DataSession s, Caller caller, string message, Record target, CancellationToken ct) => Task.CompletedTask;
 
     public Task OnSetStateAsync(DataSession s, Caller caller, Guid workflowId, int state, CancellationToken ct) => Task.CompletedTask;
 
@@ -173,20 +176,20 @@ public sealed class NoWorkflowPipelineHook : IWorkflowPipelineHook
     public Task<IReadOnlyList<RealtimeWorkflow>> GetRealtimeAsync(string message, string? entity, int stage, IReadOnlyCollection<string> sentColumns,
         RecordOwner? recordOwner, CancellationToken ct) => Task.FromResult<IReadOnlyList<RealtimeWorkflow>>([]);
 
-    public Task RunRealtimeAsync(PipelineExecutor executor, RealtimeWorkflow w, XrmdPluginExecutionContext context, InvocationContext invocation,
+    public Task RunRealtimeAsync(PipelineExecutor executor, RealtimeWorkflow w, StepContext context, InvocationContext invocation,
         DataSession s, CancellationToken ct) => throw new InvalidOperationException("No classic workflow is registered.");
 
     public Task<bool> HasBackgroundAsync(string entity, CancellationToken ct) => Task.FromResult(false);
 
     public Task QueueBackgroundAsync(string message, string? entity, IReadOnlyCollection<string> sentColumns, RecordOwner? recordOwner,
-        XrmdPluginExecutionContext context, InvocationContext invocation, DataSession s, CancellationToken ct) => Task.CompletedTask;
+        StepContext context, InvocationContext invocation, DataSession s, CancellationToken ct) => Task.CompletedTask;
 
     public Task<ActionDefinition?> FindActionAsync(string message, CancellationToken ct) => Task.FromResult<ActionDefinition?>(null);
 
-    public Task RunActionAsync(PipelineExecutor executor, ActionDefinition action, XrmdPluginExecutionContext context, InvocationContext invocation,
+    public Task RunActionAsync(PipelineExecutor executor, ActionDefinition action, StepContext context, InvocationContext invocation,
         DataSession s, CancellationToken ct) => throw new InvalidOperationException("No classic workflow is registered.");
 
-    public Task<Guid> ExecuteWorkflowAsync(PipelineExecutor executor, OrganizationRequest request, XrmdPluginExecutionContext context,
+    public Task<Guid> ExecuteWorkflowAsync(PipelineExecutor executor, Request request, StepContext context,
         InvocationContext invocation, DataSession s, CancellationToken ct) =>
         throw new NotSupportedException("ExecuteWorkflow needs the classic workflows, which are not registered.");
 }

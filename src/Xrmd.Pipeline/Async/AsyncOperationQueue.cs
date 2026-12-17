@@ -4,8 +4,8 @@ using Xrmd.Abstractions;
 using Xrmd.Abstractions.Sdk;
 using Xrmd.Abstractions.Storage;
 using Xrmd.Core.Errors;
-using Microsoft.Xrm.Sdk;
 using Xrmd.Model.Messages;
+using Xrmd.Model.Records;
 using Xrmd.Pipeline.Registration;
 
 namespace Xrmd.Pipeline.Async;
@@ -408,10 +408,10 @@ public sealed class AsyncOperationQueue
 /// <param name="ActivationId">The activation (<c>workflow</c> of type 2) the job runs.</param>
 /// <param name="Name">The workflow's name (the job's <c>name</c>).</param>
 /// <param name="MessageName">The message that triggered it (<c>Create</c>, <c>Update</c>, ...; a child job its parent's).</param>
-/// <param name="Primary">The record it runs on.</param>
+/// <param name="Primary">The record it runs on (a model reference, S.2h1d, Decision 10).</param>
 /// <param name="OwnerId">The workflow's owner, a user: the job's owner, whom it runs as (W7).</param>
 /// <param name="CreatedBy">The user whose request queued it.</param>
 /// <param name="Depth">The triggering depth + 1.</param>
 /// <param name="Data">The run's state (<c>WorkflowJobState</c> JSON).</param>
-public sealed record WorkflowJobRequest(Guid ActivationId, string Name, string MessageName, EntityReference Primary, Guid OwnerId,
+public sealed record WorkflowJobRequest(Guid ActivationId, string Name, string MessageName, RecordReference Primary, Guid OwnerId,
     Guid CreatedBy, int Depth, string Data);

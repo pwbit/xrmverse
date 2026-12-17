@@ -190,14 +190,14 @@ public sealed class PipelineModelBoundaryTests(XrmdFixture fx) : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Model_entry_refuses_a_parent_context()
+    public async Task Model_entry_refuses_a_parent_without_a_mirror()
     {
         var request = new Request { Name = "Create", Parameters = { ["Target"] = new Record(Account) { ["name"] = "x" } } };
 
-        var act = () => ExecuteModelAsync(request, new SdkMirror(), withParent: true);
+        var act = () => ExecuteModelAsync(request, null, withParent: true);
 
         (await act.Should().ThrowAsync<InvalidOperationException>()).Which.Message.Should().Be(
-            "The model entry of the pipeline takes no parent context: a call from a running plug-in or workflow uses the SDK entry.");
+            "A call with a parent context needs the mirror of its execution chain (InvocationContext.Mirror).");
     }
 
     // ---- Review Focus 1: request identity at stage 30 ---------------------------------------------------------------

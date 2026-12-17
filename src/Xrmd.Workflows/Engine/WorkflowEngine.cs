@@ -1,8 +1,7 @@
-using Microsoft.Xrm.Sdk;
-using Microsoft.Xrm.Sdk.Messages;
-using Microsoft.Xrm.Sdk.Query;
 using Xrmd.Abstractions;
 using Xrmd.Core.Errors;
+using Xrmd.Model.Messages;
+using Xrmd.Model.Records;
 using Xrmd.Pipeline;
 using Xrmd.Workflows.Xaml;
 
@@ -10,8 +9,8 @@ namespace Xrmd.Workflows.Engine;
 
 /// <summary>
 /// The interpreter of the classic process step model (plan 2.14, Task 4). It walks the step tree in document order; every read and
-/// write of a step is an SDK request run through the <see cref="PipelineExecutor"/> as <see cref="WorkflowRun.Caller"/>, one level
-/// deeper than the run (W7: privileges and record access are checked per step, plug-ins fire on the step's writes). The requests
+/// write of a step is a model request run through the <see cref="PipelineExecutor"/>'s model entry (S.2h1d, Decision 3) as
+/// <see cref="WorkflowRun.Caller"/>, one level deeper than the run (W7: privileges and record access are checked per step, plug-ins fire on the step's writes). The requests
 /// join the run's session when it has one (real-time workflows and actions: the triggering transaction, W19) and otherwise each runs
 /// in its own transaction (background, W9).
 /// </summary>
@@ -20,7 +19,7 @@ namespace Xrmd.Workflows.Engine;
 /// email, check condition, stop (W11), wait (background only, W10: the run suspends), the action call (W13: the outputs become the
 /// step's variable), the output assignment of an action (W14), the business rule steps (W15) and "start child workflow" (W12: a
 /// background job of the child, queued through <see cref="Background.WorkflowJobs"/>) and a custom workflow activity (W17, through the
-/// <see cref="Custom.CustomActivityRunner"/>: its outputs become the variables the step names). A definition with an
+/// <see cref="ICustomActivityHost"/>: its outputs become the variables the step names). A definition with an
 /// <see cref="UnsupportedStep"/> does not run (W20).
 /// </remarks>
 /// <param name="executor">The pipeline every step's request runs through.</param>
@@ -28,7 +27,7 @@ namespace Xrmd.Workflows.Engine;
 /// <param name="jobs">Queues the child workflows (W12); without it a child workflow step fails explicitly.</param>
 /// <param name="activities">Runs the custom workflow activities (W17); without it such a step fails explicitly.</param>
 public sealed partial class WorkflowEngine(PipelineExecutor executor, IMetadataStore metadata, Background.WorkflowJobs? jobs = null,
-    Custom.CustomActivityRunner? activities = null)
+    ICustomActivityHost? activities = null)
 {
     /// <summary>
     /// Runs <paramref name="d"/> on <paramref name="run"/>: from the start, or from <see cref="WorkflowRun.ResumePath"/> when it is set.
@@ -245,11 +244,11 @@ public sealed partial class WorkflowEngine(PipelineExecutor executor, IMetadataS
         return Suspend(wait, timeout, record);
     }
 
-    private static Flow Suspend(WaitStep wait, DateTime? until, EntityReference? record) =>
+    private static Flow Suspend(WaitStep wait, DateTime? until, RecordReference? record) =>
         Flow.Ended(new WorkflowOutcome.Suspended(until is { } u ? new DateTimeOffset(u, TimeSpan.Zero) : null, record, wait.Path));
 
     /// <summary>The one record a wait's condition reads (a change of it wakes the run, W10).</summary>
-    private static async Task<EntityReference?> WaitRecordAsync(WaitStep wait, StepReader reader, WorkflowRun run, CancellationToken ct)
+    private static async Task<RecordReference?> WaitRecordAsync(WaitStep wait, StepReader reader, WorkflowRun run, CancellationToken ct)
     {
         var records = RecordsOf(wait.Until!).Distinct().ToList();
         return records switch
@@ -293,11 +292,19 @@ public sealed partial class WorkflowEngine(PipelineExecutor executor, IMetadataS
     // ---- requests -------------------------------------------------------------------------------------------------------
 
     /// <summary>
-    /// Runs one request of a step (the W13 helper): through the pipeline, as the run's caller, one level deeper than the run, in the
-    /// run's session (if any).
+    /// Runs one request of a step (the W13 helper): through the pipeline's model entry (S.2h1d, Decision 3), as the run's caller, one
+    /// level deeper than the run, in the run's session (if any), its parent context and the chain's mirror those of the run.
     /// </summary>
-    internal Task<OrganizationResponse> ExecuteRequestAsync(OrganizationRequest request, WorkflowRun run, CancellationToken ct) =>
-        executor.ExecuteAsync(request, run.Invocation with { Caller = run.Caller, Depth = run.Invocation.Depth + 1 }, ct);
+    internal Task<Response> ExecuteRequestAsync(Request request, WorkflowRun run, CancellationToken ct) =>
+        executor.ExecuteModelAsync(request, run.Invocation with { Caller = run.Caller, Depth = run.Invocation.Depth + 1 }, ct);
+
+    /// <summary>A model request of <paramref name="name"/> with <paramref name="parameters"/>, in their order (S.2h1d, Decision 3).</summary>
+    private static Request NewRequest(string name, params (string Name, object? Value)[] parameters)
+    {
+        var request = new Request { Name = name };
+        foreach (var (key, value) in parameters) request.Parameters[key] = value;
+        return request;
+    }
 
     /// <summary>
     /// The reads and evaluations of one step: each column of a record is read once per step, through a <c>Retrieve</c> of the pipeline
@@ -329,33 +336,34 @@ public sealed partial class WorkflowEngine(PipelineExecutor executor, IMetadataS
             }
             if (reference.Id == Guid.Empty) return null;
 
-            var response = await engine.ExecuteRequestAsync(new RetrieveRequest { Target = reference, ColumnSet = new ColumnSet(attribute) }, run, ct);
-            var entity = response.Results.TryGetValue("Entity", out var e) ? e as Entity : null;
+            var response = await engine.ExecuteRequestAsync(
+                NewRequest("Retrieve", ("Target", reference), ("ColumnSet", new ColumnSelection { Columns = { attribute } })), run, ct);
+            var entity = response.Results.TryGetValue("Entity", out var e) ? e as Record : null;
             return entity is not null && entity.Attributes.TryGetValue(attribute, out var value) ? value : null;
         }
 
         /// <summary>The record a <see cref="RecordRef"/> designates; null for a related record whose lookup is empty.</summary>
-        public async Task<EntityReference?> ResolveAsync(RecordRef record, CancellationToken ct)
+        public async Task<RecordReference?> ResolveAsync(RecordRef record, CancellationToken ct)
         {
             switch (record)
             {
                 case RecordRef.Primary:
                     // At stage 20 of a Create the id is the Target's, or the primary key the client set in its columns, if any.
                     if (run.Primary.Id != Guid.Empty || run.Target is not { } target) return run.Primary;
-                    if (target.Id != Guid.Empty) return new EntityReference(run.Primary.LogicalName, target.Id);
+                    if (target.Id != Guid.Empty) return new RecordReference { LogicalName = run.Primary.LogicalName, Id = target.Id };
                     return target.Attributes.TryGetValue(run.Primary.LogicalName + "id", out var key) && key is Guid clientId && clientId != Guid.Empty
-                        ? new EntityReference(run.Primary.LogicalName, clientId)
+                        ? new RecordReference { LogicalName = run.Primary.LogicalName, Id = clientId }
                         : run.Primary;
                 case RecordRef.Related related:
                     return await ReadAsync(new RecordRef.Primary(), related.LookupAttribute, ct) switch
                     {
                         null => null,
-                        EntityReference reference => reference,
+                        RecordReference reference => reference,
                         var other => throw ExpressionEvaluator.Fault(
                             $"The column '{related.LookupAttribute}' of the primary record is not a lookup (its value is of type {ExpressionEvaluator.TypeName(other)})."),
                     };
                 case RecordRef.Created created:
-                    return run.Variables.TryGetValue(created.Variable, out var value) && value is EntityReference createdRecord
+                    return run.Variables.TryGetValue(created.Variable, out var value) && value is RecordReference createdRecord
                         ? createdRecord
                         : throw XrmdFaultException.InvalidArgument(
                             $"Workflow '{run.Workflow.Name}': the record of the step '{created.Variable}' was not created in this run.");

@@ -696,6 +696,7 @@ public sealed class CustomActivityHost : IAsyncDisposable
     public static readonly Guid DescribeTypeId = Guid.Parse("6b0c2f8e-1d3a-4f5b-9c7e-2a4d6f8b0c13");
     public static readonly Guid ThrowTypeId = Guid.Parse("6b0c2f8e-1d3a-4f5b-9c7e-2a4d6f8b0c14");
     public static readonly Guid SleepTypeId = Guid.Parse("6b0c2f8e-1d3a-4f5b-9c7e-2a4d6f8b0c15");
+    public static readonly Guid EchoTypesTypeId = Guid.Parse("6b0c2f8e-1d3a-4f5b-9c7e-2a4d6f8b0c16");
 
     /// <summary>
     /// The plug-in timeout of the hosts (<c>Pipeline:PluginTimeout</c>): short, for the timeout test (whose activity sleeps 60 s and
@@ -823,7 +824,8 @@ public sealed class CustomActivityHost : IAsyncDisposable
                     Type(CreateTaskTypeId, "Xrmd.TestWorkflowActivities.CreateTaskActivity", "Create a task"),
                     Type(DescribeTypeId, "Xrmd.TestWorkflowActivities.DescribeContextActivity", "Describe the context"),
                     Type(ThrowTypeId, "Xrmd.TestWorkflowActivities.ThrowActivity", "Fail"),
-                    Type(SleepTypeId, "Xrmd.TestWorkflowActivities.SleepActivity", "Sleep"))));
+                    Type(SleepTypeId, "Xrmd.TestWorkflowActivities.SleepActivity", "Sleep"),
+                    Type(EchoTypesTypeId, "Xrmd.TestWorkflowActivities.EchoTypesActivity", "Echo the types"))));
             entries["customizations.xml"] = Save(customizations);
             var manifest = XDocument.Load(new MemoryStream(entries["solution.xml"]));
             manifest.Descendants("RootComponents").Single().Add(new XElement("RootComponent", new XAttribute("type", 91),

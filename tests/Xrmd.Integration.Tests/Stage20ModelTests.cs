@@ -48,8 +48,8 @@ public sealed class Stage20ModelTests(XrmdFixture fx)
     /// (the core leaves its model request as sent, and the view of stage 40 holds the instances the view of stage 20 held). The role
     /// privilege messages have no <c>sdkmessage</c> row (<see cref="Xrmd.Metadata.SdkMessageCatalog"/>), so no step can be registered
     /// on them; for every message, the caller's request is also unchanged after the call (the probe of
-    /// <see cref="CoreRequestMutationProbeTests"/>, through the pipeline). ExecuteWorkflow keeps its window (pre-flight ruling P3) and
-    /// its scenario fails at stage 30 (no stage 40).
+    /// <see cref="CoreRequestMutationProbeTests"/>, through the pipeline). ExecuteWorkflow runs its hook on the model request and holds
+    /// no window (S.2h1d, Decision 6); its scenario fails at stage 30 (no stage 40).
     /// </summary>
     [Fact]
     public async Task Moved_messages_leave_their_model_request_as_sent()
@@ -131,38 +131,37 @@ public sealed class Stage20ModelTests(XrmdFixture fx)
     /// Decision 8: GrantAccess, AddUserToRecordTeam, AddPrivilegesRole, RetrieveExchangeRate and AddToQueue run on the model at the core
     /// (<see cref="IPipelineCore.IsCoreMessage"/>), so the pipeline holds no window for them (<see cref="CoreHandOff.Held"/> never fires);
     /// so does SendEmail since S.2e4c2 (Decision 4), and InitializeFileBlocksUpload since S.2f4 (Decision 4). ExecuteWorkflow, whose
-    /// stage 30 is not the core's dispatch, keeps its window (until S.2h).
+    /// stage 30 is not the core's dispatch, holds none either (S.2h1d, Decision 6): its hook runs on the model request.
     /// </summary>
     [Fact]
     public async Task Moved_messages_hold_no_window()
     {
         string[] moved = ["GrantAccess", "AddUserToRecordTeam", "AddPrivilegesRole", "RetrieveExchangeRate", "AddToQueue", "SendEmail",
             "InitializeFileBlocksUpload"];
-        // The control must be a message whose stage 30 still holds a window (S.2f4: no core message does).
-        const string Control = PipelineExecutor.ExecuteWorkflowMessage;
+        // ExecuteWorkflow's stage 30 is not the core's dispatch; it holds no window either (S.2h1d, Decision 6).
+        const string Workflow = PipelineExecutor.ExecuteWorkflowMessage;
         var held = new List<string?>();
-        foreach (var message in moved.Append(Control))
+        foreach (var message in moved.Append(Workflow))
         {
             var scenario = CoreScenarios.All.Single(s => s.Message == message);
             await using var kit = await CoreScenarioKit.StartAsync(fx, scenario.OwnDatabase);
             var request = await scenario.Arrange(kit);
             // The scenario's process does not exist, so the guard refuses it before stage 20: a Draft process reaches stage 30.
-            if (message == Control) await FileMessageProbeTests.DraftWorkflowAsync(fx, kit, (ExecuteWorkflowRequest)request);
+            if (message == Workflow) await FileMessageProbeTests.DraftWorkflowAsync(fx, kit, (ExecuteWorkflowRequest)request);
             held.Clear();
             CoreHandOff.Held.Value = r => held.Add(r.Name);
             try
             {
                 var (_, fault) = await CoreScenarios.ViaPipelineAsync(kit, request);
-                // The control fails at stage 30 (the workflows' hook refuses a Draft process): its fault is not checked.
-                if (message != Control) fault.Should().BeNull(message);
+                // ExecuteWorkflow fails at stage 30 (the workflows' hook refuses a Draft process): its fault is not checked.
+                if (message != Workflow) fault.Should().BeNull(message);
             }
             finally
             {
                 CoreHandOff.Held.Value = null;
             }
 
-            if (message == Control) held.Should().Contain(Control, "ExecuteWorkflow keeps its window");
-            else held.Should().BeEmpty($"{message} runs on the model request");
+            held.Should().BeEmpty($"{message} runs on the model request");
         }
     }
 
@@ -745,10 +744,10 @@ public sealed class Stage20ModelTests(XrmdFixture fx)
             calls.Should().HaveCount(2, "the hook runs before the pre-operation steps and at the checks of stage 20");
             foreach (var call in calls)
             {
-                call.Target.Should().BeSameAs(target, "the view's Target is the caller's Entity");
+                call.Target.Should().BeSameAs(model.Parameters["Target"], "the hook gets the model request's Target");
                 call.Model.Should().BeSameAs(model.Parameters["Target"], "its model twin is the model request's Target");
                 call.ModelType.Should().Be(new ChoiceValue((int)S.Type.Definition), "the model holds type 1 before the hook runs");
-                call.ViewType.Should().Be(new OptionSetValue((int)S.Type.Definition), "the view was written from the model");
+                call.ViewType.Should().Be(new ChoiceValue((int)S.Type.Definition), "the hook reads the model value");
             }
             target.GetAttributeValue<OptionSetValue>(S.TypeColumn)?.Value.Should().Be((int)S.Type.Definition);
         }
@@ -765,13 +764,13 @@ public sealed class Stage20ModelTests(XrmdFixture fx)
         (fault, model) = await RunAsync(refused);
         fault.Should().BeOfType<XrmdFaultException>().Which.HttpStatus.Should().Be(400);
         calls.Should().ContainSingle("the hook refused before the pre-operation steps");
-        calls[0].Target.Should().BeSameAs(refused);
+        calls[0].Target.Should().BeSameAs(model.Parameters["Target"], "the hook gets the model twin of the caller's Entity");
         calls[0].ModelType.Should().Be(new ChoiceValue((int)S.Type.Definition));
         refused.GetAttributeValue<OptionSetValue>(S.TypeColumn)?.Value.Should().Be((int)S.Type.Definition, "the caller's Entity keeps type 1 on the 400");
     }
 
     /// <summary>What <see cref="SpyHook"/> saw on a call of <see cref="IWorkflowPipelineHook.ValidateWriteAsync"/>.</summary>
-    private sealed record HookCall(Entity Target, object? Model, object? ModelType, object? ViewType);
+    private sealed record HookCall(Record Target, object? Model, object? ModelType, object? ViewType);
 
     /// <summary>The host's Workflows hook, recording what <see cref="IWorkflowPipelineHook.ValidateWriteAsync"/> gets.</summary>
     private sealed class SpyHook(IWorkflowPipelineHook inner, List<HookCall> calls) : IWorkflowPipelineHook
@@ -779,12 +778,11 @@ public sealed class Stage20ModelTests(XrmdFixture fx)
         /// <summary>The chain mirror of the call under test, to find the model twin of the Target the hook gets.</summary>
         public static readonly AsyncLocal<SdkMirror?> Mirror = new();
 
-        public Task ValidateWriteAsync(DataSession s, Caller caller, string message, Entity target, CancellationToken ct)
+        public Task ValidateWriteAsync(DataSession s, Caller caller, string message, Record target, CancellationToken ct)
         {
-            if (Mirror.Value is { } mirror && target.LogicalName == S.Table)
+            if (Mirror.Value is { } && target.LogicalName == S.Table)
             {
-                var model = mirror.TryGetModel(target, out var twin) ? twin : null;
-                calls.Add(new HookCall(target, model, (model as Record)?.Attributes.GetValueOrDefault(S.TypeColumn),
+                calls.Add(new HookCall(target, target, target.Attributes.GetValueOrDefault(S.TypeColumn),
                     target.Attributes.TryGetValue(S.TypeColumn, out var type) ? type : null));
             }
             return inner.ValidateWriteAsync(s, caller, message, target, ct);
@@ -796,16 +794,16 @@ public sealed class Stage20ModelTests(XrmdFixture fx)
         public Task<bool> HasRealtimeAsync(string entity, CancellationToken ct) => inner.HasRealtimeAsync(entity, ct);
         public Task<IReadOnlyList<RealtimeWorkflow>> GetRealtimeAsync(string message, string? entity, int stage, IReadOnlyCollection<string> sentColumns,
             RecordOwner? recordOwner, CancellationToken ct) => inner.GetRealtimeAsync(message, entity, stage, sentColumns, recordOwner, ct);
-        public Task RunRealtimeAsync(PipelineExecutor executor, RealtimeWorkflow w, XrmdPluginExecutionContext context, InvocationContext invocation,
+        public Task RunRealtimeAsync(PipelineExecutor executor, RealtimeWorkflow w, StepContext context, InvocationContext invocation,
             DataSession s, CancellationToken ct) => inner.RunRealtimeAsync(executor, w, context, invocation, s, ct);
         public Task<bool> HasBackgroundAsync(string entity, CancellationToken ct) => inner.HasBackgroundAsync(entity, ct);
         public Task QueueBackgroundAsync(string message, string? entity, IReadOnlyCollection<string> sentColumns, RecordOwner? recordOwner,
-            XrmdPluginExecutionContext context, InvocationContext invocation, DataSession s, CancellationToken ct) =>
+            StepContext context, InvocationContext invocation, DataSession s, CancellationToken ct) =>
             inner.QueueBackgroundAsync(message, entity, sentColumns, recordOwner, context, invocation, s, ct);
         public Task<ActionDefinition?> FindActionAsync(string message, CancellationToken ct) => inner.FindActionAsync(message, ct);
-        public Task RunActionAsync(PipelineExecutor executor, ActionDefinition action, XrmdPluginExecutionContext context, InvocationContext invocation,
+        public Task RunActionAsync(PipelineExecutor executor, ActionDefinition action, StepContext context, InvocationContext invocation,
             DataSession s, CancellationToken ct) => inner.RunActionAsync(executor, action, context, invocation, s, ct);
-        public Task<Guid> ExecuteWorkflowAsync(PipelineExecutor executor, OrganizationRequest request, XrmdPluginExecutionContext context,
+        public Task<Guid> ExecuteWorkflowAsync(PipelineExecutor executor, Request request, StepContext context,
             InvocationContext invocation, DataSession s, CancellationToken ct) => inner.ExecuteWorkflowAsync(executor, request, context, invocation, s, ct);
     }
 

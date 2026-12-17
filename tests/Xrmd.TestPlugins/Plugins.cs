@@ -1560,20 +1560,29 @@ namespace Xrmd.TestPlugins
     /// is dumped (a mutation-only step). Otherwise it sets <c>SharedVariables["dump"]</c> to the stage and creates a record of
     /// <c>{entity}</c> named <c>Message|Stage|Mode|Depth</c>; its <c>pb_data</c> is <c>Seq: n</c> (the creation order in this
     /// process) and the canonical dump of every member of <c>IPluginExecutionContext</c> to <c>IPluginExecutionContext7</c> (see
-    /// <see cref="ContextDumpWriter"/>). After the dump it appends the stage to <c>SharedVariables["dumped"]</c>.
+    /// <see cref="ContextDumpWriter"/>). After the dump it appends the stage to <c>SharedVariables["dumped"]</c>. An entity written
+    /// <c>{entity}#order</c> (opt-in, S.2h1d, Decision 14) adds, under each keyed collection of two keys or more, one line
+    /// <c>(order) k1, k2, …</c> with its keys in their enumeration order; without it the dump is unchanged.
     /// </summary>
     public class ContextDumpPlugin : IPlugin
     {
+        private const string OrderFlag = "#order";
         private static int _sequence;
 
         private readonly string _entity;
         private readonly string _attribute;
         private readonly string _value;
+        private readonly bool _order;
 
         public ContextDumpPlugin(string unsecure, string secure)
         {
             var parts = unsecure.Split(new[] { '|' }, 2);
             _entity = parts[0];
+            if (_entity.EndsWith(OrderFlag, StringComparison.Ordinal))
+            {
+                _order = true;
+                _entity = _entity.Substring(0, _entity.Length - OrderFlag.Length);
+            }
             if (parts.Length > 1)
             {
                 var i = parts[1].IndexOf('=');
@@ -1596,7 +1605,7 @@ namespace Xrmd.TestPlugins
             record["pb_name"] = string.Format(CultureInfo.InvariantCulture, "{0}|{1}|{2}|{3}",
                 context.MessageName, context.Stage, context.Mode, context.Depth);
             record["pb_data"] = "Seq: " + System.Threading.Interlocked.Increment(ref _sequence).ToString(CultureInfo.InvariantCulture)
-                + "\n" + new ContextDumpWriter().Dump(context);
+                + "\n" + new ContextDumpWriter(_order).Dump(context);
             service.Create(record);
 
             context.SharedVariables["dumped"] = (context.SharedVariables.Contains("dumped") ? context.SharedVariables["dumped"] + ";" : "")
@@ -1653,6 +1662,12 @@ namespace Xrmd.TestPlugins
         private static int _tokenCount;
 
         private readonly StringBuilder _out = new StringBuilder();
+        private readonly bool _order;
+
+        public ContextDumpWriter() { }
+
+        /// <summary>With <paramref name="order"/>, each keyed collection of two keys or more adds a line of its keys in enumeration order.</summary>
+        public ContextDumpWriter(bool order) { _order = order; }
 
         public string Dump(IPluginExecutionContext7 context)
         {
@@ -1878,6 +1893,7 @@ namespace Xrmd.TestPlugins
                     else listed.Add(item);
                 }
                 Line(indent, label + ": " + TypeName(v.GetType()) + "[" + (keyed.Count + listed.Count) + "] " + Token(v));
+                if (_order && keyed.Count > 1) Line(i, "(order) " + string.Join(", ", keyed.Select(p => p.Key)));
                 foreach (var pair in keyed.OrderBy(p => p.Key, StringComparer.Ordinal)) Value(i, pair.Key, pair.Value, d);
                 for (var k = 0; k < listed.Count; k++) Value(i, "[" + k + "]", listed[k], d);
                 return;
@@ -1979,6 +1995,54 @@ namespace Xrmd.TestPlugins
                 context.MessageName, context.Stage, context.Mode, context.Depth);
             record["pb_data"] = string.Join("\n", lines);
             factory.CreateOrganizationService(context.UserId).Create(record);
+        }
+    }
+
+    /// <summary>
+    /// The twin pins of the workflow hooks (S.2h1d, Decision 14). Config <c>"{column}"</c> or <c>"{column}|{relationship}"</c>: puts an
+    /// <see cref="OptionSetValueCollection"/> holding one null element into <c>Target[column]</c> and, with a relationship schema
+    /// name, an <see cref="EntityCollection"/> holding one null entity into <c>Target.RelatedEntities</c> under it.
+    /// </summary>
+    public class NullElementPlugin : IPlugin
+    {
+        private readonly string[] _parts;
+
+        public NullElementPlugin(string unsecure, string secure) { _parts = unsecure.Split('|'); }
+
+        public void Execute(IServiceProvider serviceProvider)
+        {
+            var context = (IPluginExecutionContext)serviceProvider.GetService(typeof(IPluginExecutionContext));
+            var target = (Entity)context.InputParameters["Target"];
+            target[_parts[0]] = new OptionSetValueCollection { null };
+            if (_parts.Length > 1)
+            {
+                var related = new EntityCollection();
+                related.Entities.Add(null);
+                target.RelatedEntities[new Relationship(_parts[1])] = related;
+            }
+        }
+    }
+
+    /// <summary>
+    /// The twin pins of the workflow hooks (S.2h1d, Decision 14). Config <c>"{key}={text}"</c>: sets <c>InputParameters[key]</c> to the
+    /// text (an input of a message, changed by a step before its main operation).
+    /// </summary>
+    public class SetInputPlugin : IPlugin
+    {
+        private readonly string _key;
+        private readonly string _value;
+
+        public SetInputPlugin(string unsecure, string secure)
+        {
+            var i = unsecure.IndexOf('=');
+            _key = unsecure.Substring(0, i);
+            _value = unsecure.Substring(i + 1);
+        }
+
+        public void Execute(IServiceProvider serviceProvider)
+        {
+            var context = (IPluginExecutionContext)serviceProvider.GetService(typeof(IPluginExecutionContext));
+            context.InputParameters[_key] = _value;
         }
     }
 }

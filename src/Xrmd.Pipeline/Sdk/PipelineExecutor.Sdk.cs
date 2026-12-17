@@ -89,9 +89,15 @@ public sealed partial class PipelineExecutor
         /// request (<see cref="IPipelineCore.IsCoreMessage"/>: every core message since S.2f4, when the file messages left the bridge):
         /// no window is held at the core for it. Not for a custom action or API, an Upsert or bulk message on a standard table, or
         /// <c>ExecuteWorkflow</c>, whose stage 30 is not the core's dispatch (pre-flight ruling P3); of these, the custom actions and
-        /// APIs, the XAML actions and <c>ExecuteWorkflow</c> still hold the window (until S.2h).
+        /// APIs still hold the window (until S.2i); the XAML actions and <c>ExecuteWorkflow</c> do not (<see cref="HooksOnModel"/>).
         /// </summary>
         public required bool CoreOnModel { get; init; }
+
+        /// <summary>
+        /// (S.2h1d, Decision 6): true when stage 30 is a hook of the workflows on the model request (a XAML action or
+        /// <c>ExecuteWorkflow</c>): no window is held at the core for it, as for <see cref="CoreOnModel"/>.
+        /// </summary>
+        public bool HooksOnModel => Action is not null || string.Equals(Message, ExecuteWorkflowMessage, StringComparison.OrdinalIgnoreCase);
 
         /// <summary>
         /// S.2e3c3a (Decision 7): true when stage 30 merges inner executions on the model request (a standard-table Upsert or bulk
@@ -159,26 +165,42 @@ public sealed partial class PipelineExecutor
     /// (create-only, query hint). Its SDK twin is the one the mirror holds, else a typed request of its name written out once.
     /// Precondition: a paired request's SDK twin must be current (as right after <c>mirror.In</c>); the model entry does not write it out.
     /// </summary>
-    /// <returns>The model twin of the SDK response (an unread shell when nothing converted it).</returns>
+    /// <remarks>
+    /// A call made by a running plug-in or workflow (S.2h1d, Decision 4) gives its model context as <see cref="InvocationContext.Parent"/>
+    /// and the chain's <see cref="InvocationContext.Mirror"/>: the request crosses with that mirror, and the SDK entry reads the parent's
+    /// running view back before the call and writes it again after, as for an SDK call from a plug-in (a parent with no running view is
+    /// neither read nor written). The answer of such a call is read: an unread shell is read in once from its twin, so its results hold
+    /// what the call answered (a custom or XAML action's outputs). A call without a parent keeps the shell unread until read.
+    /// </remarks>
+    /// <returns>The model twin of the SDK response: read when the call has a parent context; without one, an unread shell when nothing
+    /// converted it.</returns>
     /// <exception cref="XrmdFaultException">The faults of the SDK entry
     /// (<see cref="ExecuteAsync(OrganizationRequest, InvocationContext, CancellationToken)"/>).</exception>
     /// <exception cref="NotSupportedException">The message is neither a core message nor a custom <c>sdkmessage</c>, or a refused
     /// activity or note message, as for the SDK entry.</exception>
-    /// <exception cref="InvalidOperationException"><see cref="InvocationContext.Parent"/> is set, <see cref="InvocationContext.Mirror"/> is
+    /// <exception cref="InvalidOperationException"><see cref="InvocationContext.Parent"/> is set without
+    /// <see cref="InvocationContext.Mirror"/> (the SDK entry's text), <see cref="InvocationContext.Mirror"/> is
     /// given and the request is already registered with a different mirror (<see cref="SdkMirror.Register"/>), the invocation's
     /// <see cref="InvocationContext.Chain"/> is given and the request is already registered with a mirror other than the chain's, or any of the conditions of the SDK entry.</exception>
     public async Task<Response> ExecuteModelAsync(Request request, InvocationContext invocation, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(request);
         ArgumentNullException.ThrowIfNull(invocation);
-        if (invocation.Parent is not null)
-            throw new InvalidOperationException(
-                "The model entry of the pipeline takes no parent context: a call from a running plug-in or workflow uses the SDK entry.");
+        // (S.2h1d, Decision 4): a nested call crosses with its chain's mirror, refused without it as at the SDK entry (before the
+        // request is registered with any mirror).
+        if (invocation.Parent is not null && invocation.Mirror is null) throw new InvalidOperationException(ParentWithoutMirror);
         var (mirror, sdk) = CrossOut(request, invocation);
         invocation = invocation with { Mirror = mirror };
         var response = await ExecuteAsync(sdk, invocation, null, request, ct);
-        return mirror.TryGetModel(response, out var model) && model is Response paired ? paired : mirror.Shell(response);
+        var answer = mirror.TryGetModel(response, out var model) && model is Response paired ? paired : mirror.Shell(response);
+        // (S.2h1d, Decision 4): the caller of a nested call reads every answer it gets, and an unread shell reads as empty.
+        if (invocation.Parent is not null && mirror.IsUnread(answer)) mirror.In(response);
+        return answer;
     }
+
+    /// <summary>The refusal of a call with a parent context but without the mirror of its execution chain (both entries).</summary>
+    private const string ParentWithoutMirror =
+        "A call with a parent context needs the mirror of its execution chain (InvocationContext.Mirror).";
 
     /// <summary>
     /// The mirror and the SDK twin of the model request <paramref name="request"/> at the model entry: the mirror is
@@ -222,7 +244,7 @@ public sealed partial class PipelineExecutor
         if (MigrationScope.IsActive) throw new InvalidOperationException("The pipeline cannot run inside a migration scope.");
         // A nested call shares its chain's mirror: with a new one the caller's view would be neither read back nor refreshed.
         if (invocation.Parent is not null && invocation.Mirror is null)
-            throw new InvalidOperationException("A call with a parent context needs the mirror of its execution chain (InvocationContext.Mirror).");
+            throw new InvalidOperationException(ParentWithoutMirror);
         if (invocation.Depth > MaxDepth)
             throw new XrmdFaultException(ErrorCodes.InfiniteLoopDetected,
                 "This workflow job was canceled because the workflow that started it included an infinite loop. Correct the workflow logic and try again.",
@@ -462,7 +484,8 @@ public sealed partial class PipelineExecutor
     /// stored rows the checks read are read by the core with no mirror (<see cref="StoredImageAsync"/>).
     /// S.2e3b and S.2e3c2b (Decision 8): a message the core answers on the model (<see cref="Run.CoreOnModel"/>: every core message
     /// since S.2f4) runs on the model request, so no window is held for it. S.2f4 (Decision 4): the window opens only for a stage 30
-    /// that is not the core's dispatch (a custom action or API, a XAML action, <c>ExecuteWorkflow</c>; until S.2h), after the checks,
+    /// that is not the core's dispatch and runs no hook of the workflows (a custom action or API, an SDK plug-in type or no stage 30 at
+    /// all; a XAML action and <c>ExecuteWorkflow</c> hold none (S.2h1d, Decision 6), see <see cref="Run.HooksOnModel"/>), after the checks,
     /// with the one <c>Out</c> that also carries what they changed, so the SDK request its hooks work on carries no secret; the
     /// <see cref="CoreHandOff.Held"/> seam sees its model request.
     /// S.2e3c3a (Decision 7): a merge run (<see cref="Run.MergeOnModel"/>) holds no window either: the SDK request is current here (every
@@ -474,7 +497,7 @@ public sealed partial class PipelineExecutor
     private async Task HoldAtCoreAsync(Run run, CancellationToken ct)
     {
         if (!run.CustomAction) await StageChecksAsync(run, ct);
-        if (run.CoreOnModel) return;
+        if (run.CoreOnModel || run.HooksOnModel) return;
         if (!run.MergeOnModel) run.Mirror.Out(run.Request);
         // A nested request on the caller's own collection shares the caller's bag: only the execution that registered it removes it.
         run.HeldAtCore = true;
@@ -508,7 +531,7 @@ public sealed partial class PipelineExecutor
             run.Mirror.Out(run.Request);
             throw;
         }
-        if (changed && (run.CoreOnModel || run.MergeOnModel)) run.Mirror.Out(run.Request);
+        if (changed && (run.CoreOnModel || run.HooksOnModel || run.MergeOnModel)) run.Mirror.Out(run.Request);
     }
 
     /// <summary>
@@ -563,6 +586,27 @@ public sealed partial class PipelineExecutor
     }
 
     /// <summary>
+    /// Runs <paramref name="action"/> with the plug-in view of <paramref name="context"/>, then reads the view back into the model, also
+    /// when it fails. A level the core holds is read into the model before it is lent (<see cref="HeldLevels"/>). Public (S.2h1d,
+    /// Decision 5) for the custom workflow activity host, which lends the view of its run's parent context while the activity runs.
+    /// </summary>
+    public static async Task<T> LendViewAsync<T>(StepContext context, SdkMirror mirror, Func<XrmdPluginExecutionContext, Task<T>> action)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        ArgumentNullException.ThrowIfNull(mirror);
+        ArgumentNullException.ThrowIfNull(action);
+        var view = PluginContextAdapter.Lend(context, mirror, HeldLevels(mirror));
+        try
+        {
+            return await action(view);
+        }
+        finally
+        {
+            PluginContextAdapter.Return(view, mirror);
+        }
+    }
+
+    /// <summary>
     /// The <c>beforeLevel</c> of a lend (<see cref="PluginContextAdapter.Lend"/>, <see cref="PluginContextAdapter.Refresh"/>): a level
     /// whose SDK request the core holds is read from it right before the level is written into its view. The adapter lends a parent
     /// level only when the plug-in reads it, so a step that never reads its parent converts nothing of the held request (a bulk
@@ -586,9 +630,10 @@ public sealed partial class PipelineExecutor
         var context = run.Context;
         var message = run.Message;
         if (run.Api is { } api) await RunMainOperationAsync(api, run, execution, ct);
+        // (S.2h1d, Decisions 5 and 6): the XAML action and ExecuteWorkflow run their hooks on a copy of the model context and on the model
+        // request, current at stage 30 (no window is held for them).
         if (run.Action is { } action)
-            await LentAsync(context.Clone(context.Stage), run.Mirror,
-                view => _workflows.RunActionAsync(this, action, view, WithoutServerValues(invocation), session, ct));
+            await _workflows.RunActionAsync(this, action, context.Clone(context.Stage), WithoutServerValues(invocation), session, ct);
         run.Response = run.CustomAction
             ? new OrganizationResponse { ResponseName = message } // a custom action has no core operation
             : string.Equals(message, ExecuteWorkflowMessage, StringComparison.OrdinalIgnoreCase)
@@ -597,8 +642,8 @@ public sealed partial class PipelineExecutor
                 ResponseName = ExecuteWorkflowMessage,
                 Results =
                 {
-                    ["Id"] = await LentAsync(context.Clone(context.Stage), run.Mirror,
-                        view => _workflows.ExecuteWorkflowAsync(this, request, view, WithoutServerValues(invocation), session, ct)),
+                    ["Id"] = await _workflows.ExecuteWorkflowAsync(this, run.Request, context.Clone(context.Stage), WithoutServerValues(invocation),
+                        session, ct),
                 },
             }
             : run.BulkTable is { } bulkTable
@@ -938,10 +983,9 @@ public sealed partial class PipelineExecutor
     /// <see cref="Caller.Internal"/> is exempt from every rule.
     /// </summary>
     /// <remarks>
-    /// S.2e3c2b (Decision 5): the hook keeps its SDK signature (S.2h) and is called behind its lent view, as every other hook: its Target
-    /// is the view's, the caller's <see cref="Entity"/>, written from the model by the lend and read back when the hook returns or throws.
-    /// The <c>type</c> 1 (<see cref="ChoiceValue"/> 1) is set on the model before the lend; the write-out keeps the caller's attributes in
-    /// today's order (<c>SdkRecords.Refill</c> removes and sets by key, so <c>type</c> takes a slot the caller freed, as a direct write did).
+    /// (S.2h1d, Decision 5): the hook takes the model Target of the request as it is now. The <c>type</c> 1 (<see cref="ChoiceValue"/> 1)
+    /// is set on the model before the hook; the write-out keeps the caller's attributes in today's order (<c>SdkRecords.Refill</c> removes
+    /// and sets by key, so <c>type</c> takes a slot the caller freed, as a direct write did).
     /// </remarks>
     /// <returns>The message (Create or Update) of a <c>workflow</c> write, else null; and whether the Target changed (<c>type</c> 1).</returns>
     private async Task<(string? Message, bool Wrote)> ValidateWorkflowWriteAsync(Run run, CancellationToken ct)
@@ -956,8 +1000,7 @@ public sealed partial class PipelineExecutor
         if (entityName != WorkflowSchema.Table) return (null, false);
         var wrote = caller != Caller.Internal && message == "Create" && !target.Contains(WorkflowSchema.TypeColumn);
         if (wrote) target[WorkflowSchema.TypeColumn] = new ChoiceValue((int)WorkflowSchema.Type.Definition);
-        await LentAsync(run.Context.Clone(run.Context.Stage), run.Mirror,
-            view => _workflows.ValidateWriteAsync(run.Session, caller, message, (Entity)view.InputParameters[Target], ct));
+        await _workflows.ValidateWriteAsync(run.Session, caller, message, target, ct);
         return (message, wrote);
     }
 
@@ -1371,7 +1414,7 @@ public sealed partial class PipelineExecutor
 /// S.2e3a: the hand-off of a request at the core. Since S.2f4 (Decision 4) no core message is held: every one runs on the model request
 /// (the bridge that read the held SDK request, and the held map it read, are gone; the seam of the SDK handler it ran went with
 /// S.2f5a). What stays is the test seam <see cref="Held"/>, for the window the pipeline still opens around a stage 30 that is not the
-/// core's dispatch (custom actions and APIs, XAML actions, <c>ExecuteWorkflow</c>; until S.2h).
+/// core's dispatch (custom actions and APIs; the XAML actions and <c>ExecuteWorkflow</c> hold none (S.2h1d, Decision 6)).
 /// </summary>
 internal static class CoreHandOff
 {

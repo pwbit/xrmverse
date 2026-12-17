@@ -229,7 +229,7 @@ public sealed class CoreRequestMarksTests(XrmdFixture fx)
     {
         private readonly IWorkflowPipelineHook _none = NoWorkflowPipelineHook.Instance;
         public void Invalidate() => _none.Invalidate();
-        public Task ValidateWriteAsync(DataSession s, Caller caller, string message, Entity target, CancellationToken ct) => _none.ValidateWriteAsync(s, caller, message, target, ct);
+        public Task ValidateWriteAsync(DataSession s, Caller caller, string message, Xrmd.Model.Records.Record target, CancellationToken ct) => _none.ValidateWriteAsync(s, caller, message, target, ct);
         public Task OnSetStateAsync(DataSession s, Caller caller, Guid workflowId, int state, CancellationToken ct) => _none.OnSetStateAsync(s, caller, workflowId, state, ct);
         public Task OnAssignedAsync(DataSession s, Guid workflowId, CancellationToken ct) => _none.OnAssignedAsync(s, workflowId, ct);
         public Task<bool> HasRealtimeAsync(string entity, CancellationToken ct)
@@ -239,16 +239,16 @@ public sealed class CoreRequestMarksTests(XrmdFixture fx)
         }
         public Task<IReadOnlyList<RealtimeWorkflow>> GetRealtimeAsync(string message, string? entity, int stage, IReadOnlyCollection<string> sentColumns,
             RecordOwner? recordOwner, CancellationToken ct) => _none.GetRealtimeAsync(message, entity, stage, sentColumns, recordOwner, ct);
-        public Task RunRealtimeAsync(PipelineExecutor executor, RealtimeWorkflow w, XrmdPluginExecutionContext context, InvocationContext invocation,
+        public Task RunRealtimeAsync(PipelineExecutor executor, RealtimeWorkflow w, StepContext context, InvocationContext invocation,
             DataSession s, CancellationToken ct) => _none.RunRealtimeAsync(executor, w, context, invocation, s, ct);
         public Task<bool> HasBackgroundAsync(string entity, CancellationToken ct) => _none.HasBackgroundAsync(entity, ct);
         public Task QueueBackgroundAsync(string message, string? entity, IReadOnlyCollection<string> sentColumns, RecordOwner? recordOwner,
-            XrmdPluginExecutionContext context, InvocationContext invocation, DataSession s, CancellationToken ct) =>
+            StepContext context, InvocationContext invocation, DataSession s, CancellationToken ct) =>
             _none.QueueBackgroundAsync(message, entity, sentColumns, recordOwner, context, invocation, s, ct);
         public Task<ActionDefinition?> FindActionAsync(string message, CancellationToken ct) => _none.FindActionAsync(message, ct);
-        public Task RunActionAsync(PipelineExecutor executor, ActionDefinition action, XrmdPluginExecutionContext context, InvocationContext invocation,
+        public Task RunActionAsync(PipelineExecutor executor, ActionDefinition action, StepContext context, InvocationContext invocation,
             DataSession s, CancellationToken ct) => _none.RunActionAsync(executor, action, context, invocation, s, ct);
-        public Task<Guid> ExecuteWorkflowAsync(PipelineExecutor executor, OrganizationRequest request, XrmdPluginExecutionContext context,
+        public Task<Guid> ExecuteWorkflowAsync(PipelineExecutor executor, ModelRequest request, StepContext context,
             InvocationContext invocation, DataSession s, CancellationToken ct) => _none.ExecuteWorkflowAsync(executor, request, context, invocation, s, ct);
     }
 }

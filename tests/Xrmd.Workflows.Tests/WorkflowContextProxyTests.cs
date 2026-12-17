@@ -3,6 +3,7 @@ using Microsoft.Xrm.Sdk;
 using Xrmd.Abstractions;
 using Xrmd.Abstractions.Sdk;
 using Xrmd.Model.Messages;
+using Xrmd.Model.Records;
 using Xrmd.Pipeline;
 using Xrmd.Workflows.Custom;
 using Xrmd.Workflows.Engine;
@@ -35,7 +36,7 @@ public sealed class WorkflowContextProxyTests
     private static WorkflowRun Run(int stage, XrmdPluginExecutionContext? parent = null, SdkMirror? mirror = null) => new()
     {
         Workflow = new WorkflowRow { Id = WorkflowId, Name = "Test", Category = 0 },
-        Primary = new EntityReference("account", RecordId),
+        Primary = new RecordReference { LogicalName = "account", Id = RecordId },
         Caller = new Caller(UserId, UnitId),
         Invocation = new InvocationContext(new Caller(Initiating, UnitId), Initiating, 2, parent?.Model, null, Correlation) { Mirror = mirror },
         Stage = stage,

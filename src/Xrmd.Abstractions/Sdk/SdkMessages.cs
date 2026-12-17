@@ -74,6 +74,17 @@ public static class SdkMessages
     /// </summary>
     internal static bool IsTopLevelPart(object? value) => value is PagingInfo or QueryPaging or BusinessEntityChanges or RecordChanges;
 
+    /// <summary>
+    /// Whether <paramref name="value"/>, a request parameter the SDK mirror kept as it is, is an argument collection of the SDK without
+    /// an argument (S.2h1d, Decision 8): <c>Count == 0</c> for an <see cref="Microsoft.Crm.Sdk.Messages.InputArgumentCollection"/>, which is no enumerable; null
+    /// for any other value, which the caller then reads itself.
+    /// </summary>
+    public static bool? EmptyArguments(object value)
+    {
+        ArgumentNullException.ThrowIfNull(value);
+        return value is Microsoft.Crm.Sdk.Messages.InputArgumentCollection collection ? collection.Count == 0 : null;
+    }
+
     // Fill: see SdkRecords. The parameter containers are written by key (SdkRecords.Refill).
 
     internal static void Fill(OrganizationRequest from, Request into, IFillMap map)

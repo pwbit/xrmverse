@@ -7,12 +7,12 @@
     "Xrmd.Host": 4,
     "Xrmd.Mcp": 8,
     "Xrmd.Metadata": 22,
-    "Xrmd.Pipeline": 20,
+    "Xrmd.Pipeline": 18,
     "Xrmd.Query": 9,
     "Xrmd.Schema": 5,
-    "Xrmd.Security": 4,
+    "Xrmd.Security": 3,
     "Xrmd.Solution": 4,
     "Xrmd.WebApi": 2,
-    "Xrmd.Workflows": 15
+    "Xrmd.Workflows": 3
   }
 }

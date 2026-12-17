@@ -1,6 +1,7 @@
 using FluentAssertions;
 using Microsoft.Xrm.Sdk;
 using Xrmd.Core.Errors;
+using Xrmd.Model.Records;
 using Xrmd.Workflows.Background;
 
 namespace Xrmd.Workflows.Tests;
@@ -12,7 +13,7 @@ namespace Xrmd.Workflows.Tests;
 public class WorkflowJobStateTests
 {
     private static readonly Guid Activation = Guid.Parse("6d1bd6c2-0b1f-4a3e-9d43-2f9c0a5c1e01");
-    private static readonly EntityReference Primary = new("account", Guid.Parse("a1f0c7e4-6a83-4f7b-8b21-49b1c9e2d702"));
+    private static readonly RecordReference Primary = new() { LogicalName = "account", Id = Guid.Parse("a1f0c7e4-6a83-4f7b-8b21-49b1c9e2d702") };
 
     /// <summary>The values after <see cref="WorkflowJobState.ToJson"/>, the stored JSON, <see cref="WorkflowJobState.Parse"/> and restore.</summary>
     private static Dictionary<string, object?> RoundTrip(params (string Name, object? Value)[] variables)
@@ -45,7 +46,7 @@ public class WorkflowJobStateTests
         { "Guid", Guid.Parse("0fe1b782-e5de-f111-84e8-002248872b66") },
         { "DateTime UTC", new DateTime(2026, 11, 13, 4, 5, 6, DateTimeKind.Utc).AddTicks(1234567) },
         { "DateTime unspecified", new DateTime(2026, 1, 2, 3, 4, 5, DateTimeKind.Unspecified) },
-        { "OptionSetValue", new OptionSetValue(100000001) },
+        { "OptionSetValue", new ChoiceValue(100000001) },
     };
 
     [Theory]
@@ -62,8 +63,8 @@ public class WorkflowJobStateTests
         restored.Should().BeOfType(value.GetType());
         switch (value)
         {
-            case OptionSetValue o:
-                ((OptionSetValue)restored!).Value.Should().Be(o.Value);
+            case ChoiceValue o:
+                ((ChoiceValue)restored!).Value.Should().Be(o.Value);
                 break;
             case DateTime d:
                 ((DateTime)restored!).Should().Be(d);
@@ -82,7 +83,7 @@ public class WorkflowJobStateTests
     [Fact]
     public void Money_round_trips_with_its_value()
     {
-        RoundTrip(("Amount", new Money(1234.5678m)))["Amount"].Should().BeOfType<Money>().Which.Value.Should().Be(1234.5678m);
+        RoundTrip(("Amount", new MoneyValue(1234.5678m)))["Amount"].Should().BeOfType<MoneyValue>().Which.Value.Should().Be(1234.5678m);
     }
 
     [Fact]
@@ -99,9 +100,9 @@ public class WorkflowJobStateTests
     [Fact]
     public void EntityReference_round_trips_without_its_name()
     {
-        var reference = new EntityReference("contact", Guid.Parse("3e1f0307-d8de-f111-84e8-002248872b66")) { Name = "Ada" };
+        var reference = new RecordReference { LogicalName = "contact", Id = Guid.Parse("3e1f0307-d8de-f111-84e8-002248872b66"), Name = "Ada" };
 
-        var restored = RoundTrip(("Contact", reference))["Contact"].Should().BeOfType<EntityReference>().Subject;
+        var restored = RoundTrip(("Contact", reference))["Contact"].Should().BeOfType<RecordReference>().Subject;
 
         (restored.LogicalName, restored.Id).Should().Be(("contact", reference.Id));
         restored.Name.Should().BeNull("the name is display only: a later step reads the record by its id");
@@ -110,7 +111,7 @@ public class WorkflowJobStateTests
     [Fact]
     public void Several_variables_round_trip_together()
     {
-        var restored = RoundTrip(("a", "x"), ("b", 2), ("c", null), ("d", new OptionSetValue(1)));
+        var restored = RoundTrip(("a", "x"), ("b", 2), ("c", null), ("d", new ChoiceValue(1)));
 
         restored.Keys.Should().BeEquivalentTo("a", "b", "c", "d");
         (restored["a"], restored["b"], restored["c"]).Should().Be(("x", 2, (object?)null));

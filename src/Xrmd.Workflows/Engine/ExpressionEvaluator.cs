@@ -1,15 +1,17 @@
 using System.Globalization;
-using Microsoft.Xrm.Sdk;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
+using Xrmd.Model.Records;
+using Xrmd.Security;
 using Xrmd.Workflows.Xaml;
 
 namespace Xrmd.Workflows.Engine;
 
 /// <summary>
-/// Evaluates the values of the step model (W16) to SDK values: <c>string</c>, <c>int</c>, <c>decimal</c>, <c>double</c>,
-/// <c>bool</c>, <c>DateTime</c>, <c>Guid</c>, <see cref="Money"/>, <see cref="OptionSetValue"/>, <see cref="EntityReference"/>,
-/// <see cref="EntityCollection"/> or null. Nothing else is evaluated: a value the run cannot treat faithfully fails explicitly
+/// Evaluates the values of the step model (W16) to model values (S.2h1d, Decision 2): <c>string</c>, <c>int</c>, <c>decimal</c>,
+/// <c>double</c>, <c>bool</c>, <c>DateTime</c>, <c>Guid</c>, <see cref="MoneyValue"/>, <see cref="ChoiceValue"/>,
+/// <see cref="RecordReference"/>, <see cref="RecordCollection"/> or null. A text that names a value's type names it as the workflow's
+/// XAML does, by the full name of its SDK counterpart (<see cref="TypeName"/>). Nothing else is evaluated: a value the run cannot treat faithfully fails explicitly
 /// with a 400 <see cref="ErrorCodes.InvalidArgument"/> fault naming what it met.
 /// </summary>
 /// <remarks>
@@ -93,15 +95,18 @@ public static class ExpressionEvaluator
     /// <summary>The 400 fault of a step value or condition xrmverse cannot evaluate faithfully.</summary>
     internal static XrmdFaultException Fault(string message) => XrmdFaultException.InvalidArgument(message);
 
-    /// <summary>The full CLR type name of a value, as a <c>TargetType</c> or <c>DirectCast</c> names it.</summary>
-    internal static string TypeName(object value) => value.GetType().FullName ?? value.GetType().Name;
+    /// <summary>
+    /// The full type name of a value, as a <c>TargetType</c> or <c>DirectCast</c> names it: the full name of the SDK counterpart of a
+    /// model value (<c>Microsoft.Xrm.Sdk.EntityReference</c>, ...), the value's own full name for any other type (S.2h1d, Decision 2).
+    /// </summary>
+    internal static string TypeName(object value) => SdkTypeNames.FullName(value);
 
     private static object? Literal(ValueExpr.Literal literal) => (literal.Type, literal.Value) switch
     {
         (_, null) => null,
-        ("Money", decimal money) => new Money(money),
-        ("OptionSetValue", int option) => new OptionSetValue(option),
-        ("EntityReference", EntityRefValue reference) => new EntityReference(reference.LogicalName, reference.Id),
+        ("Money", decimal money) => new MoneyValue(money),
+        ("OptionSetValue", int option) => new ChoiceValue(option),
+        ("EntityReference", EntityRefValue reference) => new RecordReference { LogicalName = reference.LogicalName, Id = reference.Id },
         ("String" or "Integer" or "Decimal" or "Double" or "Boolean" or "DateTime" or "Guid", var value) => value,
         _ => throw Fault($"The literal of type {literal.Type} ({literal.Value}) cannot be evaluated by xrmverse."),
     };
@@ -113,10 +118,11 @@ public static class ExpressionEvaluator
         switch (conversion.From, conversion.To)
         {
             case ("System.Guid", EntityReferenceType) when conversion.Entity is { Length: > 0 } entity:
-                return value is Guid id ? new EntityReference(entity, id) : throw ConversionFault(conversion, value);
+                return value is Guid id ? new RecordReference { LogicalName = entity, Id = id } : throw ConversionFault(conversion, value);
             case (EntityReferenceType, EntityCollectionType):
-                return value is EntityReference party
-                    ? new EntityCollection([new Entity(ActivitySchema.Party) { [ActivitySchema.PartyId] = party }])
+                // (S.2h1d, Decision 2): the members a new collection of one party leaves unset keep their defaults.
+                return value is RecordReference party
+                    ? new RecordCollection { Records = { new Record(ActivitySchema.Party) { [ActivitySchema.PartyId] = party } } }
                     : throw ConversionFault(conversion, value);
             default:
                 throw Fault($"Converting {conversion.From} to {conversion.To} is not supported by xrmverse.");
@@ -198,7 +204,7 @@ public static class ExpressionEvaluator
             result = Apply(op, result, Number(op, operand!));
         return first switch
         {
-            Money => new Money(result),
+            MoneyValue => new MoneyValue(result),
             long when result == decimal.Truncate(result) => (long)result,
             long => throw Fault($"The result {result.ToString(CultureInfo.InvariantCulture)} of {op} is not a whole System.Int64."),
             int when result == decimal.Truncate(result) && result is >= int.MinValue and <= int.MaxValue => (int)result,
@@ -227,7 +233,7 @@ public static class ExpressionEvaluator
         long l => l,
         decimal m => m,
         double d => (decimal)d,
-        Money money => money.Value,
+        MoneyValue money => money.Value,
         _ => throw Fault($"{op} takes numbers and dates; a value of type {TypeName(value)} is not supported."),
     };
 
@@ -237,8 +243,8 @@ public static class ExpressionEvaluator
     {
         null => "",
         string s => s,
-        EntityReference { Name: { } name } => name,
-        EntityReference reference => throw Fault($"The name of the {reference.LogicalName} record {reference.Id} is not known, so it cannot be put in a text."),
+        RecordReference { Name: { } name } => name,
+        RecordReference reference => throw Fault($"The name of the {reference.LogicalName} record {reference.Id} is not known, so it cannot be put in a text."),
         _ => throw Fault($"Putting a value of type {TypeName(value)} in a text is not supported by xrmverse: only text and the name of a record are."),
     };
 }

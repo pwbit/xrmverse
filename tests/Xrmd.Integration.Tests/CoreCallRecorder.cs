@@ -139,7 +139,7 @@ internal sealed class CoreCallRecorder(IPipelineCore inner, List<string> calls) 
         double x => "Double " + x.ToString("R", CultureInfo.InvariantCulture),
         byte[] bytes => "Byte[] " + bytes.Length.ToString(CultureInfo.InvariantCulture) + " bytes, sha256 " + Convert.ToHexString(SHA256.HashData(bytes))[..16],
         ChoiceValue c => "ChoiceValue " + c.Value.ToString(CultureInfo.InvariantCulture),
-        ChoiceValues cs => "ChoiceValues [" + string.Join(", ", cs.Select(c => c.Value.ToString(CultureInfo.InvariantCulture))) + "]",
+        ChoiceValues cs => "ChoiceValues [" + string.Join(", ", cs.Select(c => c is null ? "null" : c.Value.ToString(CultureInfo.InvariantCulture))) + "]",
         MoneyValue m => "MoneyValue " + m.Value.ToString(CultureInfo.InvariantCulture),
         RecordReference r => "RecordReference " + r.LogicalName + " " + r.Id.ToString("D") + (r.Name is null ? "" : " " + CoreDump.Quote(r.Name))
                              + (r.KeyAttributes.Count == 0 ? "" : " keys " + ValuesText(r.KeyAttributes.ToDictionary())),

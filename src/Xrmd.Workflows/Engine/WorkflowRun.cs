@@ -1,5 +1,5 @@
-using Microsoft.Xrm.Sdk;
 using Xrmd.Abstractions;
+using Xrmd.Model.Records;
 using Xrmd.Pipeline;
 
 namespace Xrmd.Workflows.Engine;
@@ -14,14 +14,15 @@ public sealed class WorkflowRun
     /// <summary>The activation (or definition) row that runs.</summary>
     public required WorkflowRow Workflow { get; init; }
 
-    /// <summary>The record the process runs on (its primary entity).</summary>
-    public required EntityReference Primary { get; init; }
+    /// <summary>The record the process runs on (its primary entity), on the model (S.2h1d, Decision 2).</summary>
+    public required RecordReference Primary { get; init; }
 
     /// <summary>
     /// Stage 20 only (real-time pre-operation and business rules, W8 and W15): the message's <c>Target</c>, which reads of the primary
-    /// record see over the stored row and into which an update of the primary record writes. Null otherwise.
+    /// record see over the stored row and into which an update of the primary record writes: the model Target of the stage (S.2h1d,
+    /// Decisions 2 and 5). Null otherwise.
     /// </summary>
-    public Entity? Target { get; init; }
+    public Record? Target { get; init; }
 
     /// <summary>The user every step's request runs as (W7).</summary>
     public required Caller Caller { get; init; }
@@ -35,7 +36,7 @@ public sealed class WorkflowRun
 
     /// <summary>
     /// The process arguments (an action's inputs and outputs, W14), the records created by its steps (by the step's variable name,
-    /// as an <see cref="EntityReference"/>) and the outputs of its action call steps (W13).
+    /// as a <see cref="RecordReference"/>) and the outputs of its action call steps (W13), as model values (S.2h1d, Decision 2).
     /// </summary>
     public IDictionary<string, object?> Variables { get; } = new Dictionary<string, object?>(StringComparer.Ordinal);
 
@@ -73,5 +74,5 @@ public abstract record WorkflowOutcome
     /// <see cref="WaitRecord"/> (the record its condition reads, null for a plain postpone) changes. It resumes at
     /// <see cref="ResumePath"/>, the wait step, which evaluates its condition again.
     /// </summary>
-    public sealed record Suspended(DateTimeOffset? Until, EntityReference? WaitRecord, string ResumePath) : WorkflowOutcome;
+    public sealed record Suspended(DateTimeOffset? Until, RecordReference? WaitRecord, string ResumePath) : WorkflowOutcome;
 }

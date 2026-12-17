@@ -1,7 +1,8 @@
 using System.Globalization;
 using System.Text.Json;
-using Microsoft.Xrm.Sdk;
 using Xrmd.Core.Errors;
+using Xrmd.Model.Records;
+using Xrmd.Security;
 
 namespace Xrmd.Workflows.Background;
 
@@ -10,10 +11,10 @@ namespace Xrmd.Workflows.Background;
 /// step a suspended run resumes at and the variables its steps wrote. Everything a run needs to go on after a host restart.
 /// </summary>
 /// <param name="ActivationId">The activation (<c>workflow</c> of type 2).</param>
-/// <param name="Primary">The record the run is on.</param>
+/// <param name="Primary">The record the run is on (a model reference, S.2h1d, Decision 10).</param>
 /// <param name="ResumePath">The step a suspended run resumes at (null: the run starts from the beginning).</param>
 /// <param name="Variables">The run's variables, each as written by <see cref="ToJson"/>.</param>
-public sealed record WorkflowJobState(Guid ActivationId, EntityReference Primary, string? ResumePath,
+public sealed record WorkflowJobState(Guid ActivationId, RecordReference Primary, string? ResumePath,
     IReadOnlyDictionary<string, JsonElement> Variables)
 {
     private static readonly JsonSerializerOptions Options = new() { WriteIndented = false };
@@ -21,7 +22,7 @@ public sealed record WorkflowJobState(Guid ActivationId, EntityReference Primary
     private sealed record Dto(Guid ActivationId, string Entity, Guid Id, string? ResumePath, Dictionary<string, JsonElement>? Variables);
 
     /// <summary>A new job's state: no step to resume at, no variables.</summary>
-    public static WorkflowJobState Start(Guid activationId, EntityReference primary) =>
+    public static WorkflowJobState Start(Guid activationId, RecordReference primary) =>
         new(activationId, primary, null, new Dictionary<string, JsonElement>());
 
     /// <summary>The JSON stored in <c>asyncoperation.data</c>.</summary>
@@ -45,7 +46,7 @@ public sealed record WorkflowJobState(Guid ActivationId, EntityReference Primary
         }
         if (dto is null || dto.ActivationId == Guid.Empty || string.IsNullOrEmpty(dto.Entity) || dto.Id == Guid.Empty)
             throw XrmdFaultException.InvalidArgument("The data of the workflow job cannot be read: it names no workflow or no record.");
-        return new WorkflowJobState(dto.ActivationId, new EntityReference(dto.Entity, dto.Id), dto.ResumePath,
+        return new WorkflowJobState(dto.ActivationId, new RecordReference { LogicalName = dto.Entity, Id = dto.Id }, dto.ResumePath,
             dto.Variables ?? new Dictionary<string, JsonElement>());
     }
 
@@ -53,7 +54,8 @@ public sealed record WorkflowJobState(Guid ActivationId, EntityReference Primary
 
     /// <summary>
     /// The variables of a run as JSON, each value tagged with its type. Only values a later step can read back exactly are kept: a
-    /// suspended run whose variables hold anything else fails rather than resume with a different value (never widened silently).
+    /// suspended run whose variables hold anything else fails rather than resume with a different value (never widened silently). The
+    /// values are the model's; their tags and forms are those of their SDK counterparts, so <c>data</c> is unchanged (S.2h1d, Decision 10).
     /// </summary>
     /// <exception cref="XrmdFaultException">400 naming the variable that cannot be kept.</exception>
     public static IReadOnlyDictionary<string, JsonElement> ToJson(IEnumerable<KeyValuePair<string, object?>> variables, string workflowName)
@@ -63,7 +65,7 @@ public sealed record WorkflowJobState(Guid ActivationId, EntityReference Primary
         foreach (var (name, value) in variables)
             result[name] = JsonSerializer.SerializeToElement(Encode(value)
                 ?? throw XrmdFaultException.InvalidArgument(
-                    $"Workflow '{workflowName}' cannot wait: the value of '{name}' (of type {value!.GetType().Name}) cannot be kept until it resumes."),
+                    $"Workflow '{workflowName}' cannot wait: the value of '{name}' (of type {SdkTypeNames.Of(value!.GetType())}) cannot be kept until it resumes."),
                 Options);
         return result;
     }
@@ -94,9 +96,9 @@ public sealed record WorkflowJobState(Guid ActivationId, EntityReference Primary
             double v => new Tagged("Double", J(v.ToString("R", CultureInfo.InvariantCulture))),
             Guid v => new Tagged("Guid", J(v)),
             DateTime v => new Tagged("DateTime", J((v.Kind == DateTimeKind.Local ? v.ToUniversalTime() : v).ToString("O", CultureInfo.InvariantCulture))),
-            OptionSetValue v => new Tagged("OptionSetValue", J(v.Value)),
-            Money v => new Tagged("Money", J(v.Value.ToString(CultureInfo.InvariantCulture))),
-            EntityReference v => new Tagged("EntityReference", J(new Dictionary<string, string>
+            ChoiceValue v => new Tagged("OptionSetValue", J(v.Value)),
+            MoneyValue v => new Tagged("Money", J(v.Value.ToString(CultureInfo.InvariantCulture))),
+            RecordReference v => new Tagged("EntityReference", J(new Dictionary<string, string>
             {
                 ["logicalName"] = v.LogicalName, ["id"] = v.Id.ToString(),
             })),
@@ -121,9 +123,12 @@ public sealed record WorkflowJobState(Guid ActivationId, EntityReference Primary
                 "Double" => double.Parse(v!.Value.GetString()!, CultureInfo.InvariantCulture),
                 "Guid" => v!.Value.GetGuid(),
                 "DateTime" => DateTime.Parse(v!.Value.GetString()!, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind),
-                "OptionSetValue" => new OptionSetValue(v!.Value.GetInt32()),
-                "Money" => new Money(decimal.Parse(v!.Value.GetString()!, CultureInfo.InvariantCulture)),
-                "EntityReference" => new EntityReference(v!.Value.GetProperty("logicalName").GetString(), Guid.Parse(v.Value.GetProperty("id").GetString()!)),
+                "OptionSetValue" => new ChoiceValue(v!.Value.GetInt32()),
+                "Money" => new MoneyValue(decimal.Parse(v!.Value.GetString()!, CultureInfo.InvariantCulture)),
+                "EntityReference" => new RecordReference
+                {
+                    LogicalName = v!.Value.GetProperty("logicalName").GetString()!, Id = Guid.Parse(v.Value.GetProperty("id").GetString()!),
+                },
                 var other => throw new JsonException($"unknown type '{other}'"),
             };
         }

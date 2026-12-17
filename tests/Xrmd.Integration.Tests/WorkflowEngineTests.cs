@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using FluentAssertions;
 using Microsoft.Crm.Sdk.Messages;
 using Microsoft.Data.SqlClient;
@@ -5,9 +6,12 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Xrm.Sdk;
 using Microsoft.Xrm.Sdk.Query;
 using Xrmd.Abstractions;
+using Xrmd.Abstractions.Sdk;
 using Xrmd.Core;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
+using Xrmd.Model.Records;
+using Record = Xrmd.Model.Records.Record;
 using Xrmd.Pipeline;
 using Xrmd.Security;
 using Xrmd.TestSupport;
@@ -68,16 +72,34 @@ public sealed class WorkflowEngineTests(XrmdFixture fx) : IAsyncLifetime
     private async Task<WorkflowRun> RunAsync(EntityReference primary, Caller? caller = null, int stage = 0, Entity? target = null, string? message = null)
     {
         caller ??= await TestServices.CallerAsync(fx.App.Services, fx.AdminObjectId);
-        return new WorkflowRun
+        var mirror = new SdkMirror();
+        var run = new WorkflowRun
         {
             Workflow = new WorkflowRow { Id = Guid.NewGuid(), Name = "Engine test " + _run },
-            Primary = primary,
-            Target = target,
+            Primary = Model(primary),
+            Target = (Record?)mirror.In(target),
             Caller = caller,
             Invocation = new InvocationContext(caller, caller.UserId, 1, null, null, Guid.NewGuid()),
             Stage = stage,
             MessageName = message,
         };
+        if (target is not null) _targets.Add(run, mirror);
+        return run;
+    }
+
+    /// <summary>The model twin of a test's SDK reference, which a run holds (S.2h1d, Decision 2).</summary>
+    private static RecordReference Model(EntityReference reference) => (RecordReference)SdkRecords.ValueToModel(reference)!;
+
+    /// <summary>The mirror each run's model Target crossed in with from the test's SDK Target (S.2h1d, Decision 2).</summary>
+    private readonly ConditionalWeakTable<WorkflowRun, SdkMirror> _targets = new();
+
+    /// <summary>Runs <paramref name="d"/>, then writes the run's model Target back into the test's SDK Target, as a stage's view is.</summary>
+    private async Task<WorkflowOutcome> RunOnTargetAsync(WorkflowDefinition d, WorkflowRun run)
+    {
+        var outcome = await Engine().RunAsync(d, run, default);
+        _targets.TryGetValue(run, out var mirror).Should().BeTrue("the run was given a Target");
+        mirror!.Out(run.Target);
+        return outcome;
     }
 
     private async Task<EntityReference> ContactAsync() =>
@@ -178,7 +200,7 @@ public sealed class WorkflowEngineTests(XrmdFixture fx) : IAsyncLifetime
         run.Variables["Increment"] = 5m;
         var d = Real(Recalculate, 3);
 
-        (await Engine().RunAsync(Only(d, Step<UpdateStep>(d)), run, default)).Should().Be(new WorkflowOutcome.Completed());
+        (await RunOnTargetAsync(Only(d, Step<UpdateStep>(d)), run)).Should().Be(new WorkflowOutcome.Completed());
 
         target["xrmv_amount"].Should().Be(15m);
         (await Admin.RetrieveAsync(Order, order.Id, new ColumnSet("xrmv_amount"))).GetAttributeValue<decimal>("xrmv_amount").Should().Be(1m);
@@ -193,7 +215,7 @@ public sealed class WorkflowEngineTests(XrmdFixture fx) : IAsyncLifetime
         run.Variables["Increment"] = 5m;
         var d = Real(Recalculate, 3);
 
-        (await Engine().RunAsync(Only(d, Step<UpdateStep>(d)), run, default)).Should().Be(new WorkflowOutcome.Completed());
+        (await RunOnTargetAsync(Only(d, Step<UpdateStep>(d)), run)).Should().Be(new WorkflowOutcome.Completed());
 
         target["xrmv_amount"].Should().Be(15m);
         target.Id.Should().Be(Guid.Empty);
@@ -209,7 +231,7 @@ public sealed class WorkflowEngineTests(XrmdFixture fx) : IAsyncLifetime
         var self = Step<CreateStep>(Real(OnCreate)).Values["regardingobjectid"];
         var update = new UpdateStep("0/0", "UpdateStep1", new RecordRef.Primary(), new Dictionary<string, ValueExpr> { ["xrmv_self"] = self });
 
-        (await Engine().RunAsync(Only(Real(OnCreate), update), run, default)).Should().Be(new WorkflowOutcome.Completed());
+        (await RunOnTargetAsync(Only(Real(OnCreate), update), run)).Should().Be(new WorkflowOutcome.Completed());
 
         target["xrmv_self"].Should().BeEquivalentTo(new EntityReference(Order, id));
     }
@@ -270,12 +292,12 @@ public sealed class WorkflowEngineTests(XrmdFixture fx) : IAsyncLifetime
         var primary = new EntityReference(Order, Guid.NewGuid());
 
         var empty = new Entity(Order, primary.Id) { ["xrmv_name"] = "No amount" };
-        (await Engine().RunAsync(d, await RunAsync(primary, stage: 20, target: empty, message: "Create"), default))
+        (await RunOnTargetAsync(d, await RunAsync(primary, stage: 20, target: empty, message: "Create")))
             .Should().Be(new WorkflowOutcome.Completed());
         empty.GetAttributeValue<OptionSetValue>("xrmv_status").Value.Should().Be(128830001);
 
         var filled = new Entity(Order, primary.Id) { ["xrmv_amount"] = 5m };
-        (await Engine().RunAsync(d, await RunAsync(primary, stage: 20, target: filled, message: "Create"), default))
+        (await RunOnTargetAsync(d, await RunAsync(primary, stage: 20, target: filled, message: "Create")))
             .Should().Be(new WorkflowOutcome.Canceled("fdsfds"));
         filled.Contains("xrmv_status").Should().BeFalse();
     }
@@ -360,7 +382,7 @@ public sealed class WorkflowEngineTests(XrmdFixture fx) : IAsyncLifetime
 
         (await Engine().RunAsync(Only(Real(OnUpdate), send with { Values = values }), run, default)).Should().Be(new WorkflowOutcome.Completed());
 
-        var emailRef = run.Variables[send.CreatedEmailVariable!].Should().BeOfType<EntityReference>().Subject;
+        var emailRef = run.Variables[send.CreatedEmailVariable!].Should().BeOfType<RecordReference>().Subject;
         var email = await Admin.RetrieveAsync("email", emailRef.Id,
             new ColumnSet("statecode", "statuscode", "subject", "to", "regardingobjectid", "isworkflowcreated"));
         (email.GetAttributeValue<OptionSetValue>("statecode").Value, email.GetAttributeValue<OptionSetValue>("statuscode").Value).Should().Be((1, 6));
@@ -383,10 +405,10 @@ public sealed class WorkflowEngineTests(XrmdFixture fx) : IAsyncLifetime
 
         var outcome = await Engine().RunAsync(d, await RunAsync(order), default);
 
-        outcome.Should().Be(new WorkflowOutcome.Suspended(null, order, wait.Path));
+        outcome.Should().BeEquivalentTo(new WorkflowOutcome.Suspended(null, Model(order), wait.Path));
         var resumed = await RunAsync(order);
         resumed.ResumePath = wait.Path;
-        (await Engine().RunAsync(d, resumed, default)).Should().Be(new WorkflowOutcome.Suspended(null, order, wait.Path), "the condition is still false");
+        (await Engine().RunAsync(d, resumed, default)).Should().BeEquivalentTo(new WorkflowOutcome.Suspended(null, Model(order), wait.Path), "the condition is still false");
     }
 
     [Fact]
@@ -411,7 +433,7 @@ public sealed class WorkflowEngineTests(XrmdFixture fx) : IAsyncLifetime
         (await Engine().RunAsync(tree, run, default)).Should().Be(new WorkflowOutcome.Completed());
 
         run.Variables.Should().ContainKey(send.CreatedEmailVariable!);
-        var email = await Admin.RetrieveAsync("email", ((EntityReference)run.Variables[send.CreatedEmailVariable!]!).Id, new ColumnSet("subject"));
+        var email = await Admin.RetrieveAsync("email", ((RecordReference)run.Variables[send.CreatedEmailVariable!]!).Id, new ColumnSet("subject"));
         email.GetAttributeValue<string>("subject").Should().Be("Resumed " + _run);
     }
 

@@ -1,0 +1,919 @@
+=== value: literal String ===
+String "x"
+=== value: literal Integer ===
+Int32 3
+=== value: literal Decimal ===
+Decimal 2.5
+=== value: literal Double ===
+Double 1.5
+=== value: literal Boolean ===
+Boolean true
+=== value: literal DateTime ===
+DateTime Utc 2026-12-01T08:00:00.0000000
+=== value: literal Guid ===
+Guid 6f0c7a3e-2b1d-4c5e-9f8a-0d1e2f3a4b5c
+=== value: literal Money ===
+money 2.5
+=== value: literal OptionSetValue ===
+option 3
+=== value: literal EntityReference ===
+reference systemuser 6f0c7a3e-2b1d-4c5e-9f8a-0d1e2f3a4b5e name null
+=== value: literal of a null value ===
+null
+=== value: literal of an unknown type ===
+fault: XrmdFaultException|0x80040203|400|The literal of type Picklist (1) cannot be evaluated by xrmverse.
+=== value: literal Money of an Int32 value ===
+fault: XrmdFaultException|0x80040203|400|The literal of type Money (3) cannot be evaluated by xrmverse.
+=== value: column text ===
+String "Contoso"
+=== value: column Int32 ===
+Int32 3
+=== value: column Int64 ===
+Int64 5
+=== value: column money ===
+money 10.25
+=== value: column option ===
+option 3
+=== value: column reference with a name ===
+reference account 6f0c7a3e-2b1d-4c5e-9f8a-0d1e2f3a4b5d name String "Parent Ltd"
+=== value: column reference without a name ===
+reference contact 6f0c7a3e-2b1d-4c5e-9f8a-0d1e2f3a4b5e name null
+=== value: column date ===
+DateTime Utc 2026-12-01T08:00:00.0000000
+=== value: column empty ===
+null
+=== value: column missing ===
+null
+=== value: related column ===
+String "Parent Ltd"
+=== value: related column money ===
+money 7
+=== value: column money as TargetType Money (match) ===
+money 10.25
+=== value: column option as TargetType OptionSetValue (match) ===
+option 3
+=== value: column reference as TargetType EntityReference (match) ===
+reference account 6f0c7a3e-2b1d-4c5e-9f8a-0d1e2f3a4b5d name String "Parent Ltd"
+=== value: column Int32 as TargetType System.Int32 (match) ===
+Int32 3
+=== value: column text as TargetType System.Int32 (mismatch) ===
+fault: XrmdFaultException|0x80040203|400|The workflow reads the column 'name' as System.Int32, but its value is of type System.String. xrmverse converts no other type.
+=== value: column money as TargetType System.Decimal (mismatch) ===
+fault: XrmdFaultException|0x80040203|400|The workflow reads the column 'revenue' as System.Decimal, but its value is of type Microsoft.Xrm.Sdk.Money. xrmverse converts no other type.
+=== value: column option as TargetType System.Int32 (mismatch) ===
+fault: XrmdFaultException|0x80040203|400|The workflow reads the column 'status' as System.Int32, but its value is of type Microsoft.Xrm.Sdk.OptionSetValue. xrmverse converts no other type.
+=== value: column reference as TargetType System.Guid (mismatch) ===
+fault: XrmdFaultException|0x80040203|400|The workflow reads the column 'parentaccountid' as System.Guid, but its value is of type Microsoft.Xrm.Sdk.EntityReference. xrmverse converts no other type.
+=== value: column empty as TargetType System.Int32 ===
+null
+=== value: column multi-select as TargetType System.Int32 ===
+fault: XrmdFaultException|0x80040203|400|The workflow reads the column 'tags' as System.Int32, but its value is of type Microsoft.Xrm.Sdk.OptionSetValueCollection. xrmverse converts no other type.
+=== value: convert Guid to EntityReference ===
+reference contact 6f0c7a3e-2b1d-4c5e-9f8a-0d1e2f3a4b5e name null
+=== value: convert Guid to EntityReference of a text ===
+fault: XrmdFaultException|0x80040203|400|The workflow converts a System.Guid to Microsoft.Xrm.Sdk.EntityReference, but the value is of type System.String.
+=== value: convert Guid to EntityReference of an empty value ===
+null
+=== value: convert Guid to EntityReference without a table ===
+fault: XrmdFaultException|0x80040203|400|Converting System.Guid to Microsoft.Xrm.Sdk.EntityReference is not supported by xrmverse.
+=== value: convert EntityReference to EntityCollection (a party list) ===
+collection (no entity name) more false cookie null total 0 exceeded false [record activityparty 00000000-0000-0000-0000-000000000000 {partyid: reference account 6f0c7a3e-2b1d-4c5e-9f8a-0d1e2f3a4b5d name String "Parent Ltd"}]
+=== value: convert EntityReference without a name to EntityCollection ===
+collection (no entity name) more false cookie null total 0 exceeded false [record activityparty 00000000-0000-0000-0000-000000000000 {partyid: reference contact 6f0c7a3e-2b1d-4c5e-9f8a-0d1e2f3a4b5e name null}]
+=== value: convert EntityReference to EntityCollection of a text ===
+fault: XrmdFaultException|0x80040203|400|The workflow converts a Microsoft.Xrm.Sdk.EntityReference to Microsoft.Xrm.Sdk.EntityCollection, but the value is of type System.String.
+=== value: convert an unsupported pair ===
+fault: XrmdFaultException|0x80040203|400|Converting System.String to System.Int32 is not supported by xrmverse.
+=== value: Add on Int32 and Int32 2 ===
+Int32 5
+=== value: Add on Int64 and Int32 2 ===
+Int64 7
+=== value: Add on Decimal and Int32 2 ===
+Decimal 4.5
+=== value: Add on Double and Int32 2 ===
+Double 3.5
+=== value: Add on money and Int32 2 ===
+money 12.25
+=== value: Add on date and Int32 2 ===
+DateTime Utc 2026-12-03T08:00:00.0000000
+=== value: Subtract on Int32 and Int32 2 ===
+Int32 1
+=== value: Subtract on Int64 and Int32 2 ===
+Int64 3
+=== value: Subtract on Decimal and Int32 2 ===
+Decimal 0.5
+=== value: Subtract on Double and Int32 2 ===
+Double -0.5
+=== value: Subtract on money and Int32 2 ===
+money 8.25
+=== value: Subtract on date and Int32 2 ===
+DateTime Utc 2026-11-29T08:00:00.0000000
+=== value: Multiply on Int32 and Int32 2 ===
+Int32 6
+=== value: Multiply on Int64 and Int32 2 ===
+Int64 10
+=== value: Multiply on Decimal and Int32 2 ===
+Decimal 5.0
+=== value: Multiply on Double and Int32 2 ===
+Double 3
+=== value: Multiply on money and Int32 2 ===
+money 20.50
+=== value: Multiply on date and Int32 2 ===
+fault: XrmdFaultException|0x80040203|400|Multiplying a date is not supported.
+=== value: Increment on Int32 and Int32 2 ===
+Int32 5
+=== value: Increment on Int64 and Int32 2 ===
+Int64 7
+=== value: Increment on Decimal and Int32 2 ===
+Decimal 4.5
+=== value: Increment on Double and Int32 2 ===
+Double 3.5
+=== value: Increment on money and Int32 2 ===
+money 12.25
+=== value: Increment on date and Int32 2 ===
+DateTime Utc 2026-12-03T08:00:00.0000000
+=== value: Decrement on Int32 and Int32 2 ===
+Int32 1
+=== value: Decrement on Int64 and Int32 2 ===
+Int64 3
+=== value: Decrement on Decimal and Int32 2 ===
+Decimal 0.5
+=== value: Decrement on Double and Int32 2 ===
+Double -0.5
+=== value: Decrement on money and Int32 2 ===
+money 8.25
+=== value: Decrement on date and Int32 2 ===
+DateTime Utc 2026-11-29T08:00:00.0000000
+=== value: Set on Int32 ===
+Int32 3
+=== value: Set on Int64 ===
+Int64 5
+=== value: Set on Decimal ===
+Decimal 2.5
+=== value: Set on Double ===
+Double 1.5
+=== value: Set on money ===
+money 10.25
+=== value: Set on date ===
+DateTime Utc 2026-12-01T08:00:00.0000000
+=== value: Add on Int32 and Decimal 0.5 (not whole) ===
+fault: XrmdFaultException|0x80040203|400|The result 3.5 of Add is not a whole System.Int32.
+=== value: Add on Int64 and Decimal 0.5 (not whole) ===
+fault: XrmdFaultException|0x80040203|400|The result 5.5 of Add is not a whole System.Int64.
+=== value: Add on Int32 and money ===
+fault: XrmdFaultException|0x80040203|400|The result 13.25 of Add is not a whole System.Int32.
+=== value: Add on money and Double ===
+money 11.75
+=== value: Add on Double and money ===
+Double 11.75
+=== value: Add on date and Decimal 1.5 ===
+DateTime Utc 2026-12-02T20:00:00.0000000
+=== value: Add on a local date ===
+DateTime Local 2026-12-02T08:00:00.0000000 (as UTC)
+=== value: Add with a null operand ===
+null
+=== value: Add with a null first operand ===
+null
+=== value: Add overflowing Int32 ===
+fault: XrmdFaultException|0x80040203|400|The result 2147483648 of Add is not a whole System.Int32.
+=== value: Add overflowing Decimal ===
+fault: XrmdFaultException|0x80040203|400|The result of Add is out of range of its type (System.Decimal).
+=== value: Multiply overflowing Double ===
+fault: XrmdFaultException|0x80040203|400|The result of Multiply is out of range of its type (System.Double).
+=== value: Add overflowing a date ===
+fault: XrmdFaultException|0x80040203|400|The result of Add is out of range of its type (System.DateTime).
+=== value: Add overflowing money ===
+fault: XrmdFaultException|0x80040203|400|The result of Add is out of range of its type (Microsoft.Xrm.Sdk.Money).
+=== value: Add with a text operand ===
+fault: XrmdFaultException|0x80040203|400|Add takes numbers and dates; a value of type System.String is not supported.
+=== value: Add on a text ===
+fault: XrmdFaultException|0x80040203|400|Add takes numbers and dates; a value of type System.String is not supported.
+=== value: Add with an option operand ===
+fault: XrmdFaultException|0x80040203|400|Add takes numbers and dates; a value of type Microsoft.Xrm.Sdk.OptionSetValue is not supported.
+=== value: Multiply a date ===
+fault: XrmdFaultException|0x80040203|400|Multiplying a date is not supported.
+=== value: Set with two operands ===
+fault: XrmdFaultException|0x80040203|400|Set takes one value, not 2.
+=== value: an unknown operator ===
+fault: XrmdFaultException|0x80040203|400|The arithmetic operator 'Divide' is not supported by xrmverse.
+=== value: Add without operands ===
+fault: XrmdFaultException|0x80040203|400|Add needs a value.
+=== value: Increment with one operand ===
+fault: XrmdFaultException|0x80040203|400|Increment needs a value and the amount to apply.
+=== value: concat of texts ===
+String "Follow up Contoso"
+=== value: concat of a named reference ===
+String "Parent: Parent Ltd"
+=== value: concat of an unnamed reference ===
+fault: XrmdFaultException|0x80040203|400|The name of the contact record 6f0c7a3e-2b1d-4c5e-9f8a-0d1e2f3a4b5e is not known, so it cannot be put in a text.
+=== value: concat of an option ===
+fault: XrmdFaultException|0x80040203|400|Putting a value of type Microsoft.Xrm.Sdk.OptionSetValue in a text is not supported by xrmverse: only text and the name of a record are.
+=== value: concat of money ===
+fault: XrmdFaultException|0x80040203|400|Putting a value of type Microsoft.Xrm.Sdk.Money in a text is not supported by xrmverse: only text and the name of a record are.
+=== value: concat of a multi-select ===
+fault: XrmdFaultException|0x80040203|400|Putting a value of type Microsoft.Xrm.Sdk.OptionSetValueCollection in a text is not supported by xrmverse: only text and the name of a record are.
+=== value: concat of only nulls ===
+null
+=== value: concat of a null and a text ===
+String "Contoso"
+=== value: first non-null ===
+money 10.25
+=== value: first non-null of only nulls ===
+null
+=== value: execution time ===
+DateTime Utc 2026-11-13T09:30:00.0000000
+=== value: variable text ===
+String "Contoso"
+=== value: variable upper ===
+String "CONTOSO"
+=== value: variable part ===
+String "TOS"
+=== value: variable emptytext ===
+String ""
+=== value: variable int3 ===
+Int32 3
+=== value: variable long2 ===
+Int64 2
+=== value: variable dec3 ===
+Decimal 3
+=== value: variable dec10 ===
+Decimal 10.25
+=== value: variable dbl15 ===
+Double 1.5
+=== value: variable money10 ===
+money 10.25
+=== value: variable option3 ===
+option 3
+=== value: variable dueutc ===
+DateTime Utc 2026-12-01T08:00:00.0000000
+=== value: variable dueunspecified ===
+DateTime Unspecified 2026-12-01T08:00:00.0000000
+=== value: variable duelocal ===
+DateTime Local 2026-12-01T08:00:00.0000000 (as UTC)
+=== value: variable later ===
+DateTime Utc 2026-12-03T08:00:00.0000000
+=== value: variable yes ===
+Boolean true
+=== value: variable no ===
+Boolean false
+=== value: variable ref1 ===
+reference account 6f0c7a3e-2b1d-4c5e-9f8a-0d1e2f3a4b5c name String "Contoso"
+=== value: variable ref1other ===
+reference contact 6f0c7a3e-2b1d-4c5e-9f8a-0d1e2f3a4b5c name null
+=== value: variable ref2 ===
+reference account 6f0c7a3e-2b1d-4c5e-9f8a-0d1e2f3a4b5e name null
+=== value: variable guid1 ===
+Guid 6f0c7a3e-2b1d-4c5e-9f8a-0d1e2f3a4b5c
+=== value: variable null ===
+null
+=== value: variable record ===
+record account 6f0c7a3e-2b1d-4c5e-9f8a-0d1e2f3a4b5c {name: String "Contoso"}
+=== value: variable CreateStep1_localParameter ===
+reference task 6f0c7a3e-2b1d-4c5e-9f8a-0d1e2f3a4b5e name null
+=== value: variable outputs ===
+outputs {Total: Decimal 3, Account: reference account 6f0c7a3e-2b1d-4c5e-9f8a-0d1e2f3a4b5d name String "Parent Ltd", Status: option 2}
+=== value: variable missing ===
+null
+=== value: action output read before the step ran ===
+fault: XrmdFaultException|0x80040203|400|The output 'Total' of the action step 'ActionStep1_localParameter' is read before that step ran.
+=== value: action output read after the step ran ===
+Decimal 3
+=== value: action output of a reference after the step ran ===
+reference account 6f0c7a3e-2b1d-4c5e-9f8a-0d1e2f3a4b5d name String "Parent Ltd"
+=== value: action output the step did not give ===
+null
+=== value: action output of a variable that is not a step's outputs ===
+fault: XrmdFaultException|0x80040203|400|The output 'Total' of the action step 'text' is read before that step ran.
+=== value: a function call ===
+fault: XrmdFaultException|0x80040203|400|The value 'FunctionCall { Name = Today, Args = Xrmd.Workflows.Xaml.ValueExpr[] }' cannot be evaluated by xrmverse.
+=== value: cast a null to System.Decimal ===
+Decimal 0
+=== value: cast a value of the same type to System.Decimal ===
+Decimal 2.5
+=== value: cast a value of another type to System.Decimal ===
+fault: XrmdFaultException|0x80040203|400|The workflow casts a value of type System.String to System.Decimal: xrmverse converts no type.
+=== value: cast a null to System.Int32 ===
+Int32 0
+=== value: cast a value of the same type to System.Int32 ===
+Int32 3
+=== value: cast a value of another type to System.Int32 ===
+fault: XrmdFaultException|0x80040203|400|The workflow casts a value of type System.String to System.Int32: xrmverse converts no type.
+=== value: cast a null to System.Double ===
+Double 0
+=== value: cast a value of the same type to System.Double ===
+Double 1.5
+=== value: cast a value of another type to System.Double ===
+fault: XrmdFaultException|0x80040203|400|The workflow casts a value of type System.String to System.Double: xrmverse converts no type.
+=== value: cast a null to System.Boolean ===
+Boolean false
+=== value: cast a value of the same type to System.Boolean ===
+Boolean true
+=== value: cast a value of another type to System.Boolean ===
+fault: XrmdFaultException|0x80040203|400|The workflow casts a value of type System.String to System.Boolean: xrmverse converts no type.
+=== value: cast a null to System.DateTime ===
+DateTime Unspecified 0001-01-01T00:00:00.0000000
+=== value: cast a value of the same type to System.DateTime ===
+DateTime Utc 2026-12-01T08:00:00.0000000
+=== value: cast a value of another type to System.DateTime ===
+fault: XrmdFaultException|0x80040203|400|The workflow casts a value of type System.String to System.DateTime: xrmverse converts no type.
+=== value: cast a null to System.Guid ===
+Guid 00000000-0000-0000-0000-000000000000
+=== value: cast a value of the same type to System.Guid ===
+Guid 6f0c7a3e-2b1d-4c5e-9f8a-0d1e2f3a4b5e
+=== value: cast a value of another type to System.Guid ===
+fault: XrmdFaultException|0x80040203|400|The workflow casts a value of type System.String to System.Guid: xrmverse converts no type.
+=== value: cast a null to System.String ===
+null
+=== value: cast a value of the same type to System.String ===
+String "Contoso"
+=== value: cast a value of another type to System.String ===
+fault: XrmdFaultException|0x80040203|400|The workflow casts a value of type System.Int32 to System.String: xrmverse converts no type.
+=== value: cast a null to Microsoft.Xrm.Sdk.EntityReference ===
+null
+=== value: cast a value of the same type to Microsoft.Xrm.Sdk.EntityReference ===
+reference account 6f0c7a3e-2b1d-4c5e-9f8a-0d1e2f3a4b5d name String "Parent Ltd"
+=== value: cast a value of another type to Microsoft.Xrm.Sdk.EntityReference ===
+fault: XrmdFaultException|0x80040203|400|The workflow casts a value of type System.String to Microsoft.Xrm.Sdk.EntityReference: xrmverse converts no type.
+=== value: cast a null to Microsoft.Xrm.Sdk.EntityCollection ===
+null
+=== value: cast a value of the same type to Microsoft.Xrm.Sdk.EntityCollection ===
+collection (no entity name) more false cookie null total 0 exceeded false [record activityparty 00000000-0000-0000-0000-000000000000 {partyid: reference account 6f0c7a3e-2b1d-4c5e-9f8a-0d1e2f3a4b5d name String "Parent Ltd"}]
+=== value: cast a value of another type to Microsoft.Xrm.Sdk.EntityCollection ===
+fault: XrmdFaultException|0x80040203|400|The workflow casts a value of type System.String to Microsoft.Xrm.Sdk.EntityCollection: xrmverse converts no type.
+=== value: cast a null to Microsoft.Xrm.Sdk.Money ===
+null
+=== value: cast a value of the same type to Microsoft.Xrm.Sdk.Money ===
+money 10.25
+=== value: cast a value of another type to Microsoft.Xrm.Sdk.Money ===
+fault: XrmdFaultException|0x80040203|400|The workflow casts a value of type System.String to Microsoft.Xrm.Sdk.Money: xrmverse converts no type.
+=== value: cast a null to Microsoft.Xrm.Sdk.OptionSetValue ===
+null
+=== value: cast a value of the same type to Microsoft.Xrm.Sdk.OptionSetValue ===
+option 3
+=== value: cast a value of another type to Microsoft.Xrm.Sdk.OptionSetValue ===
+fault: XrmdFaultException|0x80040203|400|The workflow casts a value of type System.String to Microsoft.Xrm.Sdk.OptionSetValue: xrmverse converts no type.
+=== value: cast a null to System.Int64 ===
+fault: XrmdFaultException|0x80040203|400|The workflow casts an empty value to System.Int64, whose default xrmverse does not know.
+=== value: cast a value of the same type to System.Int64 ===
+Int64 5
+=== value: cast a value of another type to System.Int64 ===
+fault: XrmdFaultException|0x80040203|400|The workflow casts a value of type System.String to System.Int64: xrmverse converts no type.
+=== condition: Equal on Int32 3 and Decimal 3 ===
+true
+=== condition: NotEqual on Int32 3 and Decimal 3 ===
+false
+=== condition: GreaterThan on Int32 3 and Decimal 3 ===
+false
+=== condition: GreaterEqual on Int32 3 and Decimal 3 ===
+true
+=== condition: LessThan on Int32 3 and Decimal 3 ===
+false
+=== condition: LessEqual on Int32 3 and Decimal 3 ===
+true
+=== condition: Contains on Int32 3 and Decimal 3 ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'Contains' compares text; it was given a number and a number.
+=== condition: DoesNotContain on Int32 3 and Decimal 3 ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'DoesNotContain' compares text; it was given a number and a number.
+=== condition: BeginsWith on Int32 3 and Decimal 3 ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'BeginsWith' compares text; it was given a number and a number.
+=== condition: EndsWith on Int32 3 and Decimal 3 ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'EndsWith' compares text; it was given a number and a number.
+=== condition: Between on Int32 3 and Decimal 3 ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'Between' is not supported by xrmverse.
+=== condition: Null on the left of Int32 3 and Decimal 3 ===
+false
+=== condition: NotNull on the left of Int32 3 and Decimal 3 ===
+true
+=== condition: Equal on Double 1.5 and Int64 2 ===
+false
+=== condition: NotEqual on Double 1.5 and Int64 2 ===
+true
+=== condition: GreaterThan on Double 1.5 and Int64 2 ===
+false
+=== condition: GreaterEqual on Double 1.5 and Int64 2 ===
+false
+=== condition: LessThan on Double 1.5 and Int64 2 ===
+true
+=== condition: LessEqual on Double 1.5 and Int64 2 ===
+true
+=== condition: Contains on Double 1.5 and Int64 2 ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'Contains' compares text; it was given a number and a number.
+=== condition: DoesNotContain on Double 1.5 and Int64 2 ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'DoesNotContain' compares text; it was given a number and a number.
+=== condition: BeginsWith on Double 1.5 and Int64 2 ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'BeginsWith' compares text; it was given a number and a number.
+=== condition: EndsWith on Double 1.5 and Int64 2 ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'EndsWith' compares text; it was given a number and a number.
+=== condition: Between on Double 1.5 and Int64 2 ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'Between' is not supported by xrmverse.
+=== condition: Null on the left of Double 1.5 and Int64 2 ===
+false
+=== condition: NotNull on the left of Double 1.5 and Int64 2 ===
+true
+=== condition: Equal on money 10.25 and Decimal 10.25 ===
+true
+=== condition: NotEqual on money 10.25 and Decimal 10.25 ===
+false
+=== condition: GreaterThan on money 10.25 and Decimal 10.25 ===
+false
+=== condition: GreaterEqual on money 10.25 and Decimal 10.25 ===
+true
+=== condition: LessThan on money 10.25 and Decimal 10.25 ===
+false
+=== condition: LessEqual on money 10.25 and Decimal 10.25 ===
+true
+=== condition: Contains on money 10.25 and Decimal 10.25 ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'Contains' compares text; it was given a number and a number.
+=== condition: DoesNotContain on money 10.25 and Decimal 10.25 ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'DoesNotContain' compares text; it was given a number and a number.
+=== condition: BeginsWith on money 10.25 and Decimal 10.25 ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'BeginsWith' compares text; it was given a number and a number.
+=== condition: EndsWith on money 10.25 and Decimal 10.25 ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'EndsWith' compares text; it was given a number and a number.
+=== condition: Between on money 10.25 and Decimal 10.25 ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'Between' is not supported by xrmverse.
+=== condition: Null on the left of money 10.25 and Decimal 10.25 ===
+false
+=== condition: NotNull on the left of money 10.25 and Decimal 10.25 ===
+true
+=== condition: Equal on option 3 and Int32 3 ===
+true
+=== condition: NotEqual on option 3 and Int32 3 ===
+false
+=== condition: GreaterThan on option 3 and Int32 3 ===
+false
+=== condition: GreaterEqual on option 3 and Int32 3 ===
+true
+=== condition: LessThan on option 3 and Int32 3 ===
+false
+=== condition: LessEqual on option 3 and Int32 3 ===
+true
+=== condition: Contains on option 3 and Int32 3 ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'Contains' compares text; it was given a number and a number.
+=== condition: DoesNotContain on option 3 and Int32 3 ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'DoesNotContain' compares text; it was given a number and a number.
+=== condition: BeginsWith on option 3 and Int32 3 ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'BeginsWith' compares text; it was given a number and a number.
+=== condition: EndsWith on option 3 and Int32 3 ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'EndsWith' compares text; it was given a number and a number.
+=== condition: Between on option 3 and Int32 3 ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'Between' is not supported by xrmverse.
+=== condition: Null on the left of option 3 and Int32 3 ===
+false
+=== condition: NotNull on the left of option 3 and Int32 3 ===
+true
+=== condition: Equal on UTC date and a later UTC date ===
+false
+=== condition: NotEqual on UTC date and a later UTC date ===
+true
+=== condition: GreaterThan on UTC date and a later UTC date ===
+false
+=== condition: GreaterEqual on UTC date and a later UTC date ===
+false
+=== condition: LessThan on UTC date and a later UTC date ===
+true
+=== condition: LessEqual on UTC date and a later UTC date ===
+true
+=== condition: Contains on UTC date and a later UTC date ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'Contains' compares text; it was given a date and a date.
+=== condition: DoesNotContain on UTC date and a later UTC date ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'DoesNotContain' compares text; it was given a date and a date.
+=== condition: BeginsWith on UTC date and a later UTC date ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'BeginsWith' compares text; it was given a date and a date.
+=== condition: EndsWith on UTC date and a later UTC date ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'EndsWith' compares text; it was given a date and a date.
+=== condition: Between on UTC date and a later UTC date ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'Between' is not supported by xrmverse.
+=== condition: Null on the left of UTC date and a later UTC date ===
+false
+=== condition: NotNull on the left of UTC date and a later UTC date ===
+true
+=== condition: Equal on unspecified date and the same UTC date ===
+true
+=== condition: NotEqual on unspecified date and the same UTC date ===
+false
+=== condition: GreaterThan on unspecified date and the same UTC date ===
+false
+=== condition: GreaterEqual on unspecified date and the same UTC date ===
+true
+=== condition: LessThan on unspecified date and the same UTC date ===
+false
+=== condition: LessEqual on unspecified date and the same UTC date ===
+true
+=== condition: Contains on unspecified date and the same UTC date ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'Contains' compares text; it was given a date and a date.
+=== condition: DoesNotContain on unspecified date and the same UTC date ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'DoesNotContain' compares text; it was given a date and a date.
+=== condition: BeginsWith on unspecified date and the same UTC date ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'BeginsWith' compares text; it was given a date and a date.
+=== condition: EndsWith on unspecified date and the same UTC date ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'EndsWith' compares text; it was given a date and a date.
+=== condition: Between on unspecified date and the same UTC date ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'Between' is not supported by xrmverse.
+=== condition: Null on the left of unspecified date and the same UTC date ===
+false
+=== condition: NotNull on the left of unspecified date and the same UTC date ===
+true
+=== condition: Equal on local date and the same UTC instant ===
+true
+=== condition: NotEqual on local date and the same UTC instant ===
+false
+=== condition: GreaterThan on local date and the same UTC instant ===
+false
+=== condition: GreaterEqual on local date and the same UTC instant ===
+true
+=== condition: LessThan on local date and the same UTC instant ===
+false
+=== condition: LessEqual on local date and the same UTC instant ===
+true
+=== condition: Contains on local date and the same UTC instant ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'Contains' compares text; it was given a date and a date.
+=== condition: DoesNotContain on local date and the same UTC instant ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'DoesNotContain' compares text; it was given a date and a date.
+=== condition: BeginsWith on local date and the same UTC instant ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'BeginsWith' compares text; it was given a date and a date.
+=== condition: EndsWith on local date and the same UTC instant ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'EndsWith' compares text; it was given a date and a date.
+=== condition: Between on local date and the same UTC instant ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'Between' is not supported by xrmverse.
+=== condition: Null on the left of local date and the same UTC instant ===
+false
+=== condition: NotNull on the left of local date and the same UTC instant ===
+true
+=== condition: Equal on text and the same text in upper case ===
+true
+=== condition: NotEqual on text and the same text in upper case ===
+false
+=== condition: GreaterThan on text and the same text in upper case ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'GreaterThan' cannot compare a text with a text.
+=== condition: GreaterEqual on text and the same text in upper case ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'GreaterEqual' cannot compare a text with a text.
+=== condition: LessThan on text and the same text in upper case ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'LessThan' cannot compare a text with a text.
+=== condition: LessEqual on text and the same text in upper case ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'LessEqual' cannot compare a text with a text.
+=== condition: Contains on text and the same text in upper case ===
+true
+=== condition: DoesNotContain on text and the same text in upper case ===
+false
+=== condition: BeginsWith on text and the same text in upper case ===
+true
+=== condition: EndsWith on text and the same text in upper case ===
+true
+=== condition: Between on text and the same text in upper case ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'Between' is not supported by xrmverse.
+=== condition: Null on the left of text and the same text in upper case ===
+false
+=== condition: NotNull on the left of text and the same text in upper case ===
+true
+=== condition: Equal on text and a part of it in upper case ===
+false
+=== condition: NotEqual on text and a part of it in upper case ===
+true
+=== condition: GreaterThan on text and a part of it in upper case ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'GreaterThan' cannot compare a text with a text.
+=== condition: GreaterEqual on text and a part of it in upper case ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'GreaterEqual' cannot compare a text with a text.
+=== condition: LessThan on text and a part of it in upper case ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'LessThan' cannot compare a text with a text.
+=== condition: LessEqual on text and a part of it in upper case ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'LessEqual' cannot compare a text with a text.
+=== condition: Contains on text and a part of it in upper case ===
+true
+=== condition: DoesNotContain on text and a part of it in upper case ===
+false
+=== condition: BeginsWith on text and a part of it in upper case ===
+false
+=== condition: EndsWith on text and a part of it in upper case ===
+false
+=== condition: Between on text and a part of it in upper case ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'Between' is not supported by xrmverse.
+=== condition: Null on the left of text and a part of it in upper case ===
+false
+=== condition: NotNull on the left of text and a part of it in upper case ===
+true
+=== condition: Equal on empty text and null ===
+false
+=== condition: NotEqual on empty text and null ===
+true
+=== condition: GreaterThan on empty text and null ===
+false
+=== condition: GreaterEqual on empty text and null ===
+false
+=== condition: LessThan on empty text and null ===
+false
+=== condition: LessEqual on empty text and null ===
+false
+=== condition: Contains on empty text and null ===
+false
+=== condition: DoesNotContain on empty text and null ===
+true
+=== condition: BeginsWith on empty text and null ===
+false
+=== condition: EndsWith on empty text and null ===
+false
+=== condition: Between on empty text and null ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'Between' is not supported by xrmverse.
+=== condition: Null on the left of empty text and null ===
+true
+=== condition: NotNull on the left of empty text and null ===
+false
+=== condition: Equal on true and false ===
+false
+=== condition: NotEqual on true and false ===
+true
+=== condition: GreaterThan on true and false ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'GreaterThan' cannot compare a yes/no value with a yes/no value.
+=== condition: GreaterEqual on true and false ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'GreaterEqual' cannot compare a yes/no value with a yes/no value.
+=== condition: LessThan on true and false ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'LessThan' cannot compare a yes/no value with a yes/no value.
+=== condition: LessEqual on true and false ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'LessEqual' cannot compare a yes/no value with a yes/no value.
+=== condition: Contains on true and false ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'Contains' compares text; it was given a yes/no value and a yes/no value.
+=== condition: DoesNotContain on true and false ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'DoesNotContain' compares text; it was given a yes/no value and a yes/no value.
+=== condition: BeginsWith on true and false ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'BeginsWith' compares text; it was given a yes/no value and a yes/no value.
+=== condition: EndsWith on true and false ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'EndsWith' compares text; it was given a yes/no value and a yes/no value.
+=== condition: Between on true and false ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'Between' is not supported by xrmverse.
+=== condition: Null on the left of true and false ===
+false
+=== condition: NotNull on the left of true and false ===
+true
+=== condition: Equal on reference and a reference of another table with the same id ===
+true
+=== condition: NotEqual on reference and a reference of another table with the same id ===
+false
+=== condition: GreaterThan on reference and a reference of another table with the same id ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'GreaterThan' cannot compare a record with a record.
+=== condition: GreaterEqual on reference and a reference of another table with the same id ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'GreaterEqual' cannot compare a record with a record.
+=== condition: LessThan on reference and a reference of another table with the same id ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'LessThan' cannot compare a record with a record.
+=== condition: LessEqual on reference and a reference of another table with the same id ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'LessEqual' cannot compare a record with a record.
+=== condition: Contains on reference and a reference of another table with the same id ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'Contains' compares text; it was given a record and a record.
+=== condition: DoesNotContain on reference and a reference of another table with the same id ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'DoesNotContain' compares text; it was given a record and a record.
+=== condition: BeginsWith on reference and a reference of another table with the same id ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'BeginsWith' compares text; it was given a record and a record.
+=== condition: EndsWith on reference and a reference of another table with the same id ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'EndsWith' compares text; it was given a record and a record.
+=== condition: Between on reference and a reference of another table with the same id ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'Between' is not supported by xrmverse.
+=== condition: Null on the left of reference and a reference of another table with the same id ===
+false
+=== condition: NotNull on the left of reference and a reference of another table with the same id ===
+true
+=== condition: Equal on reference and another reference ===
+false
+=== condition: NotEqual on reference and another reference ===
+true
+=== condition: GreaterThan on reference and another reference ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'GreaterThan' cannot compare a record with a record.
+=== condition: GreaterEqual on reference and another reference ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'GreaterEqual' cannot compare a record with a record.
+=== condition: LessThan on reference and another reference ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'LessThan' cannot compare a record with a record.
+=== condition: LessEqual on reference and another reference ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'LessEqual' cannot compare a record with a record.
+=== condition: Contains on reference and another reference ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'Contains' compares text; it was given a record and a record.
+=== condition: DoesNotContain on reference and another reference ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'DoesNotContain' compares text; it was given a record and a record.
+=== condition: BeginsWith on reference and another reference ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'BeginsWith' compares text; it was given a record and a record.
+=== condition: EndsWith on reference and another reference ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'EndsWith' compares text; it was given a record and a record.
+=== condition: Between on reference and another reference ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'Between' is not supported by xrmverse.
+=== condition: Null on the left of reference and another reference ===
+false
+=== condition: NotNull on the left of reference and another reference ===
+true
+=== condition: Equal on reference and its Guid ===
+true
+=== condition: NotEqual on reference and its Guid ===
+false
+=== condition: GreaterThan on reference and its Guid ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'GreaterThan' cannot compare a record with a record.
+=== condition: GreaterEqual on reference and its Guid ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'GreaterEqual' cannot compare a record with a record.
+=== condition: LessThan on reference and its Guid ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'LessThan' cannot compare a record with a record.
+=== condition: LessEqual on reference and its Guid ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'LessEqual' cannot compare a record with a record.
+=== condition: Contains on reference and its Guid ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'Contains' compares text; it was given a record and a record.
+=== condition: DoesNotContain on reference and its Guid ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'DoesNotContain' compares text; it was given a record and a record.
+=== condition: BeginsWith on reference and its Guid ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'BeginsWith' compares text; it was given a record and a record.
+=== condition: EndsWith on reference and its Guid ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'EndsWith' compares text; it was given a record and a record.
+=== condition: Between on reference and its Guid ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'Between' is not supported by xrmverse.
+=== condition: Null on the left of reference and its Guid ===
+false
+=== condition: NotNull on the left of reference and its Guid ===
+true
+=== condition: Equal on null and Int32 3 ===
+false
+=== condition: NotEqual on null and Int32 3 ===
+true
+=== condition: GreaterThan on null and Int32 3 ===
+false
+=== condition: GreaterEqual on null and Int32 3 ===
+false
+=== condition: LessThan on null and Int32 3 ===
+false
+=== condition: LessEqual on null and Int32 3 ===
+false
+=== condition: Contains on null and Int32 3 ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'Contains' compares text; it was given an empty value and a number.
+=== condition: DoesNotContain on null and Int32 3 ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'DoesNotContain' compares text; it was given an empty value and a number.
+=== condition: BeginsWith on null and Int32 3 ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'BeginsWith' compares text; it was given an empty value and a number.
+=== condition: EndsWith on null and Int32 3 ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'EndsWith' compares text; it was given an empty value and a number.
+=== condition: Between on null and Int32 3 ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'Between' is not supported by xrmverse.
+=== condition: Null on the left of null and Int32 3 ===
+true
+=== condition: NotNull on the left of null and Int32 3 ===
+false
+=== condition: Equal on Int32 3 and null ===
+false
+=== condition: NotEqual on Int32 3 and null ===
+true
+=== condition: GreaterThan on Int32 3 and null ===
+false
+=== condition: GreaterEqual on Int32 3 and null ===
+false
+=== condition: LessThan on Int32 3 and null ===
+false
+=== condition: LessEqual on Int32 3 and null ===
+false
+=== condition: Contains on Int32 3 and null ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'Contains' compares text; it was given a number and an empty value.
+=== condition: DoesNotContain on Int32 3 and null ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'DoesNotContain' compares text; it was given a number and an empty value.
+=== condition: BeginsWith on Int32 3 and null ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'BeginsWith' compares text; it was given a number and an empty value.
+=== condition: EndsWith on Int32 3 and null ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'EndsWith' compares text; it was given a number and an empty value.
+=== condition: Between on Int32 3 and null ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'Between' is not supported by xrmverse.
+=== condition: Null on the left of Int32 3 and null ===
+false
+=== condition: NotNull on the left of Int32 3 and null ===
+true
+=== condition: Equal on text and Int32 3 ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'Equal' cannot compare a text with a number.
+=== condition: NotEqual on text and Int32 3 ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'NotEqual' cannot compare a text with a number.
+=== condition: GreaterThan on text and Int32 3 ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'GreaterThan' cannot compare a text with a number.
+=== condition: GreaterEqual on text and Int32 3 ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'GreaterEqual' cannot compare a text with a number.
+=== condition: LessThan on text and Int32 3 ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'LessThan' cannot compare a text with a number.
+=== condition: LessEqual on text and Int32 3 ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'LessEqual' cannot compare a text with a number.
+=== condition: Contains on text and Int32 3 ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'Contains' compares text; it was given a text and a number.
+=== condition: DoesNotContain on text and Int32 3 ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'DoesNotContain' compares text; it was given a text and a number.
+=== condition: BeginsWith on text and Int32 3 ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'BeginsWith' compares text; it was given a text and a number.
+=== condition: EndsWith on text and Int32 3 ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'EndsWith' compares text; it was given a text and a number.
+=== condition: Between on text and Int32 3 ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'Between' is not supported by xrmverse.
+=== condition: Null on the left of text and Int32 3 ===
+false
+=== condition: NotNull on the left of text and Int32 3 ===
+true
+=== condition: Equal on UTC date and Int32 3 ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'Equal' cannot compare a date with a number.
+=== condition: NotEqual on UTC date and Int32 3 ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'NotEqual' cannot compare a date with a number.
+=== condition: GreaterThan on UTC date and Int32 3 ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'GreaterThan' cannot compare a date with a number.
+=== condition: GreaterEqual on UTC date and Int32 3 ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'GreaterEqual' cannot compare a date with a number.
+=== condition: LessThan on UTC date and Int32 3 ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'LessThan' cannot compare a date with a number.
+=== condition: LessEqual on UTC date and Int32 3 ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'LessEqual' cannot compare a date with a number.
+=== condition: Contains on UTC date and Int32 3 ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'Contains' compares text; it was given a date and a number.
+=== condition: DoesNotContain on UTC date and Int32 3 ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'DoesNotContain' compares text; it was given a date and a number.
+=== condition: BeginsWith on UTC date and Int32 3 ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'BeginsWith' compares text; it was given a date and a number.
+=== condition: EndsWith on UTC date and Int32 3 ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'EndsWith' compares text; it was given a date and a number.
+=== condition: Between on UTC date and Int32 3 ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'Between' is not supported by xrmverse.
+=== condition: Null on the left of UTC date and Int32 3 ===
+false
+=== condition: NotNull on the left of UTC date and Int32 3 ===
+true
+=== condition: Equal on a record and a text ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'Equal' cannot take a value of type Microsoft.Xrm.Sdk.Entity.
+=== condition: NotEqual on a record and a text ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'NotEqual' cannot take a value of type Microsoft.Xrm.Sdk.Entity.
+=== condition: GreaterThan on a record and a text ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'GreaterThan' cannot take a value of type Microsoft.Xrm.Sdk.Entity.
+=== condition: GreaterEqual on a record and a text ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'GreaterEqual' cannot take a value of type Microsoft.Xrm.Sdk.Entity.
+=== condition: LessThan on a record and a text ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'LessThan' cannot take a value of type Microsoft.Xrm.Sdk.Entity.
+=== condition: LessEqual on a record and a text ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'LessEqual' cannot take a value of type Microsoft.Xrm.Sdk.Entity.
+=== condition: Contains on a record and a text ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'Contains' cannot take a value of type Microsoft.Xrm.Sdk.Entity.
+=== condition: DoesNotContain on a record and a text ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'DoesNotContain' cannot take a value of type Microsoft.Xrm.Sdk.Entity.
+=== condition: BeginsWith on a record and a text ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'BeginsWith' cannot take a value of type Microsoft.Xrm.Sdk.Entity.
+=== condition: EndsWith on a record and a text ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'EndsWith' cannot take a value of type Microsoft.Xrm.Sdk.Entity.
+=== condition: Between on a record and a text ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'Between' cannot take a value of type Microsoft.Xrm.Sdk.Entity.
+=== condition: Null on the left of a record and a text ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'Null' cannot take a value of type Microsoft.Xrm.Sdk.Entity.
+=== condition: NotNull on the left of a record and a text ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'NotNull' cannot take a value of type Microsoft.Xrm.Sdk.Entity.
+=== condition: Equal without a value to compare with ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'Equal' needs a value to compare with.
+=== condition: Equal on a column read ===
+true
+=== condition: Equal on a multi-select ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'Equal' cannot take a value of type Microsoft.Xrm.Sdk.OptionSetValueCollection.
+=== condition: Equal on a reference column and a literal reference ===
+true
+=== condition: And of a true and a false ===
+false
+=== condition: And of a false and a fault (not evaluated) ===
+false
+=== condition: Or of a false and a true ===
+true
+=== condition: Or of a true and a fault (not evaluated) ===
+true
+=== condition: Not of a true ===
+false
+=== condition: Not of a fault ===
+fault: XrmdFaultException|0x80040203|400|The condition operator 'Between' is not supported by xrmverse.
+=== job state: variables of every kept type ===
+data: {"ActivationId":"6d1bd6c2-0b1f-4a3e-9d43-2f9c0a5c1e01","Entity":"account","Id":"6f0c7a3e-2b1d-4c5e-9f8a-0d1e2f3a4b5c","ResumePath":"0/2/1","Variables":{"null":{"Type":"Null","Value":null},"text":{"Type":"String","Value":"\u00DCn\u00EFcode \u0022quoted\u0022 text"},"empty text":{"Type":"String","Value":""},"Boolean":{"Type":"Boolean","Value":true},"Int32":{"Type":"Int32","Value":-2147483648},"Int64":{"Type":"Int64","Value":9223372036854775807},"Decimal":{"Type":"Decimal","Value":"12345.678901234567890123456789"},"Double":{"Type":"Double","Value":"0.30000000000000004"},"Guid":{"Type":"Guid","Value":"6f0c7a3e-2b1d-4c5e-9f8a-0d1e2f3a4b5c"},"UTC date":{"Type":"DateTime","Value":"2026-12-01T08:00:00.0000000Z"},"unspecified date":{"Type":"DateTime","Value":"2026-12-01T08:00:00.0000000"},"local date":{"Type":"DateTime","Value":"2026-12-01T08:00:00.0000000Z"},"option":{"Type":"OptionSetValue","Value":128830001},"money":{"Type":"Money","Value":"-0.01"},"reference with a name":{"Type":"EntityReference","Value":{"logicalName":"contact","id":"6f0c7a3e-2b1d-4c5e-9f8a-0d1e2f3a4b5e"}}}}
+parsed: activation 6d1bd6c2-0b1f-4a3e-9d43-2f9c0a5c1e01, primary reference account 6f0c7a3e-2b1d-4c5e-9f8a-0d1e2f3a4b5c name null, resume 0/2/1
+  null: null
+  text: String "Ünïcode \"quoted\" text"
+  empty text: String ""
+  Boolean: Boolean true
+  Int32: Int32 -2147483648
+  Int64: Int64 9223372036854775807
+  Decimal: Decimal 12345.678901234567890123456789
+  Double: Double 0.30000000000000004
+  Guid: Guid 6f0c7a3e-2b1d-4c5e-9f8a-0d1e2f3a4b5c
+  UTC date: DateTime Utc 2026-12-01T08:00:00.0000000
+  unspecified date: DateTime Unspecified 2026-12-01T08:00:00.0000000
+  local date: DateTime Utc 2026-12-01T08:00:00.0000000
+  option: option 128830001
+  money: money -0.01
+  reference with a name: reference contact 6f0c7a3e-2b1d-4c5e-9f8a-0d1e2f3a4b5e name null
+=== job state: no variable ===
+data: {"ActivationId":"6d1bd6c2-0b1f-4a3e-9d43-2f9c0a5c1e01","Entity":"account","Id":"6f0c7a3e-2b1d-4c5e-9f8a-0d1e2f3a4b5c","ResumePath":"0/2/1","Variables":{}}
+parsed: activation 6d1bd6c2-0b1f-4a3e-9d43-2f9c0a5c1e01, primary reference account 6f0c7a3e-2b1d-4c5e-9f8a-0d1e2f3a4b5c name null, resume 0/2/1
+=== job state: a record (not kept) ===
+fault: XrmdFaultException|0x80040203|400|Workflow 'Values twin' cannot wait: the value of 'record' (of type Entity) cannot be kept until it resumes.
+=== job state: a collection (not kept) ===
+fault: XrmdFaultException|0x80040203|400|Workflow 'Values twin' cannot wait: the value of 'party' (of type EntityCollection) cannot be kept until it resumes.
+=== job state: action outputs (not kept) ===
+fault: XrmdFaultException|0x80040203|400|Workflow 'Values twin' cannot wait: the value of 'outputs' (of type Dictionary`2) cannot be kept until it resumes.
+=== job state: malformed data ===
+fault: XrmdFaultException|0x80040203|400|The data of the workflow job cannot be read: 'n' is an invalid start of a property name. Expected a '"'. Path: $ | LineNumber: 0 | BytePositionInLine: 1.
+=== job state: data without a workflow ===
+fault: XrmdFaultException|0x80040203|400|The data of the workflow job cannot be read: it names no workflow or no record.
+=== job state: data without a record id ===
+fault: XrmdFaultException|0x80040203|400|The data of the workflow job cannot be read: it names no workflow or no record.
+=== job state: a variable with an unknown tag ===
+data: {"ActivationId":"6d1bd6c2-0b1f-4a3e-9d43-2f9c0a5c1e01","Entity":"account","Id":"6f0c7a3e-2b1d-4c5e-9f8a-0d1e2f3a4b5c","ResumePath":"0/1","Variables":{"x":{"Type":"Widget","Value":1}}}
+parsed: activation 6d1bd6c2-0b1f-4a3e-9d43-2f9c0a5c1e01, primary reference account 6f0c7a3e-2b1d-4c5e-9f8a-0d1e2f3a4b5c name null, resume 0/1
+restore fault: XrmdFaultException|0x80040203|400|The data of the workflow job cannot be read: the variable 'x' (unknown type 'Widget').
+=== job state: a variable whose value does not read as its tag ===
+data: {"ActivationId":"6d1bd6c2-0b1f-4a3e-9d43-2f9c0a5c1e01","Entity":"account","Id":"6f0c7a3e-2b1d-4c5e-9f8a-0d1e2f3a4b5c","ResumePath":null,"Variables":{"x":{"Type":"Int32","Value":"three"}}}
+parsed: activation 6d1bd6c2-0b1f-4a3e-9d43-2f9c0a5c1e01, primary reference account 6f0c7a3e-2b1d-4c5e-9f8a-0d1e2f3a4b5c name null, resume null
+restore fault: XrmdFaultException|0x80040203|400|The data of the workflow job cannot be read: the variable 'x' (The requested operation requires an element of type 'Number', but the target element has type 'String'.).
+=== job state: a reference variable without its id ===
+data: {"ActivationId":"6d1bd6c2-0b1f-4a3e-9d43-2f9c0a5c1e01","Entity":"account","Id":"6f0c7a3e-2b1d-4c5e-9f8a-0d1e2f3a4b5c","ResumePath":null,"Variables":{"x":{"Type":"EntityReference","Value":{"logicalName":"account"}}}}
+parsed: activation 6d1bd6c2-0b1f-4a3e-9d43-2f9c0a5c1e01, primary reference account 6f0c7a3e-2b1d-4c5e-9f8a-0d1e2f3a4b5c name null, resume null
+restore fault: XrmdFaultException|0x80040203|400|The data of the workflow job cannot be read: the variable 'x' (The given key was not present in the dictionary.).

@@ -1,11 +1,10 @@
 using System.Data;
 using Microsoft.Extensions.Logging;
-using Microsoft.Xrm.Sdk;
 using Xrmd.Abstractions;
 using Xrmd.Abstractions.Storage;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
-using Xrmd.Metadata.Sdk;
+using Xrmd.Model.Records;
 using Xrmd.Pipeline;
 using Xrmd.Pipeline.Async;
 using Xrmd.Workflows.Engine;
@@ -34,7 +33,7 @@ namespace Xrmd.Workflows.Background;
 /// </remarks>
 public sealed class WorkflowJobHandler(PipelineExecutor executor, IMetadataStore metadata, WorkflowRegistry registry, WorkflowStore store,
     WorkflowWaits waits, WorkflowJobs jobs, IDbConnectionFactory factory, ILogger<WorkflowJobHandler>? logger = null,
-    Custom.CustomActivityRunner? activities = null) : IAsyncOperationHandler
+    ICustomActivityHost? activities = null) : IAsyncOperationHandler
 {
     /// <summary>
     /// A test seam: run after the engine has read a wait's condition and suspended, before the wait is registered (the window a
@@ -111,7 +110,7 @@ public sealed class WorkflowJobHandler(PipelineExecutor executor, IMetadataStore
                                 seen is { } known && SameRecord(known.Record, record) ? known.Version : null, ct);
                             // A write of the record after the condition read, but before the registration was visible, found no wait
                             // to wake: the row's version tells (W10).
-                            if (!await waits.RecheckAsync(s, run.AsyncOperationId, record, metadata.GetEntity(record.LogicalName), token, ct))
+                            if (!await waits.RecheckAsync(s, run.AsyncOperationId, record, metadata.GetTable(record.LogicalName), token, ct))
                             {
                                 await waits.RemoveAsync(s, run.AsyncOperationId, ct);
                                 throw XrmdFaultException.InvalidArgument(WorkflowJobs.WaitRecordDeletedMessage);
@@ -165,7 +164,8 @@ public sealed class WorkflowJobHandler(PipelineExecutor executor, IMetadataStore
         }
     }
 
-    private static bool SameRecord(EntityReference a, EntityReference b) =>
+    // The wait records are model references, which have no value equality: compared by Id and LogicalName (S.2h1d, Decision 10).
+    private static bool SameRecord(RecordReference a, RecordReference b) =>
         a.Id == b.Id && string.Equals(a.LogicalName, b.LogicalName, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>
@@ -173,14 +173,14 @@ public sealed class WorkflowJobHandler(PipelineExecutor executor, IMetadataStore
     /// <c>MIN_ACTIVE_ROWVERSION()</c> (a write the run cannot see has a version at least this) and, when it resumes a wait on a record,
     /// that record's current version (a later write has a greater one). Its wait (it runs now) is removed.
     /// </summary>
-    private async Task<(int Depth, string? MessageName, Guid CorrelationId, long Token, (EntityReference Record, long Version)? Seen)> JobAsync(
+    private async Task<(int Depth, string? MessageName, Guid CorrelationId, long Token, (RecordReference Record, long Version)? Seen)> JobAsync(
         Guid id, CancellationToken ct)
     {
         await using var conn = await factory.OpenAsync(ct);
         var s = new DataSession(conn, null);
-        (EntityReference, long)? seen = null;
+        (RecordReference, long)? seen = null;
         if (await waits.TakeAsync(s, id, ct) is { } taken
-            && await WorkflowWaits.VersionOfAsync(s, taken, metadata.GetEntity(taken.LogicalName), ct) is { } version)
+            && await WorkflowWaits.VersionOfAsync(s, taken, metadata.GetTable(taken.LogicalName), ct) is { } version)
             seen = (taken, version);
         await using var cmd = s.Command(
             $"SELECT depth, messagename, correlationid, {s.Dialect.RowVersionStart} FROM data.asyncoperation WHERE asyncoperationid = @id");

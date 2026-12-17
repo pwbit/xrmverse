@@ -39,6 +39,9 @@ public sealed class WorkflowStore(IPipelineCore core, WorkflowRegistry registry)
         if (processTriggers.FirstOrDefault(t => t.LogicalName != S.TriggerTable) is { } wrong)
             throw new ArgumentException($"'{wrong.LogicalName}' is not a {S.TriggerTable}.", nameof(processTriggers));
 
+        // The core's Targets below hold row.OwnerId and the given triggers' values as they are, not copies. The core changes a
+        // reference in place only to fill its id from its KeyAttributes (ElasticRecordKey.Normalize), and no reference the store
+        // passes has any (WorkflowStoreInvariantTests), so the caller's objects come back unchanged (S.2h1d, Decision 12).
         var record = ToRecord(row);
         if (await ExistsAsync(s, S.Table, S.WorkflowId, row.Id, ct))
         {

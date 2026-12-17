@@ -3,6 +3,7 @@ using FluentAssertions;
 using Microsoft.Xrm.Sdk;
 using Xrmd.Abstractions;
 using Xrmd.Core.Errors;
+using Xrmd.Model.Records;
 using Xrmd.Pipeline;
 using Xrmd.Pipeline.Sandbox;
 using Xrmd.Workflows.Custom;
@@ -108,7 +109,7 @@ namespace Xrmd.Workflows.Tests
         private static readonly WorkflowRun Run = new()
         {
             Workflow = new WorkflowRow { Id = Guid.NewGuid(), Name = "Flow", Category = 0 },
-            Primary = new EntityReference("account", Guid.NewGuid()),
+            Primary = new RecordReference { LogicalName = "account", Id = Guid.NewGuid() },
             Caller = new Caller(Guid.NewGuid(), Guid.NewGuid()),
             Invocation = new InvocationContext(new Caller(Guid.NewGuid(), Guid.NewGuid()), Guid.NewGuid(), 1, null, null, Guid.NewGuid()),
         };

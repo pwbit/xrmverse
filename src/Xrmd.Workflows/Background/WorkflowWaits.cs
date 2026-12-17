@@ -1,9 +1,9 @@
 using System.Data;
-using Microsoft.Xrm.Sdk;
-using Microsoft.Xrm.Sdk.Metadata;
 using Xrmd.Abstractions;
 using Xrmd.Abstractions.Storage;
 using Xrmd.Metadata;
+using Xrmd.Model.Metadata;
+using Xrmd.Model.Records;
 
 namespace Xrmd.Workflows.Background;
 
@@ -48,12 +48,12 @@ public sealed class WorkflowWaits
     /// <paramref name="s"/>'s transaction otherwise): a count that ran meanwhile under row versioning, without seeing the row, is
     /// then never kept.
     /// </remarks>
-    public Task RegisterAsync(DataSession s, Guid job, EntityReference record, DateTimeOffset? timeout, CancellationToken ct) =>
+    public Task RegisterAsync(DataSession s, Guid job, RecordReference record, DateTimeOffset? timeout, CancellationToken ct) =>
         RegisterAsync(s, job, record, timeout, null, ct);
 
-    /// <inheritdoc cref="RegisterAsync(DataSession, Guid, EntityReference, DateTimeOffset?, CancellationToken)"/>
+    /// <inheritdoc cref="RegisterAsync(DataSession, Guid, RecordReference, DateTimeOffset?, CancellationToken)"/>
     /// <param name="seenVersion">The <c>versionnumber</c> of <paramref name="record"/> the run is known to have seen (null: unknown).</param>
-    internal async Task RegisterAsync(DataSession s, Guid job, EntityReference record, DateTimeOffset? timeout, long? seenVersion,
+    internal async Task RegisterAsync(DataSession s, Guid job, RecordReference record, DateTimeOffset? timeout, long? seenVersion,
         CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(s);
@@ -116,9 +116,9 @@ public sealed class WorkflowWaits
     /// <returns>False when the record no longer exists (the caller fails the job).</returns>
     /// <remarks>
     /// Every xrmverse table has the system column <c>versionnumber</c>; a table whose metadata lacked it would only be checked for
-    /// existence.
+    /// existence. The record and its table are model values (S.2h1d, Decision 10).
     /// </remarks>
-    internal async Task<bool> RecheckAsync(DataSession s, Guid job, EntityReference record, EntityMetadata? m, long token, CancellationToken ct)
+    internal async Task<bool> RecheckAsync(DataSession s, Guid job, RecordReference record, TableDefinition? m, long token, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(s);
         ArgumentNullException.ThrowIfNull(record);
@@ -216,7 +216,7 @@ public sealed class WorkflowWaits
     }
 
     /// <summary>Removes the wait of job <paramref name="job"/> and returns its record; null when it had none.</summary>
-    internal async Task<EntityReference?> TakeAsync(DataSession s, Guid job, CancellationToken ct)
+    internal async Task<RecordReference?> TakeAsync(DataSession s, Guid job, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(s);
         if (!HasAny) return null;
@@ -224,10 +224,10 @@ public sealed class WorkflowWaits
         await using var cmd = s.Command(
             $"DELETE FROM {Table}{s.Dialect.ReturningInline(returned, RowImage.Deleted)} WHERE asyncoperationid = @job{s.Dialect.ReturningTrailing(returned, RowImage.Deleted)}");
         cmd.AddParameter("@job", DbType.Guid, job);
-        EntityReference? taken = null;
+        RecordReference? taken = null;
         await using (var rd = await cmd.ExecuteReaderAsync(ct))
             if (await rd.ReadAsync(ct))
-                taken = new EntityReference(rd.GetString(0), rd.GetGuid(1));
+                taken = new RecordReference { LogicalName = rd.GetString(0), Id = rd.GetGuid(1) };
         if (taken is not null) Forget();
         return taken;
     }
@@ -236,14 +236,14 @@ public sealed class WorkflowWaits
     /// The <c>versionnumber</c> of <paramref name="record"/>, read with <c>READCOMMITTEDLOCK</c> (a writer holding it is waited for, so
     /// a read of the record after this sees at least this version); null when the record or its version column does not exist.
     /// </summary>
-    internal static async Task<long?> VersionOfAsync(DataSession s, EntityReference record, EntityMetadata? m, CancellationToken ct)
+    internal static async Task<long?> VersionOfAsync(DataSession s, RecordReference record, TableDefinition? m, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(s);
         ArgumentNullException.ThrowIfNull(record);
         if (m is null || m.Attributes?.Any(a => a.LogicalName == TypeMapping.VersionNumber) != true) return null;
         var d = s.Dialect;
         await using var cmd = s.Command(
-            $"SELECT CAST({d.Quote(TypeMapping.VersionNumber)} AS bigint) FROM {s.DataTable(m.LogicalName)}{d.LockHint(RowLock.ReadCommittedLock)} " +
+            $"SELECT CAST({d.Quote(TypeMapping.VersionNumber)} AS bigint) FROM {s.DataTable(m.LogicalName!)}{d.LockHint(RowLock.ReadCommittedLock)} " +
             $"WHERE {d.Quote(SystemAttributes.PrimaryIdName(m))} = @id{d.LockClause(RowLock.ReadCommittedLock)}");
         cmd.AddParameter("@id", DbType.Guid, record.Id);
         return await cmd.ExecuteScalarAsync(ct) is long version ? version : null;
@@ -264,7 +264,7 @@ public sealed class WorkflowWaits
     /// </summary>
     /// <remarks>
     /// Plan 2.7b, final review I3: where key locks hold (<see cref="ISqlDialect.KeyLocksNeedTransaction"/>, PostgreSQL), the job's key
-    /// is taken before its row, as <see cref="RegisterAsync(DataSession, Guid, EntityReference, DateTimeOffset?, long?, CancellationToken)"/>
+    /// is taken before its row, as <see cref="RegisterAsync(DataSession, Guid, RecordReference, DateTimeOffset?, long?, CancellationToken)"/>
     /// and <see cref="WakeRunningAsync"/> (which the delete runs next) take it: the waits are read without a lock, each job's key is
     /// locked in order, then its row deleted. A deleted row and then the key would be the opposite order of a registration of the
     /// same job, which holds the key and waits for the row: a deadlock. SQL Server runs the one DELETE it ran (its key locks are

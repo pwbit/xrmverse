@@ -7,6 +7,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Microsoft.Xrm.Sdk;
 using Xrmd.Abstractions;
+using Xrmd.Abstractions.Sdk;
 using Xrmd.Abstractions.Storage;
 using Xrmd.Core.Errors;
 using Xrmd.Pipeline;
@@ -41,9 +42,13 @@ namespace Xrmd.Workflows.Custom;
 /// stops the workflow (<see cref="Stopped"/>).</para>
 /// <para>Known limits: a new instance runs each time (Dataverse caches instances, which a stateless activity cannot tell); .NET
 /// Framework-only APIs fail as in a plug-in.</para>
+/// <para>The engine's <see cref="ICustomActivityHost"/> (S.2h1d, Decision 9), and its SDK edge: the engine gives model values, each
+/// input is converted to its SDK value before the checks above (so their texts name the SDK types), the view of the run's parent
+/// context is lent for the activity's duration (<see cref="PipelineExecutor.LendViewAsync"/>; a background run has none), and each
+/// output is converted back to its model value.</para>
 /// </remarks>
 public sealed class CustomActivityRunner(PluginAssemblyLoader loader, StepRegistry registry, IDbConnectionFactory factory, IPipelineCore core,
-    IOptions<PipelineOptions> options, PluginTraceWriter traces, ILogger<CustomActivityRunner> logger)
+    IOptions<PipelineOptions> options, PluginTraceWriter traces, ILogger<CustomActivityRunner> logger) : ICustomActivityHost
 {
     private const string StopWorkflowException = "Microsoft.Xrm.Sdk.Workflow.StopWorkflowException";
     private const int TraceException = 1;
@@ -55,13 +60,8 @@ public sealed class CustomActivityRunner(PluginAssemblyLoader loader, StepRegist
     private const string ReferenceTargetAttribute = "Microsoft.Xrm.Sdk.Workflow.ReferenceTargetAttribute";
     private const string DefaultAttribute = "Microsoft.Xrm.Sdk.Workflow.DefaultAttribute";
 
-    /// <summary>
-    /// Runs <paramref name="step"/> with <paramref name="inputs"/> (its input values, already evaluated, by argument name) on
-    /// <paramref name="run"/>; its requests run through <paramref name="executor"/> (the engine's: never resolved from the container).
-    /// </summary>
-    /// <returns>The values of the step's output arguments, by argument name, or how a <c>StopWorkflowException</c> ended the run.</returns>
-    /// <exception cref="XrmdFaultException">400 for an argument the step cannot pass faithfully, an unregistered activity or a missing
-    /// workflow SDK; the activity's own fault (400 abort, 500 unexpected or timed out).</exception>
+    /// <inheritdoc />
+    /// <remarks>The inputs and outputs are model values; the activity gets and gives their SDK values (S.2h1d, Decision 9).</remarks>
     public async Task<CustomActivityResult> RunAsync(CustomActivityStep step, IReadOnlyDictionary<string, object?> inputs,
         WorkflowRun run, PipelineExecutor executor, CancellationToken ct)
     {
@@ -74,7 +74,9 @@ public sealed class CustomActivityRunner(PluginAssemblyLoader loader, StepRegist
                                ?? throw Fault(run, step, XamlWorkflowParser.WorkflowSdkMissingReason);
         var type = await ActivityTypeAsync(step, run, ct);
         var arguments = Arguments(type);
-        var invokerInputs = Inputs(step, inputs, arguments, run, type);
+        // (S.2h1d, Decision 9): the activity takes SDK values, converted before the checks so that their texts name the SDK types.
+        var sdkInputs = inputs.ToDictionary(i => i.Key, i => SdkRecords.ValueToSdk(i.Value), StringComparer.Ordinal);
+        var invokerInputs = Inputs(step, sdkInputs, arguments, run, type);
         foreach (var output in step.Outputs.Keys)
             if (!arguments.TryGetValue(output, out var argument) || !argument.IsOutput)
                 throw Fault(run, step, $"the custom workflow activity '{type.FullName}' has no output argument '{output}'.");
@@ -93,14 +95,23 @@ public sealed class CustomActivityRunner(PluginAssemblyLoader loader, StepRegist
         var watch = Stopwatch.StartNew();
         PluginExecutionException? failure = null;
         CustomActivityResult? result = null;
-        try
+        Task<CustomActivityResult> InvokeActivityAsync()
         {
             var activity = Create(type, step, run);
             var invoker = new WorkflowInvoker(activity);
             invoker.Extensions.Add(WorkflowContextProxy.Create(contextInterface, run, organization));
             invoker.Extensions.Add(services);
             invoker.Extensions.Add(tracing);
-            result = await InvokeAsync(invoker, invokerInputs, typeName, step, ct);
+            return InvokeAsync(invoker, invokerInputs, typeName, step, ct);
+        }
+
+        try
+        {
+            // (S.2h1d, Decision 9): the view of the run's parent context is lent while the activity runs (its context's bags, the parent
+            // its service's calls read back and refresh); a background run has no parent.
+            result = run.Invocation is { Parent: { } parent, Mirror: { } mirror }
+                ? await PipelineExecutor.LendViewAsync(parent, mirror, _ => InvokeActivityAsync())
+                : await InvokeActivityAsync();
         }
         catch (PluginExecutionException ex)
         {
@@ -133,7 +144,10 @@ public sealed class CustomActivityRunner(PluginAssemblyLoader loader, StepRegist
         }
 
         if (failure is not null) throw failure.Fault;
-        return result!;
+        // (S.2h1d, Decision 9): the engine keeps model values.
+        return result!.Stop is not null
+            ? result
+            : result with { Outputs = result.Outputs.ToDictionary(o => o.Key, o => SdkRecords.ValueToModel(o.Value), StringComparer.Ordinal) };
     }
 
     /// <summary>
@@ -338,9 +352,3 @@ public sealed class CustomActivityRunner(PluginAssemblyLoader loader, StepRegist
     internal static XrmdFaultException Fault(WorkflowRun run, CustomActivityStep step, string what) =>
         XrmdFaultException.InvalidArgument($"Workflow '{run.Workflow.Name}': the step '{step.Label}': {what}");
 }
-
-/// <summary>What a custom workflow activity step gave: its outputs by argument name, or how a <c>StopWorkflowException</c> ended the run.</summary>
-/// <param name="Outputs">The values of the step's output arguments (empty when <paramref name="Stop"/> is set).</param>
-/// <param name="Stop">Null when the activity returned; <see cref="WorkflowOutcome.Completed"/> or <see cref="WorkflowOutcome.Canceled"/>
-/// when it stopped the workflow.</param>
-public sealed record CustomActivityResult(IReadOnlyDictionary<string, object?> Outputs, WorkflowOutcome? Stop);

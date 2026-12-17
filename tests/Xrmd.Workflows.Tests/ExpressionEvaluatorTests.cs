@@ -1,7 +1,9 @@
 using FluentAssertions;
 using Microsoft.Xrm.Sdk;
 using Xrmd.Abstractions;
+using Xrmd.Abstractions.Sdk;
 using Xrmd.Core.Errors;
+using Xrmd.Model.Records;
 using Xrmd.Pipeline;
 using Xrmd.Workflows.Engine;
 using Xrmd.Workflows.Xaml;
@@ -21,24 +23,28 @@ public class ExpressionEvaluatorTests
     private static WorkflowRun Run() => new()
     {
         Workflow = new WorkflowRow { Name = "Evaluator test" },
-        Primary = new EntityReference("account", AccountId),
+        Primary = new RecordReference { LogicalName = "account", Id = AccountId },
         Caller = Caller.Internal,
         Invocation = new InvocationContext(Caller.Internal, Guid.Empty, 1, null, null, Guid.NewGuid()),
     };
 
-    /// <summary>A reader over the columns of the primary record (and of the records its lookups point to, by lookup name).</summary>
+    /// <summary>
+    /// A reader over the columns of the primary record (and of the records its lookups point to, by lookup name), given as SDK values
+    /// and read as the run reads them, their model twins (S.2h1d, Decision 2).
+    /// </summary>
     private static Func<RecordRef, string, CancellationToken, Task<object?>> Reader(
         Dictionary<string, object?> primary, Dictionary<string, Dictionary<string, object?>>? related = null) =>
-        (record, attribute, _) => Task.FromResult(record switch
+        (record, attribute, _) => Task.FromResult(SdkRecords.ValueToModel(record switch
         {
             RecordRef.Primary => primary.GetValueOrDefault(attribute),
             RecordRef.Related r => related?.GetValueOrDefault(r.LookupAttribute)?.GetValueOrDefault(attribute),
             _ => null,
-        });
+        }));
 
-    private static Task<object?> EvaluateAsync(ValueExpr e, Dictionary<string, object?>? primary = null,
+    /// <summary>The value the run evaluates, given back as its SDK twin (S.2h1d, Decision 2).</summary>
+    private static async Task<object?> EvaluateAsync(ValueExpr e, Dictionary<string, object?>? primary = null,
         Dictionary<string, Dictionary<string, object?>>? related = null, WorkflowRun? run = null) =>
-        ExpressionEvaluator.Evaluate(e, Reader(primary ?? [], related), run ?? Run(), CancellationToken.None);
+        SdkRecords.ValueToSdk(await ExpressionEvaluator.Evaluate(e, Reader(primary ?? [], related), run ?? Run(), CancellationToken.None));
 
     private static Task<bool> ConditionAsync(ConditionExpr c, Dictionary<string, object?> primary) =>
         ConditionEvaluator.EvaluateAsync(c, Reader(primary), Run(), CancellationToken.None);
@@ -236,12 +242,14 @@ public class ExpressionEvaluatorTests
     }
 
     [Fact]
-    public async Task Literals_are_sdk_values()
+    public async Task Literals_are_model_values()
     {
         var id = Guid.NewGuid();
-        (await EvaluateAsync(new Literal("OptionSetValue", 3))).Should().Be(new OptionSetValue(3));
-        (await EvaluateAsync(new Literal("Money", 2.5m))).Should().Be(new Money(2.5m));
-        (await EvaluateAsync(new Literal("EntityReference", new EntityRefValue("systemuser", id)))).Should().Be(new EntityReference("systemuser", id));
+        Task<object?> ModelAsync(ValueExpr e) => ExpressionEvaluator.Evaluate(e, Reader([]), Run(), CancellationToken.None);
+        (await ModelAsync(new Literal("OptionSetValue", 3))).Should().Be(new ChoiceValue(3));
+        (await ModelAsync(new Literal("Money", 2.5m))).Should().Be(new MoneyValue(2.5m));
+        (await ModelAsync(new Literal("EntityReference", new EntityRefValue("systemuser", id)))).Should().BeOfType<RecordReference>()
+            .Which.Should().BeEquivalentTo(new RecordReference { LogicalName = "systemuser", Id = id });
         (await EvaluateAsync(new Literal("Null", null))).Should().BeNull();
         (await EvaluateAsync(new FirstNonNull([new Literal("Null", null), new Literal("String", "x")]))).Should().Be("x");
     }

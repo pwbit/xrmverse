@@ -45,8 +45,7 @@ public sealed class MergeModelTests(XrmdFixture fx)
 
     /// <summary>
     /// Decision 7: an Upsert opens no held window at the core (<see cref="CoreHandOff.Held"/> never fires), whether it creates, updates
-    /// or refuses a create-only write of an existing row (412); <c>ExecuteWorkflow</c> keeps its window (pre-flight ruling F14: whatever
-    /// its fault, only that the window opened is asserted).
+    /// or refuses a create-only write of an existing row (412); <c>ExecuteWorkflow</c> opens none either since S.2h1d (Decision 6: its window is closed).
     /// </summary>
     [Fact]
     public async Task Upsert_holds_no_window()
@@ -99,7 +98,7 @@ public sealed class MergeModelTests(XrmdFixture fx)
             {
                 CoreHandOff.Held.Value = null;
             }
-            held.Should().Contain("ExecuteWorkflow", "ExecuteWorkflow keeps its window (S.2h)");
+            held.Should().BeEmpty("ExecuteWorkflow opens no window (S.2h1d, Decision 6)");
         }
     }
 

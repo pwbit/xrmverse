@@ -289,10 +289,11 @@ public sealed partial class PipelineExecutor(IPipelineCore core, StepRegistry re
                     if (dropped.Count > 0) CustomApiValidator.LogDropped(_logger, run.Api, dropped);
                 }
 
-                // Plan 2.14 (W9): the background workflows the write triggers, queued in its transaction.
+                // Plan 2.14 (W9): the background workflows the write triggers, queued in its transaction, on a copy of the model context
+                // (S.2h1d, Decision 5).
                 if (trigger is not null)
-                    await LentAsync(context.Clone(context.Stage), run.Mirror, view => _workflows.QueueBackgroundAsync(trigger.Message,
-                        entityName, trigger.Columns, trigger.Owner, view, WithoutServerValues(run.Invocation), session, ct));
+                    await _workflows.QueueBackgroundAsync(trigger.Message, entityName, trigger.Columns, trigger.Owner, context.Clone(context.Stage),
+                        WithoutServerValues(run.Invocation), session, ct);
 
                 // X.12b: the flow subscriptions of the table queue their notifications (a bulk message's inner writes each do; a delete
                 // was told before the core delete).
@@ -549,8 +550,9 @@ public sealed partial class PipelineExecutor(IPipelineCore core, StepRegistry re
 
     /// <summary>
     /// Runs a stage of synchronous plug-in steps and real-time workflows as one list (plan 2.14, ruling W6): ordered by rank, then
-    /// plug-ins before workflows at equal rank, then id. A workflow gets the plug-in view of a copy of the stage's context
-    /// (<see cref="LentAsync"/>), read back into the model when it ends.
+    /// plug-ins before workflows at equal rank, then id. A workflow gets a copy of the stage's model context (S.2h1d, Decision 5), whose
+    /// bags and Target are the stage's: what it writes is in the model when it ends, and the stage's input bag is then written out to the
+    /// caller's SDK parameters when they are paired.
     /// </summary>
     private async Task RunStageAsync(IReadOnlyList<StageStep> steps, IReadOnlyList<RealtimeWorkflow> workflows, int stage, Run run,
         StepImages images, ExecutionState execution, CancellationToken ct)
@@ -575,8 +577,16 @@ public sealed partial class PipelineExecutor(IPipelineCore core, StepRegistry re
             workflowContext.Mode = Synchronous;
             workflowContext.IsInTransaction = run.Session.Transaction is not null;
             workflowContext.OwningExtension = new RecordReference { LogicalName = WorkflowSchema.Table, Id = item.Workflow!.ActivationId, Name = item.Workflow.Name };
-            await LentAsync(workflowContext, run.Mirror,
-                view => _workflows.RunRealtimeAsync(this, item.Workflow, view, WithoutServerValues(run.Invocation), run.Session, ct));
+            try
+            {
+                await _workflows.RunRealtimeAsync(this, item.Workflow, workflowContext, WithoutServerValues(run.Invocation), run.Session, ct);
+            }
+            finally
+            {
+                // (S.2h1d, Decision 5): what the run wrote in the stage's model bag reaches the caller's SDK parameters (its Target in
+                // place) once, as the lent view did, also when no later step writes the stage out.
+                if (run.Mirror.TryGetSdk(workflowContext.InputParameters, out _)) run.Mirror.Out(workflowContext.InputParameters);
+            }
             ReservedSharedVariables.DemandKept(workflowContext, $"The real-time workflow '{item.Workflow.Name}'");
         }
     }
@@ -585,37 +595,6 @@ public sealed partial class PipelineExecutor(IPipelineCore core, StepRegistry re
     private async Task<IReadOnlyList<RealtimeWorkflow>> RealtimeWorkflowsAsync(WorkflowTrigger? trigger, string? entityName, int stage,
         CancellationToken ct) =>
         trigger is null ? [] : await _workflows.GetRealtimeAsync(trigger.Message, entityName, stage, trigger.Columns, trigger.Owner, ct);
-
-    /// <summary>
-    /// Runs <paramref name="action"/> with the plug-in view of <paramref name="context"/> (a hook of the workflows), then reads the view
-    /// back into the model, also when it fails. A level the core holds is read into the model before it is lent (<see cref="HeldLevels"/>).
-    /// </summary>
-    private static async Task LentAsync(StepContext context, SdkMirror mirror, Func<XrmdPluginExecutionContext, Task> action)
-    {
-        var view = PluginContextAdapter.Lend(context, mirror, HeldLevels(mirror));
-        try
-        {
-            await action(view);
-        }
-        finally
-        {
-            PluginContextAdapter.Return(view, mirror);
-        }
-    }
-
-    /// <inheritdoc cref="LentAsync(StepContext, SdkMirror, Func{XrmdPluginExecutionContext, Task})"/>
-    private static async Task<T> LentAsync<T>(StepContext context, SdkMirror mirror, Func<XrmdPluginExecutionContext, Task<T>> action)
-    {
-        var view = PluginContextAdapter.Lend(context, mirror, HeldLevels(mirror));
-        try
-        {
-            return await action(view);
-        }
-        finally
-        {
-            PluginContextAdapter.Return(view, mirror);
-        }
-    }
 
     /// <summary>Runs one synchronous step, writes its trace per the organization setting and rethrows its failure.</summary>
     /// <exception cref="PluginExecutionException">The plug-in failed (also when it could not be loaded or created).</exception>

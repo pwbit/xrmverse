@@ -717,7 +717,7 @@ public sealed class BackgroundWorkflowTests(XrmdFixture fx) : IAsyncLifetime
     }
 
     /// <summary>A workflow job suspended (1/10) on a wait without a timeout that reads <paramref name="record"/>.</summary>
-    private async Task<Guid> WaitOnAsync(EntityReference record)
+    private async Task<Guid> WaitOnAsync(RecordReference record)
     {
         var job = Guid.NewGuid();
         await using var conn = await TestProvider.OpenAsync(fx.ConnectionString);
@@ -744,7 +744,7 @@ public sealed class BackgroundWorkflowTests(XrmdFixture fx) : IAsyncLifetime
             ["subject"] = Name("Welcome"),
             ["to"] = new EntityCollection([new Entity("activityparty") { ["partyid"] = new EntityReference("contact", contact) }]),
         });
-        var job = await WaitOnAsync(new EntityReference("email", email));
+        var job = await WaitOnAsync(new RecordReference { LogicalName = "email", Id = email });
 
         await Admin.ExecuteAsync(new SendEmailRequest { EmailId = email, IssueSend = false, TrackingToken = "" });
 
@@ -760,7 +760,7 @@ public sealed class BackgroundWorkflowTests(XrmdFixture fx) : IAsyncLifetime
         {
             ["name"] = Name("Child"), ["parentaccountid"] = new EntityReference("account", parent),
         });
-        var job = await WaitOnAsync(new EntityReference("account", child));
+        var job = await WaitOnAsync(new RecordReference { LogicalName = "account", Id = child });
 
         await Admin.DeleteAsync("account", parent);
 
@@ -778,8 +778,8 @@ public sealed class BackgroundWorkflowTests(XrmdFixture fx) : IAsyncLifetime
             ["name"] = Name("Child"), ["parentaccountid"] = new EntityReference("account", parent),
         });
         var other = await Admin.CreateAsync(new Entity("account") { ["name"] = Name("Other") });
-        var onChild = await WaitOnAsync(new EntityReference("account", child));
-        var onOther = await WaitOnAsync(new EntityReference("account", other));
+        var onChild = await WaitOnAsync(new RecordReference { LogicalName = "account", Id = child });
+        var onOther = await WaitOnAsync(new RecordReference { LogicalName = "account", Id = other });
 
         await Admin.DeleteAsync("account", parent);
 
@@ -843,7 +843,7 @@ public sealed class BackgroundWorkflowTests(XrmdFixture fx) : IAsyncLifetime
     [Fact]
     public async Task Count_during_uncommitted_registration_does_not_cache_no_wait()
     {
-        var earlier = await WaitOnAsync(new EntityReference("account", Guid.NewGuid()));
+        var earlier = await WaitOnAsync(new RecordReference { LogicalName = "account", Id = Guid.NewGuid() });
         await using var conn = await TestProvider.OpenAsync(fx.ConnectionString);
         await using var other = await TestProvider.OpenAsync(fx.ConnectionString);
         var others = new DataSession(other, null);
@@ -852,7 +852,7 @@ public sealed class BackgroundWorkflowTests(XrmdFixture fx) : IAsyncLifetime
         // counts the waits under row versioning: it sees neither.
         await using var tx = await conn.BeginTransactionAsync();
         var s = new DataSession(conn, tx);
-        await Waits.RegisterAsync(s, Guid.NewGuid(), new EntityReference("account", Guid.NewGuid()), null, default);
+        await Waits.RegisterAsync(s, Guid.NewGuid(), new RecordReference { LogicalName = "account", Id = Guid.NewGuid() }, null, default);
         await Waits.RemoveAsync(others, earlier, default);
         await Waits.WakeAsync(others, "account", Guid.NewGuid(), default);
         await tx.CommitAsync();
@@ -903,7 +903,7 @@ public sealed class BackgroundWorkflowTests(XrmdFixture fx) : IAsyncLifetime
     public async Task Deleting_job_removes_its_wait()
     {
         // Only a completed job can be deleted; one may keep a wait row (its end raced with a cancel, an older process).
-        var job = await WaitOnAsync(new EntityReference("account", Guid.NewGuid()));
+        var job = await WaitOnAsync(new RecordReference { LogicalName = "account", Id = Guid.NewGuid() });
         await ExecAsync($"UPDATE data.asyncoperation SET statecode = 3, statuscode = 30 WHERE asyncoperationid = '{job}'");
 
         await Admin.DeleteAsync("asyncoperation", job);
@@ -1149,7 +1149,7 @@ public sealed class BackgroundWorkflowTests(XrmdFixture fx) : IAsyncLifetime
             var row = (await scope.ServiceProvider.GetRequiredService<WorkflowRegistry>().FindAsync(activation, default))!.Value.Row;
             await using var conn = await TestProvider.OpenAsync(fx.ConnectionString);
             await scope.ServiceProvider.GetRequiredService<WorkflowJobs>().QueueAsync(new DataSession(conn, null), row,
-                new EntityReference(Order, order), "Create", _adminUserId, depth: 8, default);
+                new RecordReference { LogicalName = Order, Id = order }, "Create", _adminUserId, depth: 8, default);
         }
 
         (await RunJobsAsync()).Should().Be(1);
@@ -1308,7 +1308,7 @@ public sealed class BackgroundWorkflowTests(XrmdFixture fx) : IAsyncLifetime
     [Fact]
     public async Task Create_does_not_touch_wait_table()
     {
-        await WaitOnAsync(new EntityReference("account", Guid.NewGuid()));
+        await WaitOnAsync(new RecordReference { LogicalName = "account", Id = Guid.NewGuid() });
         Waits.HasAny.Should().BeTrue("a job waits");
         var database = TestProvider.DatabaseOf(fx.ConnectionString);
 

@@ -1,4 +1,4 @@
-using Microsoft.Xrm.Sdk;
+using Xrmd.Model.Records;
 using Xrmd.Workflows.Xaml;
 
 namespace Xrmd.Workflows.Engine;
@@ -6,7 +6,7 @@ namespace Xrmd.Workflows.Engine;
 /// <summary>
 /// Evaluates the conditions of the step model (W16): the <c>ConditionOperator</c>s of <see cref="ConditionExpr.Compare"/> and the
 /// logical And, Or and Not. Operands are compared by kind: numbers (Integer, Decimal, Double, Money, and the value of an option set),
-/// dates, text, booleans and record ids (a <see cref="EntityReference"/> by its id). Operands of two kinds, or an operator on a kind it
+/// dates, text, booleans and record ids (a <see cref="RecordReference"/> by its id; model values, S.2h1d, Decision 2). Operands of two kinds, or an operator on a kind it
 /// does not take, fail explicitly (400).
 /// </summary>
 /// <remarks>
@@ -106,14 +106,14 @@ public static class ConditionEvaluator
         long l => (decimal)l,
         decimal d => d,
         double f => (decimal)f,
-        Money m => m.Value,
-        OptionSetValue o => (decimal)o.Value,
+        MoneyValue m => m.Value,
+        ChoiceValue o => (decimal)o.Value,
         bool b => b,
         DateTime { Kind: DateTimeKind.Local } t => t.ToUniversalTime(),
         DateTime { Kind: DateTimeKind.Unspecified } t => DateTime.SpecifyKind(t, DateTimeKind.Utc),
         DateTime t => t,
         Guid g => g,
-        EntityReference r => r.Id,
+        RecordReference r => r.Id,
         _ => throw ExpressionEvaluator.Fault(
             $"The condition operator '{op}' cannot take a value of type {ExpressionEvaluator.TypeName(value)}."),
     };

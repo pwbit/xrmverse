@@ -1,8 +1,8 @@
 using FluentAssertions;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Xrm.Sdk;
 using Xrmd.Abstractions;
 using Xrmd.Abstractions.Storage;
+using Xrmd.Model.Records;
 using Xrmd.Pipeline.Async;
 
 namespace Xrmd.Integration.Tests.Postgres;
@@ -44,7 +44,7 @@ public sealed class WorkflowJobClaimTests(XrmdFixture fx) : IAsyncLifetime
             var s = new DataSession(conn, null);
             for (var i = 0; i < Jobs; i++)
                 queued.Add(await queue.EnqueueWorkflowAsync(s, new WorkflowJobRequest(Guid.NewGuid(), $"Claim {i}", "Create",
-                    new EntityReference("account", Guid.NewGuid()), admin.UserId, admin.UserId, 1, "{}"), default));
+                    new RecordReference { LogicalName = "account", Id = Guid.NewGuid() }, admin.UserId, admin.UserId, 1, "{}"), default));
         }
         await TestSql.ExecAsync(fx.ConnectionString,
             "UPDATE data.asyncoperation SET statecode = 1, statuscode = 10, postponeuntil = NULL WHERE operationtype = 10");

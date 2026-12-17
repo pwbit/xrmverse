@@ -1,19 +1,13 @@
-using Microsoft.Crm.Sdk.Messages;
-using Microsoft.Xrm.Sdk;
 using Xrmd.Abstractions;
 using Xrmd.Abstractions.Sdk;
 using Xrmd.Abstractions.Storage;
 using Xrmd.Core.Errors;
 using Xrmd.Model.Messages;
-using Xrmd.Model.Records;
-using Xrmd.Security.Sdk;
 
 namespace Xrmd.Security;
 
-// S.2e3c2a Decision 3 (Task 5): the SDK twins of the SecurityGuard, for the callers still on the SDK: DemandAccessAsync for the
-// workflows (the solution uninstall and cascade delete call the model members). It reads its arguments in with
-// a mirror of the call and runs the model member (S.2g1, Decision 7).
-// Decision 5: the pipeline crosses its request itself and runs the guard on the model request through the crossing form below.
+// The SDK twin of DemandAccessAsync went with its last caller, the workflows, which call the model member (S.2h1d, Decision 11).
+// (S.2e3c2a, Decision 5): the pipeline crosses its request itself and runs the guard on the model request through the crossing form below.
 
 public sealed partial class SecurityGuard
 {
@@ -41,17 +35,5 @@ public sealed partial class SecurityGuard
             throw;
         }
         if (changed) mirror.Out(request);
-    }
-
-    /// <summary>
-    /// The SDK twin of <see cref="DemandAccessAsync(Caller, RecordReference, Model.Security.AccessMask, DataSession, CancellationToken)"/>
-    /// (the workflows): the record is read in with a mirror of the call.
-    /// </summary>
-    /// <exception cref="XrmdFaultException">As the model member.</exception>
-    public Task DemandAccessAsync(Caller caller, EntityReference record, AccessRights right, DataSession session, CancellationToken ct)
-    {
-        ArgumentNullException.ThrowIfNull(caller);
-        ArgumentNullException.ThrowIfNull(record);
-        return DemandAccessAsync(caller, (RecordReference)new SdkMirror().In(record)!, right.ToModel(), session, ct);
     }
 }

@@ -1,4 +1,3 @@
-using Microsoft.Crm.Sdk.Messages;
 using Xrmd.Workflows.Xaml;
 
 namespace Xrmd.Workflows.Engine;
@@ -17,6 +16,6 @@ public sealed partial class WorkflowEngine
         var created = await CreateRecordAsync(email, run, ct);
         if (step.CreatedEmailVariable is { } variable)
             run.Variables[variable] = created;
-        await ExecuteRequestAsync(new SendEmailRequest { EmailId = created.Id, IssueSend = true }, run, ct);
+        await ExecuteRequestAsync(NewRequest("SendEmail", ("EmailId", created.Id), ("IssueSend", true)), run, ct);
     }
 }

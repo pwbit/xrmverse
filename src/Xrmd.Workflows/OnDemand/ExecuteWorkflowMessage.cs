@@ -1,10 +1,10 @@
-using Microsoft.Crm.Sdk.Messages;
-using Microsoft.Xrm.Sdk;
 using Xrmd.Abstractions;
+using Xrmd.Abstractions.Sdk;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
-using Xrmd.Metadata.Sdk;
+using Xrmd.Model.Messages;
 using Xrmd.Model.Records;
+using Xrmd.Model.Security;
 using Xrmd.Pipeline;
 using Xrmd.Pipeline.Sandbox;
 using Xrmd.Security;
@@ -26,10 +26,10 @@ namespace Xrmd.Workflows.OnDemand;
 /// The checks, in this order, each its own fault (codes from memory, checklist 1i): <c>WorkflowId</c> and <c>EntityId</c> given (400);
 /// the process exists (404); it is a workflow (category 0) definition or activation (400); <c>InputArguments</c> empty (400); its
 /// definition is Activated and that activation is the one named (400); <c>ondemand</c> (400); the record exists (404) and the caller can
-/// read it (403).
+/// read it (403). The request and the context are the model's (S.2h1d, Decision 8).
 /// </remarks>
 public sealed class ExecuteWorkflowMessage(WorkflowRegistry registry, WorkflowStore store, SecurityGuard guard, Background.WorkflowJobs jobs,
-    IMetadataStore metadata, IPipelineCore core, Custom.CustomActivityRunner? activities = null)
+    IMetadataStore metadata, IPipelineCore core, ICustomActivityHost? activities = null)
 {
     private const string WorkflowIdParameter = "WorkflowId", EntityIdParameter = "EntityId", InputArgumentsParameter = "InputArguments";
 
@@ -37,7 +37,7 @@ public sealed class ExecuteWorkflowMessage(WorkflowRegistry registry, WorkflowSt
     /// <returns>The id of the queued job, or <see cref="Guid.Empty"/> for a real-time workflow, which has run.</returns>
     /// <exception cref="XrmdFaultException">The faults of the class remarks; the run's faults; the plug-in abort (400) for a real-time
     /// workflow that a stop step cancels.</exception>
-    public async Task<Guid> ExecuteAsync(PipelineExecutor executor, OrganizationRequest request, XrmdPluginExecutionContext context,
+    public async Task<Guid> ExecuteAsync(PipelineExecutor executor, Request request, StepContext context,
         InvocationContext invocation, DataSession s, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(executor);
@@ -70,13 +70,15 @@ public sealed class ExecuteWorkflowMessage(WorkflowRegistry registry, WorkflowSt
         if (!definition.OnDemand)
             throw XrmdFaultException.InvalidArgument($"The workflow '{name}' is not available to run on demand.");
 
-        var table = activation.PrimaryEntity is { Length: > 0 } primaryEntity && metadata.GetEntity(s, primaryEntity) is { } entity
+        var table = activation.PrimaryEntity is { Length: > 0 } primaryEntity && metadata.GetTable(s, primaryEntity) is { } entity
             ? entity
             : throw XrmdFaultException.InvalidArgument($"The workflow '{name}' runs on the table '{activation.PrimaryEntity}', which does not exist.");
-        var record = new EntityReference(table.LogicalName, entityId);
-        if (await core.RetrieveImageAsync(new RecordReference { LogicalName = table.LogicalName, Id = entityId }, [table.PrimaryIdAttribute], s, ct) is null)
-            throw XrmdFaultException.ObjectDoesNotExist(table.LogicalName, entityId);
-        await guard.DemandAccessAsync(invocation.Caller, record, AccessRights.ReadAccess, s, ct);
+        var record = new RecordReference { LogicalName = table.LogicalName!, Id = entityId };
+        if (await core.RetrieveImageAsync(new RecordReference { LogicalName = table.LogicalName!, Id = entityId }, [table.PrimaryIdAttribute!], s, ct) is null)
+            throw XrmdFaultException.ObjectDoesNotExist(table.LogicalName!, entityId);
+        // (S.2h1d, Decision 8): the guard's model member, on a reference of its own.
+        await guard.DemandAccessAsync(invocation.Caller, new RecordReference { LogicalName = table.LogicalName!, Id = entityId }, AccessMask.ReadAccess,
+            s, ct);
 
         if (activation.Mode == (int)S.Mode.Background)
             return await jobs.QueueAsync(s, activation, record, PipelineExecutor.ExecuteWorkflowMessage, invocation.Caller.UserId,
@@ -88,8 +90,8 @@ public sealed class ExecuteWorkflowMessage(WorkflowRegistry registry, WorkflowSt
             Primary = record,
             // Learn: a workflow run on demand runs as the user who started it, whatever its runas.
             Caller = invocation.Caller,
-            // The message's transaction; the steps' requests are nested in the message (its context as their parent).
-            Invocation = invocation with { Session = s, Parent = context.Model! },
+            // The message's transaction; the steps' requests are nested in the message (its model context as their parent).
+            Invocation = invocation with { Session = s, Parent = context },
             Stage = 30,
             MessageName = PipelineExecutor.ExecuteWorkflowMessage,
         };
@@ -104,16 +106,18 @@ public sealed class ExecuteWorkflowMessage(WorkflowRegistry registry, WorkflowSt
         }
     }
 
-    /// <summary>An empty argument collection is no argument (the SDK's collection is no <see cref="System.Collections.IEnumerable"/>).</summary>
-    private static bool IsEmpty(object arguments) => arguments switch
+    /// <summary>
+    /// An empty argument collection is no argument: the SDK's collection, which the model request carries as it is and which is no
+    /// <see cref="System.Collections.IEnumerable"/>, is read by <see cref="SdkMessages.EmptyArguments"/> (S.2h1d, Decision 8).
+    /// </summary>
+    private static bool IsEmpty(object arguments) => SdkMessages.EmptyArguments(arguments) ?? arguments switch
     {
-        InputArgumentCollection collection => collection.Count == 0,
         System.Collections.IEnumerable list => !list.GetEnumerator().MoveNext(),
         _ => false,
     };
 
-    private static Guid Id(OrganizationRequest request, string name) =>
+    private static Guid Id(Request request, string name) =>
         request.Parameters.TryGetValue(name, out var value) && value is Guid id && id != Guid.Empty
             ? id
-            : throw XrmdFaultException.InvalidArgument($"Required parameter '{name}' of request '{request.RequestName}' is missing or not a Guid.");
+            : throw XrmdFaultException.InvalidArgument($"Required parameter '{name}' of request '{request.Name}' is missing or not a Guid.");
 }
