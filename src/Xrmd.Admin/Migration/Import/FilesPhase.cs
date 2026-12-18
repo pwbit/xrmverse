@@ -1,13 +1,11 @@
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Xrm.Sdk;
 using Xrmd.Abstractions;
-using Xrmd.Abstractions.Sdk;
 using Xrmd.Core;
 using Xrmd.Files;
-using Xrmd.Metadata.Sdk;
 using Xrmd.Migration.Mapping;
 using Xrmd.Migration.Packaging;
 using Xrmd.Migration.Records;
+using Xrmd.Model.Records;
 
 namespace Xrmd.Admin.Migration.Import;
 
@@ -45,7 +43,8 @@ public sealed class FilesPhase : IMigrationPhase
         // Tables with a file or an image in the package (files/<table>/<column>/<id>): their records say the column and file name.
         var withFiles = package.Manifest.Entries.Select(e => e.Path).Where(p => p.StartsWith("files/", StringComparison.Ordinal) && !p.StartsWith(NoteBodies, StringComparison.Ordinal))
             .Select(p => Owner(package, p).Table).ToHashSet(StringComparer.Ordinal);
-        foreach (var table in RecordsPhase.DataTables(package.Manifest).Where(t => withFiles.Contains(t.LogicalName) && metadata.GetEntity(t.LogicalName) is not null))
+        // (S.2h2b1, Decision 4) The model table.
+        foreach (var table in RecordsPhase.DataTables(package.Manifest).Where(t => withFiles.Contains(t.LogicalName) && metadata.GetTable(t.LogicalName) is not null))
         {
             context.Progress.Report($"files: {table.LogicalName}");
             await foreach (var record in ChunkReader.ReadAsync(package, table.Chunks, ct))
@@ -53,7 +52,7 @@ public sealed class FilesPhase : IMigrationPhase
                 {
                     if (value is not (FileValue or ImageValue)) continue;
                     var path = value is FileValue f ? f.Path : ((ImageValue)value).Path;
-                    var target = new EntityReference(table.LogicalName, ImportValueMapper.Map(idMap, record.Id));
+                    var target = new RecordReference { LogicalName = table.LogicalName, Id = ImportValueMapper.Map(idMap, record.Id) };
                     await chunks.WriteAsync(PhaseOrder, path, table.LogicalName, [record], async (s, _, token) =>
                     {
                         if (!await ExistsAsync(s, metadata, target, token)) return;
@@ -61,9 +60,10 @@ public sealed class FilesPhase : IMigrationPhase
                         else
                         {
                             await using var image = package.OpenEntry(path);
-                            var entity = new Entity(target.LogicalName, target.Id) { [column] = await ReadAllAsync(image, token) };
+                            // (S.2h2b1, Decision 5) A model record, written with the model Update (the SDK twin's body).
+                            var entity = new Record(target.LogicalName, target.Id) { [column] = await ReadAllAsync(image, token) };
                             await ImportRecordWriter.KeepModifiedAsync(s, metadata, entity, token);
-                            await core.UpdateAsync(s, caller, entity, token);
+                            await core.UpdateRecordAsync(s, caller, entity, token);
                         }
                     }, ct);
                 }
@@ -74,14 +74,15 @@ public sealed class FilesPhase : IMigrationPhase
         foreach (var note in notes)
         {
             if (!Guid.TryParse(note.Path[NoteBodies.Length..], out var id)) continue;
-            var target = new EntityReference("annotation", ImportValueMapper.Map(idMap, id));
+            var target = new RecordReference { LogicalName = "annotation", Id = ImportValueMapper.Map(idMap, id) };
             await chunks.WriteAsync(PhaseOrder, note.Path, "annotation", [new MigrationRecord(id, new Dictionary<string, MigrationValue>())], async (s, _, token) =>
             {
                 if (!await ExistsAsync(s, metadata, target, token)) return;
                 await using var body = package.OpenEntry(note.Path);
-                var entity = new Entity("annotation", target.Id) { ["documentbody"] = Convert.ToBase64String(await ReadAllAsync(body, token)) };
-                await ImportRecordWriter.KeepModifiedAsync(s, metadata, entity, token);
-                await core.UpdateAsync(s, caller, entity, token);
+                // (S.2h2b1, Decision 5) A model record, written with the model Update (the SDK twin's body).
+                var record = new Record("annotation", target.Id) { ["documentbody"] = Convert.ToBase64String(await ReadAllAsync(body, token)) };
+                await ImportRecordWriter.KeepModifiedAsync(s, metadata, record, token);
+                await core.UpdateRecordAsync(s, caller, record, token);
             }, ct);
         }
     }
@@ -101,11 +102,12 @@ public sealed class FilesPhase : IMigrationPhase
             : (table, column);
     }
 
-    private static async Task UploadAsync(DataSession s, FileColumnService files, CoreOperations core, Caller caller, IMetadataStore metadata, EntityReference target, string column,
+    /// <remarks>(S.2h2b1, Decision 5) The target is a model reference.</remarks>
+    private static async Task UploadAsync(DataSession s, FileColumnService files, CoreOperations core, Caller caller, IMetadataStore metadata, RecordReference target, string column,
         FileValue file, Stream content, CancellationToken ct)
     {
         await using var _ = content;
-        var token = await files.InitializeUploadAsync(caller, new Xrmd.Model.Records.RecordReference { LogicalName = target.LogicalName, Id = target.Id }, column, file.FileName, s, ct);
+        var token = await files.InitializeUploadAsync(caller, new RecordReference { LogicalName = target.LogicalName, Id = target.Id }, column, file.FileName, s, ct);
         var blocks = new List<string>();
         var buffer = new byte[BlockSize];
         while (true)
@@ -120,13 +122,14 @@ public sealed class FilesPhase : IMigrationPhase
         await files.CommitAsync(caller, token, [.. blocks], file.FileName, string.IsNullOrEmpty(file.MimeType) ? "application/octet-stream" : file.MimeType, s,
             async (record, token2) =>
             {
-                var entity = record.ToSdk();
-                await ImportRecordWriter.KeepModifiedAsync(s, metadata, entity, token2);
-                await core.UpdateAsync(s, caller, entity, token2);
+                // (S.2h2b1, Decision 5) The commit's model record as it is, written with the model Update (the SDK twin's body).
+                await ImportRecordWriter.KeepModifiedAsync(s, metadata, record, token2);
+                await core.UpdateRecordAsync(s, caller, record, token2);
             }, ct);
     }
 
-    private static async Task<bool> ExistsAsync(DataSession s, IMetadataStore metadata, EntityReference target, CancellationToken ct) =>
+    /// <remarks>(S.2h2b1, Decision 5) The target is a model reference.</remarks>
+    private static async Task<bool> ExistsAsync(DataSession s, IMetadataStore metadata, RecordReference target, CancellationToken ct) =>
         (await ImportRecordBuilder.ExistingAsync(s, metadata, [(target.LogicalName, target.Id)], ct)).Count > 0;
 
     private static async Task<byte[]> ReadAllAsync(Stream stream, CancellationToken ct)

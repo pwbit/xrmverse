@@ -47,3 +47,4 @@ tests/fixtures/workflow-authoring-twin/** -text
 tests/fixtures/workflow-store-twin/** -text
 tests/fixtures/workflow-engine-twin/** -text
 tests/fixtures/mcp-admin-twin/** -text
+tests/fixtures/migration-import-twin/** -text

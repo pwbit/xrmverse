@@ -2,17 +2,16 @@ using System.Data;
 using System.Globalization;
 using System.Security.Cryptography;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Xrm.Sdk;
-using Microsoft.Xrm.Sdk.Metadata;
-using Microsoft.Xrm.Sdk.Query;
 using Xrmd.Abstractions;
 using Xrmd.Abstractions.Storage;
 using Xrmd.Core;
 using Xrmd.Core.Errors;
 using Xrmd.Files;
-using Xrmd.Metadata.Sdk;
 using Xrmd.Migration.Packaging;
 using Xrmd.Migration.Records;
+using Xrmd.Model.Metadata;
+using Xrmd.Model.Records;
+using ModelMoney = Xrmd.Model.Records.MoneyValue;
 
 namespace Xrmd.Admin.Migration.Import;
 
@@ -54,7 +53,8 @@ public sealed class VerificationPhase : IMigrationPhase
         {
             var key = $"verification/{table.LogicalName}";
             if (await context.Store.IsChunkDoneAsync(context.RunId, key, ct)) continue;
-            if (metadata.GetEntity(table.LogicalName) is null)
+            // (S.2h2b1, Decision 4) The model table.
+            if (metadata.GetTable(table.LogicalName) is null)
             {
                 await MarkAsync(factory, context, key, ct);
                 continue; // reported by the records phase (table-missing)
@@ -135,12 +135,14 @@ public sealed class VerificationPhase : IMigrationPhase
         BuiltRecord expected;
         try { expected = builder.Build(table, record); }
         catch (ImportValueException) { return; } // the records phase reported the row
-        var attrs = (metadata.GetEntity(table)!.Attributes ?? []).ToDictionary(a => a.LogicalName, StringComparer.Ordinal);
+        // (S.2h2b1, Decision 6) The builder's model record is compared with the model record read back.
+        var built = expected.Record;
+        var attrs = (metadata.GetTable(table)!.Attributes ?? []).ToDictionary(a => a.LogicalName!, StringComparer.Ordinal);
         // Party lists are written through their activity's parties and compared there: not here.
-        var columns = expected.Entity.Attributes.Where(a => a.Value is not EntityCollection && attrs.ContainsKey(a.Key)).Select(a => a.Key).ToArray();
+        var columns = built.Attributes.Where(a => a.Value is not RecordCollection && attrs.ContainsKey(a.Key)).Select(a => a.Key).ToArray();
         if (columns.Length == 0) return;
-        Entity actual;
-        try { actual = await core.RetrieveAsync(s, Caller.Internal, table, expected.Entity.Id, new ColumnSet(columns), ct); }
+        Record actual;
+        try { actual = await core.RetrieveRecordAsync(s, Caller.Internal, table, built.Id, new ColumnSelection { Columns = [.. columns] }, ct); }
         catch (XrmdFaultException ex)
         {
             await context.Ledger.IssueAsync(new MigrationIssue(PhaseOrder, MigrationIssue.Error, "verify-mismatch", table, record.Id, null,
@@ -149,7 +151,7 @@ public sealed class VerificationPhase : IMigrationPhase
         }
         foreach (var column in columns)
         {
-            var want = expected.Entity[column];
+            var want = built[column];
             var got = actual.Contains(column) ? actual[column] : null;
             if (want is null && FilledOnCreate.Contains(column)) continue;
             if (Same(attrs[column], want, got)) continue;
@@ -167,15 +169,18 @@ public sealed class VerificationPhase : IMigrationPhase
         "transactioncurrencyid", "exchangerate", "createdby", "modifiedby",
     };
 
-    /// <summary>Whether a value the import wrote reads back the same, after the normalization a column's storage applies.</summary>
-    internal static bool Same(AttributeMetadata column, object? expected, object? actual)
+    /// <summary>
+    /// Whether a value the import wrote reads back the same, after the normalization a column's storage applies (S.2h2b1, Decision 6:
+    /// the model values, in the arms and order of their SDK twins).
+    /// </summary>
+    internal static bool Same(ColumnDefinition column, object? expected, object? actual)
     {
         if (expected is null || actual is null) return expected is null && actual is null;
         switch (expected)
         {
-            case EntityReference e when actual is EntityReference a:
+            case RecordReference e when actual is RecordReference a:
                 return e.Id == a.Id;
-            case Money e when actual is Money a:
+            case ModelMoney e when actual is ModelMoney a:
                 return Round(e.Value, column) == Round(a.Value, column);
             case decimal e when actual is decimal a:
                 return Round(e, column) == Round(a, column);
@@ -183,21 +188,21 @@ public sealed class VerificationPhase : IMigrationPhase
                 return Math.Abs(e - a) <= 1e-9 * Math.Max(1, Math.Abs(e));
             case DateTime e when actual is DateTime a:
                 return Seconds(e) == Seconds(a);
-            case OptionSetValueCollection e when actual is OptionSetValueCollection a:
+            case ChoiceValues e when actual is ChoiceValues a:
                 return e.Select(o => o.Value).ToHashSet().SetEquals(a.Select(o => o.Value));
-            case OptionSetValue e when actual is OptionSetValue a:
+            case ChoiceValue e when actual is ChoiceValue a:
                 return e.Value == a.Value;
             default:
                 return Equals(expected, actual);
         }
     }
 
-    private static decimal Round(decimal value, AttributeMetadata column)
+    private static decimal Round(decimal value, ColumnDefinition column)
     {
         var precision = column switch
         {
-            MoneyAttributeMetadata m => m.Precision ?? 2,
-            DecimalAttributeMetadata d => d.Precision ?? 2,
+            MoneyColumn m => m.Precision ?? 2,
+            DecimalColumn d => d.Precision ?? 2,
             _ => 10,
         };
         return Math.Round(value, Math.Clamp(precision, 0, 10), MidpointRounding.AwayFromZero);
@@ -210,13 +215,14 @@ public sealed class VerificationPhase : IMigrationPhase
         return new DateTime(utc.Ticks - utc.Ticks % TimeSpan.TicksPerSecond, DateTimeKind.Utc);
     }
 
+    /// <summary>A value in an issue's text (S.2h2b1, Decision 6: the model values, with the texts of their SDK twins).</summary>
     private static string Show(object? value) => value switch
     {
         null => "null",
-        EntityReference r => $"{r.LogicalName} {r.Id}",
-        Money m => m.Value.ToString(CultureInfo.InvariantCulture),
-        OptionSetValue o => o.Value.ToString(CultureInfo.InvariantCulture),
-        OptionSetValueCollection c => "[" + string.Join(",", c.Select(o => o.Value).OrderBy(v => v)) + "]",
+        RecordReference r => $"{r.LogicalName} {r.Id}",
+        ModelMoney m => m.Value.ToString(CultureInfo.InvariantCulture),
+        ChoiceValue o => o.Value.ToString(CultureInfo.InvariantCulture),
+        ChoiceValues c => "[" + string.Join(",", c.Select(o => o.Value).OrderBy(v => v)) + "]",
         DateTime d => d.ToString("O", CultureInfo.InvariantCulture),
         IFormattable f => f.ToString(null, CultureInfo.InvariantCulture),
         _ => $"'{value}'",
@@ -235,23 +241,24 @@ public sealed class VerificationPhase : IMigrationPhase
             var parts = entry.Path.Split('/');
             if (parts.Length != 4 || !Guid.TryParse(parts[3], out var sourceId)) continue;
             var (table, column) = FilesPhase.Owner(context.Package, entry.Path);
-            if (metadata.GetEntity(table) is not { } m || m.Attributes?.FirstOrDefault(a => a.LogicalName == column) is not { } attribute) continue;
-            var target = new EntityReference(table, ImportValueMapper.Map(idMap, sourceId));
+            // (S.2h2b1, Decision 4) The model table and column.
+            if (metadata.GetTable(table) is not { } m || m.Attributes?.FirstOrDefault(a => a.LogicalName == column) is not { } attribute) continue;
+            var target = new RecordReference { LogicalName = table, Id = ImportValueMapper.Map(idMap, sourceId) };
             await using var conn = await factory.OpenAsync(ct);
             var s = new DataSession(conn, null);
             // A record that is not there is reported by the presence check, or as a failed row.
             if ((await ImportRecordBuilder.ExistingAsync(s, metadata, [(table, target.Id)], ct)).Count == 0) continue;
             byte[]? content;
-            if (attribute is ImageAttributeMetadata or FileAttributeMetadata)
+            if (attribute is ImageColumn or FileColumn)
                 content = await DownloadAsync(files, context.Caller, target, column, s, ct);
             else
             {
-                var read = await core.RetrieveAsync(s, Caller.Internal, table, target.Id, new ColumnSet(column), ct);
-                content = read.GetAttributeValue<string>(column) is { Length: > 0 } body ? Convert.FromBase64String(body) : null;
+                var read = await core.RetrieveRecordAsync(s, Caller.Internal, table, target.Id, new ColumnSelection { Columns = [column] }, ct);
+                content = read.GetValue<string>(column) is { Length: > 0 } body ? Convert.FromBase64String(body) : null;
             }
             if (content is null)
             {
-                if (attribute is ImageAttributeMetadata && await HasImageAsync(core, s, table, target.Id, column, ct)) continue; // no full image kept
+                if (attribute is ImageColumn && await HasImageAsync(core, s, table, target.Id, column, ct)) continue; // no full image kept
                 await context.Ledger.IssueAsync(new MigrationIssue(PhaseOrder, MigrationIssue.Error, "verify-file-missing", table, sourceId, column,
                     $"The file {entry.Path} of the package is not in the organization."), ct);
             }
@@ -262,11 +269,11 @@ public sealed class VerificationPhase : IMigrationPhase
     }
 
     /// <summary>The content of a file or full image column, or null when the column holds none.</summary>
-    private static async Task<byte[]?> DownloadAsync(FileColumnService files, Caller caller, EntityReference target, string column, DataSession s, CancellationToken ct)
+    private static async Task<byte[]?> DownloadAsync(FileColumnService files, Caller caller, RecordReference target, string column, DataSession s, CancellationToken ct)
     {
         string token;
         long size;
-        try { (token, size, _, _) = await files.InitializeDownloadAsync(caller, new Xrmd.Model.Records.RecordReference { LogicalName = target.LogicalName, Id = target.Id }, column, s, ct); }
+        try { (token, size, _, _) = await files.InitializeDownloadAsync(caller, new RecordReference { LogicalName = target.LogicalName, Id = target.Id }, column, s, ct); }
         catch (XrmdFaultException ex) when (ex.HttpStatus == 404) { return null; }
         try
         {
@@ -286,7 +293,7 @@ public sealed class VerificationPhase : IMigrationPhase
 
     private static async Task<bool> HasImageAsync(CoreOperations core, DataSession s, string table, Guid id, string column, CancellationToken ct)
     {
-        var read = await core.RetrieveAsync(s, Caller.Internal, table, id, new ColumnSet(column + "id"), ct);
+        var read = await core.RetrieveRecordAsync(s, Caller.Internal, table, id, new ColumnSelection { Columns = [column + "id"] }, ct);
         return read.Contains(column + "id") && read[column + "id"] is not null;
     }
 

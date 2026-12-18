@@ -1,10 +1,9 @@
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Xrm.Sdk.Metadata;
 using Xrmd.Abstractions;
 using Xrmd.Core;
-using Xrmd.Metadata.Sdk;
 using Xrmd.Migration.Packaging;
 using Xrmd.Migration.Records;
+using Xrmd.Model.Metadata;
 
 namespace Xrmd.Admin.Migration.Import;
 
@@ -37,7 +36,8 @@ public sealed class RecordsPhase : IMigrationPhase
         var candidates = context.Package.RawManifest.ArchiveCandidates.Select(c => c.LogicalName).ToHashSet(StringComparer.Ordinal);
         foreach (var table in tables.Values.OrderBy(t => t.LogicalName, StringComparer.Ordinal))
         {
-            if (metadata.GetEntity(table.LogicalName) is not null)
+            // (S.2h2b1, Decision 4) The model table.
+            if (metadata.GetTable(table.LogicalName) is not null)
             {
                 present.Add(table.LogicalName);
                 continue;
@@ -78,10 +78,10 @@ public sealed class RecordsPhase : IMigrationPhase
         return manifest.Tables.Where(t => t.Chunks.Count > 0 && t.Chunks.All(c => c.StartsWith("data/", StringComparison.Ordinal)));
     }
 
-    /// <summary>The lookups of a table and the tables they reference, from the organization's metadata.</summary>
+    /// <summary>The lookups of a table and the tables they reference, from the organization's metadata (S.2h2b1, Decision 4).</summary>
     private static IEnumerable<(string Column, string Target)> Lookups(IMetadataStore metadata, string table) =>
-        (metadata.GetEntity(table)?.Attributes ?? []).OfType<LookupAttributeMetadata>()
+        (metadata.GetTable(table)?.Attributes ?? []).OfType<LookupColumn>()
             .Where(a => a.LogicalName is not ("createdby" or "modifiedby" or "createdonbehalfby" or "modifiedonbehalfby" or "ownerid" or "owninguser"
                 or "owningteam" or "owningbusinessunit"))
-            .SelectMany(a => (a.Targets ?? []).Select(t => (a.LogicalName, t)));
+            .SelectMany(a => (a.Targets ?? []).Select(t => (a.LogicalName!, t)));
 }

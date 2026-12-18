@@ -183,7 +183,7 @@ type the converters do not know passes through unchanged, and a typed SDK reques
 `OrganizationRequest`, so that conversion keeps the name and parameters but not the request's CLR type. The golden files under `tests/fixtures/remote-context-golden` capture the remote execution context as
 today's code writes it; they are the contract that the own writer of S.2e2 must meet byte for byte. The work is split in four:
 S.2e1 is the model and the converters, S.2e2 the pipeline, the SDK plug-in adapter and the own serializer, S.2e3 the Core
-operations, and S.2e4 Mail, Elastic, Duplicates and Rollups. S.2e4 is itself split in four, S.2e4a Rollups and the S.2d carry-overs (done), S.2e4b Duplicates (done), S.2e4c Mail, itself split in S.2e4c1 and S.2e4c2 (both done, so S.2e4c is done), and S.2e4d Elastic, itself split in S.2e4d1 and S.2e4d2 (both done, so S.2e4d and S.2e4 are done; see [The elastic row rules on the model](#the-elastic-row-rules-on-the-model-s2e4d1) and [The elastic messages and the bulk fan-out on the model](#the-elastic-messages-and-the-bulk-fan-out-on-the-model-s2e4d2)); Solutions moved to S.2g (see [Rollups and the S.2d carry-overs on the model](#rollups-and-the-s2d-carry-overs-on-the-model-s2e4a), [Duplicates on the model](#duplicates-on-the-model-s2e4b), [Mail row rules on the model](#mail-row-rules-on-the-model-s2e4c1) and [The mail messages, the send job and incoming email on the model](#the-mail-messages-the-send-job-and-incoming-email-on-the-model-s2e4c2)). S.2f is split by subsystem: the audit writes S.2f1 (done; see [Audit writes on the model](#audit-writes-on-the-model-s2f1)), the audit reads S.2f2 (done; see [Audit reads on the model](#audit-reads-on-the-model-s2f2)), the file rows S.2f3 (done; see [File rows on the model](#file-rows-on-the-model-s2f3)), the file messages S.2f4 (done; see [File messages on the model](#file-messages-on-the-model-s2f4)) and S.2f5, itself split in S.2f5a (done; see [The seams that see nothing, one predicate and the test-only twins](#the-seams-that-see-nothing-one-predicate-and-the-test-only-twins-s2f5a)), S.2f5b (done; see [The organization service's elastic edge on the model](#the-organization-services-elastic-edge-on-the-model-s2f5b)) and S.2f5c (done; see [The `CoreSdkBridges` members on the model](#the-coresdkbridges-members-on-the-model-s2f5c)), so S.2f5 is done, then S.2f6, the Web API, itself split by kind of use: S.2f6a (done; see [The Web API's metadata reads on the model](#the-web-apis-metadata-reads-on-the-model-s2f6a)), S.2f6b, itself split in S.2f6b1 (done; see [The organization service's model door and the record JSON on the model](#the-organization-services-model-door-and-the-record-json-on-the-model-s2f6b1)) and S.2f6b2, itself split in S.2f6b2a (done; see [Relations and change pages on the organization service's model door](#relations-and-change-pages-on-the-organization-services-model-door-s2f6b2a)) and S.2f6b2b (done; see [The bulk actions on the organization service's model door](#the-bulk-actions-on-the-organization-services-model-door-s2f6b2b)), so S.2f6b2 and S.2f6b are done, then S.2f6c, itself split in S.2f6c1 (done; see [The record team, role privilege, queue, email and workflow operations on the organization service's model door](#the-record-team-role-privilege-queue-email-and-workflow-operations-on-the-organization-services-model-door-s2f6c1)) to S.2f6c5, all done, so S.2f6c is done (the last part: see [The solution actions of `ActionController` on the organization service's model door, and the file SDK-free](#the-solution-actions-of-actioncontroller-on-the-organization-services-model-door-and-the-file-sdk-free-s2f6c5c)), and S.2f6d, itself split in S.2f6d1 (done; see [the section](#the-metadata-writes-of-metadataoperations-on-the-model-s2f6d1)) and S.2f6d2 (done; see [the section](#metadatacontroller-on-the-model-s2f6d2)), so S.2f6d, S.2f6 and S.2f are done. S.2f7, the TDS endpoint, was dropped: S.2r2 removed the endpoint instead (see [The SQL (TDS) endpoint removed](#the-sql-tds-endpoint-removed-s2r2)). S.2g, solutions, is split in S.2g1 (done; see [the section](#solution-removal-on-the-model-s2g1)) and S.2g2, import and export on the model, itself split in S.2g2a (done; see [the section](#solution-import-and-export-on-the-model-part-one-s2g2a)), S.2g2b (done; see [the section](#solution-import-and-export-on-the-model-part-two-s2g2b)) and S.2g2c (done; see [the section](#solution-import-and-export-on-the-model-part-three-s2g2c)), so S.2g2 and S.2g are done. S.2h1, workflows on the model, is split in S.2h1a (done; see [the section](#calculated-formula-and-rollup-columns-on-the-model-s2h1a)), S.2h1b (done; see [the section](#workflow-authoring-on-the-model-s2h1b)), S.2h1c (done; see [the section](#workflow-rows-store-and-activation-on-the-model-s2h1c)) and S.2h1d (done; see [the section](#the-workflow-engine-hooks-and-background-jobs-on-the-model-s2h1d)), so S.2h1 is done. S.2h2, MCP, Admin and the migration import on the model, is split in S.2h2a (done; see [the section](#mcp-the-web-apis-last-sdk-shims-and-the-hierarchy-security-settings-on-the-model-s2h2a)) and S.2h2b (the migration import, and migration from Dataverse into an organization on the xrmverse SDK).
+operations, and S.2e4 Mail, Elastic, Duplicates and Rollups. S.2e4 is itself split in four, S.2e4a Rollups and the S.2d carry-overs (done), S.2e4b Duplicates (done), S.2e4c Mail, itself split in S.2e4c1 and S.2e4c2 (both done, so S.2e4c is done), and S.2e4d Elastic, itself split in S.2e4d1 and S.2e4d2 (both done, so S.2e4d and S.2e4 are done; see [The elastic row rules on the model](#the-elastic-row-rules-on-the-model-s2e4d1) and [The elastic messages and the bulk fan-out on the model](#the-elastic-messages-and-the-bulk-fan-out-on-the-model-s2e4d2)); Solutions moved to S.2g (see [Rollups and the S.2d carry-overs on the model](#rollups-and-the-s2d-carry-overs-on-the-model-s2e4a), [Duplicates on the model](#duplicates-on-the-model-s2e4b), [Mail row rules on the model](#mail-row-rules-on-the-model-s2e4c1) and [The mail messages, the send job and incoming email on the model](#the-mail-messages-the-send-job-and-incoming-email-on-the-model-s2e4c2)). S.2f is split by subsystem: the audit writes S.2f1 (done; see [Audit writes on the model](#audit-writes-on-the-model-s2f1)), the audit reads S.2f2 (done; see [Audit reads on the model](#audit-reads-on-the-model-s2f2)), the file rows S.2f3 (done; see [File rows on the model](#file-rows-on-the-model-s2f3)), the file messages S.2f4 (done; see [File messages on the model](#file-messages-on-the-model-s2f4)) and S.2f5, itself split in S.2f5a (done; see [The seams that see nothing, one predicate and the test-only twins](#the-seams-that-see-nothing-one-predicate-and-the-test-only-twins-s2f5a)), S.2f5b (done; see [The organization service's elastic edge on the model](#the-organization-services-elastic-edge-on-the-model-s2f5b)) and S.2f5c (done; see [The `CoreSdkBridges` members on the model](#the-coresdkbridges-members-on-the-model-s2f5c)), so S.2f5 is done, then S.2f6, the Web API, itself split by kind of use: S.2f6a (done; see [The Web API's metadata reads on the model](#the-web-apis-metadata-reads-on-the-model-s2f6a)), S.2f6b, itself split in S.2f6b1 (done; see [The organization service's model door and the record JSON on the model](#the-organization-services-model-door-and-the-record-json-on-the-model-s2f6b1)) and S.2f6b2, itself split in S.2f6b2a (done; see [Relations and change pages on the organization service's model door](#relations-and-change-pages-on-the-organization-services-model-door-s2f6b2a)) and S.2f6b2b (done; see [The bulk actions on the organization service's model door](#the-bulk-actions-on-the-organization-services-model-door-s2f6b2b)), so S.2f6b2 and S.2f6b are done, then S.2f6c, itself split in S.2f6c1 (done; see [The record team, role privilege, queue, email and workflow operations on the organization service's model door](#the-record-team-role-privilege-queue-email-and-workflow-operations-on-the-organization-services-model-door-s2f6c1)) to S.2f6c5, all done, so S.2f6c is done (the last part: see [The solution actions of `ActionController` on the organization service's model door, and the file SDK-free](#the-solution-actions-of-actioncontroller-on-the-organization-services-model-door-and-the-file-sdk-free-s2f6c5c)), and S.2f6d, itself split in S.2f6d1 (done; see [the section](#the-metadata-writes-of-metadataoperations-on-the-model-s2f6d1)) and S.2f6d2 (done; see [the section](#metadatacontroller-on-the-model-s2f6d2)), so S.2f6d, S.2f6 and S.2f are done. S.2f7, the TDS endpoint, was dropped: S.2r2 removed the endpoint instead (see [The SQL (TDS) endpoint removed](#the-sql-tds-endpoint-removed-s2r2)). S.2g, solutions, is split in S.2g1 (done; see [the section](#solution-removal-on-the-model-s2g1)) and S.2g2, import and export on the model, itself split in S.2g2a (done; see [the section](#solution-import-and-export-on-the-model-part-one-s2g2a)), S.2g2b (done; see [the section](#solution-import-and-export-on-the-model-part-two-s2g2b)) and S.2g2c (done; see [the section](#solution-import-and-export-on-the-model-part-three-s2g2c)), so S.2g2 and S.2g are done. S.2h1, workflows on the model, is split in S.2h1a (done; see [the section](#calculated-formula-and-rollup-columns-on-the-model-s2h1a)), S.2h1b (done; see [the section](#workflow-authoring-on-the-model-s2h1b)), S.2h1c (done; see [the section](#workflow-rows-store-and-activation-on-the-model-s2h1c)) and S.2h1d (done; see [the section](#the-workflow-engine-hooks-and-background-jobs-on-the-model-s2h1d)), so S.2h1 is done. S.2h2, MCP, Admin and the migration import on the model, is split in S.2h2a (done; see [the section](#mcp-the-web-apis-last-sdk-shims-and-the-hierarchy-security-settings-on-the-model-s2h2a)) and S.2h2b (the migration import, and migration from Dataverse into an organization on the xrmverse SDK), itself split in S.2h2b1 (the record phases, done; see [the section](#the-migration-imports-record-phases-on-the-model-s2h2b1)) and S.2h2b2 (the schema delta, the diff solutions and migration into an organization on the xrmverse SDK).
 
 Queries in messages follow the same pattern (S.2e2a). `Xrmd.Model.Query` now also holds the query definitions, our counterparts of `QueryExpression`, `QueryByAttribute`,
 `FetchExpression`, `FilterExpression`, `ConditionExpression`, `LinkEntity`, `OrderExpression` and `PagingInfo` (with their own
@@ -401,7 +401,7 @@ texts that name a value type keep the SDK name they show today.
   | `UpdateRecordAsync` | `UpdateAsync` |
   | `DeleteRecordAsync` | `DeleteAsync` |
   | `AssignRecordAsync` | `AssignAsync` |
-  | `AssociateRecordsAsync` | `AssociateAsync` (`associate: false` disassociates) |
+  | `AssociateRecordsAsync` | `AssociateAsync` (`associate: false` disassociates; removed in S.2h2b1 with its last caller, the migration's relationships phase) |
   | `QueryExecutor.ExecuteRecordsAsync` | `QueryExecutorSdk.ExecuteAsync` |
 
 - **The bridges.** `src/Xrmd.Core/Sdk/CoreSdkBridges.cs` (internal) is the only place where the moved code reaches the SDK-typed
@@ -512,7 +512,7 @@ byte-identical to the code before S.2e3c1, and so are the fault texts and the CL
   `Associate` requests. `CoreResponses.TypedRequest(name)` pairs them with `CreateRequest`, `UpdateRequest`, `DeleteRequest` and
   `AssociateRequest`, so the pipeline, the guard and the plug-ins on those writes get today's request classes.
 - **SDK twins.** A public member that another module calls keeps an SDK twin with the old name and signature in `src/Xrmd.Core/Sdk/`:
-  `ShareAsync` (the migration `SharingPhase`), `AccessMessages.ExecuteAsync` (the Web API and
+  `ShareAsync` (the migration `SharingPhase`; removed in S.2h2b1, when the phase moved to `ShareRecordAsync`), `AccessMessages.ExecuteAsync` (the Web API and
   `OrganizationService`), and `RetrieveUserPrivilegesAsync`, `InitializeFromAsync`, `RetrieveAppComponentsAsync`, `WhoAmI` and the
   import job and unpublished helpers that `OrganizationService` calls. Each twin reads the request in through a mirror of the call and
   answers with the typed response. A member that nothing outside the core called lost its SDK form: `CurrencyMessages.ExecuteAsync`,
@@ -579,7 +579,7 @@ on SQL Server and PostgreSQL).
   | `SystemTableRules.EnforceAsync(OrganizationRequest, …)` | Tests (the solution import runs the model member since S.2g2a; the solution cascade delete runs the model member since S.2g1; the `DemandValidProcessWrite` twin was removed in S.2e3c2b: its only caller, the pipeline, runs the model member) |
   | `CurrencyRules.DemandRateInRange(Entity)` | Tests |
   | `AccessTeamRules.MarkChecked(OrganizationRequest, …)`, `CopyMark`, the `RecordTeamTarget(EntityMetadata, …, AccessRights, …)` constructor | The handshake test of `RecordTeamTests`, which marks an SDK request |
-  | `SecurityAdministration.AddRoleAsync`, `RemoveRoleAsync`, `AddProfileAsync` (`EntityReference`), `RolePrivilegesAsync` (`RolePrivilege`), `FromSdk` | The migration `SecurityPhase`, tests. `RolePrivilegesAsync` keeps its SDK form because C# cannot overload on the return type; the model member is `RoleGrantsAsync` |
+  | `SecurityAdministration.AddRoleAsync`, `RemoveRoleAsync`, `RolePrivilegesAsync` (`RolePrivilege`), `FromSdk` | Tests (the migration `SecurityPhase` calls the model members since S.2h2b1, which removed the SDK `AddProfileAsync` with its last caller). `RolePrivilegesAsync` keeps its SDK form because C# cannot overload on the return type; the model member is `RoleGrantsAsync` |
 
   A twin converts only when the model member could act: `SystemTableRules.EnforceAsync` passes an unknown message
   without converting anything.
@@ -4918,7 +4918,7 @@ Microsoft SDK metadata, through one conversion at its entry, until S.2g2c. Pull 
   moved its side, so the package, its reader, its writer and the export hold no conversion. Two edges still convert:
   - **The importer**, through the internal `Sdk/SdkPackage` wrapper, once per import. It is removed by S.2g2c with the importer's last
     SDK read.
-  - **The migration's schema delta** (`SchemaDeltaApplier`), which builds the package from SDK metadata. It stays until S.2h2b.
+  - **The migration's schema delta** (`SchemaDeltaApplier`), which builds the package from SDK metadata. It stays until S.2h2b2 (S.2h2b1 moved the record phases).
 - **Proved lossless before use, and the twin pin** (S.2g2b, Decision 4). Before any code moved, every item and label of every package
   of the goldens, and of every package a restore of one component reads, crossed SDK to model to SDK and model to SDK to model with
   the JSON compared, and both JSONs are pinned by SHA-256 per item in `tests/fixtures/solution-package-twin`. The directory also pins
@@ -5284,6 +5284,83 @@ With it `Xrmd.Mcp` and `Xrmd.WebApi` name no Microsoft SDK type. Pull request #5
 
 S.2h2a is the first part of S.2h2. S.2h2b, the migration import on the model and the migration from Dataverse into an organization
 on the xrmverse SDK, is next.
+
+### The migration import's record phases on the model (S.2h2b1)
+
+S.2h2b1 is the first of two parts of S.2h2b. It moves the record phases of the migration import (`src/Xrmd.Admin/Migration/Import/`)
+onto xrmverse's own model types: the values a package's records become, the records the import creates and updates, the lookups it
+defers, the files, N:N pairs, security links and shares it writes, the business logic it switches off and back on, and the
+verification that reads every record back. Pull request #516.
+
+- **What stays the same** (S.2h2b1, Decisions 7 and 11). Every value the mapper gives, row, audit row, ledger row, issue, chunk mark,
+  deferred lookup, link, share, file content, run report, Admin API and MCP answer and fault is what it was, and every type name a
+  text prints is the one it printed. The import has no branch on the SDK mode and gains none. Migration into an organization on the
+  xrmverse SDK stays refused, with the same fault, until S.2h2b2, which puts the schema delta and the diff solutions on the model and
+  lifts the refusal; every pin and test of this part therefore runs in an organization on the Microsoft SDK. Migration keeps going
+  through solutions: the package's own solutions through the solution importer, the diff solution imported before the data; nothing
+  here creates a table, column, relationship or other component by a direct call. Every directory under `tests/fixtures` other than
+  the new `migration-import-twin/` is byte-identical, `sdk-free-baseline.json` included; the SDK usage baseline changes as described
+  under the counter below.
+- **The scope, measured, and the split of S.2h2b** (S.2h2b1, Decision 1). Measured with the rules of `SdkUsageTests`, S.2h2b held the
+  14 counted files of `Migration/Import/` (2,841 lines), plus allowing migration from Dataverse into an organization on the xrmverse
+  SDK. Thirteen of them are record phases (1,770 lines); `SchemaDeltaApplier.cs` alone has 1,071 lines and five classes (the delta
+  applier, the archive requests, the source metadata converter, the diff solution builder and a model twin helper). The split follows
+  the code's own seam: the record phases call the core's record members, the schema delta calls the metadata messages and builds
+  solutions. S.2h2b1 (this part) moves the 13 record-phase files; S.2h2b2 moves `SchemaDeltaApplier` and lifts the refusal, which can
+  only happen once both halves load no Microsoft assembly. Two counted `Xrmd.Admin` files are not S.2h2b's: `SchemaApplier.cs`
+  (S.2h3, with `Xrmd.Schema`) and `HealthReport.cs` (S.2i).
+- **The values** (S.2h2b1, Decision 2). `ImportValueMapper.Map(ColumnDefinition, MigrationValue, idMap)` switches on
+  `ColumnTypeCode` with the same arms in the same order and gives the model twin of each value it gave: texts, numbers (`int` or
+  `long` as before), decimals, doubles, yes/no, dates and GUIDs as they are; money as the model money value of `Xrmd.Model.Records`
+  (written with a namespace alias, since the package's own money value has the same simple name); a choice as `ChoiceValue`; a
+  multi-select (`MultiChoiceColumn`) as `ChoiceValues`; a lookup, customer or owner as `RecordReference`; a file or image column and
+  a null as before. The error text prints the `ColumnTypeCode` name, which was compared value by value with the SDK name it replaces:
+  they are the same. For every arm, the converter's model copy of the old SDK value equals the new model value, so the core receives
+  the record it received through the SDK twin's copy.
+- **The record builder and writer** (S.2h2b1, Decision 3). `ImportRecordBuilder.Build` gives `BuiltRecord(Record Record, …)` (the
+  property was `Entity`) with the same columns in the same order; a party list is a `RecordCollection` of `activityparty` records
+  holding `participationtypemask`, `partyid` and `addressused` in that order; the column checks read `ColumnDefinition` and the model
+  `EntityValidator.IsWritable(ColumnDefinition, bool)`. `ImportRecordWriter` writes with `CoreOperations.CreateRecordAsync` and
+  `UpdateRecordAsync`, the bodies the SDK `CreateAsync` and `UpdateAsync` ran after copying the entity. The model members validate the
+  builder's record in place, as the twins removed values from the caller's entity, so the check for a dropped party list after the
+  write reads what it read. `KeepModifiedAsync` and `KeepStateAsync` read the store's `GetTable` and set the same values.
+- **The metadata reads and the core calls** (S.2h2b1, Decisions 4 and 5). Each metadata read goes to the model member holding the
+  same value (the SDK view was a conversion of the same instance): `GetEntity` → `GetTable`, `GetEntityByObjectTypeCode` →
+  `GetTableByObjectTypeCode`, `GetRelationship` → `GetRelationshipDefinition` (`ManyToManyRelationship`), and the column subtypes
+  (`LookupColumn`, `TextColumn.AutoNumberFormat`, `ImageColumn`, `FileColumn`, `MoneyColumn`, `DecimalColumn`), with the model
+  ownership enum, whose names equal the SDK names. The business logic switch and activation update steps with `UpdateRecordAsync`;
+  the deferred lookups with a `Record` of `RecordReference` values; the relationships phase calls `AssociateRecordsAsync`, the sharing
+  phase `ShareRecordAsync` (the bodies of the old SDK twins); the security phase calls the model `SecurityAdministration.AddRoleAsync`
+  and `AddProfileAsync` with a `RecordReference`; the files phase updates images and note bodies with a `Record` and passes the file
+  commit's model record as it is, where it converted it before. Each SDK member these phases called was "convert, then call the model
+  body" and nothing else.
+- **The verification** (S.2h2b1, Decision 6). `VerificationPhase` reads each record back with `RetrieveRecordAsync` and a
+  `ColumnSelection`, the body the SDK `RetrieveAsync` ran. `Same` compares the model values in the same arms and order (references by
+  id, money and decimals rounded to the column's precision, doubles, dates to the second, multi-selects as a set, choices by value,
+  else equality) and `Show` prints them with the same texts. Party lists are left out, as before. Between the move of the builder and
+  the move of this phase, the phase read the builder's record through one marked conversion; it is gone.
+- **The migration scope** (S.2h2b1, Decision 8). The phases call `CoreOperations` directly inside the migration scope, with no
+  pipeline, plug-in or workflow, as before: a step registered on Create and Update of a migrated table does not run during the
+  phases. The pins therefore record rows, audit rows and the ledger, not plug-in contexts.
+- **The twin pins** (S.2h2b1, Decision 11). `tests/fixtures/migration-import-twin/` was written by `MigrationImportTwinTests` on the
+  code before the move and reads the same after every part of it, on SQL Server and on PostgreSQL: `values.txt` (the mapper's answer,
+  with its CLR type, for every column type and package value kind, a null and a value of the wrong kind), `records.txt` (the records,
+  deferred lookups, post-processing and files phases: rows, audit rows and the ledger), `security.txt` (business units, users, teams,
+  memberships, roles and profiles, N:N pairs and shares), `logic.txt` (steps and processes switched off and activated) and
+  `verification.txt` (a clean verification, then one mismatch of each value kind and of a file). `Phases_name_no_sdk_type` checks by
+  reflection and in the source that the moved phases name no Microsoft SDK type, and that `SchemaDeltaApplier.cs` is the only counted
+  file left in `Migration/Import/`.
+- **The counter and the cost** (S.2h2b1, Decision 9). `Xrmd.Admin` goes from 16 to 3 (`SchemaDeltaApplier.cs`, `SchemaApplier.cs`,
+  `HealthReport.cs`); every other project is unchanged. Three SDK members lost their last caller and were removed:
+  `CoreOperations.AssociateAsync`, `CoreOperations.ShareAsync` and the SDK `SecurityAdministration.AddProfileAsync(EntityReference)`.
+  Those that keep only test callers (the SDK `CreateAsync`, `UpdateAsync`, `RetrieveAsync`, `EntityValidator.IsWritable` on SDK
+  metadata, the SDK `AddRoleAsync`) stay until S.2i. `sdk-free-baseline.json` and `sdk-free-assemblies.json` are unchanged. At run
+  time each imported record is no longer copied from the SDK form by the write twin, each verified record is no longer shaped as an
+  SDK entity, and each metadata read uses the model instance instead of its cached SDK view. The budget was the CI integration shards
+  within 10% of the S.2h2a pull request run (#515), sum and slowest shard.
+
+S.2h2b1 is the first part of S.2h2b. S.2h2b2, the schema delta and the diff solutions on the model and migration from Dataverse
+into an organization on the xrmverse SDK, is next.
 
 ## Tests on PostgreSQL
 

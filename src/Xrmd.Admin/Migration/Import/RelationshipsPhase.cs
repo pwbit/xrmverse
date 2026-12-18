@@ -1,12 +1,11 @@
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Xrm.Sdk;
-using Microsoft.Xrm.Sdk.Metadata;
 using Xrmd.Abstractions;
 using Xrmd.Core;
 using Xrmd.Core.Errors;
-using Xrmd.Metadata.Sdk;
 using Xrmd.Migration.Packaging;
 using Xrmd.Migration.Records;
+using Xrmd.Model.Metadata;
+using Xrmd.Model.Records;
 
 namespace Xrmd.Admin.Migration.Import;
 
@@ -35,7 +34,8 @@ public sealed class RelationshipsPhase : IMigrationPhase
         var chunks = new ImportChunkWriter(services.GetRequiredService<IDbConnectionFactory>(), context.Store, ledger);
         foreach (var relationship in context.Package.Manifest.Relationships)
         {
-            if (metadata.GetRelationship(relationship.SchemaName) is not ManyToManyRelationshipMetadata r)
+            // (S.2h2b1, Decision 4) The model relationship: the same intersect names as its SDK view.
+            if (metadata.GetRelationshipDefinition(relationship.SchemaName) is not ManyToManyRelationship r)
             {
                 if (!await context.Store.IsChunkDoneAsync(context.RunId, $"nn/{relationship.SchemaName}#missing", ct))
                 {
@@ -64,16 +64,16 @@ public sealed class RelationshipsPhase : IMigrationPhase
             }
             var n = 0;
             foreach (var slice in ImportChunkWriter.Slices(rows))
-                await chunks.WriteAsync(PhaseOrder, $"nn/{r.SchemaName}#{n++}", r.IntersectEntityName, slice, async (s, part, token) =>
+                await chunks.WriteAsync(PhaseOrder, $"nn/{r.SchemaName}#{n++}", r.IntersectEntityName!, slice, async (s, part, token) =>
                 {
                     var pairs = part.Select(p => (Row: p, One: End(p, r.Entity1IntersectAttribute, key1), Two: End(p, r.Entity2IntersectAttribute, key2)))
                         .Where(p => p.One is not null && p.Two is not null)
                         .Select(p => (p.Row, One: ImportValueMapper.Map(idMap, p.One!.Value), Two: ImportValueMapper.Map(idMap, p.Two!.Value))).ToList();
                     var existing = (await ImportRecordBuilder.ExistingAsync(s, metadata,
-                        [.. pairs.Select(p => (r.Entity1LogicalName, p.One)), .. pairs.Select(p => (r.Entity2LogicalName, p.Two))], token)).ToHashSet();
+                        [.. pairs.Select(p => (r.Entity1LogicalName!, p.One)), .. pairs.Select(p => (r.Entity2LogicalName!, p.Two))], token)).ToHashSet();
                     foreach (var (row, one, two) in pairs)
                     {
-                        if (!existing.Contains((r.Entity1LogicalName, one)) || !existing.Contains((r.Entity2LogicalName, two)))
+                        if (!existing.Contains((r.Entity1LogicalName!, one)) || !existing.Contains((r.Entity2LogicalName!, two)))
                         {
                             await ledger.IssueAsync(new MigrationIssue(PhaseOrder, MigrationIssue.Warning, "nn-record-missing", r.IntersectEntityName, row.Id, null,
                                 $"The pair {r.Entity1LogicalName} {one} – {r.Entity2LogicalName} {two} of '{r.SchemaName}' has a record that is not in the organization."), s, token);
@@ -81,8 +81,9 @@ public sealed class RelationshipsPhase : IMigrationPhase
                         }
                         try
                         {
-                            await core.AssociateAsync(s, context.Caller, new EntityReference(r.Entity1LogicalName, one), new Relationship(r.SchemaName),
-                                [new EntityReference(r.Entity2LogicalName, two)], associate: true, token);
+                            // (S.2h2b1, Decision 5) The model Associate: the body the SDK twin ran after copying its arguments.
+                            await core.AssociateRecordsAsync(s, context.Caller, new RecordReference { LogicalName = r.Entity1LogicalName!, Id = one },
+                                new RelationshipName(r.SchemaName!, null), [new RecordReference { LogicalName = r.Entity2LogicalName!, Id = two }], associate: true, token);
                         }
                         catch (XrmdFaultException ex) when (ex.ErrorCode == ErrorCodes.DuplicateRecord)
                         {
@@ -103,7 +104,8 @@ public sealed class RelationshipsPhase : IMigrationPhase
     /// (<c>leadid</c>), not the target's (<c>xv_leadid</c>); for a relationship of a table with itself, after the key with
     /// <c>one</c> and <c>two</c> (<c>leadidone</c>, <c>leadidtwo</c>). Null for an end whose table keeps its name.
     /// </summary>
-    private static (string? One, string? Two) SourceKeys(PackageReader package, ManyToManyRelationshipMetadata r)
+    /// <remarks>(S.2h2b1, Decision 4) On the model relationship.</remarks>
+    private static (string? One, string? Two) SourceKeys(PackageReader package, ManyToManyRelationship r)
     {
         // The translated manifest lists the tables in the order of the raw one: the same index is the same table.
         string? Key(string? target) => package.RawManifest.Tables.Zip(package.Manifest.Tables)

@@ -1,5 +1,4 @@
 using Microsoft.Xrm.Sdk;
-using PrincipalAccess = Microsoft.Crm.Sdk.Messages.PrincipalAccess;
 using Microsoft.Xrm.Sdk.Metadata;
 using Microsoft.Xrm.Sdk.Query;
 using Xrmd.Abstractions;
@@ -18,7 +17,7 @@ namespace Xrmd.Core;
 
 /// <summary>
 /// S.2e3b: the SDK twins of the public CRUD members of <see cref="CoreOperations"/> whose bodies moved to the model (S.2e3c1 Task 3:
-/// and of the share member <see cref="ShareAsync"/>; Task 4: <see cref="RetrieveUserPrivilegesAsync(OrganizationRequest, Caller, DataSession, CancellationToken)"/>; Task 6: the
+/// and of the share member <c>ShareAsync</c>, removed in S.2h2b1 with its last caller; Task 4: <see cref="RetrieveUserPrivilegesAsync(OrganizationRequest, Caller, DataSession, CancellationToken)"/>; Task 6: the
 /// non-pipeline reads the organization service calls, <see cref="InitializeFromAsync(OrganizationRequest, Caller, DataSession, CancellationToken)"/>,
 /// <see cref="RetrieveAppComponentsAsync(OrganizationRequest, Caller, DataSession, CancellationToken)"/>, <see cref="WhoAmI"/>,
 /// <see cref="ImportJobIdParameter(OrganizationRequest)"/>, <see cref="FormattedImportJobResults(Entity)"/> and
@@ -132,20 +131,6 @@ public sealed partial class CoreOperations
     }
 
     /// <summary>
-    /// The SDK twin of <see cref="AssociateRecordsAsync"/>: the target, the relationship and the related records read in as copies (the
-    /// body changes none of them).
-    /// </summary>
-    /// <exception cref="Errors.XrmdFaultException">As <see cref="AssociateRecordsAsync"/>.</exception>
-    public Task AssociateAsync(DataSession s, Caller caller, EntityReference target, Relationship relationship,
-        EntityReferenceCollection related, bool associate, CancellationToken ct)
-    {
-        ArgumentNullException.ThrowIfNull(target);
-        ArgumentNullException.ThrowIfNull(relationship);
-        ArgumentNullException.ThrowIfNull(related);
-        return AssociateRecordsAsync(s, caller, target.ToModel(), relationship.ToModel(), related.ToModel(), associate, ct);
-    }
-
-    /// <summary>
     /// The record an SDK write works on: a copy of <paramref name="entity"/> (one <c>ToModel</c>), so the body never writes the caller's
     /// entity; and the validation to run on it (<see cref="ValidateRecord"/>), which changes the entity in place as the SDK body did
     /// before S.2e3b (pinned on <c>main</c>): the values of calculated columns are removed from it, and a write by key gets its id and
@@ -193,19 +178,6 @@ public sealed partial class CoreOperations
                 foreach (var name in entity.Attributes.Keys.Where(name => !record.Contains(name)).ToList()) entity.Attributes.Remove(name);
             }
         });
-    }
-
-    /// <summary>
-    /// The SDK twin of <see cref="ShareRecordAsync"/> (the migration's sharing phase calls it): the target and the principal read in as
-    /// copies (the body changes neither), the mask cast to the model enum.
-    /// </summary>
-    /// <exception cref="Errors.XrmdFaultException">As <see cref="ShareRecordAsync"/>.</exception>
-    public async Task ShareAsync(DataSession s, Caller caller, EntityReference target, PrincipalAccess access, bool replace, CancellationToken ct)
-    {
-        ArgumentNullException.ThrowIfNull(target);
-        ArgumentNullException.ThrowIfNull(access);
-        await ShareRecordAsync(s, caller, target.ToModel(), new PrincipalAccessValue(access.Principal?.ToModel()!, (AccessMask)(int)access.AccessMask),
-            replace, ct);
     }
 
     /// <summary>

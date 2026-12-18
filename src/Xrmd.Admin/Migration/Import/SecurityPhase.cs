@@ -1,12 +1,12 @@
 using Xrmd.Migration.Users;
 using System.Text.Json.Nodes;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Xrm.Sdk;
 using Xrmd.Abstractions;
 using Xrmd.Core;
 using Xrmd.Core.Errors;
 using Xrmd.Migration.Packaging;
 using Xrmd.Migration.Records;
+using Xrmd.Model.Records;
 using Xrmd.Security;
 
 namespace Xrmd.Admin.Migration.Import;
@@ -58,7 +58,8 @@ public sealed class SecurityPhase : IMigrationPhase
         var writer = new ImportRecordWriter(core, context.Caller, ledger, builder, PhaseOrder, services.GetRequiredService<IMetadataStore>());
         var chunks = new ImportChunkWriter(factory, context.Store, ledger);
 
-        async Task WriteTableAsync(string table, IReadOnlyList<MigrationRecord> rows, Func<DataSession, MigrationRecord, Entity, Task<Entity?>>? adjust)
+        // (S.2h2b1, Decision 5) The adjustments change the model record the writer creates.
+        async Task WriteTableAsync(string table, IReadOnlyList<MigrationRecord> rows, Func<DataSession, MigrationRecord, Record, Task<Record?>>? adjust)
         {
             context.Progress.Report($"security: {table} ({rows.Count})");
             var n = 0;
@@ -97,7 +98,7 @@ public sealed class SecurityPhase : IMigrationPhase
         {
             if (teamTypes[team.Id] is 2 or 3)
             {
-                entity["teamtype"] = new OptionSetValue(0);
+                entity["teamtype"] = new ChoiceValue(0);
                 entity.Attributes.Remove("azureactivedirectoryobjectid");
                 await ledger.IssueAsync(new MigrationIssue(PhaseOrder, MigrationIssue.Warning, "team-group-to-owner", "team", entity.Id, null,
                     "An Entra group team becomes an owner team with the members it had at export."), s, ct);
@@ -136,7 +137,8 @@ public sealed class SecurityPhase : IMigrationPhase
                         $"The role {source} is not in the organization (by id, role template or name): the assignment to {principal} {who} is not imported."), s, token);
                     return;
                 }
-                await IgnoreDuplicateAsync(security.AddRoleAsync(s, new EntityReference(principal, builder.Map(who)), role, token));
+                // (S.2h2b1, Decision 5) The model member the SDK twin called with its copy of the reference.
+                await IgnoreDuplicateAsync(security.AddRoleAsync(s, new RecordReference { LogicalName = principal, Id = builder.Map(who) }, role, token));
             }, ct);
 
         foreach (var (table, principal, column) in new[] { ("systemuserprofiles", "systemuser", "systemuserid"), ("teamprofiles", "team", "teamid") })
@@ -150,7 +152,8 @@ public sealed class SecurityPhase : IMigrationPhase
                         $"The field security profile {profile} is not in the organization: the assignment to {principal} {who} is not imported."), s, token);
                     return;
                 }
-                await IgnoreDuplicateAsync(security.AddProfileAsync(s, new EntityReference(principal, builder.Map(who)), builder.Map(profile), token));
+                // (S.2h2b1, Decision 5) The model member the SDK twin called with its copy of the reference.
+                await IgnoreDuplicateAsync(security.AddProfileAsync(s, new RecordReference { LogicalName = principal, Id = builder.Map(who) }, builder.Map(profile), token));
             }, ct);
     }
 

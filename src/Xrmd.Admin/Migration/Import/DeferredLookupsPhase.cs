@@ -1,8 +1,8 @@
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Xrm.Sdk;
 using Xrmd.Abstractions;
 using Xrmd.Core;
 using Xrmd.Migration.Records;
+using Xrmd.Model.Records;
 
 namespace Xrmd.Admin.Migration.Import;
 
@@ -52,13 +52,14 @@ public sealed class DeferredLookupsPhase : IMigrationPhase
                         [.. part.SelectMany(p => p.Values.Values.Cast<LookupValue>().Select(l => (l.Table, l.Id)))], token)).ToHashSet();
                     foreach (var row in part)
                     {
-                        var entity = new Entity(table, row.Id);
+                        // (S.2h2b1, Decision 5) A model record, written with the model Update (the SDK twin's body).
+                        var record = new Record(table, row.Id);
                         foreach (var (column, value) in row.Values)
                         {
                             var l = (LookupValue)value;
                             if (existing.Contains((l.Table, l.Id)))
                             {
-                                entity[column] = new EntityReference(l.Table, l.Id);
+                                record[column] = new RecordReference { LogicalName = l.Table, Id = l.Id };
                                 continue;
                             }
                             if (strict)
@@ -67,10 +68,10 @@ public sealed class DeferredLookupsPhase : IMigrationPhase
                             await ledger.IssueAsync(new MigrationIssue(PhaseOrder, MigrationIssue.Warning, "lookup-nulled", table, row.Id, column,
                                 $"The column '{column}' referenced {l.Table} {l.Id}, which is not in the organization: it is left empty."), s, token);
                         }
-                        if (entity.Attributes.Count == 0) continue;
-                        if (records[row.Id][0].ModifiedOn is { } modified) entity["modifiedon"] = modified;
-                        await ImportRecordWriter.KeepModifiedAsync(s, metadata, entity, token);
-                        await core.UpdateAsync(s, context.Caller, entity, token);
+                        if (record.Attributes.Count == 0) continue;
+                        if (records[row.Id][0].ModifiedOn is { } modified) record["modifiedon"] = modified;
+                        await ImportRecordWriter.KeepModifiedAsync(s, metadata, record, token);
+                        await core.UpdateRecordAsync(s, context.Caller, record, token);
                     }
                 }, ct);
         }

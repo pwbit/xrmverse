@@ -1,0 +1,440 @@
+=== new_migtwin.new_name: String ===
+  String 'Ada Example' -> String "Ada Example"
+  Int 42 -> throws ImportValueException code 0x80040203: The value Int does not fit the column 'new_name' of type String.
+  Int 5000000000 -> throws ImportValueException code 0x80040203: The value Int does not fit the column 'new_name' of type String.
+  Decimal 12.345678 -> throws ImportValueException code 0x80040203: The value Decimal does not fit the column 'new_name' of type String.
+  Double 2.25 -> throws ImportValueException code 0x80040203: The value Double does not fit the column 'new_name' of type String.
+  Money 1234.5678 -> throws ImportValueException code 0x80040203: The value Money does not fit the column 'new_name' of type String.
+  Bool true -> throws ImportValueException code 0x80040203: The value Bool does not fit the column 'new_name' of type String.
+  DateTime 2003-04-05T06:07:08.123Z -> throws ImportValueException code 0x80040203: The value DateTime does not fit the column 'new_name' of type String.
+  DateOnly 2001-02-03 -> throws ImportValueException code 0x80040203: The value DateOnly does not fit the column 'new_name' of type String.
+  Option 2 -> throws ImportValueException code 0x80040203: The value Option does not fit the column 'new_name' of type String.
+  Options [3, 1] -> throws ImportValueException code 0x80040203: The value Options does not fit the column 'new_name' of type String.
+  Guid {mapsource} -> throws ImportValueException code 0x80040203: The value Guid does not fit the column 'new_name' of type String.
+  Guid {unmapped} -> throws ImportValueException code 0x80040203: The value Guid does not fit the column 'new_name' of type String.
+  Lookup account {mapsource} -> throws ImportValueException code 0x80040203: The value Lookup does not fit the column 'new_name' of type String.
+  Lookup contact {unmapped} -> throws ImportValueException code 0x80040203: The value Lookup does not fit the column 'new_name' of type String.
+  PartyList -> throws ImportValueException code 0x80040203: The value PartyList does not fit the column 'new_name' of type String.
+  File -> skip
+  Image -> skip
+  Null -> null
+=== new_migtwin.new_memo: Memo ===
+  String 'Ada Example' -> String "Ada Example"
+  Int 42 -> throws ImportValueException code 0x80040203: The value Int does not fit the column 'new_memo' of type Memo.
+  Int 5000000000 -> throws ImportValueException code 0x80040203: The value Int does not fit the column 'new_memo' of type Memo.
+  Decimal 12.345678 -> throws ImportValueException code 0x80040203: The value Decimal does not fit the column 'new_memo' of type Memo.
+  Double 2.25 -> throws ImportValueException code 0x80040203: The value Double does not fit the column 'new_memo' of type Memo.
+  Money 1234.5678 -> throws ImportValueException code 0x80040203: The value Money does not fit the column 'new_memo' of type Memo.
+  Bool true -> throws ImportValueException code 0x80040203: The value Bool does not fit the column 'new_memo' of type Memo.
+  DateTime 2003-04-05T06:07:08.123Z -> throws ImportValueException code 0x80040203: The value DateTime does not fit the column 'new_memo' of type Memo.
+  DateOnly 2001-02-03 -> throws ImportValueException code 0x80040203: The value DateOnly does not fit the column 'new_memo' of type Memo.
+  Option 2 -> throws ImportValueException code 0x80040203: The value Option does not fit the column 'new_memo' of type Memo.
+  Options [3, 1] -> throws ImportValueException code 0x80040203: The value Options does not fit the column 'new_memo' of type Memo.
+  Guid {mapsource} -> throws ImportValueException code 0x80040203: The value Guid does not fit the column 'new_memo' of type Memo.
+  Guid {unmapped} -> throws ImportValueException code 0x80040203: The value Guid does not fit the column 'new_memo' of type Memo.
+  Lookup account {mapsource} -> throws ImportValueException code 0x80040203: The value Lookup does not fit the column 'new_memo' of type Memo.
+  Lookup contact {unmapped} -> throws ImportValueException code 0x80040203: The value Lookup does not fit the column 'new_memo' of type Memo.
+  PartyList -> throws ImportValueException code 0x80040203: The value PartyList does not fit the column 'new_memo' of type Memo.
+  File -> skip
+  Image -> skip
+  Null -> null
+=== phonecall.regardingobjecttypecode: EntityName ===
+  String 'Ada Example' -> String "Ada Example"
+  Int 42 -> throws ImportValueException code 0x80040203: The value Int does not fit the column 'regardingobjecttypecode' of type EntityName.
+  Int 5000000000 -> throws ImportValueException code 0x80040203: The value Int does not fit the column 'regardingobjecttypecode' of type EntityName.
+  Decimal 12.345678 -> throws ImportValueException code 0x80040203: The value Decimal does not fit the column 'regardingobjecttypecode' of type EntityName.
+  Double 2.25 -> throws ImportValueException code 0x80040203: The value Double does not fit the column 'regardingobjecttypecode' of type EntityName.
+  Money 1234.5678 -> throws ImportValueException code 0x80040203: The value Money does not fit the column 'regardingobjecttypecode' of type EntityName.
+  Bool true -> throws ImportValueException code 0x80040203: The value Bool does not fit the column 'regardingobjecttypecode' of type EntityName.
+  DateTime 2003-04-05T06:07:08.123Z -> throws ImportValueException code 0x80040203: The value DateTime does not fit the column 'regardingobjecttypecode' of type EntityName.
+  DateOnly 2001-02-03 -> throws ImportValueException code 0x80040203: The value DateOnly does not fit the column 'regardingobjecttypecode' of type EntityName.
+  Option 2 -> throws ImportValueException code 0x80040203: The value Option does not fit the column 'regardingobjecttypecode' of type EntityName.
+  Options [3, 1] -> throws ImportValueException code 0x80040203: The value Options does not fit the column 'regardingobjecttypecode' of type EntityName.
+  Guid {mapsource} -> throws ImportValueException code 0x80040203: The value Guid does not fit the column 'regardingobjecttypecode' of type EntityName.
+  Guid {unmapped} -> throws ImportValueException code 0x80040203: The value Guid does not fit the column 'regardingobjecttypecode' of type EntityName.
+  Lookup account {mapsource} -> throws ImportValueException code 0x80040203: The value Lookup does not fit the column 'regardingobjecttypecode' of type EntityName.
+  Lookup contact {unmapped} -> throws ImportValueException code 0x80040203: The value Lookup does not fit the column 'regardingobjecttypecode' of type EntityName.
+  PartyList -> throws ImportValueException code 0x80040203: The value PartyList does not fit the column 'regardingobjecttypecode' of type EntityName.
+  File -> skip
+  Image -> skip
+  Null -> null
+=== new_migtwin.new_count: Integer ===
+  String 'Ada Example' -> throws ImportValueException code 0x80040203: The value String does not fit the column 'new_count' of type Integer.
+  Int 42 -> Int32 42
+  Int 5000000000 -> throws OverflowException: Arithmetic operation resulted in an overflow.
+  Decimal 12.345678 -> throws ImportValueException code 0x80040203: The value Decimal does not fit the column 'new_count' of type Integer.
+  Double 2.25 -> throws ImportValueException code 0x80040203: The value Double does not fit the column 'new_count' of type Integer.
+  Money 1234.5678 -> throws ImportValueException code 0x80040203: The value Money does not fit the column 'new_count' of type Integer.
+  Bool true -> throws ImportValueException code 0x80040203: The value Bool does not fit the column 'new_count' of type Integer.
+  DateTime 2003-04-05T06:07:08.123Z -> throws ImportValueException code 0x80040203: The value DateTime does not fit the column 'new_count' of type Integer.
+  DateOnly 2001-02-03 -> throws ImportValueException code 0x80040203: The value DateOnly does not fit the column 'new_count' of type Integer.
+  Option 2 -> throws ImportValueException code 0x80040203: The value Option does not fit the column 'new_count' of type Integer.
+  Options [3, 1] -> throws ImportValueException code 0x80040203: The value Options does not fit the column 'new_count' of type Integer.
+  Guid {mapsource} -> throws ImportValueException code 0x80040203: The value Guid does not fit the column 'new_count' of type Integer.
+  Guid {unmapped} -> throws ImportValueException code 0x80040203: The value Guid does not fit the column 'new_count' of type Integer.
+  Lookup account {mapsource} -> throws ImportValueException code 0x80040203: The value Lookup does not fit the column 'new_count' of type Integer.
+  Lookup contact {unmapped} -> throws ImportValueException code 0x80040203: The value Lookup does not fit the column 'new_count' of type Integer.
+  PartyList -> throws ImportValueException code 0x80040203: The value PartyList does not fit the column 'new_count' of type Integer.
+  File -> skip
+  Image -> skip
+  Null -> null
+=== new_migtwin.versionnumber: BigInt ===
+  String 'Ada Example' -> throws ImportValueException code 0x80040203: The value String does not fit the column 'versionnumber' of type BigInt.
+  Int 42 -> Int64 42
+  Int 5000000000 -> Int64 5000000000
+  Decimal 12.345678 -> throws ImportValueException code 0x80040203: The value Decimal does not fit the column 'versionnumber' of type BigInt.
+  Double 2.25 -> throws ImportValueException code 0x80040203: The value Double does not fit the column 'versionnumber' of type BigInt.
+  Money 1234.5678 -> throws ImportValueException code 0x80040203: The value Money does not fit the column 'versionnumber' of type BigInt.
+  Bool true -> throws ImportValueException code 0x80040203: The value Bool does not fit the column 'versionnumber' of type BigInt.
+  DateTime 2003-04-05T06:07:08.123Z -> throws ImportValueException code 0x80040203: The value DateTime does not fit the column 'versionnumber' of type BigInt.
+  DateOnly 2001-02-03 -> throws ImportValueException code 0x80040203: The value DateOnly does not fit the column 'versionnumber' of type BigInt.
+  Option 2 -> throws ImportValueException code 0x80040203: The value Option does not fit the column 'versionnumber' of type BigInt.
+  Options [3, 1] -> throws ImportValueException code 0x80040203: The value Options does not fit the column 'versionnumber' of type BigInt.
+  Guid {mapsource} -> throws ImportValueException code 0x80040203: The value Guid does not fit the column 'versionnumber' of type BigInt.
+  Guid {unmapped} -> throws ImportValueException code 0x80040203: The value Guid does not fit the column 'versionnumber' of type BigInt.
+  Lookup account {mapsource} -> throws ImportValueException code 0x80040203: The value Lookup does not fit the column 'versionnumber' of type BigInt.
+  Lookup contact {unmapped} -> throws ImportValueException code 0x80040203: The value Lookup does not fit the column 'versionnumber' of type BigInt.
+  PartyList -> throws ImportValueException code 0x80040203: The value PartyList does not fit the column 'versionnumber' of type BigInt.
+  File -> skip
+  Image -> skip
+  Null -> null
+=== new_migtwin.new_amount: Decimal ===
+  String 'Ada Example' -> throws ImportValueException code 0x80040203: The value String does not fit the column 'new_amount' of type Decimal.
+  Int 42 -> Decimal 42
+  Int 5000000000 -> Decimal 5000000000
+  Decimal 12.345678 -> Decimal 12.345678
+  Double 2.25 -> throws ImportValueException code 0x80040203: The value Double does not fit the column 'new_amount' of type Decimal.
+  Money 1234.5678 -> throws ImportValueException code 0x80040203: The value Money does not fit the column 'new_amount' of type Decimal.
+  Bool true -> throws ImportValueException code 0x80040203: The value Bool does not fit the column 'new_amount' of type Decimal.
+  DateTime 2003-04-05T06:07:08.123Z -> throws ImportValueException code 0x80040203: The value DateTime does not fit the column 'new_amount' of type Decimal.
+  DateOnly 2001-02-03 -> throws ImportValueException code 0x80040203: The value DateOnly does not fit the column 'new_amount' of type Decimal.
+  Option 2 -> throws ImportValueException code 0x80040203: The value Option does not fit the column 'new_amount' of type Decimal.
+  Options [3, 1] -> throws ImportValueException code 0x80040203: The value Options does not fit the column 'new_amount' of type Decimal.
+  Guid {mapsource} -> throws ImportValueException code 0x80040203: The value Guid does not fit the column 'new_amount' of type Decimal.
+  Guid {unmapped} -> throws ImportValueException code 0x80040203: The value Guid does not fit the column 'new_amount' of type Decimal.
+  Lookup account {mapsource} -> throws ImportValueException code 0x80040203: The value Lookup does not fit the column 'new_amount' of type Decimal.
+  Lookup contact {unmapped} -> throws ImportValueException code 0x80040203: The value Lookup does not fit the column 'new_amount' of type Decimal.
+  PartyList -> throws ImportValueException code 0x80040203: The value PartyList does not fit the column 'new_amount' of type Decimal.
+  File -> skip
+  Image -> skip
+  Null -> null
+=== new_migtwin.new_ratio: Double ===
+  String 'Ada Example' -> throws ImportValueException code 0x80040203: The value String does not fit the column 'new_ratio' of type Double.
+  Int 42 -> Double 42
+  Int 5000000000 -> Double 5000000000
+  Decimal 12.345678 -> Double 12.345678
+  Double 2.25 -> Double 2.25
+  Money 1234.5678 -> throws ImportValueException code 0x80040203: The value Money does not fit the column 'new_ratio' of type Double.
+  Bool true -> throws ImportValueException code 0x80040203: The value Bool does not fit the column 'new_ratio' of type Double.
+  DateTime 2003-04-05T06:07:08.123Z -> throws ImportValueException code 0x80040203: The value DateTime does not fit the column 'new_ratio' of type Double.
+  DateOnly 2001-02-03 -> throws ImportValueException code 0x80040203: The value DateOnly does not fit the column 'new_ratio' of type Double.
+  Option 2 -> throws ImportValueException code 0x80040203: The value Option does not fit the column 'new_ratio' of type Double.
+  Options [3, 1] -> throws ImportValueException code 0x80040203: The value Options does not fit the column 'new_ratio' of type Double.
+  Guid {mapsource} -> throws ImportValueException code 0x80040203: The value Guid does not fit the column 'new_ratio' of type Double.
+  Guid {unmapped} -> throws ImportValueException code 0x80040203: The value Guid does not fit the column 'new_ratio' of type Double.
+  Lookup account {mapsource} -> throws ImportValueException code 0x80040203: The value Lookup does not fit the column 'new_ratio' of type Double.
+  Lookup contact {unmapped} -> throws ImportValueException code 0x80040203: The value Lookup does not fit the column 'new_ratio' of type Double.
+  PartyList -> throws ImportValueException code 0x80040203: The value PartyList does not fit the column 'new_ratio' of type Double.
+  File -> skip
+  Image -> skip
+  Null -> null
+=== new_migtwin.new_price: Money ===
+  String 'Ada Example' -> throws ImportValueException code 0x80040203: The value String does not fit the column 'new_price' of type Money.
+  Int 42 -> throws ImportValueException code 0x80040203: The value Int does not fit the column 'new_price' of type Money.
+  Int 5000000000 -> throws ImportValueException code 0x80040203: The value Int does not fit the column 'new_price' of type Money.
+  Decimal 12.345678 -> money Decimal 12.345678
+  Double 2.25 -> throws ImportValueException code 0x80040203: The value Double does not fit the column 'new_price' of type Money.
+  Money 1234.5678 -> money Decimal 1234.5678
+  Bool true -> throws ImportValueException code 0x80040203: The value Bool does not fit the column 'new_price' of type Money.
+  DateTime 2003-04-05T06:07:08.123Z -> throws ImportValueException code 0x80040203: The value DateTime does not fit the column 'new_price' of type Money.
+  DateOnly 2001-02-03 -> throws ImportValueException code 0x80040203: The value DateOnly does not fit the column 'new_price' of type Money.
+  Option 2 -> throws ImportValueException code 0x80040203: The value Option does not fit the column 'new_price' of type Money.
+  Options [3, 1] -> throws ImportValueException code 0x80040203: The value Options does not fit the column 'new_price' of type Money.
+  Guid {mapsource} -> throws ImportValueException code 0x80040203: The value Guid does not fit the column 'new_price' of type Money.
+  Guid {unmapped} -> throws ImportValueException code 0x80040203: The value Guid does not fit the column 'new_price' of type Money.
+  Lookup account {mapsource} -> throws ImportValueException code 0x80040203: The value Lookup does not fit the column 'new_price' of type Money.
+  Lookup contact {unmapped} -> throws ImportValueException code 0x80040203: The value Lookup does not fit the column 'new_price' of type Money.
+  PartyList -> throws ImportValueException code 0x80040203: The value PartyList does not fit the column 'new_price' of type Money.
+  File -> skip
+  Image -> skip
+  Null -> null
+=== new_migtwin.new_flag: Boolean ===
+  String 'Ada Example' -> throws ImportValueException code 0x80040203: The value String does not fit the column 'new_flag' of type Boolean.
+  Int 42 -> throws ImportValueException code 0x80040203: The value Int does not fit the column 'new_flag' of type Boolean.
+  Int 5000000000 -> throws ImportValueException code 0x80040203: The value Int does not fit the column 'new_flag' of type Boolean.
+  Decimal 12.345678 -> throws ImportValueException code 0x80040203: The value Decimal does not fit the column 'new_flag' of type Boolean.
+  Double 2.25 -> throws ImportValueException code 0x80040203: The value Double does not fit the column 'new_flag' of type Boolean.
+  Money 1234.5678 -> throws ImportValueException code 0x80040203: The value Money does not fit the column 'new_flag' of type Boolean.
+  Bool true -> Boolean true
+  DateTime 2003-04-05T06:07:08.123Z -> throws ImportValueException code 0x80040203: The value DateTime does not fit the column 'new_flag' of type Boolean.
+  DateOnly 2001-02-03 -> throws ImportValueException code 0x80040203: The value DateOnly does not fit the column 'new_flag' of type Boolean.
+  Option 2 -> throws ImportValueException code 0x80040203: The value Option does not fit the column 'new_flag' of type Boolean.
+  Options [3, 1] -> throws ImportValueException code 0x80040203: The value Options does not fit the column 'new_flag' of type Boolean.
+  Guid {mapsource} -> throws ImportValueException code 0x80040203: The value Guid does not fit the column 'new_flag' of type Boolean.
+  Guid {unmapped} -> throws ImportValueException code 0x80040203: The value Guid does not fit the column 'new_flag' of type Boolean.
+  Lookup account {mapsource} -> throws ImportValueException code 0x80040203: The value Lookup does not fit the column 'new_flag' of type Boolean.
+  Lookup contact {unmapped} -> throws ImportValueException code 0x80040203: The value Lookup does not fit the column 'new_flag' of type Boolean.
+  PartyList -> throws ImportValueException code 0x80040203: The value PartyList does not fit the column 'new_flag' of type Boolean.
+  File -> skip
+  Image -> skip
+  Null -> null
+=== new_migtwin.new_due: DateTime ===
+  String 'Ada Example' -> throws ImportValueException code 0x80040203: The value String does not fit the column 'new_due' of type DateTime.
+  Int 42 -> throws ImportValueException code 0x80040203: The value Int does not fit the column 'new_due' of type DateTime.
+  Int 5000000000 -> throws ImportValueException code 0x80040203: The value Int does not fit the column 'new_due' of type DateTime.
+  Decimal 12.345678 -> throws ImportValueException code 0x80040203: The value Decimal does not fit the column 'new_due' of type DateTime.
+  Double 2.25 -> throws ImportValueException code 0x80040203: The value Double does not fit the column 'new_due' of type DateTime.
+  Money 1234.5678 -> throws ImportValueException code 0x80040203: The value Money does not fit the column 'new_due' of type DateTime.
+  Bool true -> throws ImportValueException code 0x80040203: The value Bool does not fit the column 'new_due' of type DateTime.
+  DateTime 2003-04-05T06:07:08.123Z -> DateTime 2003-04-05T06:07:08.1230000Z (Utc)
+  DateOnly 2001-02-03 -> DateTime 2001-02-03T00:00:00.0000000Z (Unspecified)
+  Option 2 -> throws ImportValueException code 0x80040203: The value Option does not fit the column 'new_due' of type DateTime.
+  Options [3, 1] -> throws ImportValueException code 0x80040203: The value Options does not fit the column 'new_due' of type DateTime.
+  Guid {mapsource} -> throws ImportValueException code 0x80040203: The value Guid does not fit the column 'new_due' of type DateTime.
+  Guid {unmapped} -> throws ImportValueException code 0x80040203: The value Guid does not fit the column 'new_due' of type DateTime.
+  Lookup account {mapsource} -> throws ImportValueException code 0x80040203: The value Lookup does not fit the column 'new_due' of type DateTime.
+  Lookup contact {unmapped} -> throws ImportValueException code 0x80040203: The value Lookup does not fit the column 'new_due' of type DateTime.
+  PartyList -> throws ImportValueException code 0x80040203: The value PartyList does not fit the column 'new_due' of type DateTime.
+  File -> skip
+  Image -> skip
+  Null -> null
+=== new_migtwin.new_day: DateTime ===
+  String 'Ada Example' -> throws ImportValueException code 0x80040203: The value String does not fit the column 'new_day' of type DateTime.
+  Int 42 -> throws ImportValueException code 0x80040203: The value Int does not fit the column 'new_day' of type DateTime.
+  Int 5000000000 -> throws ImportValueException code 0x80040203: The value Int does not fit the column 'new_day' of type DateTime.
+  Decimal 12.345678 -> throws ImportValueException code 0x80040203: The value Decimal does not fit the column 'new_day' of type DateTime.
+  Double 2.25 -> throws ImportValueException code 0x80040203: The value Double does not fit the column 'new_day' of type DateTime.
+  Money 1234.5678 -> throws ImportValueException code 0x80040203: The value Money does not fit the column 'new_day' of type DateTime.
+  Bool true -> throws ImportValueException code 0x80040203: The value Bool does not fit the column 'new_day' of type DateTime.
+  DateTime 2003-04-05T06:07:08.123Z -> DateTime 2003-04-05T06:07:08.1230000Z (Utc)
+  DateOnly 2001-02-03 -> DateTime 2001-02-03T00:00:00.0000000Z (Unspecified)
+  Option 2 -> throws ImportValueException code 0x80040203: The value Option does not fit the column 'new_day' of type DateTime.
+  Options [3, 1] -> throws ImportValueException code 0x80040203: The value Options does not fit the column 'new_day' of type DateTime.
+  Guid {mapsource} -> throws ImportValueException code 0x80040203: The value Guid does not fit the column 'new_day' of type DateTime.
+  Guid {unmapped} -> throws ImportValueException code 0x80040203: The value Guid does not fit the column 'new_day' of type DateTime.
+  Lookup account {mapsource} -> throws ImportValueException code 0x80040203: The value Lookup does not fit the column 'new_day' of type DateTime.
+  Lookup contact {unmapped} -> throws ImportValueException code 0x80040203: The value Lookup does not fit the column 'new_day' of type DateTime.
+  PartyList -> throws ImportValueException code 0x80040203: The value PartyList does not fit the column 'new_day' of type DateTime.
+  File -> skip
+  Image -> skip
+  Null -> null
+=== new_migtwin.new_kind: Picklist ===
+  String 'Ada Example' -> throws ImportValueException code 0x80040203: The value String does not fit the column 'new_kind' of type Picklist.
+  Int 42 -> throws ImportValueException code 0x80040203: The value Int does not fit the column 'new_kind' of type Picklist.
+  Int 5000000000 -> throws ImportValueException code 0x80040203: The value Int does not fit the column 'new_kind' of type Picklist.
+  Decimal 12.345678 -> throws ImportValueException code 0x80040203: The value Decimal does not fit the column 'new_kind' of type Picklist.
+  Double 2.25 -> throws ImportValueException code 0x80040203: The value Double does not fit the column 'new_kind' of type Picklist.
+  Money 1234.5678 -> throws ImportValueException code 0x80040203: The value Money does not fit the column 'new_kind' of type Picklist.
+  Bool true -> throws ImportValueException code 0x80040203: The value Bool does not fit the column 'new_kind' of type Picklist.
+  DateTime 2003-04-05T06:07:08.123Z -> throws ImportValueException code 0x80040203: The value DateTime does not fit the column 'new_kind' of type Picklist.
+  DateOnly 2001-02-03 -> throws ImportValueException code 0x80040203: The value DateOnly does not fit the column 'new_kind' of type Picklist.
+  Option 2 -> choice Int32 2
+  Options [3, 1] -> throws ImportValueException code 0x80040203: The value Options does not fit the column 'new_kind' of type Picklist.
+  Guid {mapsource} -> throws ImportValueException code 0x80040203: The value Guid does not fit the column 'new_kind' of type Picklist.
+  Guid {unmapped} -> throws ImportValueException code 0x80040203: The value Guid does not fit the column 'new_kind' of type Picklist.
+  Lookup account {mapsource} -> throws ImportValueException code 0x80040203: The value Lookup does not fit the column 'new_kind' of type Picklist.
+  Lookup contact {unmapped} -> throws ImportValueException code 0x80040203: The value Lookup does not fit the column 'new_kind' of type Picklist.
+  PartyList -> throws ImportValueException code 0x80040203: The value PartyList does not fit the column 'new_kind' of type Picklist.
+  File -> skip
+  Image -> skip
+  Null -> null
+=== new_migtwin.statecode: State ===
+  String 'Ada Example' -> throws ImportValueException code 0x80040203: The value String does not fit the column 'statecode' of type State.
+  Int 42 -> throws ImportValueException code 0x80040203: The value Int does not fit the column 'statecode' of type State.
+  Int 5000000000 -> throws ImportValueException code 0x80040203: The value Int does not fit the column 'statecode' of type State.
+  Decimal 12.345678 -> throws ImportValueException code 0x80040203: The value Decimal does not fit the column 'statecode' of type State.
+  Double 2.25 -> throws ImportValueException code 0x80040203: The value Double does not fit the column 'statecode' of type State.
+  Money 1234.5678 -> throws ImportValueException code 0x80040203: The value Money does not fit the column 'statecode' of type State.
+  Bool true -> throws ImportValueException code 0x80040203: The value Bool does not fit the column 'statecode' of type State.
+  DateTime 2003-04-05T06:07:08.123Z -> throws ImportValueException code 0x80040203: The value DateTime does not fit the column 'statecode' of type State.
+  DateOnly 2001-02-03 -> throws ImportValueException code 0x80040203: The value DateOnly does not fit the column 'statecode' of type State.
+  Option 2 -> choice Int32 2
+  Options [3, 1] -> throws ImportValueException code 0x80040203: The value Options does not fit the column 'statecode' of type State.
+  Guid {mapsource} -> throws ImportValueException code 0x80040203: The value Guid does not fit the column 'statecode' of type State.
+  Guid {unmapped} -> throws ImportValueException code 0x80040203: The value Guid does not fit the column 'statecode' of type State.
+  Lookup account {mapsource} -> throws ImportValueException code 0x80040203: The value Lookup does not fit the column 'statecode' of type State.
+  Lookup contact {unmapped} -> throws ImportValueException code 0x80040203: The value Lookup does not fit the column 'statecode' of type State.
+  PartyList -> throws ImportValueException code 0x80040203: The value PartyList does not fit the column 'statecode' of type State.
+  File -> skip
+  Image -> skip
+  Null -> null
+=== new_migtwin.statuscode: Status ===
+  String 'Ada Example' -> throws ImportValueException code 0x80040203: The value String does not fit the column 'statuscode' of type Status.
+  Int 42 -> throws ImportValueException code 0x80040203: The value Int does not fit the column 'statuscode' of type Status.
+  Int 5000000000 -> throws ImportValueException code 0x80040203: The value Int does not fit the column 'statuscode' of type Status.
+  Decimal 12.345678 -> throws ImportValueException code 0x80040203: The value Decimal does not fit the column 'statuscode' of type Status.
+  Double 2.25 -> throws ImportValueException code 0x80040203: The value Double does not fit the column 'statuscode' of type Status.
+  Money 1234.5678 -> throws ImportValueException code 0x80040203: The value Money does not fit the column 'statuscode' of type Status.
+  Bool true -> throws ImportValueException code 0x80040203: The value Bool does not fit the column 'statuscode' of type Status.
+  DateTime 2003-04-05T06:07:08.123Z -> throws ImportValueException code 0x80040203: The value DateTime does not fit the column 'statuscode' of type Status.
+  DateOnly 2001-02-03 -> throws ImportValueException code 0x80040203: The value DateOnly does not fit the column 'statuscode' of type Status.
+  Option 2 -> choice Int32 2
+  Options [3, 1] -> throws ImportValueException code 0x80040203: The value Options does not fit the column 'statuscode' of type Status.
+  Guid {mapsource} -> throws ImportValueException code 0x80040203: The value Guid does not fit the column 'statuscode' of type Status.
+  Guid {unmapped} -> throws ImportValueException code 0x80040203: The value Guid does not fit the column 'statuscode' of type Status.
+  Lookup account {mapsource} -> throws ImportValueException code 0x80040203: The value Lookup does not fit the column 'statuscode' of type Status.
+  Lookup contact {unmapped} -> throws ImportValueException code 0x80040203: The value Lookup does not fit the column 'statuscode' of type Status.
+  PartyList -> throws ImportValueException code 0x80040203: The value PartyList does not fit the column 'statuscode' of type Status.
+  File -> skip
+  Image -> skip
+  Null -> null
+=== new_migtwin.new_tags: Virtual ===
+  String 'Ada Example' -> throws ImportValueException code 0x80040203: The value String does not fit the column 'new_tags' of type Virtual.
+  Int 42 -> throws ImportValueException code 0x80040203: The value Int does not fit the column 'new_tags' of type Virtual.
+  Int 5000000000 -> throws ImportValueException code 0x80040203: The value Int does not fit the column 'new_tags' of type Virtual.
+  Decimal 12.345678 -> throws ImportValueException code 0x80040203: The value Decimal does not fit the column 'new_tags' of type Virtual.
+  Double 2.25 -> throws ImportValueException code 0x80040203: The value Double does not fit the column 'new_tags' of type Virtual.
+  Money 1234.5678 -> throws ImportValueException code 0x80040203: The value Money does not fit the column 'new_tags' of type Virtual.
+  Bool true -> throws ImportValueException code 0x80040203: The value Bool does not fit the column 'new_tags' of type Virtual.
+  DateTime 2003-04-05T06:07:08.123Z -> throws ImportValueException code 0x80040203: The value DateTime does not fit the column 'new_tags' of type Virtual.
+  DateOnly 2001-02-03 -> throws ImportValueException code 0x80040203: The value DateOnly does not fit the column 'new_tags' of type Virtual.
+  Option 2 -> throws ImportValueException code 0x80040203: The value Option does not fit the column 'new_tags' of type Virtual.
+  Options [3, 1] -> choices [Int32 3, Int32 1]
+  Guid {mapsource} -> throws ImportValueException code 0x80040203: The value Guid does not fit the column 'new_tags' of type Virtual.
+  Guid {unmapped} -> throws ImportValueException code 0x80040203: The value Guid does not fit the column 'new_tags' of type Virtual.
+  Lookup account {mapsource} -> throws ImportValueException code 0x80040203: The value Lookup does not fit the column 'new_tags' of type Virtual.
+  Lookup contact {unmapped} -> throws ImportValueException code 0x80040203: The value Lookup does not fit the column 'new_tags' of type Virtual.
+  PartyList -> throws ImportValueException code 0x80040203: The value PartyList does not fit the column 'new_tags' of type Virtual.
+  File -> skip
+  Image -> skip
+  Null -> null
+=== new_migtwin.new_migtwinid: Uniqueidentifier ===
+  String 'Ada Example' -> throws ImportValueException code 0x80040203: The value String does not fit the column 'new_migtwinid' of type Uniqueidentifier.
+  Int 42 -> throws ImportValueException code 0x80040203: The value Int does not fit the column 'new_migtwinid' of type Uniqueidentifier.
+  Int 5000000000 -> throws ImportValueException code 0x80040203: The value Int does not fit the column 'new_migtwinid' of type Uniqueidentifier.
+  Decimal 12.345678 -> throws ImportValueException code 0x80040203: The value Decimal does not fit the column 'new_migtwinid' of type Uniqueidentifier.
+  Double 2.25 -> throws ImportValueException code 0x80040203: The value Double does not fit the column 'new_migtwinid' of type Uniqueidentifier.
+  Money 1234.5678 -> throws ImportValueException code 0x80040203: The value Money does not fit the column 'new_migtwinid' of type Uniqueidentifier.
+  Bool true -> throws ImportValueException code 0x80040203: The value Bool does not fit the column 'new_migtwinid' of type Uniqueidentifier.
+  DateTime 2003-04-05T06:07:08.123Z -> throws ImportValueException code 0x80040203: The value DateTime does not fit the column 'new_migtwinid' of type Uniqueidentifier.
+  DateOnly 2001-02-03 -> throws ImportValueException code 0x80040203: The value DateOnly does not fit the column 'new_migtwinid' of type Uniqueidentifier.
+  Option 2 -> throws ImportValueException code 0x80040203: The value Option does not fit the column 'new_migtwinid' of type Uniqueidentifier.
+  Options [3, 1] -> throws ImportValueException code 0x80040203: The value Options does not fit the column 'new_migtwinid' of type Uniqueidentifier.
+  Guid {mapsource} -> Guid {maptarget}
+  Guid {unmapped} -> Guid {unmapped}
+  Lookup account {mapsource} -> throws ImportValueException code 0x80040203: The value Lookup does not fit the column 'new_migtwinid' of type Uniqueidentifier.
+  Lookup contact {unmapped} -> throws ImportValueException code 0x80040203: The value Lookup does not fit the column 'new_migtwinid' of type Uniqueidentifier.
+  PartyList -> throws ImportValueException code 0x80040203: The value PartyList does not fit the column 'new_migtwinid' of type Uniqueidentifier.
+  File -> skip
+  Image -> skip
+  Null -> null
+=== new_migtwin.new_accountid: Lookup ===
+  String 'Ada Example' -> throws ImportValueException code 0x80040203: The value String does not fit the column 'new_accountid' of type Lookup.
+  Int 42 -> throws ImportValueException code 0x80040203: The value Int does not fit the column 'new_accountid' of type Lookup.
+  Int 5000000000 -> throws ImportValueException code 0x80040203: The value Int does not fit the column 'new_accountid' of type Lookup.
+  Decimal 12.345678 -> throws ImportValueException code 0x80040203: The value Decimal does not fit the column 'new_accountid' of type Lookup.
+  Double 2.25 -> throws ImportValueException code 0x80040203: The value Double does not fit the column 'new_accountid' of type Lookup.
+  Money 1234.5678 -> throws ImportValueException code 0x80040203: The value Money does not fit the column 'new_accountid' of type Lookup.
+  Bool true -> throws ImportValueException code 0x80040203: The value Bool does not fit the column 'new_accountid' of type Lookup.
+  DateTime 2003-04-05T06:07:08.123Z -> throws ImportValueException code 0x80040203: The value DateTime does not fit the column 'new_accountid' of type Lookup.
+  DateOnly 2001-02-03 -> throws ImportValueException code 0x80040203: The value DateOnly does not fit the column 'new_accountid' of type Lookup.
+  Option 2 -> throws ImportValueException code 0x80040203: The value Option does not fit the column 'new_accountid' of type Lookup.
+  Options [3, 1] -> throws ImportValueException code 0x80040203: The value Options does not fit the column 'new_accountid' of type Lookup.
+  Guid {mapsource} -> throws ImportValueException code 0x80040203: The value Guid does not fit the column 'new_accountid' of type Lookup.
+  Guid {unmapped} -> throws ImportValueException code 0x80040203: The value Guid does not fit the column 'new_accountid' of type Lookup.
+  Lookup account {mapsource} -> reference account {maptarget}
+  Lookup contact {unmapped} -> reference contact {unmapped}
+  PartyList -> throws ImportValueException code 0x80040203: The value PartyList does not fit the column 'new_accountid' of type Lookup.
+  File -> skip
+  Image -> skip
+  Null -> null
+=== new_migtwin.new_customerid: Customer ===
+  String 'Ada Example' -> throws ImportValueException code 0x80040203: The value String does not fit the column 'new_customerid' of type Customer.
+  Int 42 -> throws ImportValueException code 0x80040203: The value Int does not fit the column 'new_customerid' of type Customer.
+  Int 5000000000 -> throws ImportValueException code 0x80040203: The value Int does not fit the column 'new_customerid' of type Customer.
+  Decimal 12.345678 -> throws ImportValueException code 0x80040203: The value Decimal does not fit the column 'new_customerid' of type Customer.
+  Double 2.25 -> throws ImportValueException code 0x80040203: The value Double does not fit the column 'new_customerid' of type Customer.
+  Money 1234.5678 -> throws ImportValueException code 0x80040203: The value Money does not fit the column 'new_customerid' of type Customer.
+  Bool true -> throws ImportValueException code 0x80040203: The value Bool does not fit the column 'new_customerid' of type Customer.
+  DateTime 2003-04-05T06:07:08.123Z -> throws ImportValueException code 0x80040203: The value DateTime does not fit the column 'new_customerid' of type Customer.
+  DateOnly 2001-02-03 -> throws ImportValueException code 0x80040203: The value DateOnly does not fit the column 'new_customerid' of type Customer.
+  Option 2 -> throws ImportValueException code 0x80040203: The value Option does not fit the column 'new_customerid' of type Customer.
+  Options [3, 1] -> throws ImportValueException code 0x80040203: The value Options does not fit the column 'new_customerid' of type Customer.
+  Guid {mapsource} -> throws ImportValueException code 0x80040203: The value Guid does not fit the column 'new_customerid' of type Customer.
+  Guid {unmapped} -> throws ImportValueException code 0x80040203: The value Guid does not fit the column 'new_customerid' of type Customer.
+  Lookup account {mapsource} -> reference account {maptarget}
+  Lookup contact {unmapped} -> reference contact {unmapped}
+  PartyList -> throws ImportValueException code 0x80040203: The value PartyList does not fit the column 'new_customerid' of type Customer.
+  File -> skip
+  Image -> skip
+  Null -> null
+=== new_migtwin.ownerid: Owner ===
+  String 'Ada Example' -> throws ImportValueException code 0x80040203: The value String does not fit the column 'ownerid' of type Owner.
+  Int 42 -> throws ImportValueException code 0x80040203: The value Int does not fit the column 'ownerid' of type Owner.
+  Int 5000000000 -> throws ImportValueException code 0x80040203: The value Int does not fit the column 'ownerid' of type Owner.
+  Decimal 12.345678 -> throws ImportValueException code 0x80040203: The value Decimal does not fit the column 'ownerid' of type Owner.
+  Double 2.25 -> throws ImportValueException code 0x80040203: The value Double does not fit the column 'ownerid' of type Owner.
+  Money 1234.5678 -> throws ImportValueException code 0x80040203: The value Money does not fit the column 'ownerid' of type Owner.
+  Bool true -> throws ImportValueException code 0x80040203: The value Bool does not fit the column 'ownerid' of type Owner.
+  DateTime 2003-04-05T06:07:08.123Z -> throws ImportValueException code 0x80040203: The value DateTime does not fit the column 'ownerid' of type Owner.
+  DateOnly 2001-02-03 -> throws ImportValueException code 0x80040203: The value DateOnly does not fit the column 'ownerid' of type Owner.
+  Option 2 -> throws ImportValueException code 0x80040203: The value Option does not fit the column 'ownerid' of type Owner.
+  Options [3, 1] -> throws ImportValueException code 0x80040203: The value Options does not fit the column 'ownerid' of type Owner.
+  Guid {mapsource} -> throws ImportValueException code 0x80040203: The value Guid does not fit the column 'ownerid' of type Owner.
+  Guid {unmapped} -> throws ImportValueException code 0x80040203: The value Guid does not fit the column 'ownerid' of type Owner.
+  Lookup account {mapsource} -> reference account {maptarget}
+  Lookup contact {unmapped} -> reference contact {unmapped}
+  PartyList -> throws ImportValueException code 0x80040203: The value PartyList does not fit the column 'ownerid' of type Owner.
+  File -> skip
+  Image -> skip
+  Null -> null
+=== new_migtwin.new_doc: Virtual ===
+  String 'Ada Example' -> throws ImportValueException code 0x80040203: The value String does not fit the column 'new_doc' of type Virtual.
+  Int 42 -> throws ImportValueException code 0x80040203: The value Int does not fit the column 'new_doc' of type Virtual.
+  Int 5000000000 -> throws ImportValueException code 0x80040203: The value Int does not fit the column 'new_doc' of type Virtual.
+  Decimal 12.345678 -> throws ImportValueException code 0x80040203: The value Decimal does not fit the column 'new_doc' of type Virtual.
+  Double 2.25 -> throws ImportValueException code 0x80040203: The value Double does not fit the column 'new_doc' of type Virtual.
+  Money 1234.5678 -> throws ImportValueException code 0x80040203: The value Money does not fit the column 'new_doc' of type Virtual.
+  Bool true -> throws ImportValueException code 0x80040203: The value Bool does not fit the column 'new_doc' of type Virtual.
+  DateTime 2003-04-05T06:07:08.123Z -> throws ImportValueException code 0x80040203: The value DateTime does not fit the column 'new_doc' of type Virtual.
+  DateOnly 2001-02-03 -> throws ImportValueException code 0x80040203: The value DateOnly does not fit the column 'new_doc' of type Virtual.
+  Option 2 -> throws ImportValueException code 0x80040203: The value Option does not fit the column 'new_doc' of type Virtual.
+  Options [3, 1] -> throws ImportValueException code 0x80040203: The value Options does not fit the column 'new_doc' of type Virtual.
+  Guid {mapsource} -> throws ImportValueException code 0x80040203: The value Guid does not fit the column 'new_doc' of type Virtual.
+  Guid {unmapped} -> throws ImportValueException code 0x80040203: The value Guid does not fit the column 'new_doc' of type Virtual.
+  Lookup account {mapsource} -> throws ImportValueException code 0x80040203: The value Lookup does not fit the column 'new_doc' of type Virtual.
+  Lookup contact {unmapped} -> throws ImportValueException code 0x80040203: The value Lookup does not fit the column 'new_doc' of type Virtual.
+  PartyList -> throws ImportValueException code 0x80040203: The value PartyList does not fit the column 'new_doc' of type Virtual.
+  File -> skip
+  Image -> skip
+  Null -> null
+=== new_migtwin.new_pic: Virtual ===
+  String 'Ada Example' -> throws ImportValueException code 0x80040203: The value String does not fit the column 'new_pic' of type Virtual.
+  Int 42 -> throws ImportValueException code 0x80040203: The value Int does not fit the column 'new_pic' of type Virtual.
+  Int 5000000000 -> throws ImportValueException code 0x80040203: The value Int does not fit the column 'new_pic' of type Virtual.
+  Decimal 12.345678 -> throws ImportValueException code 0x80040203: The value Decimal does not fit the column 'new_pic' of type Virtual.
+  Double 2.25 -> throws ImportValueException code 0x80040203: The value Double does not fit the column 'new_pic' of type Virtual.
+  Money 1234.5678 -> throws ImportValueException code 0x80040203: The value Money does not fit the column 'new_pic' of type Virtual.
+  Bool true -> throws ImportValueException code 0x80040203: The value Bool does not fit the column 'new_pic' of type Virtual.
+  DateTime 2003-04-05T06:07:08.123Z -> throws ImportValueException code 0x80040203: The value DateTime does not fit the column 'new_pic' of type Virtual.
+  DateOnly 2001-02-03 -> throws ImportValueException code 0x80040203: The value DateOnly does not fit the column 'new_pic' of type Virtual.
+  Option 2 -> throws ImportValueException code 0x80040203: The value Option does not fit the column 'new_pic' of type Virtual.
+  Options [3, 1] -> throws ImportValueException code 0x80040203: The value Options does not fit the column 'new_pic' of type Virtual.
+  Guid {mapsource} -> throws ImportValueException code 0x80040203: The value Guid does not fit the column 'new_pic' of type Virtual.
+  Guid {unmapped} -> throws ImportValueException code 0x80040203: The value Guid does not fit the column 'new_pic' of type Virtual.
+  Lookup account {mapsource} -> throws ImportValueException code 0x80040203: The value Lookup does not fit the column 'new_pic' of type Virtual.
+  Lookup contact {unmapped} -> throws ImportValueException code 0x80040203: The value Lookup does not fit the column 'new_pic' of type Virtual.
+  PartyList -> throws ImportValueException code 0x80040203: The value PartyList does not fit the column 'new_pic' of type Virtual.
+  File -> skip
+  Image -> skip
+  Null -> null
+=== phonecall.to: PartyList ===
+  String 'Ada Example' -> throws ImportValueException code 0x80040203: The value String does not fit the column 'to' of type PartyList.
+  Int 42 -> throws ImportValueException code 0x80040203: The value Int does not fit the column 'to' of type PartyList.
+  Int 5000000000 -> throws ImportValueException code 0x80040203: The value Int does not fit the column 'to' of type PartyList.
+  Decimal 12.345678 -> throws ImportValueException code 0x80040203: The value Decimal does not fit the column 'to' of type PartyList.
+  Double 2.25 -> throws ImportValueException code 0x80040203: The value Double does not fit the column 'to' of type PartyList.
+  Money 1234.5678 -> throws ImportValueException code 0x80040203: The value Money does not fit the column 'to' of type PartyList.
+  Bool true -> throws ImportValueException code 0x80040203: The value Bool does not fit the column 'to' of type PartyList.
+  DateTime 2003-04-05T06:07:08.123Z -> throws ImportValueException code 0x80040203: The value DateTime does not fit the column 'to' of type PartyList.
+  DateOnly 2001-02-03 -> throws ImportValueException code 0x80040203: The value DateOnly does not fit the column 'to' of type PartyList.
+  Option 2 -> throws ImportValueException code 0x80040203: The value Option does not fit the column 'to' of type PartyList.
+  Options [3, 1] -> throws ImportValueException code 0x80040203: The value Options does not fit the column 'to' of type PartyList.
+  Guid {mapsource} -> throws ImportValueException code 0x80040203: The value Guid does not fit the column 'to' of type PartyList.
+  Guid {unmapped} -> throws ImportValueException code 0x80040203: The value Guid does not fit the column 'to' of type PartyList.
+  Lookup account {mapsource} -> throws ImportValueException code 0x80040203: The value Lookup does not fit the column 'to' of type PartyList.
+  Lookup contact {unmapped} -> throws ImportValueException code 0x80040203: The value Lookup does not fit the column 'to' of type PartyList.
+  PartyList -> throws ImportValueException code 0x80040203: The value PartyList does not fit the column 'to' of type PartyList.
+  File -> skip
+  Image -> skip
+  Null -> null

@@ -15,7 +15,7 @@ using Xrmd.Security.Sdk;
 namespace Xrmd.Security;
 
 // S.2e3c2a Decision 3: the SDK twins of the Security rules, for the callers still on the SDK (the solution import, the workflows
-// until S.2e3c2b, the migration's SecurityPhase, and tests). Each converts its arguments in with a mirror of the call and
+// until S.2e3c2b, the migration's SecurityPhase until S.2h2b1, and tests). Each converts its arguments in with a mirror of the call and
 // runs the model member. Transitional: a twin goes when nothing outside Security calls it with SDK types (Task 5 removed those only the
 // SDK SecurityGuard called). Decision 6: a record team mark a direct SDK caller of the core leaves on its SDK request is carried onto the
 // model request at the crossing (AccessTeamRules.CopyMark).
@@ -103,7 +103,7 @@ public sealed partial class SecurityAdministration
             : new PrivilegeGrant(p.PrivilegeId, p.PrivilegeName, p.BusinessUnitId, (PrivilegeScope)(int)p.Depth)));
     }
 
-    /// <summary>The SDK twin of <see cref="AddRoleAsync(DataSession, RecordReference, Guid, CancellationToken)"/> (the migration, tests).</summary>
+    /// <summary>The SDK twin of <see cref="AddRoleAsync(DataSession, RecordReference, Guid, CancellationToken)"/> (tests).</summary>
     /// <exception cref="XrmdFaultException">As the model member.</exception>
     public Task AddRoleAsync(DataSession s, EntityReference principal, Guid roleId, CancellationToken ct) =>
         AddRoleAsync(s, Principal(principal), roleId, ct);
@@ -112,11 +112,6 @@ public sealed partial class SecurityAdministration
     /// <exception cref="XrmdFaultException">As the model member.</exception>
     public Task<bool> RemoveRoleAsync(DataSession s, EntityReference principal, Guid roleId, CancellationToken ct) =>
         RemoveRoleAsync(s, Principal(principal), roleId, ct);
-
-    /// <summary>The SDK twin of <see cref="AddProfileAsync(DataSession, RecordReference, Guid, CancellationToken)"/> (the migration).</summary>
-    /// <exception cref="XrmdFaultException">As the model member.</exception>
-    public Task AddProfileAsync(DataSession s, EntityReference principal, Guid profileId, CancellationToken ct) =>
-        AddProfileAsync(s, Principal(principal), profileId, ct);
 
     /// <summary>
     /// The SDK twin of <see cref="RoleGrantsAsync"/> (tests, ruling P6): the grants as the SDK <see cref="RolePrivilege"/>s it answered

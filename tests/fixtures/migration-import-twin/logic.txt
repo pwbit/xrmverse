@@ -1,0 +1,199 @@
+auditing: organization on, sdkmessageprocessingstep cannot be set (XrmdFaultException: UpdateEntity cannot change IsAuditEnabled of entity 'sdkmessageprocessingstep': xrmverse does not apply this property.), workflow on
+=== phase 2 schema ===
+completed
+issues:
+  [2] info logic-deactivated solution {new} null: XrmverseFixture: 1 plug-in step(s), webhook step(s) or process(es) left off until 'xrmd migrate activate'.
+  [2] info logic-deactivated solution {new} null: xvmigtwinwf: 2 plug-in step(s), webhook step(s) or process(es) left off until 'xrmd migrate activate'.
+  [2] info logic-deactivated solution {new} null: xvmigtwinlate: 1 plug-in step(s), webhook step(s) or process(es) left off until 'xrmd migrate activate'.
+deferred: none
+chunks:
+  chunk schema/pending/XrmverseFixture phase 2 rows 1 failed 0
+  chunk schema/pending/xvmigtwinlate phase 2 rows 1 failed 0
+  chunk schema/pending/xvmigtwinwf phase 2 rows 1 failed 0
+  chunk schema/solution/XrmverseFixture phase 2 rows 1 failed 0
+  chunk schema/solution/xvmigtwinlate phase 2 rows 1 failed 0
+  chunk schema/solution/xvmigtwinwf phase 2 rows 1 failed 0
+id map: none
+state {stepon}: statecode 1, statuscode 2
+  audit: none
+state {stepoff}: statecode 1, statuscode 2
+  audit: none
+state {processon}: statecode 0, statuscode 1
+  audit: none
+state {processgone}: statecode 0, statuscode 1
+  audit: none
+state {processdraft}: statecode 0, statuscode 1
+  audit: none
+state {processlate}: statecode 0, statuscode 1
+  audit: none
+deactivated:
+  sdkmessageprocessingstep {stepon} "Xrmd.TestPlugins.SetAttributePlugin: Create of xv_project" sourcestate 0 sourcestatus 1 activatedon null
+  workflow {processgone} "MigTwinGone" sourcestate 1 sourcestatus 2 activatedon null
+  workflow {processlate} "MigTwinLate" sourcestate 1 sourcestatus 2 activatedon null
+  workflow {processon} "MigTwinOn" sourcestate 1 sourcestatus 2 activatedon null
+=== SwitchOffPendingAsync ===
+switched off: 1
+issues:
+  [2] info logic-deactivated solution {new} null: xvmigtwinlate: 1 plug-in step(s), webhook step(s) or process(es) left off until 'xrmd migrate activate' (switched off at finalize).
+deferred: none
+chunks: none
+id map: none
+state {stepon}: statecode 1, statuscode 2
+  audit: none
+state {stepoff}: statecode 1, statuscode 2
+  audit: none
+state {processon}: statecode 0, statuscode 1
+  audit: none
+state {processgone}: statecode 0, statuscode 1
+  audit: none
+state {processdraft}: statecode 0, statuscode 1
+  audit: none
+state {processlate}: statecode 0, statuscode 1
+  audit:
+  action 2 operation 2 objecttypecode workflow userid {system} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{"activeworkflowid":null,"statecode":{"$option":0},"statuscode":{"$option":1}},"new":{"activeworkflowid":{"$lookup":{"id":"{new}","logicalName":"workflow","name":"MigTwinLate"}},"statecode":{"$option":1},"statuscode":{"$option":2}}}
+  action 2 operation 2 objecttypecode workflow userid {system} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{"activeworkflowid":{"$lookup":{"id":"{new}","logicalName":"workflow","name":"MigTwinLate"}},"statecode":{"$option":1},"statuscode":{"$option":2}},"new":{"activeworkflowid":null,"statecode":{"$option":0},"statuscode":{"$option":1}}}
+deactivated:
+  sdkmessageprocessingstep {stepon} "Xrmd.TestPlugins.SetAttributePlugin: Create of xv_project" sourcestate 0 sourcestatus 1 activatedon null
+  workflow {processgone} "MigTwinGone" sourcestate 1 sourcestatus 2 activatedon null
+  workflow {processlate} "MigTwinLate" sourcestate 1 sourcestatus 2 activatedon null
+  workflow {processon} "MigTwinOn" sourcestate 1 sourcestatus 2 activatedon null
+=== SwitchOffPendingAsync again ===
+switched off: 0
+issues: none
+deferred: none
+chunks: none
+id map: none
+deactivated:
+  sdkmessageprocessingstep {stepon} "Xrmd.TestPlugins.SetAttributePlugin: Create of xv_project" sourcestate 0 sourcestatus 1 activatedon null
+  workflow {processgone} "MigTwinGone" sourcestate 1 sourcestatus 2 activatedon null
+  workflow {processlate} "MigTwinLate" sourcestate 1 sourcestatus 2 activatedon null
+  workflow {processon} "MigTwinOn" sourcestate 1 sourcestatus 2 activatedon null
+=== ActivateAsync all, dry run ===
+results:
+  sdkmessageprocessingstep {stepon} "Xrmd.TestPlugins.SetAttributePlugin: Create of xv_project" would-activate
+  workflow {processgone} "MigTwinGone" would-activate
+  workflow {processlate} "MigTwinLate" would-activate
+  workflow {processon} "MigTwinOn" would-activate
+issues: none
+deferred: none
+chunks: none
+id map: none
+state {stepon}: statecode 1, statuscode 2
+  audit: none
+state {stepoff}: statecode 1, statuscode 2
+  audit: none
+state {processon}: statecode 0, statuscode 1
+  audit: none
+state {processgone}: statecode 0, statuscode 1
+  audit: none
+state {processdraft}: statecode 0, statuscode 1
+  audit: none
+state {processlate}: statecode 0, statuscode 1
+  audit: none
+deactivated:
+  sdkmessageprocessingstep {stepon} "Xrmd.TestPlugins.SetAttributePlugin: Create of xv_project" sourcestate 0 sourcestatus 1 activatedon null
+  workflow {processgone} "MigTwinGone" sourcestate 1 sourcestatus 2 activatedon null
+  workflow {processlate} "MigTwinLate" sourcestate 1 sourcestatus 2 activatedon null
+  workflow {processon} "MigTwinOn" sourcestate 1 sourcestatus 2 activatedon null
+=== ActivateAsync a list with an unknown id ===
+throws MigrationRequestException: The run {run} did not switch off {unmapped}: activate only switches on what the import left off.
+issues: none
+deferred: none
+chunks: none
+id map: none
+deactivated:
+  sdkmessageprocessingstep {stepon} "Xrmd.TestPlugins.SetAttributePlugin: Create of xv_project" sourcestate 0 sourcestatus 1 activatedon null
+  workflow {processgone} "MigTwinGone" sourcestate 1 sourcestatus 2 activatedon null
+  workflow {processlate} "MigTwinLate" sourcestate 1 sourcestatus 2 activatedon null
+  workflow {processon} "MigTwinOn" sourcestate 1 sourcestatus 2 activatedon null
+=== ActivateAsync a list ===
+results:
+  sdkmessageprocessingstep {stepon} "Xrmd.TestPlugins.SetAttributePlugin: Create of xv_project" activated
+issues: none
+deferred: none
+chunks: none
+id map: none
+state {stepon}: statecode 0, statuscode 1
+  audit: none
+state {stepoff}: statecode 1, statuscode 2
+  audit: none
+state {processon}: statecode 0, statuscode 1
+  audit: none
+state {processgone}: statecode 0, statuscode 1
+  audit: none
+state {processdraft}: statecode 0, statuscode 1
+  audit: none
+state {processlate}: statecode 0, statuscode 1
+  audit: none
+deactivated:
+  sdkmessageprocessingstep {stepon} "Xrmd.TestPlugins.SetAttributePlugin: Create of xv_project" sourcestate 0 sourcestatus 1 activatedon {date}
+  workflow {processgone} "MigTwinGone" sourcestate 1 sourcestatus 2 activatedon null
+  workflow {processlate} "MigTwinLate" sourcestate 1 sourcestatus 2 activatedon null
+  workflow {processon} "MigTwinOn" sourcestate 1 sourcestatus 2 activatedon null
+=== ActivateAsync all (one already on, one gone) ===
+results:
+  sdkmessageprocessingstep {stepon} "Xrmd.TestPlugins.SetAttributePlugin: Create of xv_project" skipped: It is already on.
+  workflow {processgone} "MigTwinGone" skipped: It no longer exists.
+  workflow {processlate} "MigTwinLate" activated
+  workflow {processon} "MigTwinOn" activated
+issues: none
+deferred: none
+chunks: none
+id map: none
+state {stepon}: statecode 0, statuscode 1
+  audit: none
+state {stepoff}: statecode 1, statuscode 2
+  audit: none
+state {processon}: statecode 1, statuscode 2
+  audit:
+  action 2 operation 2 objecttypecode workflow userid {system} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{"activeworkflowid":null,"statecode":{"$option":0},"statuscode":{"$option":1}},"new":{"activeworkflowid":{"$lookup":{"id":"{new}","logicalName":"workflow","name":"MigTwinOn"}},"statecode":{"$option":1},"statuscode":{"$option":2}}}
+state {processgone}: none
+  audit: none
+state {processdraft}: statecode 0, statuscode 1
+  audit: none
+state {processlate}: statecode 1, statuscode 2
+  audit:
+  action 2 operation 2 objecttypecode workflow userid {system} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{"activeworkflowid":null,"statecode":{"$option":0},"statuscode":{"$option":1}},"new":{"activeworkflowid":{"$lookup":{"id":"{new}","logicalName":"workflow","name":"MigTwinLate"}},"statecode":{"$option":1},"statuscode":{"$option":2}}}
+deactivated:
+  sdkmessageprocessingstep {stepon} "Xrmd.TestPlugins.SetAttributePlugin: Create of xv_project" sourcestate 0 sourcestatus 1 activatedon {date}
+  workflow {processgone} "MigTwinGone" sourcestate 1 sourcestatus 2 activatedon null
+  workflow {processlate} "MigTwinLate" sourcestate 1 sourcestatus 2 activatedon {date}
+  workflow {processon} "MigTwinOn" sourcestate 1 sourcestatus 2 activatedon {date}
+=== ActivateAsync all (the database refuses one) ===
+results:
+  sdkmessageprocessingstep {stepon} "Xrmd.TestPlugins.SetAttributePlugin: Create of xv_project" failed: (the database's error) The database refused the update.
+  workflow {processgone} "MigTwinGone" skipped: It no longer exists.
+  workflow {processlate} "MigTwinLate" skipped: It is already on.
+  workflow {processon} "MigTwinOn" activated
+issues: none
+deferred: none
+chunks: none
+id map: none
+state {stepon}: statecode 1, statuscode 2
+  audit: none
+state {stepoff}: statecode 1, statuscode 2
+  audit: none
+state {processon}: statecode 1, statuscode 2
+  audit:
+  action 2 operation 2 objecttypecode workflow userid {system} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{"activeworkflowid":{"$lookup":{"id":"{new}","logicalName":"workflow","name":"MigTwinOn"}},"statecode":{"$option":0},"statuscode":{"$option":1}},"new":{"activeworkflowid":{"$lookup":{"id":"{new}","logicalName":"workflow","name":"MigTwinOn"}},"statecode":{"$option":1},"statuscode":{"$option":2}}}
+state {processgone}: none
+  audit: none
+state {processdraft}: statecode 0, statuscode 1
+  audit: none
+state {processlate}: statecode 1, statuscode 2
+  audit: none
+deactivated:
+  sdkmessageprocessingstep {stepon} "Xrmd.TestPlugins.SetAttributePlugin: Create of xv_project" sourcestate 0 sourcestatus 1 activatedon null
+  workflow {processgone} "MigTwinGone" sourcestate 1 sourcestatus 2 activatedon null
+  workflow {processlate} "MigTwinLate" sourcestate 1 sourcestatus 2 activatedon null
+  workflow {processon} "MigTwinOn" sourcestate 1 sourcestatus 2 activatedon {date}

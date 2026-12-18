@@ -1,10 +1,10 @@
 using System.Data;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Xrm.Sdk;
 using Xrmd.Abstractions;
 using Xrmd.Abstractions.Storage;
 using Xrmd.Core;
 using Xrmd.Core.Errors;
+using Xrmd.Model.Records;
 using Xrmd.Pipeline.Registration;
 using Xrmd.Pipeline.Workflows;
 using Xrmd.Workflows;
@@ -79,7 +79,8 @@ public static class BusinessLogicActivation
                 try
                 {
                     if (item.Table == BusinessLogicSwitch.StepTable)
-                        await core.UpdateAsync(s, caller, new Entity(item.Table, item.Id) { ["statecode"] = new OptionSetValue(0), ["statuscode"] = new OptionSetValue(1) }, ct);
+                        // (S.2h2b1, Decision 5) The model Update: the body the SDK twin ran after copying its entity.
+                        await core.UpdateRecordAsync(s, caller, new Record(item.Table, item.Id) { ["statecode"] = new ChoiceValue(0), ["statuscode"] = new ChoiceValue(1) }, ct);
                     else
                         await activation.ActivateAsync(s, caller, item.Id, ct);
                     await ledger.MarkActivatedAsync(s, item.Table, item.Id, ct);

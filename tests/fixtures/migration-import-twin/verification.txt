@@ -1,0 +1,73 @@
+##### the records package #####
+=== phase 10 verification ===
+completed
+issues:
+  [10] info verify-table account null null: account: 1 exported, 1 present, 1 sampled
+  [10] info verify-table annotation null null: annotation: 1 exported, 1 present, 1 sampled
+  [10] error verify-missing appointment {resumed} null: The appointment {resumed} of the package is not in the organization.
+  [10] info verify-table appointment null null: appointment: 1 exported, 0 present, 0 sampled
+  [10] info verify-table contact null null: contact: 1002 exported, 1002 present, 20 sampled
+  [10] info verify-table email null null: email: 1 exported, 1 present, 1 sampled
+  [10] info verify-table new_migtwin null null: new_migtwin: 7 exported, 5 present, 5 sampled
+  [10] info verify-table phonecall null null: phonecall: 1 exported, 0 present, 0 sampled
+  [10] info verify-table usersettings null null: usersettings: 1 exported, 1 present, 1 sampled
+deferred: none
+chunks:
+  chunk verification/account phase 10 rows 1 failed 0
+  chunk verification/annotation phase 10 rows 1 failed 0
+  chunk verification/appointment phase 10 rows 1 failed 0
+  chunk verification/contact phase 10 rows 1 failed 0
+  chunk verification/email phase 10 rows 1 failed 0
+  chunk verification/files phase 10 rows 1 failed 0
+  chunk verification/new_inventedtable phase 10 rows 1 failed 0
+  chunk verification/new_migtwin phase 10 rows 1 failed 0
+  chunk verification/phonecall phase 10 rows 1 failed 0
+  chunk verification/usersettings phase 10 rows 1 failed 0
+id map:
+  {srcroot} -> {root}
+##### the records package after direct changes #####
+=== phase 10 verification ===
+completed
+issues:
+  [10] error verify-mismatch new_migtwin {full} new_name: new_migtwin.new_name of {full}: expected 'Every kind', found 'Changed'.
+  [10] error verify-mismatch new_migtwin {full} new_memo: new_migtwin.new_memo of {full}: expected 'A long text\non two lines', found 'Changed memo'.
+  [10] error verify-mismatch new_migtwin {full} new_count: new_migtwin.new_count of {full}: expected 42, found 43.
+  [10] error verify-mismatch new_migtwin {full} new_amount: new_migtwin.new_amount of {full}: expected 12.345678, found 1.50.
+  [10] error verify-mismatch new_migtwin {full} new_ratio: new_migtwin.new_ratio of {full}: expected 2.25, found 3.5.
+  [10] error verify-mismatch new_migtwin {full} new_price: new_migtwin.new_price of {full}: expected 1234.5678, found 9.9900.
+  [10] error verify-mismatch new_migtwin {full} new_flag: new_migtwin.new_flag of {full}: expected 'True', found 'False'.
+  [10] error verify-mismatch new_migtwin {full} new_due: new_migtwin.new_due of {full}: expected 2003-04-05T06:07:08.1230000Z, found 2004-05-06T07:08:09.0000000Z.
+  [10] error verify-mismatch new_migtwin {full} new_day: new_migtwin.new_day of {full}: expected 2001-02-03T00:00:00.0000000, found 2004-05-06T00:00:00.0000000Z.
+  [10] error verify-mismatch new_migtwin {full} new_kind: new_migtwin.new_kind of {full}: expected 2, found 3.
+  [10] error verify-mismatch new_migtwin {full} new_tags: new_migtwin.new_tags of {full}: expected [1,3], found [2].
+  [10] error verify-mismatch new_migtwin {full} new_accountid: new_migtwin.new_accountid of {full}: expected account {acc1}, found null.
+  [10] error verify-mismatch new_migtwin {full} new_customerid: new_migtwin.new_customerid of {full}: expected contact {con1}, found null.
+  [10] error verify-mismatch new_migtwin {full} ownerid: new_migtwin.ownerid of {full}: expected systemuser {ada}, found systemuser {admin}.
+  [10] error verify-mismatch new_migtwin {full} new_strobjecttypecode: new_migtwin.new_strobjecttypecode of {full}: expected 'account', found 'lead'.
+  [10] error verify-mismatch new_migtwin {full} new_intobjecttypecode: new_migtwin.new_intobjecttypecode of {full}: expected 2, found 1.
+  [10] error verify-mismatch new_migtwin {full} new_mignum: new_migtwin.new_mignum of {full}: expected 'MIG-01500', found 'MIG-09999'.
+  [10] error verify-mismatch new_migtwin {full} modifiedon: new_migtwin.modifiedon of {full}: expected 2002-03-04T05:06:07.0000000Z, found 2004-05-06T07:08:09.0000000Z.
+  [10] error verify-mismatch new_migtwin {full} modifiedby: new_migtwin.modifiedby of {full}: expected systemuser {ada}, found systemuser {admin}.
+  [10] error verify-file-mismatch annotation {note1} documentbody: The file files/annotation/documentbody/{note1} differs from the package (12 bytes in the organization, 45 in the package).
+  [10] error verify-file-missing new_migtwin {full} new_doc: The file files/new_migtwin/new_doc/{full} of the package is not in the organization.
+deferred: none
+chunks: none
+id map:
+  {srcroot} -> {root}
+##### the security package #####
+=== phase 10 verification ===
+completed
+issues:
+  [10] info verify-table account null null: account: 2 exported, 2 present, 2 sampled
+  [10] info verify-table new_migtwin null null: new_migtwin: 2 exported, 2 present, 2 sampled
+deferred: none
+chunks:
+  chunk verification/account phase 10 rows 1 failed 0
+  chunk verification/files phase 10 rows 1 failed 0
+  chunk verification/new_migtwin phase 10 rows 1 failed 0
+id map:
+  {elena} -> {admin}
+  {srcadminrole} -> {adminrole}
+  {srcbasicrole} -> {basicrole}
+  {srcroot} -> {root}
+  {srcsystem} -> {system}

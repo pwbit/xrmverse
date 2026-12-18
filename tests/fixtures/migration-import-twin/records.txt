@@ -1,0 +1,712 @@
+auditing: organization on, account on, contact on, new_migtwin on, phonecall on, email on, annotation on, usersettings cannot be set (XrmdFaultException: UpdateEntity cannot change IsAuditEnabled of entity 'usersettings': xrmverse does not apply this property.), appointment on, task on, systemuser on, businessunit on
+=== phase 3 security ===
+completed
+row systemuser {ada}:
+  businessunitid: reference businessunit {root} name "Test Org"
+  createdby: reference systemuser {admin} name "Test Admin"
+  createdon: DateTime {date} (Utc)
+  domainname: String "ada"
+  fullname: String "Ada Example"
+  modifiedby: reference systemuser {admin} name "Test Admin"
+  modifiedon: DateTime {date} (Utc)
+  owningbusinessunit: reference businessunit {root} name "Test Org"
+  statecode: choice Int32 0
+  statuscode: choice Int32 1
+  systemuserid: Guid {ada}
+  versionnumber: Int64 {masked}
+  audit: none
+issues:
+  [3] info user-local systemuser {ada} null: Created as local.
+deferred: none
+chunks:
+  chunk security/systemuser#0 phase 3 rows 1 failed 0
+id map:
+  {srcroot} -> {root}
+=== phase 4 records ===
+completed
+row account {acc1}:
+  accountid: Guid {acc1}
+  createdby: reference systemuser {ada} name "Ada Example"
+  createdon: DateTime 2001-02-03T04:05:06.0000000Z (Utc)
+  exchangerate: Decimal 1.0000000000
+  modifiedby: reference systemuser {ada} name "Ada Example"
+  modifiedon: DateTime 2002-03-04T05:06:07.0000000Z (Utc)
+  name: String "Fabrikam"
+  ownerid: reference systemuser {ada} name "Ada Example"
+  owningbusinessunit: reference businessunit {root} name "Test Org"
+  owninguser: reference systemuser {ada} name "Ada Example"
+  statecode: choice Int32 1
+  statuscode: choice Int32 2
+  transactioncurrencyid: reference transactioncurrency {basecurrency} name "Euro"
+  versionnumber: Int64 {masked}
+  audit: none
+row contact {con1}:
+  contactid: Guid {con1}
+  createdby: reference systemuser {admin} name "Test Admin"
+  createdon: DateTime {date} (Utc)
+  exchangerate: Decimal 1.0000000000
+  firstname: String "Ada"
+  fullname: String "Example, Ada"
+  lastname: String "Example"
+  modifiedby: reference systemuser {ada} name "Ada Example"
+  modifiedon: DateTime 2002-03-04T05:06:07.0000000Z (Utc)
+  ownerid: reference systemuser {admin} name "Test Admin"
+  owningbusinessunit: reference businessunit {root} name "Test Org"
+  owninguser: reference systemuser {admin} name "Test Admin"
+  parentcustomerid: reference account {acc1} name "Fabrikam"
+  statecode: choice Int32 0
+  statuscode: choice Int32 1
+  transactioncurrencyid: reference transactioncurrency {basecurrency} name "Euro"
+  versionnumber: Int64 {masked}
+  audit: none
+row contact {bulkfirst}:
+  contactid: Guid {bulkfirst}
+  createdby: reference systemuser {admin} name "Test Admin"
+  createdon: DateTime {date} (Utc)
+  exchangerate: Decimal 1.0000000000
+  fullname: String "Bulk 0"
+  lastname: String "Bulk 0"
+  modifiedby: reference systemuser {admin} name "Test Admin"
+  modifiedon: DateTime {date} (Utc)
+  ownerid: reference systemuser {admin} name "Test Admin"
+  owningbusinessunit: reference businessunit {root} name "Test Org"
+  owninguser: reference systemuser {admin} name "Test Admin"
+  statecode: choice Int32 0
+  statuscode: choice Int32 1
+  transactioncurrencyid: reference transactioncurrency {basecurrency} name "Euro"
+  versionnumber: Int64 {masked}
+  audit: none
+row contact {bulklast}:
+  contactid: Guid {bulklast}
+  createdby: reference systemuser {admin} name "Test Admin"
+  createdon: DateTime {date} (Utc)
+  exchangerate: Decimal 1.0000000000
+  fullname: String "Bulk 1000"
+  lastname: String "Bulk 1000"
+  modifiedby: reference systemuser {admin} name "Test Admin"
+  modifiedon: DateTime {date} (Utc)
+  ownerid: reference systemuser {admin} name "Test Admin"
+  owningbusinessunit: reference businessunit {root} name "Test Org"
+  owninguser: reference systemuser {admin} name "Test Admin"
+  statecode: choice Int32 0
+  statuscode: choice Int32 1
+  transactioncurrencyid: reference transactioncurrency {basecurrency} name "Euro"
+  versionnumber: Int64 {masked}
+  audit: none
+row new_migtwin {full}:
+  createdby: reference systemuser {ada} name "Ada Example"
+  createdon: DateTime 2001-02-03T04:05:06.0000000Z (Utc)
+  exchangerate: Decimal 1.0000000000
+  modifiedby: reference systemuser {ada} name "Ada Example"
+  modifiedon: DateTime 2002-03-04T05:06:07.0000000Z (Utc)
+  new_accountid: reference account {acc1} name "Fabrikam"
+  new_amount: Decimal 12.35
+  new_count: Int32 42
+  new_customerid: reference contact {con1} name "Example, Ada"
+  new_day: DateTime 2001-02-03T00:00:00.0000000Z (Utc)
+  new_due: DateTime 2003-04-05T06:07:08.1230000Z (Utc)
+  new_flag: Boolean true
+  new_intobjecttypecode: Int32 2
+  new_kind: choice Int32 2
+  new_memo: String "A long text\non two lines"
+  new_mignum: String "MIG-01500"
+  new_migtwinid: Guid {full}
+  new_name: String "Every kind"
+  new_price: money Decimal 1234.5700
+  new_price_base: money Decimal 1234.5700
+  new_ratio: Double 2.25
+  new_strobjecttypecode: String "account"
+  new_tags: choices [Int32 3, Int32 1]
+  ownerid: reference systemuser {ada} name "Ada Example"
+  owningbusinessunit: reference businessunit {root} name "Test Org"
+  owninguser: reference systemuser {ada} name "Ada Example"
+  statecode: choice Int32 1
+  statuscode: choice Int32 2
+  transactioncurrencyid: reference transactioncurrency {basecurrency} name "Euro"
+  versionnumber: Int64 {masked}
+  audit: none
+row new_migtwin {second}:
+  createdby: reference systemuser {admin} name "Test Admin"
+  createdon: DateTime {date} (Utc)
+  exchangerate: Decimal 1.0000000000
+  modifiedby: reference systemuser {ada} name "Ada Example"
+  modifiedon: DateTime 2002-03-04T05:06:07.0000000Z (Utc)
+  new_mignum: String "MIG-00042"
+  new_migtwinid: Guid {second}
+  new_name: String "Parent deferred"
+  ownerid: reference systemuser {admin} name "Test Admin"
+  owningbusinessunit: reference businessunit {root} name "Test Org"
+  owninguser: reference systemuser {admin} name "Test Admin"
+  statecode: choice Int32 0
+  statuscode: choice Int32 1
+  transactioncurrencyid: reference transactioncurrency {basecurrency} name "Euro"
+  versionnumber: Int64 {masked}
+  audit: none
+row new_migtwin {third}:
+  createdby: reference systemuser {admin} name "Test Admin"
+  createdon: DateTime {date} (Utc)
+  exchangerate: Decimal 1.0000000000
+  modifiedby: reference systemuser {admin} name "Test Admin"
+  modifiedon: DateTime {date} (Utc)
+  new_mignum: String "legacy 99999"
+  new_migtwinid: Guid {third}
+  new_name: String "Written after"
+  ownerid: reference systemuser {admin} name "Test Admin"
+  owningbusinessunit: reference businessunit {root} name "Test Org"
+  owninguser: reference systemuser {admin} name "Test Admin"
+  statecode: choice Int32 0
+  statuscode: choice Int32 1
+  transactioncurrencyid: reference transactioncurrency {basecurrency} name "Euro"
+  versionnumber: Int64 {masked}
+  audit: none
+row new_migtwin {nulls}:
+  createdby: reference systemuser {admin} name "Test Admin"
+  createdon: DateTime {date} (Utc)
+  exchangerate: Decimal 1.0000000000
+  modifiedby: reference systemuser {admin} name "Test Admin"
+  modifiedon: DateTime {date} (Utc)
+  new_mignum: String "MIG-01004"
+  new_migtwinid: Guid {nulls}
+  new_name: String "Never comes"
+  new_parentid: reference new_migtwin {second} name "Parent deferred"
+  ownerid: reference systemuser {admin} name "Test Admin"
+  owningbusinessunit: reference businessunit {root} name "Test Org"
+  owninguser: reference systemuser {admin} name "Test Admin"
+  statecode: choice Int32 0
+  statuscode: choice Int32 1
+  transactioncurrencyid: reference transactioncurrency {basecurrency} name "Euro"
+  versionnumber: Int64 {masked}
+  audit: none
+row new_migtwin {retyped}:
+  createdby: reference systemuser {admin} name "Test Admin"
+  createdon: DateTime {date} (Utc)
+  exchangerate: Decimal 1.0000000000
+  modifiedby: reference systemuser {admin} name "Test Admin"
+  modifiedon: DateTime {date} (Utc)
+  new_intobjecttypecode: Int32 2
+  new_mignum: String "MIG-01005"
+  new_migtwinid: Guid {retyped}
+  new_name: String "Retyped"
+  new_strobjecttypecode: String "lead"
+  ownerid: reference systemuser {admin} name "Test Admin"
+  owningbusinessunit: reference businessunit {root} name "Test Org"
+  owninguser: reference systemuser {admin} name "Test Admin"
+  statecode: choice Int32 0
+  statuscode: choice Int32 1
+  transactioncurrencyid: reference transactioncurrency {basecurrency} name "Euro"
+  versionnumber: Int64 {masked}
+  audit: none
+row new_migtwin {badcode}: none
+row new_migtwin {badtable}: none
+row phonecall {call1}: none
+row email {email1}:
+  activityid: Guid {email1}
+  activitytypecode: String "email"
+  bcc: records activityparty []
+  cc: records activityparty []
+  createdby: reference systemuser {admin} name "Test Admin"
+  createdon: DateTime {date} (Utc)
+  directioncode: Boolean true
+  exchangerate: Decimal 1.0000000000
+  from: records activityparty [record activityparty {new} {activityid: reference email {email1}, activitypartyid: Guid {new}, ispartydeleted: Boolean false, participationtypemask: choice Int32 1, partyid: reference systemuser {ada} name "Ada Example"}]
+  modifiedby: reference systemuser {admin} name "Test Admin"
+  modifiedon: DateTime {date} (Utc)
+  ownerid: reference systemuser {admin} name "Test Admin"
+  owningbusinessunit: reference businessunit {root} name "Test Org"
+  owninguser: reference systemuser {admin} name "Test Admin"
+  related: records activityparty []
+  statecode: choice Int32 0
+  statuscode: choice Int32 1
+  subject: String "Welcome"
+  to: records activityparty [record activityparty {new} {activityid: reference email {email1}, activitypartyid: Guid {new}, addressused: String "someone@example.com", ispartydeleted: Boolean false, participationtypemask: choice Int32 2}, record activityparty {new} {activityid: reference email {email1}, activitypartyid: Guid {new}, ispartydeleted: Boolean false, participationtypemask: choice Int32 2, partyid: reference contact {con1} name "Example, Ada"}]
+  transactioncurrencyid: reference transactioncurrency {basecurrency} name "Euro"
+  versionnumber: Int64 {masked}
+  audit: none
+row annotation {note1}:
+  annotationid: Guid {note1}
+  createdby: reference systemuser {admin} name "Test Admin"
+  createdon: DateTime {date} (Utc)
+  filename: String "contract.txt"
+  filesize: Int32 0
+  isdocument: Boolean false
+  mimetype: String "text/plain"
+  modifiedby: reference systemuser {admin} name "Test Admin"
+  modifiedon: DateTime {date} (Utc)
+  objectid: reference account {acc1} name "Fabrikam"
+  objecttypecode: String "account"
+  ownerid: reference systemuser {admin} name "Test Admin"
+  owningbusinessunit: reference businessunit {root} name "Test Org"
+  owninguser: reference systemuser {admin} name "Test Admin"
+  statecode: choice Int32 0
+  statuscode: choice Int32 1
+  subject: String "Contract"
+  versionnumber: Int64 {masked}
+  audit: none
+row usersettings {ada}:
+  amdesignator: String "AM"
+  createdby: reference systemuser {admin} name "Test Admin"
+  createdon: DateTime {date} (Utc)
+  dateformatstring: String "M/d/yyyy"
+  dateseparator: String "/"
+  incomingemailfilteringmethod: choice Int32 2
+  modifiedby: reference systemuser {admin} name "Test Admin"
+  modifiedon: DateTime {date} (Utc)
+  ownerid: reference systemuser {ada} name "Ada Example"
+  owningbusinessunit: reference businessunit {root} name "Test Org"
+  owninguser: reference systemuser {ada} name "Ada Example"
+  paginglimit: Int32 75
+  pmdesignator: String "PM"
+  statecode: choice Int32 0
+  statuscode: choice Int32 1
+  systemuserid: Guid {ada}
+  timeformatstring: String "h:mm tt"
+  timeseparator: String ":"
+  timezonecode: Int32 92
+  versionnumber: Int64 {masked}
+  xrmverse_colorscheme: choice Int32 0
+  audit: none
+row appointment {resumed}: none
+issues:
+  [4] warning table-missing new_inventedtable null null: The table 'new_inventedtable' does not exist in the organization: its 1 records are not imported.
+  [4] warning lookup-nulled email {email1} regardingobjectid: The column 'regardingobjectid' referenced lead {stranger}, which is not in the package: it is left empty.
+  [4] warning party-dropped email {email1} to: A party of 'to' is lead {stranger}, which is not in the organization: the party is left out.
+  [4] warning party-dropped email {email1} cc: A party of 'cc' is lead {stranger}, which is not in the organization: the party is left out.
+  [4] warning column-missing new_migtwin null new_invented: The column 'new_invented' of 'new_migtwin' does not exist in the organization: its values are not imported.
+  [4] error 0x80040203 new_migtwin {badcode} null: The object type code 99999 of the column 'new_strobjecttypecode' names no table of the organization.
+  [4] error 0x80040203 new_migtwin {badtable} null: The table 'new_nowhere' of the column 'new_intobjecttypecode' is not in the organization.
+  [4] error 0x80040203 phonecall {call1} null: A party in 'to' of entity 'phonecall' needs 'partyid': an unresolved 'addressused' alone is accepted on email only.
+deferred:
+  account {acc1} primarycontactid -> contact {con1} modifiedon DateTime 2002-03-04T05:06:07.0000000Z (Utc)
+  new_migtwin {second} new_parentid -> new_migtwin {third} modifiedon DateTime 2002-03-04T05:06:07.0000000Z (Utc)
+  new_migtwin {nulls} new_accountid -> account {accmissing} modifiedon null
+  new_migtwin {retyped} new_accountid -> account {acc1} modifiedon null
+chunks:
+  chunk data/account/00001.jsonl.gz#0 phase 4 rows 1 failed 0
+  chunk data/annotation/00001.jsonl.gz#0 phase 4 rows 1 failed 0
+  chunk data/appointment/00001.jsonl.gz#0 phase 4 rows 1 failed 0
+  chunk data/contact/00001.jsonl.gz#0 phase 4 rows 1000 failed 0
+  chunk data/contact/00001.jsonl.gz#1 phase 4 rows 2 failed 0
+  chunk data/email/00001.jsonl.gz#0 phase 4 rows 1 failed 0
+  chunk data/new_migtwin/00001.jsonl.gz#0 phase 4 rows 7 failed 2
+  chunk data/phonecall/00001.jsonl.gz#0 phase 4 rows 1 failed 1
+  chunk data/usersettings/00001.jsonl.gz#0 phase 4 rows 1 failed 0
+  chunk records/new_inventedtable#missing phase 4 rows 0 failed 0
+id map:
+  {srcroot} -> {root}
+rows of contact: 1002
+=== phase 6 deferred-lookups ===
+completed
+row account {acc1}:
+  accountid: Guid {acc1}
+  createdby: reference systemuser {ada} name "Ada Example"
+  createdon: DateTime 2001-02-03T04:05:06.0000000Z (Utc)
+  exchangerate: Decimal 1.0000000000
+  modifiedby: reference systemuser {ada} name "Ada Example"
+  modifiedon: DateTime 2002-03-04T05:06:07.0000000Z (Utc)
+  name: String "Fabrikam"
+  ownerid: reference systemuser {ada} name "Ada Example"
+  owningbusinessunit: reference businessunit {root} name "Test Org"
+  owninguser: reference systemuser {ada} name "Ada Example"
+  primarycontactid: reference contact {con1} name "Example, Ada"
+  statecode: choice Int32 1
+  statuscode: choice Int32 2
+  transactioncurrencyid: reference transactioncurrency {basecurrency} name "Euro"
+  versionnumber: Int64 {masked}
+  audit: none
+row contact {con1}:
+  contactid: Guid {con1}
+  createdby: reference systemuser {admin} name "Test Admin"
+  createdon: DateTime {date} (Utc)
+  exchangerate: Decimal 1.0000000000
+  firstname: String "Ada"
+  fullname: String "Example, Ada"
+  lastname: String "Example"
+  modifiedby: reference systemuser {ada} name "Ada Example"
+  modifiedon: DateTime 2002-03-04T05:06:07.0000000Z (Utc)
+  ownerid: reference systemuser {admin} name "Test Admin"
+  owningbusinessunit: reference businessunit {root} name "Test Org"
+  owninguser: reference systemuser {admin} name "Test Admin"
+  parentcustomerid: reference account {acc1} name "Fabrikam"
+  statecode: choice Int32 0
+  statuscode: choice Int32 1
+  transactioncurrencyid: reference transactioncurrency {basecurrency} name "Euro"
+  versionnumber: Int64 {masked}
+  audit: none
+row contact {bulkfirst}:
+  contactid: Guid {bulkfirst}
+  createdby: reference systemuser {admin} name "Test Admin"
+  createdon: DateTime {date} (Utc)
+  exchangerate: Decimal 1.0000000000
+  fullname: String "Bulk 0"
+  lastname: String "Bulk 0"
+  modifiedby: reference systemuser {admin} name "Test Admin"
+  modifiedon: DateTime {date} (Utc)
+  ownerid: reference systemuser {admin} name "Test Admin"
+  owningbusinessunit: reference businessunit {root} name "Test Org"
+  owninguser: reference systemuser {admin} name "Test Admin"
+  statecode: choice Int32 0
+  statuscode: choice Int32 1
+  transactioncurrencyid: reference transactioncurrency {basecurrency} name "Euro"
+  versionnumber: Int64 {masked}
+  audit: none
+row contact {bulklast}:
+  contactid: Guid {bulklast}
+  createdby: reference systemuser {admin} name "Test Admin"
+  createdon: DateTime {date} (Utc)
+  exchangerate: Decimal 1.0000000000
+  fullname: String "Bulk 1000"
+  lastname: String "Bulk 1000"
+  modifiedby: reference systemuser {admin} name "Test Admin"
+  modifiedon: DateTime {date} (Utc)
+  ownerid: reference systemuser {admin} name "Test Admin"
+  owningbusinessunit: reference businessunit {root} name "Test Org"
+  owninguser: reference systemuser {admin} name "Test Admin"
+  statecode: choice Int32 0
+  statuscode: choice Int32 1
+  transactioncurrencyid: reference transactioncurrency {basecurrency} name "Euro"
+  versionnumber: Int64 {masked}
+  audit: none
+row new_migtwin {full}:
+  createdby: reference systemuser {ada} name "Ada Example"
+  createdon: DateTime 2001-02-03T04:05:06.0000000Z (Utc)
+  exchangerate: Decimal 1.0000000000
+  modifiedby: reference systemuser {ada} name "Ada Example"
+  modifiedon: DateTime 2002-03-04T05:06:07.0000000Z (Utc)
+  new_accountid: reference account {acc1} name "Fabrikam"
+  new_amount: Decimal 12.35
+  new_count: Int32 42
+  new_customerid: reference contact {con1} name "Example, Ada"
+  new_day: DateTime 2001-02-03T00:00:00.0000000Z (Utc)
+  new_due: DateTime 2003-04-05T06:07:08.1230000Z (Utc)
+  new_flag: Boolean true
+  new_intobjecttypecode: Int32 2
+  new_kind: choice Int32 2
+  new_memo: String "A long text\non two lines"
+  new_mignum: String "MIG-01500"
+  new_migtwinid: Guid {full}
+  new_name: String "Every kind"
+  new_price: money Decimal 1234.5700
+  new_price_base: money Decimal 1234.5700
+  new_ratio: Double 2.25
+  new_strobjecttypecode: String "account"
+  new_tags: choices [Int32 3, Int32 1]
+  ownerid: reference systemuser {ada} name "Ada Example"
+  owningbusinessunit: reference businessunit {root} name "Test Org"
+  owninguser: reference systemuser {ada} name "Ada Example"
+  statecode: choice Int32 1
+  statuscode: choice Int32 2
+  transactioncurrencyid: reference transactioncurrency {basecurrency} name "Euro"
+  versionnumber: Int64 {masked}
+  audit: none
+row new_migtwin {second}:
+  createdby: reference systemuser {admin} name "Test Admin"
+  createdon: DateTime {date} (Utc)
+  exchangerate: Decimal 1.0000000000
+  modifiedby: reference systemuser {ada} name "Ada Example"
+  modifiedon: DateTime 2002-03-04T05:06:07.0000000Z (Utc)
+  new_mignum: String "MIG-00042"
+  new_migtwinid: Guid {second}
+  new_name: String "Parent deferred"
+  new_parentid: reference new_migtwin {third} name "Written after"
+  ownerid: reference systemuser {admin} name "Test Admin"
+  owningbusinessunit: reference businessunit {root} name "Test Org"
+  owninguser: reference systemuser {admin} name "Test Admin"
+  statecode: choice Int32 0
+  statuscode: choice Int32 1
+  transactioncurrencyid: reference transactioncurrency {basecurrency} name "Euro"
+  versionnumber: Int64 {masked}
+  audit: none
+row new_migtwin {third}:
+  createdby: reference systemuser {admin} name "Test Admin"
+  createdon: DateTime {date} (Utc)
+  exchangerate: Decimal 1.0000000000
+  modifiedby: reference systemuser {admin} name "Test Admin"
+  modifiedon: DateTime {date} (Utc)
+  new_mignum: String "legacy 99999"
+  new_migtwinid: Guid {third}
+  new_name: String "Written after"
+  ownerid: reference systemuser {admin} name "Test Admin"
+  owningbusinessunit: reference businessunit {root} name "Test Org"
+  owninguser: reference systemuser {admin} name "Test Admin"
+  statecode: choice Int32 0
+  statuscode: choice Int32 1
+  transactioncurrencyid: reference transactioncurrency {basecurrency} name "Euro"
+  versionnumber: Int64 {masked}
+  audit: none
+row new_migtwin {nulls}:
+  createdby: reference systemuser {admin} name "Test Admin"
+  createdon: DateTime {date} (Utc)
+  exchangerate: Decimal 1.0000000000
+  modifiedby: reference systemuser {admin} name "Test Admin"
+  modifiedon: DateTime {date} (Utc)
+  new_mignum: String "MIG-01004"
+  new_migtwinid: Guid {nulls}
+  new_name: String "Never comes"
+  new_parentid: reference new_migtwin {second} name "Parent deferred"
+  ownerid: reference systemuser {admin} name "Test Admin"
+  owningbusinessunit: reference businessunit {root} name "Test Org"
+  owninguser: reference systemuser {admin} name "Test Admin"
+  statecode: choice Int32 0
+  statuscode: choice Int32 1
+  transactioncurrencyid: reference transactioncurrency {basecurrency} name "Euro"
+  versionnumber: Int64 {masked}
+  audit: none
+row new_migtwin {retyped}:
+  createdby: reference systemuser {admin} name "Test Admin"
+  createdon: DateTime {date} (Utc)
+  exchangerate: Decimal 1.0000000000
+  modifiedby: reference systemuser {admin} name "Test Admin"
+  modifiedon: DateTime {date} (Utc)
+  new_accountid: reference account {acc1} name "Fabrikam"
+  new_intobjecttypecode: Int32 2
+  new_mignum: String "MIG-01005"
+  new_migtwinid: Guid {retyped}
+  new_name: String "Retyped"
+  new_strobjecttypecode: String "lead"
+  ownerid: reference systemuser {admin} name "Test Admin"
+  owningbusinessunit: reference businessunit {root} name "Test Org"
+  owninguser: reference systemuser {admin} name "Test Admin"
+  statecode: choice Int32 0
+  statuscode: choice Int32 1
+  transactioncurrencyid: reference transactioncurrency {basecurrency} name "Euro"
+  versionnumber: Int64 {masked}
+  audit: none
+row new_migtwin {badcode}: none
+row new_migtwin {badtable}: none
+row phonecall {call1}: none
+row email {email1}:
+  activityid: Guid {email1}
+  activitytypecode: String "email"
+  bcc: records activityparty []
+  cc: records activityparty []
+  createdby: reference systemuser {admin} name "Test Admin"
+  createdon: DateTime {date} (Utc)
+  directioncode: Boolean true
+  exchangerate: Decimal 1.0000000000
+  from: records activityparty [record activityparty {new} {activityid: reference email {email1}, activitypartyid: Guid {new}, ispartydeleted: Boolean false, participationtypemask: choice Int32 1, partyid: reference systemuser {ada} name "Ada Example"}]
+  modifiedby: reference systemuser {admin} name "Test Admin"
+  modifiedon: DateTime {date} (Utc)
+  ownerid: reference systemuser {admin} name "Test Admin"
+  owningbusinessunit: reference businessunit {root} name "Test Org"
+  owninguser: reference systemuser {admin} name "Test Admin"
+  related: records activityparty []
+  statecode: choice Int32 0
+  statuscode: choice Int32 1
+  subject: String "Welcome"
+  to: records activityparty [record activityparty {new} {activityid: reference email {email1}, activitypartyid: Guid {new}, addressused: String "someone@example.com", ispartydeleted: Boolean false, participationtypemask: choice Int32 2}, record activityparty {new} {activityid: reference email {email1}, activitypartyid: Guid {new}, ispartydeleted: Boolean false, participationtypemask: choice Int32 2, partyid: reference contact {con1} name "Example, Ada"}]
+  transactioncurrencyid: reference transactioncurrency {basecurrency} name "Euro"
+  versionnumber: Int64 {masked}
+  audit: none
+row annotation {note1}:
+  annotationid: Guid {note1}
+  createdby: reference systemuser {admin} name "Test Admin"
+  createdon: DateTime {date} (Utc)
+  filename: String "contract.txt"
+  filesize: Int32 0
+  isdocument: Boolean false
+  mimetype: String "text/plain"
+  modifiedby: reference systemuser {admin} name "Test Admin"
+  modifiedon: DateTime {date} (Utc)
+  objectid: reference account {acc1} name "Fabrikam"
+  objecttypecode: String "account"
+  ownerid: reference systemuser {admin} name "Test Admin"
+  owningbusinessunit: reference businessunit {root} name "Test Org"
+  owninguser: reference systemuser {admin} name "Test Admin"
+  statecode: choice Int32 0
+  statuscode: choice Int32 1
+  subject: String "Contract"
+  versionnumber: Int64 {masked}
+  audit: none
+row usersettings {ada}:
+  amdesignator: String "AM"
+  createdby: reference systemuser {admin} name "Test Admin"
+  createdon: DateTime {date} (Utc)
+  dateformatstring: String "M/d/yyyy"
+  dateseparator: String "/"
+  incomingemailfilteringmethod: choice Int32 2
+  modifiedby: reference systemuser {admin} name "Test Admin"
+  modifiedon: DateTime {date} (Utc)
+  ownerid: reference systemuser {ada} name "Ada Example"
+  owningbusinessunit: reference businessunit {root} name "Test Org"
+  owninguser: reference systemuser {ada} name "Ada Example"
+  paginglimit: Int32 75
+  pmdesignator: String "PM"
+  statecode: choice Int32 0
+  statuscode: choice Int32 1
+  systemuserid: Guid {ada}
+  timeformatstring: String "h:mm tt"
+  timeseparator: String ":"
+  timezonecode: Int32 92
+  versionnumber: Int64 {masked}
+  xrmverse_colorscheme: choice Int32 0
+  audit: none
+row appointment {resumed}: none
+issues:
+  [6] warning lookup-nulled new_migtwin {nulls} new_accountid: The column 'new_accountid' referenced account {accmissing}, which is not in the organization: it is left empty.
+deferred: none
+chunks:
+  chunk deferred/account#0 phase 6 rows 1 failed 0
+  chunk deferred/new_migtwin#0 phase 6 rows 3 failed 0
+id map:
+  {srcroot} -> {root}
+=== phase 8 files ===
+completed
+row new_migtwin {full}:
+  createdby: reference systemuser {ada} name "Ada Example"
+  createdon: DateTime 2001-02-03T04:05:06.0000000Z (Utc)
+  exchangerate: Decimal 1.0000000000
+  modifiedby: reference systemuser {ada} name "Ada Example"
+  modifiedon: DateTime 2002-03-04T05:06:07.0000000Z (Utc)
+  new_accountid: reference account {acc1} name "Fabrikam"
+  new_amount: Decimal 12.35
+  new_count: Int32 42
+  new_customerid: reference contact {con1} name "Example, Ada"
+  new_day: DateTime 2001-02-03T00:00:00.0000000Z (Utc)
+  new_doc: Guid {new}
+  new_doc_name: String "plan.bin"
+  new_due: DateTime 2003-04-05T06:07:08.1230000Z (Utc)
+  new_flag: Boolean true
+  new_intobjecttypecode: Int32 2
+  new_kind: choice Int32 2
+  new_memo: String "A long text\non two lines"
+  new_mignum: String "MIG-01500"
+  new_migtwinid: Guid {full}
+  new_name: String "Every kind"
+  new_pic_timestamp: Int64 {masked}
+  new_pic_url: String "/Image/download.aspx?Entity=new_migtwin&Attribute=new_pic&Id={new}&Timestamp={masked}"
+  new_picid: Guid {new}
+  new_price: money Decimal 1234.5700
+  new_price_base: money Decimal 1234.5700
+  new_ratio: Double 2.25
+  new_strobjecttypecode: String "account"
+  new_tags: choices [Int32 3, Int32 1]
+  ownerid: reference systemuser {ada} name "Ada Example"
+  owningbusinessunit: reference businessunit {root} name "Test Org"
+  owninguser: reference systemuser {ada} name "Ada Example"
+  statecode: choice Int32 1
+  statuscode: choice Int32 2
+  transactioncurrencyid: reference transactioncurrency {basecurrency} name "Euro"
+  versionnumber: Int64 {masked}
+  audit: none
+row annotation {note1}:
+  annotationid: Guid {note1}
+  createdby: reference systemuser {admin} name "Test Admin"
+  createdon: DateTime {date} (Utc)
+  documentbody: String "VGhlIGJvZHkgb2YgdGhlIG5vdGUsIGtlcHQgaW4gdGhlIGZpbGUgc3RvcmUu"
+  filename: String "contract.txt"
+  filesize: Int32 45
+  isdocument: Boolean true
+  mimetype: String "text/plain"
+  modifiedby: reference systemuser {admin} name "Test Admin"
+  modifiedon: DateTime {date} (Utc)
+  objectid: reference account {acc1} name "Fabrikam"
+  objecttypecode: String "account"
+  ownerid: reference systemuser {admin} name "Test Admin"
+  owningbusinessunit: reference businessunit {root} name "Test Org"
+  owninguser: reference systemuser {admin} name "Test Admin"
+  statecode: choice Int32 0
+  statuscode: choice Int32 1
+  subject: String "Contract"
+  versionnumber: Int64 {masked}
+  audit: none
+issues: none
+deferred: none
+chunks:
+  chunk files/annotation/documentbody/{note1} phase 8 rows 1 failed 0
+  chunk files/new_migtwin/new_doc/{badcode} phase 8 rows 1 failed 0
+  chunk files/new_migtwin/new_doc/{full} phase 8 rows 1 failed 0
+  chunk files/new_migtwin/new_pic/{full} phase 8 rows 1 failed 0
+id map:
+  {srcroot} -> {root}
+file new_migtwin {full} new_doc: "plan.bin", Byte[] 4194314 bytes, sha256 24C32CD4197C57D7
+  fileattachment plan.bin, 4194314, application/octet-stream, new_doc, new_migtwin
+file new_migtwin {full} new_pic: fault 404 0x80040217: No FileAttachment records found for imagedescriptorId: {new} for image attribute: new_pic of new_migtwin record with id {full}.
+stored image new_migtwin {full} new_pic: Byte[] 107 bytes, sha256 EEC02D23D928353A
+file new_migtwin {badcode} new_doc: fault 404 0x80040217: new_migtwin With Id = {badcode} Does Not Exist
+note body {note1}: Byte[] 45 bytes, sha256 49F98B9DAE9CC98C, filesize Int32 45, filename String "contract.txt"
+=== phase 9 post ===
+completed
+issues:
+  [9] info autonumber-seed new_migtwin null new_mignum: The autonumber sequence of new_migtwin.new_mignum now starts at 1501, above the highest imported number 1500.
+deferred: none
+chunks:
+  chunk post/autonumber phase 9 rows 1 failed 0
+  chunk post/caches phase 9 rows 1 failed 0
+id map:
+  {srcroot} -> {root}
+autonumber after the run: String "MIG-01501"
+row new_migtwin {afterrun}:
+  createdby: reference systemuser {admin} name "Test Admin"
+  createdon: DateTime {date} (Utc)
+  exchangerate: Decimal 1.0000000000
+  modifiedby: reference systemuser {admin} name "Test Admin"
+  modifiedon: DateTime {date} (Utc)
+  new_mignum: String "MIG-01501"
+  new_migtwinid: Guid {afterrun}
+  new_name: String "After the run"
+  ownerid: reference systemuser {admin} name "Test Admin"
+  owningbusinessunit: reference businessunit {root} name "Test Org"
+  owninguser: reference systemuser {admin} name "Test Admin"
+  statecode: choice Int32 0
+  statuscode: choice Int32 1
+  transactioncurrencyid: reference transactioncurrency {basecurrency} name "Euro"
+  versionnumber: Int64 {masked}
+  audit:
+  action 1 operation 1 objecttypecode new_migtwin userid {admin} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{},"new":{"exchangerate":{"$decimal":"1.0000000000"},"new_mignum":"MIG-01501","new_name":"After the run","ownerid":{"$lookup":{"id":"{admin}","logicalName":"systemuser","name":"Test Admin"}},"statecode":{"$option":0},"statuscode":{"$option":1},"transactioncurrencyid":{"$lookup":{"id":"{basecurrency}","logicalName":"transactioncurrency","name":"Euro"}}}}
+=== phase 4 records ===
+completed
+row task {task1}: none
+row task {task2}:
+  activityid: Guid {task2}
+  activitytypecode: String "task"
+  createdby: reference systemuser {admin} name "Test Admin"
+  createdon: DateTime {date} (Utc)
+  exchangerate: Decimal 1.0000000000
+  modifiedby: reference systemuser {admin} name "Test Admin"
+  modifiedon: DateTime {date} (Utc)
+  ownerid: reference systemuser {admin} name "Test Admin"
+  owningbusinessunit: reference businessunit {root} name "Test Org"
+  owninguser: reference systemuser {admin} name "Test Admin"
+  statecode: choice Int32 0
+  statuscode: choice Int32 2
+  subject: String "Never comes"
+  transactioncurrencyid: reference transactioncurrency {basecurrency} name "Euro"
+  versionnumber: Int64 {masked}
+  audit: none
+issues:
+  [4] error 0x80040217 task {task1} null: The column 'regardingobjectid' references lead {stranger}, which is not in the package.
+deferred:
+  task {task2} regardingobjectid -> account {accmissing2} modifiedon null
+chunks:
+  chunk data/task/00001.jsonl.gz#0 phase 4 rows 2 failed 1
+id map:
+  {srcroot} -> {root}
+=== phase 6 deferred-lookups ===
+completed
+row task {task1}: none
+row task {task2}:
+  activityid: Guid {task2}
+  activitytypecode: String "task"
+  createdby: reference systemuser {admin} name "Test Admin"
+  createdon: DateTime {date} (Utc)
+  exchangerate: Decimal 1.0000000000
+  modifiedby: reference systemuser {admin} name "Test Admin"
+  modifiedon: DateTime {date} (Utc)
+  ownerid: reference systemuser {admin} name "Test Admin"
+  owningbusinessunit: reference businessunit {root} name "Test Org"
+  owninguser: reference systemuser {admin} name "Test Admin"
+  statecode: choice Int32 0
+  statuscode: choice Int32 2
+  subject: String "Never comes"
+  transactioncurrencyid: reference transactioncurrency {basecurrency} name "Euro"
+  versionnumber: Int64 {masked}
+  audit: none
+issues:
+  [6] error 0x80040217 task {task2} null: The column 'regardingobjectid' references account {accmissing2}, which is not in the organization.
+deferred: none
+chunks:
+  chunk deferred/task#0 phase 6 rows 1 failed 1
+id map:
+  {srcroot} -> {root}

@@ -1,0 +1,343 @@
+auditing: organization on, account on, new_migtwin on, systemuser on, businessunit on, team on
+=== phase 3 security ===
+completed
+row businessunit {buchild}:
+  businessunitid: Guid {buchild}
+  createdby: reference systemuser {admin} name "Test Admin"
+  createdon: DateTime {date} (Utc)
+  modifiedby: reference systemuser {admin} name "Test Admin"
+  modifiedon: DateTime {date} (Utc)
+  name: String "Contoso Sales"
+  owningbusinessunit: reference businessunit {root} name "Test Org"
+  parentbusinessunitid: reference businessunit {root} name "Test Org"
+  statecode: choice Int32 0
+  statuscode: choice Int32 1
+  versionnumber: Int64 {masked}
+  audit: none
+row businessunit {bugrand}:
+  businessunitid: Guid {bugrand}
+  createdby: reference systemuser {admin} name "Test Admin"
+  createdon: DateTime {date} (Utc)
+  modifiedby: reference systemuser {admin} name "Test Admin"
+  modifiedon: DateTime {date} (Utc)
+  name: String "Contoso Sales West"
+  owningbusinessunit: reference businessunit {root} name "Test Org"
+  parentbusinessunitid: reference businessunit {buchild} name "Contoso Sales"
+  statecode: choice Int32 0
+  statuscode: choice Int32 1
+  versionnumber: Int64 {masked}
+  audit: none
+row systemuser {ada}:
+  azureactivedirectoryobjectid: Guid {adaoid}
+  businessunitid: reference businessunit {buchild} name "Contoso Sales"
+  createdby: reference systemuser {admin} name "Test Admin"
+  createdon: DateTime {date} (Utc)
+  domainname: String "ada@example.com"
+  fullname: String "Ada Example"
+  isdisabled: Boolean false
+  modifiedby: reference systemuser {admin} name "Test Admin"
+  modifiedon: DateTime {date} (Utc)
+  owningbusinessunit: reference businessunit {buchild} name "Contoso Sales"
+  statecode: choice Int32 0
+  statuscode: choice Int32 1
+  systemuserid: Guid {ada}
+  versionnumber: Int64 {masked}
+  audit: none
+row systemuser {bruno}:
+  azureactivedirectoryobjectid: Guid {brunooid}
+  businessunitid: reference businessunit {root} name "Test Org"
+  createdby: reference systemuser {admin} name "Test Admin"
+  createdon: DateTime {date} (Utc)
+  domainname: String "bruno@example.com"
+  fullname: String "Bruno Example"
+  isdisabled: Boolean false
+  modifiedby: reference systemuser {admin} name "Test Admin"
+  modifiedon: DateTime {date} (Utc)
+  owningbusinessunit: reference businessunit {root} name "Test Org"
+  statecode: choice Int32 0
+  statuscode: choice Int32 1
+  systemuserid: Guid {bruno}
+  versionnumber: Int64 {masked}
+  audit: none
+row systemuser {carla}:
+  businessunitid: reference businessunit {bugrand} name "Contoso Sales West"
+  createdby: reference systemuser {admin} name "Test Admin"
+  createdon: DateTime {date} (Utc)
+  domainname: String "carla"
+  fullname: String "Carla Example"
+  isdisabled: Boolean false
+  modifiedby: reference systemuser {admin} name "Test Admin"
+  modifiedon: DateTime {date} (Utc)
+  owningbusinessunit: reference businessunit {bugrand} name "Contoso Sales West"
+  statecode: choice Int32 0
+  statuscode: choice Int32 1
+  systemuserid: Guid {carla}
+  versionnumber: Int64 {masked}
+  audit: none
+row systemuser {dario}:
+  businessunitid: reference businessunit {root} name "Test Org"
+  createdby: reference systemuser {admin} name "Test Admin"
+  createdon: DateTime {date} (Utc)
+  domainname: String "dario@example.com"
+  fullname: String "Dario Example"
+  isdisabled: Boolean true
+  modifiedby: reference systemuser {admin} name "Test Admin"
+  modifiedon: DateTime {date} (Utc)
+  owningbusinessunit: reference businessunit {root} name "Test Org"
+  statecode: choice Int32 0
+  statuscode: choice Int32 1
+  systemuserid: Guid {dario}
+  versionnumber: Int64 {masked}
+  audit: none
+row systemuser {elena}: none
+row systemuser {franco}:
+  businessunitid: reference businessunit {root} name "Test Org"
+  createdby: reference systemuser {admin} name "Test Admin"
+  createdon: DateTime {date} (Utc)
+  domainname: String "franco@example.com"
+  fullname: String "Franco Example"
+  isdisabled: Boolean true
+  modifiedby: reference systemuser {admin} name "Test Admin"
+  modifiedon: DateTime {date} (Utc)
+  owningbusinessunit: reference businessunit {root} name "Test Org"
+  statecode: choice Int32 0
+  statuscode: choice Int32 1
+  systemuserid: Guid {franco}
+  versionnumber: Int64 {masked}
+  audit: none
+row team {ownerteam}:
+  administratorid: reference systemuser {ada} name "Ada Example"
+  businessunitid: reference businessunit {buchild} name "Contoso Sales"
+  createdby: reference systemuser {admin} name "Test Admin"
+  createdon: DateTime {date} (Utc)
+  modifiedby: reference systemuser {admin} name "Test Admin"
+  modifiedon: DateTime {date} (Utc)
+  name: String "Sales team"
+  owningbusinessunit: reference businessunit {buchild} name "Contoso Sales"
+  statecode: choice Int32 0
+  statuscode: choice Int32 1
+  systemmanaged: Boolean false
+  teamid: Guid {ownerteam}
+  teamtype: choice Int32 0
+  versionnumber: Int64 {masked}
+  audit: none
+row team {groupteam}:
+  administratorid: reference systemuser {ada} name "Ada Example"
+  businessunitid: reference businessunit {root} name "Test Org"
+  createdby: reference systemuser {admin} name "Test Admin"
+  createdon: DateTime {date} (Utc)
+  modifiedby: reference systemuser {admin} name "Test Admin"
+  modifiedon: DateTime {date} (Utc)
+  name: String "Group team"
+  owningbusinessunit: reference businessunit {root} name "Test Org"
+  statecode: choice Int32 0
+  statuscode: choice Int32 1
+  systemmanaged: Boolean false
+  teamid: Guid {groupteam}
+  teamtype: choice Int32 0
+  versionnumber: Int64 {masked}
+  audit: none
+row team {aadteam}:
+  administratorid: reference systemuser {ada} name "Ada Example"
+  businessunitid: reference businessunit {root} name "Test Org"
+  createdby: reference systemuser {admin} name "Test Admin"
+  createdon: DateTime {date} (Utc)
+  modifiedby: reference systemuser {admin} name "Test Admin"
+  modifiedon: DateTime {date} (Utc)
+  name: String "Security group team"
+  owningbusinessunit: reference businessunit {root} name "Test Org"
+  statecode: choice Int32 0
+  statuscode: choice Int32 1
+  systemmanaged: Boolean false
+  teamid: Guid {aadteam}
+  teamtype: choice Int32 0
+  versionnumber: Int64 {masked}
+  audit: none
+row team {accessteam}: none
+issues:
+  [3] info user-existing systemuser {elena} null: The user is mapped onto the organization's user {admin}.
+  [3] info user-entra systemuser {ada} null: Created as entra.
+  [3] info user-entra-remap systemuser {bruno} null: Created as entra-remap.
+  [3] info user-local systemuser {carla} null: Created as local.
+  [3] info user-stub systemuser {dario} null: Created as stub.
+  [3] info user-stub systemuser {franco} null: Created as stub.
+  [3] warning column-missing team null azureactivedirectoryobjectid: The column 'azureactivedirectoryobjectid' of 'team' does not exist in the organization: its values are not imported.
+  [3] warning team-group-to-owner team {groupteam} null: An Entra group team becomes an owner team with the members it had at export.
+  [3] warning team-group-to-owner team {aadteam} null: An Entra group team becomes an owner team with the members it had at export.
+  [3] warning grant-skipped-existing teammembership {link4} null: The user {elena} is mapped onto the organization's user {admin}, which keeps its own grants: this one is not imported.
+  [3] warning role-unknown systemuserroles {link7} roleid: The role {inventedrole} is not in the organization (by id, role template or name): the assignment to systemuser {dario} is not imported.
+  [3] warning grant-skipped-existing systemuserroles {link8} null: The user {elena} is mapped onto the organization's user {admin}, which keeps its own grants: this one is not imported.
+  [3] warning profile-unknown systemuserprofiles {link11} fieldsecurityprofileid: The field security profile {profilemissing} is not in the organization: the assignment to systemuser {carla} is not imported.
+  [3] warning grant-skipped-existing systemuserprofiles {link12} null: The user {elena} is mapped onto the organization's user {admin}, which keeps its own grants: this one is not imported.
+deferred: none
+chunks:
+  chunk security/businessunit#0 phase 3 rows 2 failed 0
+  chunk security/systemuser#0 phase 3 rows 5 failed 0
+  chunk security/systemuserprofiles#0 phase 3 rows 3 failed 0
+  chunk security/systemuserroles#0 phase 3 rows 4 failed 0
+  chunk security/team#0 phase 3 rows 3 failed 0
+  chunk security/teammembership#0 phase 3 rows 3 failed 0
+  chunk security/teamprofiles#0 phase 3 rows 1 failed 0
+  chunk security/teamroles#0 phase 3 rows 1 failed 0
+id map:
+  {elena} -> {admin}
+  {srcadminrole} -> {adminrole}
+  {srcbasicrole} -> {basicrole}
+  {srcroot} -> {root}
+  {srcsystem} -> {system}
+links:
+  systemuserprofiles systemuserid {ada} fieldsecurityprofileid {profile}
+  systemuserroles systemuserid {ada} roleid {adminrole}
+  systemuserroles systemuserid {admin} roleid {adminrole}
+  systemuserroles systemuserid {carla} roleid {basicrole}
+  teammembership teamid {groupteam} systemuserid {carla}
+  teammembership teamid {ownerteam} systemuserid {ada}
+  teamprofiles teamid {ownerteam} fieldsecurityprofileid {profile}
+  teamroles teamid {groupteam} roleid {basicrole}
+=== phase 4 records ===
+completed
+row account {accuser}:
+  accountid: Guid {accuser}
+  createdby: reference systemuser {admin} name "Test Admin"
+  createdon: DateTime {date} (Utc)
+  exchangerate: Decimal 1.0000000000
+  modifiedby: reference systemuser {admin} name "Test Admin"
+  modifiedon: DateTime {date} (Utc)
+  name: String "Owned by a user"
+  ownerid: reference systemuser {ada} name "Ada Example"
+  owningbusinessunit: reference businessunit {buchild} name "Contoso Sales"
+  owninguser: reference systemuser {ada} name "Ada Example"
+  statecode: choice Int32 0
+  statuscode: choice Int32 1
+  transactioncurrencyid: reference transactioncurrency {basecurrency} name "Euro"
+  versionnumber: Int64 {masked}
+  audit: none
+row account {accteam}:
+  accountid: Guid {accteam}
+  createdby: reference systemuser {admin} name "Test Admin"
+  createdon: DateTime {date} (Utc)
+  exchangerate: Decimal 1.0000000000
+  modifiedby: reference systemuser {admin} name "Test Admin"
+  modifiedon: DateTime {date} (Utc)
+  name: String "Owned by a team"
+  ownerid: reference team {ownerteam} name "Sales team"
+  owningbusinessunit: reference businessunit {buchild} name "Contoso Sales"
+  owningteam: reference team {ownerteam} name "Sales team"
+  statecode: choice Int32 0
+  statuscode: choice Int32 1
+  transactioncurrencyid: reference transactioncurrency {basecurrency} name "Euro"
+  versionnumber: Int64 {masked}
+  audit: none
+row new_migtwin {twin1}:
+  createdby: reference systemuser {admin} name "Test Admin"
+  createdon: DateTime {date} (Utc)
+  exchangerate: Decimal 1.0000000000
+  modifiedby: reference systemuser {admin} name "Test Admin"
+  modifiedon: DateTime {date} (Utc)
+  new_mignum: String "MIG-01000"
+  new_migtwinid: Guid {twin1}
+  new_name: String "Twin one"
+  ownerid: reference systemuser {ada} name "Ada Example"
+  owningbusinessunit: reference businessunit {buchild} name "Contoso Sales"
+  owninguser: reference systemuser {ada} name "Ada Example"
+  statecode: choice Int32 0
+  statuscode: choice Int32 1
+  transactioncurrencyid: reference transactioncurrency {basecurrency} name "Euro"
+  versionnumber: Int64 {masked}
+  audit: none
+row new_migtwin {twin2}:
+  createdby: reference systemuser {admin} name "Test Admin"
+  createdon: DateTime {date} (Utc)
+  exchangerate: Decimal 1.0000000000
+  modifiedby: reference systemuser {admin} name "Test Admin"
+  modifiedon: DateTime {date} (Utc)
+  new_mignum: String "MIG-01001"
+  new_migtwinid: Guid {twin2}
+  new_name: String "Twin two"
+  ownerid: reference systemuser {carla} name "Carla Example"
+  owningbusinessunit: reference businessunit {bugrand} name "Contoso Sales West"
+  owninguser: reference systemuser {carla} name "Carla Example"
+  statecode: choice Int32 0
+  statuscode: choice Int32 1
+  transactioncurrencyid: reference transactioncurrency {basecurrency} name "Euro"
+  versionnumber: Int64 {masked}
+  audit: none
+issues: none
+deferred: none
+chunks:
+  chunk data/account/00001.jsonl.gz#0 phase 4 rows 2 failed 0
+  chunk data/new_migtwin/00001.jsonl.gz#0 phase 4 rows 2 failed 0
+id map:
+  {elena} -> {admin}
+  {srcadminrole} -> {adminrole}
+  {srcbasicrole} -> {basicrole}
+  {srcroot} -> {root}
+  {srcsystem} -> {system}
+=== phase 5 nn ===
+completed
+issues:
+  [5] warning nn-pair-unreadable new_migtwin_account null new_migtwin_account: 1 row(s)
+  [5] warning nn-record-missing new_migtwin_account {link15} null: The pair new_migtwin {twin1} – account {accmissing} of 'new_migtwin_account' has a record that is not in the organization.
+  [5] warning relationship-missing null null new_invented_nn: The relationship 'new_invented_nn' does not exist in the organization: its 0 pairs are not imported.
+deferred: none
+chunks:
+  chunk nn/new_invented_nn#missing phase 5 rows 0 failed 0
+  chunk nn/new_migtwin_account#0 phase 5 rows 3 failed 0
+  chunk nn/new_migtwin_account#unreadable phase 5 rows 0 failed 0
+  chunk nn/new_migtwin_self#0 phase 5 rows 1 failed 0
+id map:
+  {elena} -> {admin}
+  {srcadminrole} -> {adminrole}
+  {srcbasicrole} -> {basicrole}
+  {srcroot} -> {root}
+  {srcsystem} -> {system}
+intersect new_migtwin_account (new_migtwin, account):
+  new_migtwinid {twin1} accountid {accuser}
+intersect new_migtwin_self (new_migtwin, new_migtwin):
+  new_migtwinidone {twin1} new_migtwinidtwo {twin2}
+=== phase 7 sharing ===
+completed
+row team {accessteam}:
+  administratorid: reference systemuser {ada} name "Ada Example"
+  businessunitid: reference businessunit {root} name "Test Org"
+  createdby: reference systemuser {admin} name "Test Admin"
+  createdon: DateTime {date} (Utc)
+  modifiedby: reference systemuser {admin} name "Test Admin"
+  modifiedon: DateTime {date} (Utc)
+  name: String "Access team"
+  owningbusinessunit: reference businessunit {root} name "Test Org"
+  statecode: choice Int32 0
+  statuscode: choice Int32 1
+  systemmanaged: Boolean false
+  teamid: Guid {accessteam}
+  teamtype: choice Int32 1
+  versionnumber: Int64 {masked}
+  audit: none
+issues:
+  [7] warning share-not-shareable systemuser {ada} null: A share of systemuser {ada} with systemuser {carla} is not imported: systemuser is not user or team owned, and only those rows can be shared.
+  [7] warning share-missing account {accmissing} null: A share of account {accmissing} with systemuser {ada} is not imported: the record or the principal is not in the organization.
+deferred: none
+chunks:
+  chunk sharing/security/principalobjectaccess/00001.jsonl.gz#0 phase 7 rows 5 failed 0
+  chunk sharing/team#0 phase 7 rows 1 failed 0
+  chunk sharing/teammembership#0 phase 7 rows 1 failed 0
+id map:
+  {elena} -> {admin}
+  {srcadminrole} -> {adminrole}
+  {srcbasicrole} -> {basicrole}
+  {srcroot} -> {root}
+  {srcsystem} -> {system}
+links:
+  systemuserprofiles systemuserid {ada} fieldsecurityprofileid {profile}
+  systemuserroles systemuserid {ada} roleid {adminrole}
+  systemuserroles systemuserid {admin} roleid {adminrole}
+  systemuserroles systemuserid {carla} roleid {basicrole}
+  teammembership teamid {accessteam} systemuserid {dario}
+  teammembership teamid {groupteam} systemuserid {carla}
+  teammembership teamid {ownerteam} systemuserid {ada}
+  teamprofiles teamid {ownerteam} fieldsecurityprofileid {profile}
+  teamroles teamid {groupteam} roleid {basicrole}
+shares:
+  object {accteam} (1) principal {carla} (8) mask 1 inherited 0
+  object {accuser} (1) principal {ada} (8) mask 3 inherited 0
+  object {twin1} (10000) principal {ownerteam} (9) mask 524289 inherited 0

@@ -1,11 +1,10 @@
 using System.Text;
 using System.Text.RegularExpressions;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Xrm.Sdk.Metadata;
 using Xrmd.Abstractions;
 using Xrmd.Abstractions.Storage;
 using Xrmd.Metadata;
-using Xrmd.Metadata.Sdk;
+using Xrmd.Model.Metadata;
 using Xrmd.Pipeline.Registration;
 using Xrmd.Pipeline.Workflows;
 using Xrmd.Security;
@@ -43,15 +42,16 @@ public sealed class PostProcessingPhase : IMigrationPhase
             await using var conn = await factory.OpenAsync(ct);
             foreach (var table in tables)
             {
-                if (metadata.GetEntity(table) is not { Attributes: { } attributes } entity) continue;
-                foreach (var column in attributes.OfType<StringAttributeMetadata>().Where(a => !string.IsNullOrEmpty(a.AutoNumberFormat)))
+                // (S.2h2b1, Decision 4) The model table and its text columns: the same instances the SDK view was converted from.
+                if (metadata.GetTable(table) is not { Attributes: { } attributes } entity) continue;
+                foreach (var column in attributes.OfType<TextColumn>().Where(a => !string.IsNullOrEmpty(a.AutoNumberFormat)))
                 {
-                    if (Pattern(column.AutoNumberFormat) is not { } pattern) continue;
+                    if (Pattern(column.AutoNumberFormat!) is not { } pattern) continue;
                     context.Progress.Report($"post: autonumber {table}.{column.LogicalName}");
                     long? highest = null;
                     var d = SqlDialects.For(conn);
                     await using (var cmd = conn.Command(
-                        $"SELECT {d.Quote(column.LogicalName)} FROM {d.DataTable(entity.LogicalName)} WHERE {d.Quote(column.LogicalName)} IS NOT NULL"))
+                        $"SELECT {d.Quote(column.LogicalName!)} FROM {d.DataTable(entity.LogicalName!)} WHERE {d.Quote(column.LogicalName!)} IS NOT NULL"))
                     {
                         cmd.CommandTimeout = 0;
                         await using var rd = await cmd.ExecuteReaderAsync(ct);

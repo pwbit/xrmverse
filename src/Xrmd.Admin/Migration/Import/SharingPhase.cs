@@ -1,12 +1,11 @@
-using Microsoft.Crm.Sdk.Messages;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Xrm.Sdk;
-using Microsoft.Xrm.Sdk.Metadata;
 using Xrmd.Abstractions;
 using Xrmd.Core;
 using Xrmd.Core.Errors;
-using Xrmd.Metadata.Sdk;
 using Xrmd.Migration.Records;
+using Xrmd.Model.Metadata;
+using Xrmd.Model.Records;
+using Xrmd.Model.Security;
 using Xrmd.Security;
 
 namespace Xrmd.Admin.Migration.Import;
@@ -80,7 +79,7 @@ public sealed class SharingPhase : IMigrationPhase
                     var parsed = part.Select(p => (Row: p, Target: Reference(p, "objectid", "objecttypecode"), Principal: Reference(p, "principalid", "principaltypecode")))
                         .ToList();
                     var existing = (await ImportRecordBuilder.ExistingAsync(s, metadata,
-                        [.. parsed.SelectMany(p => new[] { p.Target, p.Principal }).OfType<EntityReference>().Select(r => (r.LogicalName, r.Id))], token)).ToHashSet();
+                        [.. parsed.SelectMany(p => new[] { p.Target, p.Principal }).OfType<RecordReference>().Select(r => (r.LogicalName, r.Id))], token)).ToHashSet();
                     foreach (var (row, target, principal) in parsed)
                     {
                         if (target is null || principal is null || !existing.Contains((target.LogicalName, target.Id)) || !existing.Contains((principal.LogicalName, principal.Id)))
@@ -89,7 +88,8 @@ public sealed class SharingPhase : IMigrationPhase
                                 $"A share of {target?.LogicalName} {target?.Id} with {principal?.LogicalName} {principal?.Id} is not imported: the record or the principal is not in the organization."), s, token);
                             continue;
                         }
-                        if (metadata.GetEntity(target.LogicalName)?.OwnershipType is not (OwnershipTypes.UserOwned or OwnershipTypes.TeamOwned))
+                        // (S.2h2b1, Decision 4) The model table's ownership: the same names and values as the SDK view's.
+                        if (metadata.GetTable(target.LogicalName)?.OwnershipType is not (TableOwnership.UserOwned or TableOwnership.TeamOwned))
                         {
                             // Dataverse also shares rows of tables without an owner (systemuser, for one); xrmverse shares only user or team owned rows.
                             await ledger.IssueAsync(new MigrationIssue(PhaseOrder, MigrationIssue.Warning, "share-not-shareable", target.LogicalName, target.Id, null,
@@ -98,24 +98,26 @@ public sealed class SharingPhase : IMigrationPhase
                         }
                         var mask = (int)((IntValue)row.Values["accessrightsmask"]).Value & ShareableRights;
                         if (mask == 0) continue;
-                        await core.ShareAsync(s, context.Caller, target, new PrincipalAccess { Principal = principal, AccessMask = (AccessRights)mask }, replace: true, token);
+                        // (S.2h2b1, Decision 5) The model share: the body the SDK twin ran after copying its arguments.
+                        await core.ShareRecordAsync(s, context.Caller, target, new PrincipalAccessValue(principal, (AccessMask)mask), replace: true, token);
                     }
                 }, ct);
         }
 
         Guid Map(Guid id) => ImportValueMapper.Map(idMap, id);
 
-        EntityReference? Reference(MigrationRecord row, string idColumn, string typeColumn)
+        RecordReference? Reference(MigrationRecord row, string idColumn, string typeColumn)
         {
             if (SecurityPhase.Id(row, idColumn) is not { } id) return null;
+            // (S.2h2b1, Decision 4) The model table by its object type code; (Decision 5) a model reference.
             var table = row.Values.GetValueOrDefault(typeColumn) switch
             {
                 StringValue t => t.Value,
-                OptionValue o => metadata.GetEntityByObjectTypeCode(o.Value)?.LogicalName,
-                IntValue i => metadata.GetEntityByObjectTypeCode((int)i.Value)?.LogicalName,
+                OptionValue o => metadata.GetTableByObjectTypeCode(o.Value)?.LogicalName,
+                IntValue i => metadata.GetTableByObjectTypeCode((int)i.Value)?.LogicalName,
                 _ => row.Values.GetValueOrDefault(idColumn) is LookupValue l ? l.Table : null,
             };
-            return table is null ? null : new EntityReference(table, Map(id));
+            return table is null ? null : new RecordReference { LogicalName = table, Id = Map(id) };
         }
     }
 }
