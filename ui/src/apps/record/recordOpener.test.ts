@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { DialogHost } from '../../client-api/DialogHost';
-import { createRecordOpener, parseRecordOpenMode, sidePaneWidth } from './recordOpener';
+import { createRecordOpener, parseRecordOpenMode } from './recordOpener';
 
 function opener(mode: 'sidepane' | 'page') {
   const record = vi.fn(async () => ({ entityType: 'account', id: 'a1', name: 'Contoso' }));
@@ -19,26 +19,17 @@ describe('recordOpener', () => {
     warn.mockRestore();
   });
 
-  it('opens a side pane two thirds as wide as the form', async () => {
-    const form = document.createElement('section');
-    form.setAttribute('data-xrmverse-form', '');
-    form.getBoundingClientRect = () => ({ width: 900 }) as DOMRect;
-    const input = document.createElement('input');
-    form.append(input);
+  it('opens a side pane two thirds as wide as the window, whatever the form around the link', async () => {
     const { open, record, navigate } = opener('sidepane');
-    const saved = await open({ etn: 'account', id: 'a1', state: { x: 1 } }, { anchor: input });
+    const saved = await open({ etn: 'account', id: 'a1', state: { x: 1 } }, { event: {} });
     expect(saved).toEqual({ entityType: 'account', id: 'a1', name: 'Contoso' });
     expect(navigate).not.toHaveBeenCalled();
     expect(record).toHaveBeenCalledWith({
       url: '/main.aspx?appid=app1&pagetype=entityrecord&etn=account&id=a1',
       position: 2,
-      width: { value: 600, unit: 'px' },
+      width: { value: 66, unit: '%' },
       state: { x: 1 },
     });
-  });
-
-  it('falls back to two thirds of the window without a form', () => {
-    expect(sidePaneWidth(null)).toEqual({ value: 66, unit: '%' });
   });
 
   it('opens the page with Ctrl or Cmd, or in page mode', async () => {

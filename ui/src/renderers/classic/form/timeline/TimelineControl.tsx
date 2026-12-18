@@ -245,7 +245,7 @@ export function TimelineControl({ control, env, label, reload = 0, focus = 0, di
       href: mainAspxUrl({ appId: env.appId, pageType: 'entityrecord', etn, id }),
       onOpen: (event: MouseEvent<HTMLElement>) =>
         openRecord
-          ? void openRecord({ etn, id, returnTo: here }, { event, anchor: event.currentTarget })
+          ? void openRecord({ etn, id, returnTo: here }, { event })
           : navigate(mainAspxUrl({ appId: env.appId, pageType: 'entityrecord', etn, id }), { state: { returnTo: here } }),
     };
   };

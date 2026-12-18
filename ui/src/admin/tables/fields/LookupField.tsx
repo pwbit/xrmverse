@@ -148,7 +148,7 @@ export function LookupField({
         event.preventDefault();
         void openRecord(
             { etn: lookup.target, id: lookup.id },
-            { event, anchor: event.currentTarget },
+            { event },
         ).then((saved) => {
             if (saved?.name && saved.id.toLowerCase() === lookup.id.toLowerCase()) setRenamed({ id: lookup.id, name: saved.name });
         });

@@ -458,7 +458,7 @@ function SubgridGrid({
       const extraqs = subgridLookupNew(filter.target, filter.value);
       // After its first save the new row's form comes back here (RecordPage reads `fromSubgrid`), with nothing to associate.
       if (openRecord) {
-        void openRecord({ etn: target, extraqs, state: { fromSubgrid: {} }, returnTo: here }, { event, anchor: event.currentTarget }).then(refresh);
+        void openRecord({ etn: target, extraqs, state: { fromSubgrid: {} }, returnTo: here }, { event }).then(refresh);
         return;
       }
       navigate(mainAspxUrl({ appId: env.appId, pageType: 'entityrecord', etn: target, extraqs }), { state: { returnTo: here, fromSubgrid: {} } });
@@ -471,7 +471,7 @@ function SubgridGrid({
     if (openRecord) {
       void openRecord(
         { etn: target, extraqs, state: { fromSubgrid: { associate, createFrom } }, returnTo: here },
-        { event, anchor: event.currentTarget },
+        { event },
       ).then(refresh);
       return;
     }
@@ -529,7 +529,7 @@ function SubgridGrid({
   // A row of the grid, the cards, the board or the calendar: in a side pane on a form (the grid reloads when it closes), else the page.
   const openRow = (id: string, event?: React.MouseEvent<HTMLElement>) =>
     openRecord
-      ? void openRecord({ etn: target, id, returnTo: here }, { event, anchor: event?.currentTarget as Element | undefined }).then(refresh)
+      ? void openRecord({ etn: target, id, returnTo: here }, { event }).then(refresh)
       : navigate(
           mainAspxUrl({
             appId: env.appId,

@@ -33,8 +33,6 @@ export interface OpenRecordTarget {
 export interface OpenRecordOptions {
   /** The click: Ctrl or Cmd held opens the full page, as in Dataverse. */
   event?: { ctrlKey?: boolean; metaKey?: boolean };
-  /** The element clicked: the side pane is two thirds as wide as the form around it. */
-  anchor?: Element | null;
 }
 
 /** Opens a related record; resolves when its side pane closes (with the record saved last) or at once after a page navigation. */
@@ -62,12 +60,11 @@ export function useRecordOpener(): OpenRecord | null {
   );
 }
 
-/** The side pane's width: two thirds of the form around `anchor`, else two thirds of the window. */
-export function sidePaneWidth(anchor: Element | null | undefined): { value: number; unit: 'px' | '%' } {
-  const form = anchor?.closest('[data-xrmverse-form]');
-  const width = form?.getBoundingClientRect().width ?? 0;
-  return width > 0 ? { value: Math.round((width * 2) / 3), unit: 'px' } : { value: 66, unit: '%' };
-}
+/**
+ * The side pane's width: two thirds of the window, whatever the form the link is in and the panes docked beside it (the
+ * owner's choice, 2026-12-18), so a record opened from a form narrowed by a docked pane is as wide as one opened elsewhere.
+ */
+export const SIDE_PANE_WIDTH = { value: 66, unit: '%' } as const;
 
 /** The opener of an app: `navigate` for a full page, the dialog host's record dialog (position 2) for a side pane. */
 export function createRecordOpener(env: RecordOpenerEnv & {
@@ -81,6 +78,6 @@ export function createRecordOpener(env: RecordOpenerEnv & {
       env.navigate(url, state);
       return undefined;
     }
-    return env.dialogs.record({ url, position: 2, width: sidePaneWidth(options?.anchor), state: target.state });
+    return env.dialogs.record({ url, position: 2, width: SIDE_PANE_WIDTH, state: target.state });
   };
 }

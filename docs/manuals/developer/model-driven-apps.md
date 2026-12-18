@@ -783,7 +783,8 @@ column, is drawn with the standard control).
 ### Opening related records
 
 A lookup's value, a form subgrid's row and a form subgrid's **New** open the related record's main form in a **side
-pane**: a panel on the right, two thirds as wide as the form, with the same form, commands and scripts as the full page
+pane**: a panel on the right, two thirds as wide as the window (whatever the width of the form the link is in, so also
+beside a docked pane), with the same form, commands and scripts as the full page
 (it is the side dialog of [`navigateTo`](#an-entity-record-in-a-dialog), position 2). Ctrl+click (Cmd+click on a Mac)
 opens the full page instead. The pane closes with the **X** at the end of its command bar, with Escape, or after
 **Save & Close**; the subgrid then reads its rows again, and a lookup shows the record's name as it was saved (the form's
