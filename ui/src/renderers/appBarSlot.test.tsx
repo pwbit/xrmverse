@@ -35,4 +35,17 @@ describe.each([
     const main = screen.getByRole('main');
     expect(main.nextElementSibling).toBe(screen.getByText('the panes'));
   });
+
+  it('renders leftPanes as a sibling between the navigation and the main area', () => {
+    const { AppFrame } = renderer;
+    render(
+      <MemoryRouter>
+        <AppFrame appName="Sales" siteMap={{ areas: [] } as never} lcid={1033} appId="a" current={{} as never} leftPanes={<div>the left panes</div>}>
+          <div>the page</div>
+        </AppFrame>
+      </MemoryRouter>,
+    );
+    const main = screen.getByRole('main');
+    expect(main.previousElementSibling).toBe(screen.getByText('the left panes'));
+  });
 });

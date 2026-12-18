@@ -3,6 +3,9 @@ import { isWebResourceName } from '../scriptHost';
 /** The strip state: 0 collapsed (only the tab strip shows), 1 expanded. */
 export type SidePaneState = 0 | 1;
 
+/** Where a docked pane is drawn: `right` next to the side panes, `left` between the navigation and the main area. */
+export type DockSide = 'left' | 'right';
+
 export interface SidePaneContent {
   webresourceName: string;
   data?: string;
@@ -19,6 +22,8 @@ export interface PaneSnapshotItem {
   alwaysRender: boolean;
   /** Drawn left of the selected pane, without a tab, and kept open while the strip is collapsed. */
   docked: boolean;
+  /** For a docked pane, the side it is drawn on; `right` for the other panes. */
+  dockSide: DockSide;
   /** `false` none, `true` a dot, a number 1-99 a count, `'99+'` above. */
   badge: boolean | number | '99+';
   content?: SidePaneContent;
@@ -45,6 +50,8 @@ export interface SidePane {
   alwaysRender: boolean;
   /** Set at creation only. */
   readonly docked: boolean;
+  /** Set at creation only. */
+  readonly dockSide: DockSide;
   keepBadgeOnSelect: boolean;
   badge: boolean | number | null;
   navigate(pageInput: unknown): Promise<void>;
@@ -90,6 +97,7 @@ interface PaneData {
   hidden: boolean;
   alwaysRender: boolean;
   docked: boolean;
+  dockSide: DockSide;
   keepBadgeOnSelect: boolean;
   badge: boolean | number;
   content?: SidePaneContent;
@@ -115,6 +123,11 @@ function requireBool(name: string, v: unknown): boolean {
 
 function requireWidth(v: unknown): number {
   if (typeof v !== 'number' || !Number.isFinite(v) || v <= 0) throw new TypeError('width must be a positive number');
+  return v;
+}
+
+function requireDockSide(v: unknown): DockSide {
+  if (v !== 'left' && v !== 'right') throw new TypeError('dockSide must be "left" or "right"');
   return v;
 }
 
@@ -236,6 +249,9 @@ export function createSidePanes(): SidePaneStore {
     get docked() {
       return p.docked;
     },
+    get dockSide() {
+      return p.dockSide;
+    },
     get keepBadgeOnSelect() {
       return p.keepBadgeOnSelect;
     },
@@ -312,11 +328,14 @@ export function createSidePanes(): SidePaneStore {
         hidden: opt('hidden', (v) => requireBool('hidden', v), false),
         alwaysRender: opt('alwaysRender', (v) => requireBool('alwaysRender', v), false),
         docked: opt('docked', (v) => requireBool('docked', v), false),
+        dockSide: opt('dockSide', requireDockSide, 'right'),
         keepBadgeOnSelect: opt('keepBadgeOnSelect', (v) => requireBool('keepBadgeOnSelect', v), false),
         badge: false,
         contentKey: 0,
         open: true,
       };
+      // Only a docked pane has a side: `dockSide: 'left'` on another pane would be silently drawn on the right.
+      if (p.dockSide === 'left' && !p.docked) throw new TypeError('dockSide "left" needs docked: true');
       const isSelected = opt('isSelected', (v) => requireBool('isSelected', v), true);
       if (panes.has(paneId)) throw new Error(`A pane with the id ${paneId} already exists`);
       p.order = ++order;
@@ -348,6 +367,7 @@ export function createSidePanes(): SidePaneStore {
           hidden: p.hidden,
           alwaysRender: p.alwaysRender,
           docked: p.docked,
+          dockSide: p.dockSide,
           badge: typeof p.badge === 'number' && p.badge > 99 ? '99+' : p.badge,
           content: p.content,
           contentKey: p.contentKey,

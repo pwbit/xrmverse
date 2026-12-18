@@ -75,6 +75,7 @@ export const en = {
   'apps.notifications.close': 'Dismiss',
   'apps.notifications.more': '+{count} more',
   'apps.sidePanes.label': 'Side panes',
+  'apps.sidePanes.leftLabel': 'Side panes docked on the left',
   'apps.sidePanes.expand': 'Expand side panes',
   'apps.sidePanes.collapse': 'Collapse side panes',
   'apps.sidePanes.close': 'Close pane',

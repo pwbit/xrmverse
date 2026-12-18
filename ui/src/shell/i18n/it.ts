@@ -33,6 +33,7 @@ export const it: Partial<Record<keyof typeof en, string>> = {
   'apps.notifications.close': 'Chiudi',
   'apps.notifications.more': '+{count} altre',
   'apps.sidePanes.label': 'Pannelli laterali',
+  'apps.sidePanes.leftLabel': 'Pannelli laterali agganciati a sinistra',
   'apps.sidePanes.expand': 'Espandi i pannelli laterali',
   'apps.sidePanes.collapse': 'Comprimi i pannelli laterali',
   'apps.sidePanes.close': 'Chiudi pannello',

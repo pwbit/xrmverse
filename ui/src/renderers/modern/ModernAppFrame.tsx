@@ -71,7 +71,7 @@ function useFavicon(favicon: string | undefined) {
  * The modern app frame (ruling A3): a header in the brand colour (as the web admin's brand bar) with the white-label logo and name (else the xrmverse logo and the
  * app's name), and the sitemap navigation as a rail that a header button collapses and expands.
  */
-export function ModernAppFrame({ appName, siteMap, lcid, appId, current, children, overlays, whiteLabel, appBar, sidePanes }: AppFrameProps) {
+export function ModernAppFrame({ appName, siteMap, lcid, appId, current, children, overlays, whiteLabel, appBar, sidePanes, leftPanes }: AppFrameProps) {
   const styles = useStyles();
   const onBrand = useOnBrandStyles();
   const { signOut } = useAuth();
@@ -106,6 +106,7 @@ export function ModernAppFrame({ appName, siteMap, lcid, appId, current, childre
         <div id={railId} className={styles.rail}>
           {open && <SiteMapNav siteMap={siteMap} lcid={lcid} appId={appId} current={current} label={name} />}
         </div>
+        {leftPanes}
         <main className={styles.main}>{children}</main>
         {sidePanes}
       </div>

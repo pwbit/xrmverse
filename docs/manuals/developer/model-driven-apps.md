@@ -1527,9 +1527,10 @@ configures them.
 | `hidden` | boolean | `false` | Keeps the pane but hides its tab and content. |
 | `alwaysRender` | boolean | `false` | Keeps the content mounted while another pane is selected or the strip is collapsed. |
 | `docked` | boolean | `false` | Makes a [docked pane](#docked-panes): drawn left of the selected pane, without a tab, and kept open while the strip is collapsed. Set at creation only. |
+| `dockSide` | `"right"` or `"left"` | `"right"` | Where a [docked pane](#docked-panes) is drawn: `"left"` puts it between the navigation and the main area. `"left"` without `docked: true` rejects with `TypeError`. Set at creation only. |
 | `keepBadgeOnSelect` | boolean | `false` | Selecting the pane does not clear its badge. |
 
-A `SidePane` has the options above as read and write properties (`paneId` and `docked` are read-only), plus:
+A `SidePane` has the options above as read and write properties (`paneId`, `docked` and `dockSide` are read-only), plus:
 
 | Member | Behavior |
 |---|---|
@@ -1547,13 +1548,17 @@ example a chat beside an agent console: collapsing the strip closes the console 
 
 - It is drawn left of the selected pane, or left of the strip while the strip is collapsed. Several docked panes are
   drawn in display order, from left to right.
+- With `dockSide: "left"` it is drawn instead between the navigation and the main area, still in display order from left
+  to right; give the user a drag handle on its right edge.
 - It has no tab in the strip, and a docked pane alone draws no strip.
 - It is never selected: `isSelected` is ignored, `select()` does nothing, `getSelectedPane()` never returns it, and
   closing the selected pane never selects it.
 - Its content stays mounted whatever `state` is; show and hide it with `hidden` (a hidden docked pane mounts nothing).
 - Its `width` is drawn as `max(300, min(width, viewport − 320 − used))`, where `used` is the width of the panes on its
-  right. A web resource can offer its own drag handle by writing `width`.
-- Under the narrow breakpoint it overlays the main area only while no pane is expanded.
+  right (for a pane docked on the left: the selected pane, every docked pane on the right and the docked panes on the
+  left between it and the main area). A web resource can offer its own drag handle by writing `width`.
+- Under the narrow breakpoint it overlays the main area only while no pane is expanded (from the left edge for a pane
+  docked on the left).
 
 ```js
 const chat = await XrmVerse.App.sidePanes.createPane({

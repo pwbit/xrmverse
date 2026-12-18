@@ -15,7 +15,7 @@ const useStyles = makeStyles({
 });
 
 /** The classic app frame: header with a navigation toggle, sitemap navigation and the main area. */
-export function ClassicAppFrame({ appName, siteMap, lcid, appId, current, children, overlays, appBar, sidePanes }: AppFrameProps) {
+export function ClassicAppFrame({ appName, siteMap, lcid, appId, current, children, overlays, appBar, sidePanes, leftPanes }: AppFrameProps) {
   const styles = useStyles();
   const [open, toggle] = useNavOpen(NARROW);
   const navId = useId('classic-nav');
@@ -28,6 +28,7 @@ export function ClassicAppFrame({ appName, siteMap, lcid, appId, current, childr
         <div id={navId} className={styles.nav}>
           {open && <SiteMapNav siteMap={siteMap} lcid={lcid} appId={appId} current={current} label={appName} />}
         </div>
+        {leftPanes}
         <main className={styles.main}>{children}</main>
         {sidePanes}
       </div>

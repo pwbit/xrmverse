@@ -20,6 +20,8 @@ export interface AppFrameProps {
   appBar?: ReactNode;
   /** Rendered as a flex sibling after the main area (the side pane area). */
   sidePanes?: ReactNode;
+  /** Rendered as a flex sibling between the navigation and the main area (the side panes docked on the left). */
+  leftPanes?: ReactNode;
 }
 
 /** A renderer draws the app: each slot takes the props of the classic component it replaces. */

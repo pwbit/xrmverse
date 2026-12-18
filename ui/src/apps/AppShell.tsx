@@ -297,6 +297,7 @@ function AppShellLoader({ appId, state }: { appId: string; state: MainAspxState 
         whiteLabel={modern ? presentation.model?.whiteLabel : undefined}
         appBar={<AppNotificationBar store={runtime.notifications} />}
         sidePanes={<SidePaneArea store={runtime.panes} />}
+        leftPanes={<SidePaneArea store={runtime.panes} side="left" />}
       >
         {notices.map((notice) => (
           <MessageBar key={notice} intent="warning" className={styles.notice}>

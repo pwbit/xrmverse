@@ -256,5 +256,21 @@ describe('createSidePanes', () => {
       }).toThrow(TypeError);
       expect(p.docked).toBe(false);
     });
+
+    it('dockSide defaults to right, is set at creation only and left needs docked', async () => {
+      const s = createSidePanes();
+      const r = await s.api.createPane({ paneId: 'r', docked: true });
+      expect(r.dockSide).toBe('right');
+      const l = await s.api.createPane({ paneId: 'l', docked: true, dockSide: 'left' });
+      expect(l.dockSide).toBe('left');
+      expect(s.snapshot().panes.find((p) => p.paneId === 'l')?.dockSide).toBe('left');
+      expect(() => {
+        (l as { dockSide: unknown }).dockSide = 'right';
+      }).toThrow(TypeError);
+      expect(l.dockSide).toBe('left');
+      await expect(s.api.createPane({ docked: true, dockSide: 'top' })).rejects.toThrow(TypeError);
+      await expect(s.api.createPane({ dockSide: 'left' })).rejects.toThrow(TypeError);
+      expect((await s.api.createPane({ dockSide: 'right', isSelected: false })).dockSide).toBe('right');
+    });
   });
 });
