@@ -1,9 +1,5 @@
 using System.Data.Common;
-using Microsoft.Crm.Sdk.Messages;
 using Microsoft.Extensions.Logging;
-using Microsoft.Xrm.Sdk;
-using Microsoft.Xrm.Sdk.Messages;
-using Microsoft.Xrm.Sdk.Metadata;
 using Xrmd.Abstractions;
 using Xrmd.Abstractions.Storage;
 using Xrmd.Core;
@@ -43,8 +39,8 @@ public sealed class SchemaApplier(IMetadataStore store, IDbConnectionFactory fac
         if (string.IsNullOrWhiteSpace(publisher)) throw XrmdFaultException.InvalidArgument("The publisher prefix is required.");
         try
         {
-            var (entities, optionSets) = Published();
-            return SchemaYaml.Write(SchemaExporter.Export(entities, optionSets, publisher));
+            var (tables, choiceSets) = PublishedModel();
+            return SchemaYaml.Write(SchemaExporter.Export(tables, choiceSets, publisher));
         }
         catch (NotSupportedException ex)
         {
@@ -88,25 +84,29 @@ public sealed class SchemaApplier(IMetadataStore store, IDbConnectionFactory fac
         await using var tx = await conn.BeginTransactionAsync(ct);
         var session = new DataSession(conn, tx);
         SchemaPlan plan;
+        List<string> lines;
         var rejections = new List<string>();
         bool commit;
         try
         {
             await store.BeginWriteAsync(session, ct);
             plan = Plan(document);
+            // The lines of the plan, taken before its requests run, so each names its request as the plan made it (S.2h3a, Decision 7).
+            lines = [.. plan.Changes.Select(Describe)];
             rejections.AddRange(plan.Rejections);
             if (rejections.Count == 0)
             {
-                foreach (var request in plan.Changes)
+                for (var i = 0; i < plan.Changes.Count; i++)
                 {
                     try
                     {
-                        await metadata.ExecuteAsync(request, caller, session, ct);
+                        // The model door of the metadata messages (S.2h3a, Decision 7).
+                        await metadata.ExecuteAsync(plan.Changes[i], caller, session, ct);
                     }
                     catch (Exception ex) when (Refusal(ex) is { } message)
                     {
                         // The first refusal ends the run: later requests may depend on this one.
-                        rejections.Add($"{Describe(request)}: {message}");
+                        rejections.Add($"{lines[i]}: {message}");
                         break;
                     }
                 }
@@ -136,7 +136,7 @@ public sealed class SchemaApplier(IMetadataStore store, IDbConnectionFactory fac
             }
         }
         else session.RolledBack();
-        return new SchemaApplyResult([.. plan.Changes.Select(Describe)], plan.Extras, rejections, !dryRun && rejections.Count == 0);
+        return new SchemaApplyResult(lines, plan.Extras, rejections, !dryRun && rejections.Count == 0);
     }
 
     /// <summary>The message of a refusal by the Core that the plan reports as a rejection; null for anything else (403 included).</summary>
@@ -161,37 +161,50 @@ public sealed class SchemaApplier(IMetadataStore store, IDbConnectionFactory fac
 
     private SchemaPlan Plan(SchemaDocument document)
     {
-        var (entities, optionSets) = Published();
-        return SchemaDiff.Compute(document, entities, optionSets);
+        var (tables, choiceSets) = PublishedModel();
+        return SchemaDiff.Compute(document, tables, choiceSets);
     }
 
     /// <summary>
-    /// The published tables with their columns and relationships, and the global option sets (as RetrieveAllEntities with all filters):
-    /// the model reads of <see cref="MetadataReads"/>, their results in their SDK forms (<see cref="SdkMetadataBridge.ToSdkResult"/>, on
-    /// the read's own copies, so an emptied kept setting stays null).
+    /// The published tables with their columns and relationships, and the global choices (as RetrieveAllEntities with all filters):
+    /// the model reads of <see cref="MetadataReads"/>, their results as they are (S.2h3a, Decision 7): the read's own copies, where an
+    /// emptied kept setting is null.
     /// </summary>
-    private (IReadOnlyList<EntityMetadata> Entities, IReadOnlyList<OptionSetMetadataBase> OptionSets) Published()
+    private (TableDefinition[] Tables, ChoiceSetBase[] ChoiceSets) PublishedModel()
     {
-        var entities = (EntityMetadata[])SdkMetadataBridge.ToSdkResult(MetadataReads.Execute(store,
-            new Request { Name = "RetrieveAllEntities", Parameters = { ["EntityFilters"] = MetadataFilters.All } })["EntityMetadata"])!;
-        var optionSets = (OptionSetMetadataBase[])SdkMetadataBridge.ToSdkResult(MetadataReads.Execute(store,
-            new Request { Name = "RetrieveAllOptionSets" })["OptionSetMetadata"])!;
-        return (entities, optionSets);
+        var tables = (TableDefinition[])MetadataReads.Execute(store,
+            new Request { Name = "RetrieveAllEntities", Parameters = { ["EntityFilters"] = MetadataFilters.All } })["EntityMetadata"]!;
+        var choiceSets = (ChoiceSetBase[])MetadataReads.Execute(store, new Request { Name = "RetrieveAllOptionSets" })["OptionSetMetadata"]!;
+        return (tables, choiceSets);
     }
 
-    /// <summary>One line for a request of the plan, e.g. <c>create table xv_project</c>, <c>create column xv_project.xv_budget (money)</c>.</summary>
-    internal static string Describe(OrganizationRequest request) => request switch
+    /// <summary>
+    /// One line for a request of the plan, e.g. <c>create table xv_project</c>, <c>create column xv_project.xv_budget (money)</c>, read
+    /// from the model request's name and parameters (S.2h3a, Decision 7); a type <see cref="SchemaColumnTypes.TypeNameOf"/> cannot name
+    /// is the model type's wire name (S.2h3a, Decision 8). A request that lacks its definition (or names an unknown message) prints just
+    /// the message name.
+    /// </summary>
+    internal static string Describe(Request request) => request.Name switch
     {
-        CreateOptionSetRequest r => $"create choice {r.OptionSet.Name}",
-        UpdateOptionSetRequest r => $"update choice {r.OptionSet.Name}",
-        InsertOptionValueRequest r => $"add option {r.Value} ({SchemaColumnTypes.Text(r.Label)}) to choice {r.OptionSetName}",
-        CreateEntityRequest r => $"create table {r.Entity.LogicalName}",
-        UpdateEntityRequest r => $"update table {r.Entity.LogicalName}",
-        CreateAttributeRequest r => $"create column {r.EntityName}.{r.Attribute.LogicalName} ({SchemaColumnTypes.TypeNameOf(r.Attribute) ?? r.Attribute.GetType().Name})",
-        UpdateAttributeRequest r => $"update column {r.EntityName}.{r.Attribute.LogicalName}",
-        CreateOneToManyRequest r => $"create column {r.OneToManyRelationship.ReferencingEntity}.{r.Lookup.LogicalName} (lookup to {r.OneToManyRelationship.ReferencedEntity})",
-        CreateCustomerRelationshipsRequest r => $"create column {r.OneToManyRelationships[0].ReferencingEntity}.{r.Lookup.LogicalName} (customer)",
-        CreateManyToManyRequest r => $"create many-to-many {r.ManyToManyRelationship.SchemaName}",
-        _ => request.RequestName,
+        "CreateOptionSet" => $"create choice {Parameter<ChoiceSetBase>(request, "OptionSet")?.Name}",
+        "UpdateOptionSet" => $"update choice {Parameter<ChoiceSetBase>(request, "OptionSet")?.Name}",
+        "InsertOptionValue" => $"add option {Parameter<int>(request, "Value")} ({SchemaColumnTypes.Text(Parameter<LabelSet>(request, "Label"))}) "
+                               + $"to choice {Parameter<string>(request, "OptionSetName")}",
+        "CreateEntity" => $"create table {Parameter<TableDefinition>(request, "Entity")?.LogicalName}",
+        "UpdateEntity" => $"update table {Parameter<TableDefinition>(request, "Entity")?.LogicalName}",
+        "CreateAttribute" when Parameter<ColumnDefinition>(request, "Attribute") is { } column =>
+            $"create column {Parameter<string>(request, "EntityName")}.{column.LogicalName} "
+            + $"({SchemaColumnTypes.TypeNameOf(column) ?? SchemaColumnTypes.WireTypeName(column)})",
+        "UpdateAttribute" => $"update column {Parameter<string>(request, "EntityName")}.{Parameter<ColumnDefinition>(request, "Attribute")?.LogicalName}",
+        "CreateOneToMany" when Parameter<OneToManyRelationship>(request, "OneToManyRelationship") is { } relationship =>
+            $"create column {relationship.ReferencingEntity}.{Parameter<LookupColumn>(request, "Lookup")?.LogicalName} (lookup to {relationship.ReferencedEntity})",
+        "CreateCustomerRelationships" when Parameter<OneToManyRelationship[]>(request, "OneToManyRelationships") is { } relationships =>
+            $"create column {relationships[0].ReferencingEntity}.{Parameter<LookupColumn>(request, "Lookup")?.LogicalName} (customer)",
+        "CreateManyToMany" => $"create many-to-many {Parameter<ManyToManyRelationship>(request, "ManyToManyRelationship")?.SchemaName}",
+        _ => request.Name ?? "",
     };
+
+    /// <summary>The parameter <paramref name="name"/> of <paramref name="request"/>; the default of its type when absent.</summary>
+    private static T? Parameter<T>(Request request, string name) =>
+        request.Parameters.TryGetValue(name, out var value) && value is T typed ? typed : default;
 }

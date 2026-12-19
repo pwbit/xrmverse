@@ -3,6 +3,7 @@ using Microsoft.Xrm.Sdk;
 using Microsoft.Crm.Sdk.Messages;
 using Microsoft.Xrm.Sdk.Messages;
 using Microsoft.Xrm.Sdk.Metadata;
+using Xrmd.Metadata;
 
 namespace Xrmd.Schema.Tests;
 
@@ -10,7 +11,7 @@ public class SchemaDiffTests
 {
     private static SchemaDocument Sample() => SchemaYaml.Read(SchemaYamlTests.Sample);
 
-    private static SchemaPlan Diff(SchemaDocument document, InMemoryOrg org) => SchemaDiff.Compute(document, org.Entities, org.OptionSets);
+    private static SdkPlan Diff(SchemaDocument document, InMemoryOrg org) => SchemaSdkTwins.Plan(SchemaDiff.Compute(document, org.Tables, org.ChoiceSets));
 
     /// <summary>An org where <paramref name="document"/> was applied.</summary>
     private static InMemoryOrg Applied(SchemaDocument document)
@@ -58,7 +59,7 @@ public class SchemaDiffTests
         plan.Changes.Should().AllSatisfy(r => r.Parameters["SolutionUniqueName"].Should().Be("XrmverseFixture"));
 
         var project = (CreateEntityRequest)plan.Changes[1];
-        (project.Entity.SchemaName, project.Entity.OwnershipType, SchemaColumnTypes.Text(project.Entity.DisplayCollectionName))
+        (project.Entity.SchemaName, project.Entity.OwnershipType, SchemaColumnTypes.Text(SchemaSdkTwins.Label(project.Entity.DisplayCollectionName)))
             .Should().Be(("xv_project", OwnershipTypes.UserOwned, "Projects"));
         project.Entity.DisplayName.LocalizedLabels.Should().ContainSingle().Which.LanguageCode.Should().Be(1033);
         ((StringAttributeMetadata)project.PrimaryAttribute).MaxLength.Should().Be(200);
@@ -105,7 +106,7 @@ public class SchemaDiffTests
     {
         var org = Applied(Sample());
 
-        var exported = SchemaExporter.Export(org.Entities, org.OptionSets, "xv");
+        var exported = SchemaExporter.Export(org.Tables, org.ChoiceSets, "xv");
 
         exported.Tables.Select(t => t.Name).Should().Equal("xv_project", "xv_tag");
         exported.Tables[0].Columns.Select(c => c.Name).Should().Equal("xv_budget", "xv_parent", "xv_priority");
@@ -139,7 +140,7 @@ public class SchemaDiffTests
         plan.Changes.OfType<CreateEntityRequest>().Single().Entity.TableType.Should().Be("Elastic");
         org.Apply(plan.Changes);
 
-        var exported = SchemaExporter.Export(org.Entities, org.OptionSets, "xv");
+        var exported = SchemaExporter.Export(org.Tables, org.ChoiceSets, "xv");
 
         exported.Tables.Single().TableType.Should().Be("Elastic");
         var again = Diff(SchemaYaml.Read(SchemaYaml.Write(exported)), org);
@@ -174,13 +175,13 @@ public class SchemaDiffTests
         plan.Extras.Should().BeEmpty();
         plan.Rejections.Should().BeEmpty();
 
-        var exported = SchemaExporter.Export(org.Entities, org.OptionSets, "xv");
+        var exported = SchemaExporter.Export(org.Tables, org.ChoiceSets, "xv");
         exported.Tables.SelectMany(t => t.Columns).Select(c => c.Name).Should().NotContain(["transactioncurrencyid", "exchangerate", "xv_budget_base"]);
 
         var project = org.Entity("xv_project");
-        SchemaColumnTypes.IsGenerated(project, project.Attributes.Single(a => a.LogicalName == "transactioncurrencyid")).Should().BeTrue();
-        SchemaColumnTypes.IsGenerated(project, project.Attributes.Single(a => a.LogicalName == "xv_budget_base")).Should().BeTrue();
-        SchemaColumnTypes.IsGenerated(project, project.Attributes.Single(a => a.LogicalName == "xv_budget")).Should().BeFalse();
+        SchemaColumnTypes.IsGenerated(SdkMetadataBridge.ToModel(project), SdkMetadataBridge.ToModel(project.Attributes.Single(a => a.LogicalName == "transactioncurrencyid"))).Should().BeTrue();
+        SchemaColumnTypes.IsGenerated(SdkMetadataBridge.ToModel(project), SdkMetadataBridge.ToModel(project.Attributes.Single(a => a.LogicalName == "xv_budget_base"))).Should().BeTrue();
+        SchemaColumnTypes.IsGenerated(SdkMetadataBridge.ToModel(project), SdkMetadataBridge.ToModel(project.Attributes.Single(a => a.LogicalName == "xv_budget"))).Should().BeFalse();
     }
 
     [Fact]
@@ -243,7 +244,7 @@ public class SchemaDiffTests
         var org = Applied(Sample());
         var untargeted = (LookupAttributeMetadata)org.Attribute("xv_project", "xv_parent");
         untargeted.Targets = [];
-        SchemaColumnTypes.ToColumn(untargeted).Should().BeNull();
+        SchemaColumnTypes.ToColumn(SdkMetadataBridge.ToModel(untargeted)).Should().BeNull();
 
         var plan = Diff(Sample(), org);
 
@@ -318,9 +319,9 @@ public class SchemaDiffTests
         plan.Rejections.Should().BeEmpty();
         plan.Changes.Should().HaveCount(2);
         var global = plan.Changes[0].Should().BeOfType<InsertOptionValueRequest>().Subject;
-        (global.OptionSetName, global.Value, SchemaColumnTypes.Text(global.Label)).Should().Be(("xv_priority", 100000002, "Urgent"));
+        (global.OptionSetName, global.Value, SchemaColumnTypes.Text(SchemaSdkTwins.Label(global.Label))).Should().Be(("xv_priority", 100000002, "Urgent"));
         var local = plan.Changes[1].Should().BeOfType<InsertOptionValueRequest>().Subject;
-        (local.EntityLogicalName, local.AttributeLogicalName, local.Value, SchemaColumnTypes.Text(local.Label))
+        (local.EntityLogicalName, local.AttributeLogicalName, local.Value, SchemaColumnTypes.Text(SchemaSdkTwins.Label(local.Label)))
             .Should().Be(("xv_tag", "xv_color", 3, "Blue"));
         local.OptionSetName.Should().BeNull();
         org.Apply(plan.Changes);
@@ -341,7 +342,7 @@ public class SchemaDiffTests
         var update = plan.Changes.Should().ContainSingle().Which.Should().BeOfType<UpdateAttributeRequest>().Subject;
         update.EntityName.Should().Be("xv_project");
         update.Attribute.Should().BeOfType<MoneyAttributeMetadata>();
-        (update.Attribute.LogicalName, SchemaColumnTypes.Text(update.Attribute.DisplayName), SchemaColumnTypes.Text(update.Attribute.Description))
+        (update.Attribute.LogicalName, SchemaColumnTypes.Text(SchemaSdkTwins.Label(update.Attribute.DisplayName)), SchemaColumnTypes.Text(SchemaSdkTwins.Label(update.Attribute.Description)))
             .Should().Be(("xv_budget", "Total budget", "In the org currency"));
         update.Parameters["SolutionUniqueName"].Should().Be("XrmverseFixture");
         org.Apply(plan.Changes);
@@ -366,8 +367,8 @@ public class SchemaDiffTests
             nameof(UpdateOptionSetRequest), nameof(UpdateEntityRequest), nameof(UpdateAttributeRequest), nameof(UpdateAttributeRequest));
         org.Apply(plan.Changes);
         Diff(document, org).Changes.Should().BeEmpty();
-        SchemaColumnTypes.Text(org.Entity("xv_project").DisplayName).Should().Be("Programme");
-        SchemaColumnTypes.Text(((EnumAttributeMetadata)org.Attribute("xv_project", "xv_priority")).OptionSet.Options[1].Label).Should().Be("Very high");
+        SchemaColumnTypes.Text(SchemaSdkTwins.Label(org.Entity("xv_project").DisplayName)).Should().Be("Programme");
+        SchemaColumnTypes.Text(SchemaSdkTwins.Label(((EnumAttributeMetadata)org.Attribute("xv_project", "xv_priority")).OptionSet.Options[1].Label)).Should().Be("Very high");
     }
 
     [Fact]
@@ -391,7 +392,7 @@ public class SchemaDiffTests
         var org = Applied(Sample());
         org.Apply(new CreateAttributeRequest { EntityName = "xv_tag", Attribute = new DoubleAttributeMetadata { LogicalName = "xv_ratio", SchemaName = "xv_ratio" } });
 
-        var error = Assert.Throws<NotSupportedException>(() => SchemaExporter.Export(org.Entities, org.OptionSets, "xv"));
+        var error = Assert.Throws<NotSupportedException>(() => SchemaExporter.Export(org.Tables, org.ChoiceSets, "xv"));
 
         error.Message.Should().Contain("xv_tag.xv_ratio");
         Diff(Sample(), org).Extras.Should().Equal("column xv_tag.xv_ratio");
@@ -422,7 +423,7 @@ public class SchemaDiffTests
 
         org.Apply(plan.Changes);
         org.Attribute("xv_deal", "xv_customerid").Should().BeOfType<LookupAttributeMetadata>().Which.AttributeType.Should().Be(AttributeTypeCode.Customer);
-        var exported = SchemaExporter.Export(org.Entities, org.OptionSets, "xv");
+        var exported = SchemaExporter.Export(org.Tables, org.ChoiceSets, "xv");
         var column = exported.Tables.Single().Columns.Single();
         (column.Name, column.Type, column.Target, column.Label).Should().Be(("xv_customerid", "customer", null, "Customer"));
         SchemaYaml.Write(exported).Should().Contain("{name: xv_customerid, type: customer, label: Customer}");
@@ -451,7 +452,7 @@ public class SchemaDiffTests
             EntityName = "xv_tag", Attribute = new LookupAttributeMetadata { LogicalName = "xv_regarding", SchemaName = "xv_regarding", Targets = ["xv_tag", "xv_project"] },
         });
 
-        Assert.Throws<NotSupportedException>(() => SchemaExporter.Export(org.Entities, org.OptionSets, "xv")).Message.Should().Contain("xv_tag.xv_regarding");
+        Assert.Throws<NotSupportedException>(() => SchemaExporter.Export(org.Tables, org.ChoiceSets, "xv")).Message.Should().Contain("xv_tag.xv_regarding");
     }
 
     private static SchemaDocument ActivitySample() => SchemaYaml.Read(SchemaYamlTests.ActivitySample);
@@ -476,7 +477,7 @@ public class SchemaDiffTests
         var org = new InMemoryOrg();
         org.Apply(plan.Changes);
         org.Entity("xv_sms").PrimaryIdAttribute.Should().Be("activityid");
-        var exported = SchemaExporter.Export(org.Entities, org.OptionSets, "xv");
+        var exported = SchemaExporter.Export(org.Tables, org.ChoiceSets, "xv");
         var exportedSms = exported.Tables.Single(t => t.Name == "xv_sms");
         (exportedSms.IsActivity, exportedSms.HasNotes, exportedSms.HasActivities, exportedSms.PrimaryName.Name, exportedSms.PrimaryName.SchemaName)
             .Should().Be((true, true, (bool?)null, "subject", (string?)null));
@@ -519,7 +520,7 @@ public class SchemaDiffTests
         (update.Entity.LogicalName, update.Entity.IsValidForQueue?.Value).Should().Be(("xv_project", true));
         org.Apply(plan.Changes);
         Diff(document, org).Changes.Should().BeEmpty();
-        SchemaExporter.Export(org.Entities, org.OptionSets, "xv").Tables.Single(t => t.Name == "xv_project").IsValidForQueue.Should().BeTrue();
+        SchemaExporter.Export(org.Tables, org.ChoiceSets, "xv").Tables.Single(t => t.Name == "xv_project").IsValidForQueue.Should().BeTrue();
 
         document.Tables[0].IsValidForQueue = false;
         Diff(document, org).Rejections.Should().ContainSingle().Which.Should().Contain("isValidForQueue").And.Contain("cannot be turned off");
@@ -534,7 +535,7 @@ public class SchemaDiffTests
         source.Apply(Diff(document, new InMemoryOrg()).Changes);
         source.Entity("xv_sms").IsValidForQueue!.Value.Should().BeFalse();
 
-        var exported = SchemaExporter.Export(source.Entities, source.OptionSets, "xv");
+        var exported = SchemaExporter.Export(source.Tables, source.ChoiceSets, "xv");
         exported.Tables.Single(t => t.Name == "xv_sms").IsValidForQueue.Should().BeFalse("absent would mean on for an activity");
         exported.Tables.Single(t => t.Name == "xv_plain").IsValidForQueue.Should().BeNull("absent means off for an ordinary table");
         var yaml = SchemaYaml.Write(exported);

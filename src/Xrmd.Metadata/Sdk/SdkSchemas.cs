@@ -37,13 +37,6 @@ public static partial class CurrencySchema
         return HasCurrencyColumns(SdkTwin.Model(entity));
     }
 
-    /// <summary>The SDK twin of <see cref="IsPairAttribute(TableDefinition, ColumnDefinition)"/>.</summary>
-    public static bool IsPairAttribute(EntityMetadata entity, AttributeMetadata attribute)
-    {
-        ArgumentNullException.ThrowIfNull(attribute);
-        return IsPairName(attribute.LogicalName) && HasCurrencyColumns(entity);
-    }
-
     /// <summary>
     /// The SDK twin of <see cref="MoneyAttributes(TableDefinition)"/>: the money attributes of <paramref name="entity"/> itself (same
     /// instances), in their order.

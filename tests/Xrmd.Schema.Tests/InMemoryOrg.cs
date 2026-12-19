@@ -19,6 +19,12 @@ internal sealed class InMemoryOrg
 
     public List<OptionSetMetadataBase> OptionSets { get; } = [];
 
+    /// <summary>The model view of <see cref="Entities"/> (S.2h3a, Decision 9), converted on each read.</summary>
+    public IReadOnlyList<Xrmd.Model.Metadata.TableDefinition> Tables => SchemaSdkTwins.Tables(Entities);
+
+    /// <summary>The model view of <see cref="OptionSets"/> (S.2h3a, Decision 9), converted on each read.</summary>
+    public IReadOnlyList<Xrmd.Model.Metadata.ChoiceSetBase> ChoiceSets => SchemaSdkTwins.ChoiceSets(OptionSets);
+
     /// <summary>The <c>SolutionUniqueName</c> of every request applied.</summary>
     public List<string?> Solutions { get; } = [];
 

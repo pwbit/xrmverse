@@ -97,8 +97,8 @@ The default `~/.xrmd/sdk` (`%USERPROFILE%\.xrmd\sdk` on Windows) is the same for
 
 | Commands | Need the SDK |
 |---|---|
-| `data`, `table`, `dev`, `apply`, … | Yes; without it they print the same message and exit 1 |
-| `server`, `auth`, `sdk`, `plugin`, `solution`, `publisher`, `user`/`role`, `logs`, `mcp` | No |
+| `data`, `dev` | Yes; without it they print the same message and exit 1 |
+| `server`, `auth`, `sdk`, `plugin`, `solution`, `publisher`, `user`/`role`, `logs`, `mcp`, `table`, `apply` | No |
 
 `plugin register` reads the plug-in's `IPlugin` types with the SDK folder's `Microsoft.Xrm.Sdk`, or from metadata alone
 when there is none.

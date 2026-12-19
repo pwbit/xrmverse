@@ -22,7 +22,7 @@ public class FileImageColumnTests
               - { name: xv_logo, type: image, maxSizeInKB: 2048, canStoreFullImage: true, primary: true, label: Logo }
         """;
 
-    private static SchemaPlan Diff(SchemaDocument document, InMemoryOrg org) => SchemaDiff.Compute(document, org.Entities, org.OptionSets);
+    private static SdkPlan Diff(SchemaDocument document, InMemoryOrg org) => SchemaSdkTwins.Plan(SchemaDiff.Compute(document, org.Tables, org.ChoiceSets));
 
     private static InMemoryOrg Applied(string yaml)
     {
@@ -77,7 +77,7 @@ public class FileImageColumnTests
     {
         var org = Applied(Yaml);
 
-        var exported = SchemaExporter.Export(org.Entities, org.OptionSets, "xv");
+        var exported = SchemaExporter.Export(org.Tables, org.ChoiceSets, "xv");
 
         var columns = exported.Tables.Single().Columns;
         columns.Select(c => c.Name).Should().Equal(["xv_contract", "xv_logo", "xv_photo"], "the companions (xv_contract_name, xv_photoid, …) are the server's");

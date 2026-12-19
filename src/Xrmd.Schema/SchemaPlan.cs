@@ -1,4 +1,4 @@
-using Microsoft.Xrm.Sdk;
+using Xrmd.Model.Messages;
 
 namespace Xrmd.Schema;
 
@@ -9,8 +9,11 @@ namespace Xrmd.Schema;
 /// </summary>
 public sealed class SchemaPlan
 {
-    /// <summary>The requests, in dependency order: choices, tables (with their primary name), columns, lookups, many-to-many.</summary>
-    public IReadOnlyList<OrganizationRequest> Changes { get; init; } = [];
+    /// <summary>
+    /// The requests, in dependency order: choices, tables (with their primary name), columns, lookups, many-to-many; each a model
+    /// request of a metadata message (S.2h3a, Decision 6).
+    /// </summary>
+    public IReadOnlyList<Request> Changes { get; init; } = [];
 
     /// <summary>What the org has and the document does not (<c>table xv_x</c>, <c>column xv_t.xv_c</c>, ...).</summary>
     public IReadOnlyList<string> Extras { get; init; } = [];

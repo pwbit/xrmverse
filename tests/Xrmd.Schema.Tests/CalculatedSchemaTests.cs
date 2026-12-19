@@ -37,7 +37,7 @@ public class CalculatedSchemaTests
         ],
     };
 
-    private static SchemaPlan Diff(SchemaDocument document, InMemoryOrg org) => SchemaDiff.Compute(document, org.Entities, org.OptionSets);
+    private static SdkPlan Diff(SchemaDocument document, InMemoryOrg org) => SchemaSdkTwins.Plan(SchemaDiff.Compute(document, org.Tables, org.ChoiceSets));
 
     [Fact]
     public void Schema_export_and_apply_round_trip_calculated()
@@ -61,7 +61,7 @@ public class CalculatedSchemaTests
         changes.IndexOf(create).Should().BeGreaterThan(changes.FindIndex(r => r is CreateAttributeRequest { Attribute.LogicalName: "xv_quantity" }));
         org.Apply(plan.Changes);
 
-        var exported = SchemaExporter.Export(org.Entities, org.OptionSets, "xv");
+        var exported = SchemaExporter.Export(org.Tables, org.ChoiceSets, "xv");
         exported.Tables.Single(t => t.Name == "xv_order").Columns.Single(c => c.Name == "xv_total").Calculated.Should().Be(xaml);
         Diff(SchemaYaml.Read(SchemaYaml.Write(exported)), org).Changes.Should().BeEmpty();
     }

@@ -2,6 +2,7 @@ using System.Diagnostics;
 using FluentAssertions;
 using Xrmd.Abstractions.Sdk;
 using Xrmd.Cli.Plugins;
+using Xrmd.Schema;
 using Xrmd.TestSupport;
 
 namespace Xrmd.Cli.Tests;
@@ -56,21 +57,88 @@ public sealed class CliWithoutSdkTests : IDisposable
     }
 
     [Fact]
-    public async Task Table_describe_and_data_export_without_sdk_print_the_missing_message()
+    public async Task Table_commands_run_without_sdk()
     {
-        // The column types are read with the SDK's metadata deserializer inside a catch-all: a missing SDK must not be
-        // swallowed there (silent fallback to the raw AttributeType), but reach the user as the missing-SDK message.
+        // The table commands read the column types and write their Web API bodies with xrmverse's own metadata model (S.2h3a,
+        // Decision 4): without the Microsoft SDK they work, and every body they send is the one they send with the SDK installed.
+        var sdk = Path.Combine(_root, "no-sdk");
+        var missing = SdkPackage.MissingMessage(sdk);
+        var schema = Path.Combine(_root, "schema.yaml");
+        File.WriteAllText(schema, """
+            publisher: xv
+            tables:
+              - name: xv_s
+                label: S
+                pluralLabel: Ss
+                primaryName: { name: xv_name, label: Name }
+                columns:
+                  - { name: xv_count, type: int, label: Count }
+            """);
+
+        using var withoutSdk = new MetadataServer();
+        var describe = await TableCommandsAsync(sdk, withoutSdk, schema, (name, run) =>
+        {
+            run.Code.Should().Be(0, $"{name}: {run.Output}");
+            run.Output.Should().NotContain(missing, name);
+        });
+        describe.Output.Should().Contain("pb_name").And.Contain("string");
+        // A state column is no schema type: the describe prints the server's AttributeType for it, with no Microsoft SDK either.
+        describe.Output.Should().Contain("statecode").And.Contain("State");
+
+        var installed = await PublishedApps.InstalledSdkAsync();
+        using var withSdk = new MetadataServer();
+        await TableCommandsAsync(installed, withSdk, schema, (name, run) => run.Code.Should().Be(0, $"{name}: {run.Output}"));
+
+        withoutSdk.Requests.Where(r => r.Method != "GET").Should().NotBeEmpty();
+        // Requests records method, path (with the query) and body of each request, no headers. `auth login` sends nothing to the fake
+        // server, so the list holds the table commands' requests only. Equal: with the same commands, the run without the SDK sends
+        // exactly the requests (the bodies, in the same order) of the run with the SDK installed.
+        withoutSdk.Requests.Should().Equal(withSdk.Requests);
+    }
+
+    /// <summary>
+    /// Runs, against <paramref name="server"/>, <c>table describe</c>, <c>table create</c>, <c>table column add</c> of one column
+    /// of each type, a many-to-many <c>table relationship add</c>, <c>table choice add</c> and <c>apply</c>; checks each with
+    /// <paramref name="check"/> and returns the describe run.
+    /// </summary>
+    private async Task<(int Code, string Output)> TableCommandsAsync(string sdkFolder, MetadataServer server, string schema,
+        Action<string, (int Code, string Output)> check)
+    {
+        var login = await RunAsync(sdkFolder, "auth", "login", "--url", server.Url, "--mode", "dev", "--object-id", Guid.NewGuid().ToString());
+        login.Code.Should().Be(0, login.Output);
+
+        var describe = await RunAsync(sdkFolder, "table", "describe", "pb_pipe");
+        check("table describe", describe);
+        var commands = new List<string[]> { new[] { "table", "create", "xv_t", "--label", "T", "--plural-label", "Ts" } };
+        foreach (var type in SchemaColumnTypes.Names)
+        {
+            string[] extra = type switch
+            {
+                SchemaColumnTypes.Choice or SchemaColumnTypes.Choices => ["--choice", "xv_level"],
+                SchemaColumnTypes.Lookup => ["--target", "pb_pipe"],
+                SchemaColumnTypes.String or SchemaColumnTypes.Memo => ["--max-length", "200"],
+                SchemaColumnTypes.Image => ["--max-size-in-kb", "100", "--can-store-full-image", "--primary"],
+                _ => [],
+            };
+            commands.Add(["table", "column", "add", "xv_t", "xv_" + type, "--type", type, "--label", "C " + type, .. extra]);
+        }
+        commands.Add(["table", "relationship", "add", "xv_t", "--to", "pb_pipe", "--many-to-many"]);
+        commands.Add(["table", "choice", "add", "xv_level", "--label", "Level", "--options", "Low=100000000,High=100000001"]);
+        commands.Add(["apply", schema]);
+        foreach (var args in commands)
+            check(string.Join(' ', args), await RunAsync(sdkFolder, args));
+        return describe;
+    }
+
+    [Fact]
+    public async Task Data_export_without_sdk_prints_the_missing_message()
+    {
         var sdk = Path.Combine(_root, "no-sdk");
         var missing = SdkPackage.MissingMessage(sdk);
         using var server = new MetadataServer();
 
         var login = await RunAsync(sdk, "auth", "login", "--url", server.Url, "--mode", "dev", "--object-id", Guid.NewGuid().ToString());
         login.Code.Should().Be(0, login.Output);
-
-        var describe = await RunAsync(sdk, "table", "describe", "pb_pipe");
-        describe.Output.Trim().Should().Be(missing);
-        describe.Code.Should().Be(ExitCodes.Unexpected, describe.Output);
-        server.Paths.Should().Contain(p => p.EndsWith("/Attributes", StringComparison.Ordinal), "the columns were read before the SDK was needed");
 
         var export = await RunAsync(sdk, "data", "export", "pb_pipe", "--format", "csv", "--out", Path.Combine(_root, "out.csv"));
         export.Output.Trim().Should().Be(missing);
@@ -111,7 +179,11 @@ public sealed class CliWithoutSdkTests : IDisposable
 
     // ---- helpers ----------------------------------------------------------------------------------------------------
 
-    /// <summary>A Web API that knows one table, <c>pb_pipe</c>, with one text column; any other GET is an empty collection.</summary>
+    /// <summary>
+    /// A Web API that knows one table, <c>pb_pipe</c>, with one text column; any other GET is an empty collection. A Web API
+    /// write is answered 204 with an <c>OData-EntityId</c>, the schema apply of the Admin API with one applied change; every
+    /// request is recorded.
+    /// </summary>
     private sealed class MetadataServer : IDisposable
     {
         private readonly System.Net.HttpListener _listener = new();
@@ -128,7 +200,8 @@ public sealed class CliWithoutSdkTests : IDisposable
 
         public string Url { get; }
 
-        public System.Collections.Concurrent.ConcurrentQueue<string> Paths { get; } = new();
+        /// <summary>Every request: its method, path (with the query) and body, in the order received.</summary>
+        public System.Collections.Concurrent.ConcurrentQueue<(string Method, string Path, string Body)> Requests { get; } = new();
 
         private async Task LoopAsync()
         {
@@ -138,9 +211,20 @@ public sealed class CliWithoutSdkTests : IDisposable
                 try { context = await _listener.GetContextAsync(); }
                 catch (Exception ex) when (ex is System.Net.HttpListenerException or ObjectDisposedException) { return; }
                 var path = Uri.UnescapeDataString(context.Request.Url!.AbsolutePath);
-                Paths.Enqueue(path);
-                var body = path.EndsWith("/Attributes", StringComparison.Ordinal)
-                    ? """{"value":[{"@odata.type":"#Microsoft.Dynamics.CRM.StringAttributeMetadata","LogicalName":"pb_name","AttributeType":"String","MaxLength":100,"IsValidForCreate":true}]}"""
+                using (var reader = new StreamReader(context.Request.InputStream, System.Text.Encoding.UTF8))
+                    Requests.Enqueue((context.Request.HttpMethod, Uri.UnescapeDataString(context.Request.Url.PathAndQuery), await reader.ReadToEndAsync()));
+                if (context.Request.HttpMethod != "GET" && !path.StartsWith("/admin/", StringComparison.Ordinal))
+                {
+                    // A Web API create or update: 204 with the new definition's id.
+                    context.Response.StatusCode = 204;
+                    context.Response.Headers["OData-EntityId"] = $"{Url}api/data/v9.2/EntityDefinitions(00000000-0000-0000-0000-000000000001)";
+                    context.Response.Close();
+                    continue;
+                }
+                var body = path.StartsWith("/admin/", StringComparison.Ordinal)
+                    ? """{"changes":["create table 'xv_s'"],"extras":[],"rejections":[],"applied":true}"""
+                    : path.EndsWith("/Attributes", StringComparison.Ordinal)
+                    ? """{"value":[{"@odata.type":"#Microsoft.Dynamics.CRM.StringAttributeMetadata","LogicalName":"pb_name","AttributeType":"String","MaxLength":100,"IsValidForCreate":true},{"@odata.type":"#Microsoft.Dynamics.CRM.StateAttributeMetadata","LogicalName":"statecode","AttributeType":"State","IsValidForCreate":true}]}"""
                     : path.Contains("EntityDefinitions(", StringComparison.Ordinal)
                         ? """{"LogicalName":"pb_pipe","EntitySetName":"pb_pipes","PrimaryIdAttribute":"pb_pipeid","PrimaryNameAttribute":"pb_name","OwnershipType":"UserOwned"}"""
                         : """{"value":[]}""";

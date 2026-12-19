@@ -1,0 +1,1073 @@
+=== everything against an empty organization (empty) ===
+changes:
+  - create choice st_level
+    CreateOptionSet
+      OptionSet: ChoiceSet {"@odata.type":"Microsoft.Dynamics.CRM.OptionSetMetadata","Options":[{"Value":100000000,"Label":{"LocalizedLabels":[{"Label":"Low","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Low","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000001,"Label":{"LocalizedLabels":[{"Label":"High","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"High","LanguageCode":1033}},"ExternalValue":"","IsHidden":false}],"Description":{"LocalizedLabels":[{"Label":"The level of a project","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"The level of a project","LanguageCode":1033}},"DisplayName":{"LocalizedLabels":[{"Label":"Level","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Level","LanguageCode":1033}},"IsGlobal":true,"Name":"st_level","OptionSetType":"Picklist"}
+      SolutionUniqueName: String "sttwin"
+  - create table st_project
+    CreateEntity
+      Entity: TableDefinition {"Description":{"LocalizedLabels":[{"Label":"A project","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"A project","LanguageCode":1033}},"DisplayCollectionName":{"LocalizedLabels":[{"Label":"Projects","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Projects","LanguageCode":1033}},"DisplayName":{"LocalizedLabels":[{"Label":"Project","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Project","LanguageCode":1033}},"LogicalName":"st_project","OwnershipType":"UserOwned","SchemaName":"st_Project","HasNotes":true}
+      HasActivities: Boolean false
+      HasNotes: Boolean true
+      HasFeedback: Boolean false
+      PrimaryAttribute: TextColumn {"@odata.type":"Microsoft.Dynamics.CRM.StringAttributeMetadata","MaxLength":200,"AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"Description":{"LocalizedLabels":[{"Label":"The name","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"The name","LanguageCode":1033}},"DisplayName":{"LocalizedLabels":[{"Label":"Name","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Name","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_name","SchemaName":"st_Name"}
+      SolutionUniqueName: String "sttwin"
+  - create table st_tag
+    CreateEntity
+      Entity: TableDefinition {"DisplayCollectionName":{"LocalizedLabels":[{"Label":"Tags","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Tags","LanguageCode":1033}},"DisplayName":{"LocalizedLabels":[{"Label":"Tag","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Tag","LanguageCode":1033}},"IsValidForQueue":{"Value":true,"CanBeChanged":true},"LogicalName":"st_tag","OwnershipType":"OrganizationOwned","SchemaName":"st_tag","HasActivities":true}
+      HasActivities: Boolean true
+      HasNotes: Boolean false
+      HasFeedback: Boolean false
+      PrimaryAttribute: TextColumn {"@odata.type":"Microsoft.Dynamics.CRM.StringAttributeMetadata","MaxLength":20,"AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"DisplayName":{"LocalizedLabels":[{"Label":"Number","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Number","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_number","SchemaName":"st_number","AutoNumberFormat":"TAG-{SEQNUM:3}"}
+      SolutionUniqueName: String "sttwin"
+  - create table st_sms
+    CreateEntity
+      Entity: TableDefinition {"DisplayCollectionName":{"LocalizedLabels":[{"Label":"SMS messages","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"SMS messages","LanguageCode":1033}},"DisplayName":{"LocalizedLabels":[{"Label":"SMS","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"SMS","LanguageCode":1033}},"IsActivity":true,"LogicalName":"st_sms","OwnershipType":"UserOwned","SchemaName":"st_sms"}
+      HasActivities: Boolean false
+      HasNotes: Boolean false
+      HasFeedback: Boolean false
+      PrimaryAttribute: TextColumn {"@odata.type":"Microsoft.Dynamics.CRM.StringAttributeMetadata","AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"DisplayName":{"LocalizedLabels":[{"Label":"Subject","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Subject","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"subject","SchemaName":"Subject"}
+      SolutionUniqueName: String "sttwin"
+  - create table st_sensor
+    CreateEntity
+      Entity: TableDefinition {"DisplayName":{"LocalizedLabels":[{"Label":"Sensor","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Sensor","LanguageCode":1033}},"LogicalName":"st_sensor","OwnershipType":"OrganizationOwned","SchemaName":"st_sensor","TableType":"Elastic"}
+      HasActivities: Boolean false
+      HasNotes: Boolean false
+      HasFeedback: Boolean false
+      PrimaryAttribute: TextColumn {"@odata.type":"Microsoft.Dynamics.CRM.StringAttributeMetadata","AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"DisplayName":{"LocalizedLabels":[{"Label":"Name","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Name","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_name","SchemaName":"st_name"}
+      SolutionUniqueName: String "sttwin"
+  - create column st_project.st_text (string)
+    CreateAttribute
+      Attribute: TextColumn {"@odata.type":"Microsoft.Dynamics.CRM.StringAttributeMetadata","MaxLength":30,"AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"Description":{"LocalizedLabels":[{"Label":"A text","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"A text","LanguageCode":1033}},"DisplayName":{"LocalizedLabels":[{"Label":"Text","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Text","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_text","SchemaName":"st_Text"}
+      EntityName: String "st_project"
+      SolutionUniqueName: String "sttwin"
+  - create column st_project.st_plain (string)
+    CreateAttribute
+      Attribute: TextColumn {"@odata.type":"Microsoft.Dynamics.CRM.StringAttributeMetadata","AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"IsValidODataAttribute":false,"LogicalName":"st_plain","SchemaName":"st_plain"}
+      EntityName: String "st_project"
+      SolutionUniqueName: String "sttwin"
+  - create column st_project.st_code (string)
+    CreateAttribute
+      Attribute: TextColumn {"@odata.type":"Microsoft.Dynamics.CRM.StringAttributeMetadata","MaxLength":40,"AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"DisplayName":{"LocalizedLabels":[{"Label":"Code","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Code","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_code","SchemaName":"st_code","AutoNumberFormat":"PRJ-{SEQNUM:4}"}
+      EntityName: String "st_project"
+      SolutionUniqueName: String "sttwin"
+  - create column st_project.st_memo (memo)
+    CreateAttribute
+      Attribute: MemoColumn {"@odata.type":"Microsoft.Dynamics.CRM.MemoAttributeMetadata","MaxLength":2000,"AttributeType":"Memo","AttributeTypeName":{"Value":"MemoType"},"DisplayName":{"LocalizedLabels":[{"Label":"Memo","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Memo","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_memo","SchemaName":"st_memo"}
+      EntityName: String "st_project"
+      SolutionUniqueName: String "sttwin"
+  - create column st_project.st_memo2 (memo)
+    CreateAttribute
+      Attribute: MemoColumn {"@odata.type":"Microsoft.Dynamics.CRM.MemoAttributeMetadata","AttributeType":"Memo","AttributeTypeName":{"Value":"MemoType"},"DisplayName":{"LocalizedLabels":[{"Label":"Memo 2","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Memo 2","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_memo2","SchemaName":"st_memo2"}
+      EntityName: String "st_project"
+      SolutionUniqueName: String "sttwin"
+  - create column st_project.st_count (int)
+    CreateAttribute
+      Attribute: IntegerColumn {"@odata.type":"Microsoft.Dynamics.CRM.IntegerAttributeMetadata","AttributeType":"Integer","AttributeTypeName":{"Value":"IntegerType"},"DisplayName":{"LocalizedLabels":[{"Label":"Count","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Count","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_count","SchemaName":"st_count"}
+      EntityName: String "st_project"
+      SolutionUniqueName: String "sttwin"
+  - create column st_project.st_ratio (decimal)
+    CreateAttribute
+      Attribute: DecimalColumn {"@odata.type":"Microsoft.Dynamics.CRM.DecimalAttributeMetadata","Precision":3,"AttributeType":"Decimal","AttributeTypeName":{"Value":"DecimalType"},"DisplayName":{"LocalizedLabels":[{"Label":"Ratio","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Ratio","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_ratio","SchemaName":"st_ratio"}
+      EntityName: String "st_project"
+      SolutionUniqueName: String "sttwin"
+  - create column st_project.st_ratio2 (decimal)
+    CreateAttribute
+      Attribute: DecimalColumn {"@odata.type":"Microsoft.Dynamics.CRM.DecimalAttributeMetadata","AttributeType":"Decimal","AttributeTypeName":{"Value":"DecimalType"},"DisplayName":{"LocalizedLabels":[{"Label":"Ratio 2","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Ratio 2","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_ratio2","SchemaName":"st_ratio2"}
+      EntityName: String "st_project"
+      SolutionUniqueName: String "sttwin"
+  - create column st_project.st_amount (money)
+    CreateAttribute
+      Attribute: MoneyColumn {"@odata.type":"Microsoft.Dynamics.CRM.MoneyAttributeMetadata","AttributeType":"Money","AttributeTypeName":{"Value":"MoneyType"},"DisplayName":{"LocalizedLabels":[{"Label":"Amount","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Amount","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_amount","SchemaName":"st_amount"}
+      EntityName: String "st_project"
+      SolutionUniqueName: String "sttwin"
+  - create column st_project.st_flag (bool)
+    CreateAttribute
+      Attribute: BooleanColumn {"@odata.type":"Microsoft.Dynamics.CRM.BooleanAttributeMetadata","OptionSet":{"TrueOption":{"Value":1,"Label":{"LocalizedLabels":[{"Label":"Yes","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Yes","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},"FalseOption":{"Value":0,"Label":{"LocalizedLabels":[{"Label":"No","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"No","LanguageCode":1033}},"ExternalValue":"","IsHidden":false}},"AttributeType":"Boolean","AttributeTypeName":{"Value":"BooleanType"},"DisplayName":{"LocalizedLabels":[{"Label":"Flag","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Flag","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_flag","SchemaName":"st_flag"}
+      EntityName: String "st_project"
+      SolutionUniqueName: String "sttwin"
+  - create column st_project.st_when (datetime)
+    CreateAttribute
+      Attribute: DateTimeColumn {"@odata.type":"Microsoft.Dynamics.CRM.DateTimeAttributeMetadata","AttributeType":"DateTime","AttributeTypeName":{"Value":"DateTimeType"},"DisplayName":{"LocalizedLabels":[{"Label":"When","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"When","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_when","SchemaName":"st_when"}
+      EntityName: String "st_project"
+      SolutionUniqueName: String "sttwin"
+  - create column st_project.st_shared (choice)
+    CreateAttribute
+      Attribute: ChoiceColumn {"@odata.type":"Microsoft.Dynamics.CRM.PicklistAttributeMetadata","OptionSet":{"Options":[],"IsGlobal":true,"Name":"st_level","OptionSetType":"Picklist"},"AttributeType":"Picklist","AttributeTypeName":{"Value":"PicklistType"},"DisplayName":{"LocalizedLabels":[{"Label":"Shared","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Shared","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_shared","SchemaName":"st_shared"}
+      EntityName: String "st_project"
+      SolutionUniqueName: String "sttwin"
+  - create column st_project.st_own (choice)
+    CreateAttribute
+      Attribute: ChoiceColumn {"@odata.type":"Microsoft.Dynamics.CRM.PicklistAttributeMetadata","OptionSet":{"Options":[{"Value":2,"Label":{"LocalizedLabels":[{"Label":"B","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"B","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":1,"Label":{"LocalizedLabels":[{"Label":"A","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"A","LanguageCode":1033}},"ExternalValue":"","IsHidden":false}],"IsGlobal":false,"OptionSetType":"Picklist"},"AttributeType":"Picklist","AttributeTypeName":{"Value":"PicklistType"},"DisplayName":{"LocalizedLabels":[{"Label":"Own","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Own","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_own","SchemaName":"st_own"}
+      EntityName: String "st_project"
+      SolutionUniqueName: String "sttwin"
+  - create column st_project.st_sharedmany (choices)
+    CreateAttribute
+      Attribute: MultiChoiceColumn {"@odata.type":"Microsoft.Dynamics.CRM.MultiSelectPicklistAttributeMetadata","OptionSet":{"Options":[],"IsGlobal":true,"Name":"st_level","OptionSetType":"Picklist"},"AttributeType":"Virtual","AttributeTypeName":{"Value":"MultiSelectPicklistType"},"DisplayName":{"LocalizedLabels":[{"Label":"Shared many","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Shared many","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_sharedmany","SchemaName":"st_sharedmany"}
+      EntityName: String "st_project"
+      SolutionUniqueName: String "sttwin"
+  - create column st_project.st_many (choices)
+    CreateAttribute
+      Attribute: MultiChoiceColumn {"@odata.type":"Microsoft.Dynamics.CRM.MultiSelectPicklistAttributeMetadata","OptionSet":{"Options":[{"Value":1,"Label":{"LocalizedLabels":[{"Label":"X","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"X","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":2,"Label":{"LocalizedLabels":[{"Label":"Y","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Y","LanguageCode":1033}},"ExternalValue":"","IsHidden":false}],"IsGlobal":false,"OptionSetType":"Picklist"},"AttributeType":"Virtual","AttributeTypeName":{"Value":"MultiSelectPicklistType"},"DisplayName":{"LocalizedLabels":[{"Label":"Many","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Many","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_many","SchemaName":"st_many"}
+      EntityName: String "st_project"
+      SolutionUniqueName: String "sttwin"
+  - create column st_project.st_contract (file)
+    CreateAttribute
+      Attribute: FileColumn {"@odata.type":"Microsoft.Dynamics.CRM.FileAttributeMetadata","MaxSizeInKB":65536,"AttributeType":"Virtual","AttributeTypeName":{"Value":"FileType"},"DisplayName":{"LocalizedLabels":[{"Label":"Contract","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Contract","LanguageCode":1033}},"IsValidODataAttribute":false,"IsValidForCreate":false,"IsValidForUpdate":false,"LogicalName":"st_contract","RequiredLevel":{"IsValueModified":true,"IsCanBeChangedPropertyModified":true,"Value":"None","CanBeChanged":true},"SchemaName":"st_contract"}
+      EntityName: String "st_project"
+      SolutionUniqueName: String "sttwin"
+  - create column st_project.st_doc (file)
+    CreateAttribute
+      Attribute: FileColumn {"@odata.type":"Microsoft.Dynamics.CRM.FileAttributeMetadata","AttributeType":"Virtual","AttributeTypeName":{"Value":"FileType"},"DisplayName":{"LocalizedLabels":[{"Label":"Doc","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Doc","LanguageCode":1033}},"IsValidODataAttribute":false,"IsValidForCreate":false,"IsValidForUpdate":false,"LogicalName":"st_doc","RequiredLevel":{"IsValueModified":true,"IsCanBeChangedPropertyModified":true,"Value":"None","CanBeChanged":true},"SchemaName":"st_doc"}
+      EntityName: String "st_project"
+      SolutionUniqueName: String "sttwin"
+  - create column st_project.st_photo (image)
+    CreateAttribute
+      Attribute: ImageColumn {"@odata.type":"Microsoft.Dynamics.CRM.ImageAttributeMetadata","AttributeType":"Virtual","AttributeTypeName":{"Value":"ImageType"},"DisplayName":{"LocalizedLabels":[{"Label":"Photo","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Photo","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_photo","SchemaName":"st_photo"}
+      EntityName: String "st_project"
+      SolutionUniqueName: String "sttwin"
+  - create column st_project.st_logo (image)
+    CreateAttribute
+      Attribute: ImageColumn {"@odata.type":"Microsoft.Dynamics.CRM.ImageAttributeMetadata","MaxSizeInKB":2048,"CanStoreFullImage":true,"AttributeType":"Virtual","AttributeTypeName":{"Value":"ImageType"},"DisplayName":{"LocalizedLabels":[{"Label":"Logo","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Logo","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_logo","SchemaName":"st_logo"}
+      EntityName: String "st_project"
+      SolutionUniqueName: String "sttwin"
+  - update column st_project.st_logo
+    UpdateAttribute
+      Attribute: ImageColumn {"@odata.type":"Microsoft.Dynamics.CRM.ImageAttributeMetadata","IsPrimaryImage":true,"AttributeType":"Virtual","AttributeTypeName":{"Value":"ImageType"},"IsValidODataAttribute":false,"LogicalName":"st_logo"}
+      EntityName: String "st_project"
+      MergeLabels: Boolean false
+      SolutionUniqueName: String "sttwin"
+  - create column st_tag.st_status (choice)
+    CreateAttribute
+      Attribute: ChoiceColumn {"@odata.type":"Microsoft.Dynamics.CRM.PicklistAttributeMetadata","OptionSet":{"Options":[{"Value":1,"Label":{"LocalizedLabels":[{"Label":"Open","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Open","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":2,"Label":{"LocalizedLabels":[{"Label":"Done","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Done","LanguageCode":1033}},"ExternalValue":"","IsHidden":false}],"IsGlobal":false,"OptionSetType":"Picklist"},"AttributeType":"Picklist","AttributeTypeName":{"Value":"PicklistType"},"DisplayName":{"LocalizedLabels":[{"Label":"Status","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Status","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_status","SchemaName":"st_status"}
+      EntityName: String "st_tag"
+      SolutionUniqueName: String "sttwin"
+  - create column st_tag.st_amount (decimal)
+    CreateAttribute
+      Attribute: DecimalColumn {"@odata.type":"Microsoft.Dynamics.CRM.DecimalAttributeMetadata","AttributeType":"Decimal","AttributeTypeName":{"Value":"DecimalType"},"DisplayName":{"LocalizedLabels":[{"Label":"Amount","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Amount","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_amount","SchemaName":"st_amount"}
+      EntityName: String "st_tag"
+      SolutionUniqueName: String "sttwin"
+  - create column st_sms.st_number (string)
+    CreateAttribute
+      Attribute: TextColumn {"@odata.type":"Microsoft.Dynamics.CRM.StringAttributeMetadata","MaxLength":20,"AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"DisplayName":{"LocalizedLabels":[{"Label":"Number","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Number","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_number","SchemaName":"st_number"}
+      EntityName: String "st_sms"
+      SolutionUniqueName: String "sttwin"
+  - create column st_sensor.st_reading (decimal)
+    CreateAttribute
+      Attribute: DecimalColumn {"@odata.type":"Microsoft.Dynamics.CRM.DecimalAttributeMetadata","Precision":4,"AttributeType":"Decimal","AttributeTypeName":{"Value":"DecimalType"},"DisplayName":{"LocalizedLabels":[{"Label":"Reading","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Reading","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_reading","SchemaName":"st_reading"}
+      EntityName: String "st_sensor"
+      SolutionUniqueName: String "sttwin"
+  - create column st_project.st_parent (lookup to st_project)
+    CreateOneToMany
+      Lookup: LookupColumn {"@odata.type":"Microsoft.Dynamics.CRM.LookupAttributeMetadata","Targets":["st_project"],"AttributeType":"Lookup","AttributeTypeName":{"Value":"LookupType"},"DisplayName":{"LocalizedLabels":[{"Label":"Parent","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Parent","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_parent","SchemaName":"st_parent"}
+      OneToManyRelationship: OneToManyRelationship {"@odata.type":"Microsoft.Dynamics.CRM.OneToManyRelationshipMetadata","ReferencedAttribute":"st_projectid","ReferencedEntity":"st_project","ReferencingEntity":"st_project","SchemaName":"st_project_st_parent_st_project","RelationshipType":"OneToManyRelationship"}
+      SolutionUniqueName: String "sttwin"
+  - create column st_project.st_customerid (customer)
+    CreateCustomerRelationships
+      Lookup: LookupColumn {"@odata.type":"Microsoft.Dynamics.CRM.LookupAttributeMetadata","AttributeType":"Lookup","AttributeTypeName":{"Value":"LookupType"},"Description":{"LocalizedLabels":[{"Label":"Who pays","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Who pays","LanguageCode":1033}},"DisplayName":{"LocalizedLabels":[{"Label":"Customer","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Customer","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_customerid","SchemaName":"st_customerid"}
+      OneToManyRelationships: OneToManyRelationship[] [OneToManyRelationship {"@odata.type":"Microsoft.Dynamics.CRM.OneToManyRelationshipMetadata","ReferencedAttribute":"accountid","ReferencedEntity":"account","ReferencingEntity":"st_project","SchemaName":"st_project_st_customerid_account","RelationshipType":"OneToManyRelationship"}, OneToManyRelationship {"@odata.type":"Microsoft.Dynamics.CRM.OneToManyRelationshipMetadata","ReferencedAttribute":"contactid","ReferencedEntity":"contact","ReferencingEntity":"st_project","SchemaName":"st_project_st_customerid_contact","RelationshipType":"OneToManyRelationship"}]
+      SolutionUniqueName: String "sttwin"
+  - create column st_tag.st_projectid (lookup to st_project)
+    CreateOneToMany
+      Lookup: LookupColumn {"@odata.type":"Microsoft.Dynamics.CRM.LookupAttributeMetadata","Targets":["st_project"],"AttributeType":"Lookup","AttributeTypeName":{"Value":"LookupType"},"DisplayName":{"LocalizedLabels":[{"Label":"Project","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Project","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_projectid","SchemaName":"st_projectid"}
+      OneToManyRelationship: OneToManyRelationship {"@odata.type":"Microsoft.Dynamics.CRM.OneToManyRelationshipMetadata","ReferencedAttribute":"st_projectid","ReferencedEntity":"st_project","ReferencingEntity":"st_tag","SchemaName":"st_tag_st_projectid_st_project","RelationshipType":"OneToManyRelationship"}
+      SolutionUniqueName: String "sttwin"
+  - create many-to-many st_project_st_tag
+    CreateManyToMany
+      IntersectEntitySchemaName: String "st_project_st_tag"
+      ManyToManyRelationship: ManyToManyRelationship {"@odata.type":"Microsoft.Dynamics.CRM.ManyToManyRelationshipMetadata","Entity1LogicalName":"st_project","Entity2LogicalName":"st_tag","SchemaName":"st_project_st_tag","RelationshipType":"ManyToManyRelationship"}
+      SolutionUniqueName: String "sttwin"
+  - create column st_project.st_fxlabel (string)
+    CreateAttribute
+      Attribute: TextColumn {"@odata.type":"Microsoft.Dynamics.CRM.StringAttributeMetadata","MaxLength":4000,"FormulaDefinition":"Upper(st_text)","AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"DisplayName":{"LocalizedLabels":[{"Label":"Fx label","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Fx label","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_fxlabel","SchemaName":"st_fxlabel","SourceType":3}
+      EntityName: String "st_project"
+      SolutionUniqueName: String "sttwin"
+  - create column st_project.st_fxbig (bool)
+    CreateAttribute
+      Attribute: BooleanColumn {"@odata.type":"Microsoft.Dynamics.CRM.BooleanAttributeMetadata","FormulaDefinition":"st_count \u003E 10","OptionSet":{"TrueOption":{"Value":1,"Label":{"LocalizedLabels":[{"Label":"Yes","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Yes","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},"FalseOption":{"Value":0,"Label":{"LocalizedLabels":[{"Label":"No","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"No","LanguageCode":1033}},"ExternalValue":"","IsHidden":false}},"AttributeType":"Boolean","AttributeTypeName":{"Value":"BooleanType"},"DisplayName":{"LocalizedLabels":[{"Label":"Fx big","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Fx big","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_fxbig","SchemaName":"st_fxbig","SourceType":3}
+      EntityName: String "st_project"
+      SolutionUniqueName: String "sttwin"
+  - create column st_project.st_total (money)
+    CreateAttribute
+      Attribute: MoneyColumn {"@odata.type":"Microsoft.Dynamics.CRM.MoneyAttributeMetadata","FormulaDefinition":"\u003CActivity x:Class=\u0022XrmWorkflow00000000000000000000000000000000\u0022 xmlns=\u0022http://schemas.microsoft.com/netfx/2009/xaml/activities\u0022 xmlns:mcwc=\u0022clr-namespace:Microsoft.Crm.Workflow.ClientActivities;assembly=Microsoft.Crm.Workflow, Version=9.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35\u0022 xmlns:mva=\u0022clr-namespace:Microsoft.VisualBasic.Activities;assembly=System.Activities, Version=4.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35\u0022 xmlns:mxs=\u0022clr-namespace:Microsoft.Xrm.Sdk;assembly=Microsoft.Xrm.Sdk, Version=9.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35\u0022 xmlns:mxsq=\u0022clr-namespace:Microsoft.Xrm.Sdk.Query;assembly=Microsoft.Xrm.Sdk, Version=9.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35\u0022 xmlns:mxswa=\u0022clr-namespace:Microsoft.Xrm.Sdk.Workflow.Activities;assembly=Microsoft.Xrm.Sdk.Workflow, Version=9.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35\u0022 xmlns:s=\u0022clr-namespace:System;assembly=mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089\u0022 xmlns:scg=\u0022clr-namespace:System.Collections.Generic;assembly=mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089\u0022 xmlns:sco=\u0022clr-namespace:System.Collections.ObjectModel;assembly=mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089\u0022 xmlns:this=\u0022clr-namespace:\u0022 xmlns:x=\u0022http://schemas.microsoft.com/winfx/2006/xaml\u0022\u003E\n  \u003Cx:Members\u003E\n    \u003Cx:Property Name=\u0022InputEntities\u0022 Type=\u0022InArgument(scg:IDictionary(x:String, mxs:Entity))\u0022 /\u003E\n    \u003Cx:Property Name=\u0022CreatedEntities\u0022 Type=\u0022InArgument(scg:IDictionary(x:String, mxs:Entity))\u0022 /\u003E\n  \u003C/x:Members\u003E\n  \u003Cthis:XrmWorkflow00000000000000000000000000000000.InputEntities\u003E\n    \u003CInArgument x:TypeArguments=\u0022scg:IDictionary(x:String, mxs:Entity)\u0022 /\u003E\n  \u003C/this:XrmWorkflow00000000000000000000000000000000.InputEntities\u003E\n  \u003Cthis:XrmWorkflow00000000000000000000000000000000.CreatedEntities\u003E\n    \u003CInArgument x:TypeArguments=\u0022scg:IDictionary(x:String, mxs:Entity)\u0022 /\u003E\n  \u003C/this:XrmWorkflow00000000000000000000000000000000.CreatedEntities\u003E\n  \u003Cmxswa:Workflow\u003E\n    \u003CSequence DisplayName=\u0022SetAttributeValueStep1: st_total\u0022\u003E\n      \u003CSequence.Variables\u003E\n        \u003CVariable x:TypeArguments=\u0022x:Object\u0022 Name=\u0022SetAttributeValueStep1_1\u0022 /\u003E\n        \u003CVariable x:TypeArguments=\u0022x:Object\u0022 Name=\u0022SetAttributeValueStep1_2\u0022 /\u003E\n        \u003CVariable x:TypeArguments=\u0022x:Object\u0022 Name=\u0022SetAttributeValueStep1_3\u0022 /\u003E\n      \u003C/Sequence.Variables\u003E\n      \u003CAssign x:TypeArguments=\u0022mxs:Entity\u0022 To=\u0022[CreatedEntities(\u0026quot;primaryEntity#Temp\u0026quot;)]\u0022 Value=\u0022[New Entity(\u0026quot;st_project\u0026quot;)]\u0022 /\u003E\n      \u003CAssign x:TypeArguments=\u0022s:Guid\u0022 To=\u0022[CreatedEntities(\u0026quot;primaryEntity#Temp\u0026quot;).Id]\u0022 Value=\u0022[InputEntities(\u0026quot;primaryEntity\u0026quot;).Id]\u0022 /\u003E\n      \u003Cmxswa:GetEntityProperty Attribute=\u0022st_amount\u0022 Entity=\u0022[InputEntities(\u0026quot;primaryEntity\u0026quot;)]\u0022 EntityName=\u0022st_project\u0022 Value=\u0022[SetAttributeValueStep1_2]\u0022\u003E\n        \u003Cmxswa:GetEntityProperty.TargetType\u003E\n          \u003CInArgument x:TypeArguments=\u0022s:Type\u0022\u003E\n            \u003Cmxswa:ReferenceLiteral x:TypeArguments=\u0022s:Type\u0022\u003E\n              \u003Cx:Null /\u003E\n            \u003C/mxswa:ReferenceLiteral\u003E\n          \u003C/InArgument\u003E\n        \u003C/mxswa:GetEntityProperty.TargetType\u003E\n      \u003C/mxswa:GetEntityProperty\u003E\n      \u003Cmxswa:GetEntityProperty Attribute=\u0022st_count\u0022 Entity=\u0022[InputEntities(\u0026quot;primaryEntity\u0026quot;)]\u0022 EntityName=\u0022st_project\u0022 Value=\u0022[SetAttributeValueStep1_3]\u0022\u003E\n        \u003Cmxswa:GetEntityProperty.TargetType\u003E\n          \u003CInArgument x:TypeArguments=\u0022s:Type\u0022\u003E\n            \u003Cmxswa:ReferenceLiteral x:TypeArguments=\u0022s:Type\u0022\u003E\n              \u003Cx:Null /\u003E\n            \u003C/mxswa:ReferenceLiteral\u003E\n          \u003C/InArgument\u003E\n        \u003C/mxswa:GetEntityProperty.TargetType\u003E\n      \u003C/mxswa:GetEntityProperty\u003E\n      \u003Cmxswa:ActivityReference AssemblyQualifiedName=\u0022Microsoft.Crm.Workflow.Activities.EvaluateExpression, Microsoft.Crm.Workflow, Version=9.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35\u0022 DisplayName=\u0022EvaluateExpression\u0022\u003E\n        \u003Cmxswa:ActivityReference.Arguments\u003E\n          \u003CInArgument x:TypeArguments=\u0022x:String\u0022 x:Key=\u0022ExpressionOperator\u0022\u003EMultiply\u003C/InArgument\u003E\n          \u003CInArgument x:TypeArguments=\u0022s:Object[]\u0022 x:Key=\u0022Parameters\u0022\u003E[New Object() { SetAttributeValueStep1_2, SetAttributeValueStep1_3 }]\u003C/InArgument\u003E\n          \u003CInArgument x:TypeArguments=\u0022s:Type\u0022 x:Key=\u0022TargetType\u0022\u003E\n            \u003Cmxswa:ReferenceLiteral x:TypeArguments=\u0022s:Type\u0022 Value=\u0022mxs:Money\u0022 /\u003E\n          \u003C/InArgument\u003E\n          \u003COutArgument x:TypeArguments=\u0022x:Object\u0022 x:Key=\u0022Result\u0022\u003E[SetAttributeValueStep1_1]\u003C/OutArgument\u003E\n        \u003C/mxswa:ActivityReference.Arguments\u003E\n      \u003C/mxswa:ActivityReference\u003E\n      \u003Cmxswa:SetEntityProperty Attribute=\u0022st_total\u0022 Entity=\u0022[CreatedEntities(\u0026quot;primaryEntity#Temp\u0026quot;)]\u0022 EntityName=\u0022st_project\u0022 Value=\u0022[SetAttributeValueStep1_1]\u0022\u003E\n        \u003Cmxswa:SetEntityProperty.TargetType\u003E\n          \u003CInArgument x:TypeArguments=\u0022s:Type\u0022\u003E\n            \u003Cmxswa:ReferenceLiteral x:TypeArguments=\u0022s:Type\u0022 Value=\u0022mxs:Money\u0022 /\u003E\n          \u003C/InArgument\u003E\n        \u003C/mxswa:SetEntityProperty.TargetType\u003E\n      \u003C/mxswa:SetEntityProperty\u003E\n      \u003Cmcwc:SetAttributeValue DisplayName=\u0022SetAttributeValueStep1\u0022 Entity=\u0022[CreatedEntities(\u0026quot;primaryEntity#Temp\u0026quot;)]\u0022 EntityName=\u0022st_project\u0022 /\u003E\n      \u003CAssign x:TypeArguments=\u0022mxs:Entity\u0022 To=\u0022[InputEntities(\u0026quot;primaryEntity\u0026quot;)]\u0022 Value=\u0022[CreatedEntities(\u0026quot;primaryEntity#Temp\u0026quot;)]\u0022 /\u003E\n    \u003C/Sequence\u003E\n  \u003C/mxswa:Workflow\u003E\n\u003C/Activity\u003E\n","AttributeType":"Money","AttributeTypeName":{"Value":"MoneyType"},"DisplayName":{"LocalizedLabels":[{"Label":"Total","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Total","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_total","SchemaName":"st_total","SourceType":1}
+      EntityName: String "st_project"
+      SolutionUniqueName: String "sttwin"
+  - create column st_project.st_tagtotal (decimal)
+    CreateAttribute
+      Attribute: DecimalColumn {"@odata.type":"Microsoft.Dynamics.CRM.DecimalAttributeMetadata","FormulaDefinition":"\u003CActivity x:Class=\u0022XrmWorkflow00000000000000000000000000000000\u0022 xmlns=\u0022http://schemas.microsoft.com/netfx/2009/xaml/activities\u0022 xmlns:mcwc=\u0022clr-namespace:Microsoft.Crm.Workflow.ClientActivities;assembly=Microsoft.Crm.Workflow, Version=9.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35\u0022 xmlns:mva=\u0022clr-namespace:Microsoft.VisualBasic.Activities;assembly=System.Activities, Version=4.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35\u0022 xmlns:mxs=\u0022clr-namespace:Microsoft.Xrm.Sdk;assembly=Microsoft.Xrm.Sdk, Version=9.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35\u0022 xmlns:mxsq=\u0022clr-namespace:Microsoft.Xrm.Sdk.Query;assembly=Microsoft.Xrm.Sdk, Version=9.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35\u0022 xmlns:mxswa=\u0022clr-namespace:Microsoft.Xrm.Sdk.Workflow.Activities;assembly=Microsoft.Xrm.Sdk.Workflow, Version=9.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35\u0022 xmlns:s=\u0022clr-namespace:System;assembly=mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089\u0022 xmlns:scg=\u0022clr-namespace:System.Collections.Generic;assembly=mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089\u0022 xmlns:srs=\u0022clr-namespace:System.Runtime.Serialization;assembly=System.Runtime.Serialization, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089\u0022 xmlns:this=\u0022clr-namespace:\u0022 xmlns:x=\u0022http://schemas.microsoft.com/winfx/2006/xaml\u0022\u003E\n  \u003Cx:Members\u003E\n    \u003Cx:Property Name=\u0022InputEntities\u0022 Type=\u0022InArgument(scg:IDictionary(x:String, mxs:Entity))\u0022 /\u003E\n    \u003Cx:Property Name=\u0022CreatedEntities\u0022 Type=\u0022InArgument(scg:IDictionary(x:String, mxs:Entity))\u0022 /\u003E\n  \u003C/x:Members\u003E\n  \u003Cthis:XrmWorkflow00000000000000000000000000000000.InputEntities\u003E\n    \u003CInArgument x:TypeArguments=\u0022scg:IDictionary(x:String, mxs:Entity)\u0022 /\u003E\n  \u003C/this:XrmWorkflow00000000000000000000000000000000.InputEntities\u003E\n  \u003Cthis:XrmWorkflow00000000000000000000000000000000.CreatedEntities\u003E\n    \u003CInArgument x:TypeArguments=\u0022scg:IDictionary(x:String, mxs:Entity)\u0022 /\u003E\n  \u003C/this:XrmWorkflow00000000000000000000000000000000.CreatedEntities\u003E\n  \u003Cmva:VisualBasic.Settings\u003EAssembly references and imported namespaces for internal implementation\u003C/mva:VisualBasic.Settings\u003E\n  \u003Cmxswa:Workflow\u003E\n    \u003CSequence DisplayName=\u0022RollupRuleStep1\u0022\u003E\n      \u003CSequence DisplayName=\u0022Source\u0022\u003E\n        \u003CSequence.Variables\u003E\n          \u003CVariable x:TypeArguments=\u0022x:String\u0022 Default=\u0022[Nothing]\u0022 Name=\u0022HierarchicalRelationshipName\u0022 /\u003E\n        \u003C/Sequence.Variables\u003E\n      \u003C/Sequence\u003E\n      \u003CSequence DisplayName=\u0022Target\u0022\u003E\n        \u003CSequence.Variables\u003E\n          \u003CVariable x:TypeArguments=\u0022x:Boolean\u0022 Default=\u0022False\u0022 Name=\u0022RollupRuleStep1_1\u0022 /\u003E\n          \u003CVariable x:TypeArguments=\u0022x:Object\u0022 Name=\u0022RollupRuleStep1_2\u0022 /\u003E\n          \u003CVariable x:TypeArguments=\u0022x:Object\u0022 Name=\u0022RollupRuleStep1_3\u0022 /\u003E\n        \u003C/Sequence.Variables\u003E\n        \u003Cmcwc:SetAttributeValue DisplayName=\u0022st_tag.st_projectid.st_tag_st_projectid_st_project\u0022 Entity=\u0022[CreatedEntities(\u0026quot;relatedlinked_st_tag_st_projectid_st_project#st_projectid#st_tag#Temp\u0026quot;)]\u0022 EntityName=\u0022st_tag\u0022 /\u003E\n        \u003Cmxswa:GetEntityProperty Attribute=\u0022st_status\u0022 Entity=\u0022[InputEntities(\u0026quot;primaryEntity\u0026quot;)]\u0022 EntityName=\u0022st_tag\u0022 Value=\u0022[RollupRuleStep1_2]\u0022\u003E\n          \u003Cmxswa:GetEntityProperty.TargetType\u003E\n            \u003CInArgument x:TypeArguments=\u0022s:Type\u0022\u003E\n              \u003Cmxswa:ReferenceLiteral x:TypeArguments=\u0022s:Type\u0022\u003E\n                \u003Cx:Null /\u003E\n              \u003C/mxswa:ReferenceLiteral\u003E\n            \u003C/InArgument\u003E\n          \u003C/mxswa:GetEntityProperty.TargetType\u003E\n        \u003C/mxswa:GetEntityProperty\u003E\n        \u003Cmxswa:ActivityReference AssemblyQualifiedName=\u0022Microsoft.Crm.Workflow.Activities.EvaluateExpression, Microsoft.Crm.Workflow, Version=9.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35\u0022 DisplayName=\u0022EvaluateExpression\u0022\u003E\n          \u003Cmxswa:ActivityReference.Arguments\u003E\n            \u003CInArgument x:TypeArguments=\u0022x:String\u0022 x:Key=\u0022ExpressionOperator\u0022\u003ECreateCrmType\u003C/InArgument\u003E\n            \u003CInArgument x:TypeArguments=\u0022s:Object[]\u0022 x:Key=\u0022Parameters\u0022\u003E[New Object() { Microsoft.Xrm.Sdk.Workflow.WorkflowPropertyType.OptionSetValue, \u00222\u0022, \u0022Picklist\u0022 }]\u003C/InArgument\u003E\n            \u003CInArgument x:TypeArguments=\u0022s:Type\u0022 x:Key=\u0022TargetType\u0022\u003E\n              \u003Cmxswa:ReferenceLiteral x:TypeArguments=\u0022s:Type\u0022 Value=\u0022mxs:OptionSetValue\u0022 /\u003E\n            \u003C/InArgument\u003E\n            \u003COutArgument x:TypeArguments=\u0022x:Object\u0022 x:Key=\u0022Result\u0022\u003E[RollupRuleStep1_3]\u003C/OutArgument\u003E\n          \u003C/mxswa:ActivityReference.Arguments\u003E\n        \u003C/mxswa:ActivityReference\u003E\n        \u003Cmxswa:ActivityReference AssemblyQualifiedName=\u0022Microsoft.Crm.Workflow.Activities.EvaluateCondition, Microsoft.Crm.Workflow, Version=9.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35\u0022 DisplayName=\u0022EvaluateCondition\u0022\u003E\n          \u003Cmxswa:ActivityReference.Arguments\u003E\n            \u003CInArgument x:TypeArguments=\u0022mxsq:ConditionOperator\u0022 x:Key=\u0022ConditionOperator\u0022\u003EEqual\u003C/InArgument\u003E\n            \u003CInArgument x:TypeArguments=\u0022s:Object[]\u0022 x:Key=\u0022Parameters\u0022\u003E[New Object() { RollupRuleStep1_3 }]\u003C/InArgument\u003E\n            \u003CInArgument x:TypeArguments=\u0022x:Object\u0022 x:Key=\u0022Operand\u0022\u003E[RollupRuleStep1_2]\u003C/InArgument\u003E\n            \u003COutArgument x:TypeArguments=\u0022x:Boolean\u0022 x:Key=\u0022Result\u0022\u003E[RollupRuleStep1_1]\u003C/OutArgument\u003E\n          \u003C/mxswa:ActivityReference.Arguments\u003E\n        \u003C/mxswa:ActivityReference\u003E\n      \u003C/Sequence\u003E\n      \u003CSequence DisplayName=\u0022Aggregate\u0022\u003E\n        \u003CSequence.Variables\u003E\n          \u003CVariable x:TypeArguments=\u0022x:Object\u0022 Name=\u0022RollupRuleStep1_4\u0022 /\u003E\n          \u003CVariable x:TypeArguments=\u0022x:Object\u0022 Name=\u0022RollupRuleStep1_5\u0022 /\u003E\n        \u003C/Sequence.Variables\u003E\n        \u003Cmxswa:GetEntityProperty Attribute=\u0022st_amount\u0022 Entity=\u0022[InputEntities(\u0026quot;primaryEntity\u0026quot;)]\u0022 EntityName=\u0022st_tag\u0022 Value=\u0022[RollupRuleStep1_5]\u0022\u003E\n          \u003Cmxswa:GetEntityProperty.TargetType\u003E\n            \u003CInArgument x:TypeArguments=\u0022s:Type\u0022\u003E\n              \u003Cmxswa:ReferenceLiteral x:TypeArguments=\u0022s:Type\u0022\u003E\n                \u003Cx:Null /\u003E\n              \u003C/mxswa:ReferenceLiteral\u003E\n            \u003C/InArgument\u003E\n          \u003C/mxswa:GetEntityProperty.TargetType\u003E\n        \u003C/mxswa:GetEntityProperty\u003E\n        \u003Cmxswa:ActivityReference AssemblyQualifiedName=\u0022Microsoft.Crm.Workflow.Activities.EvaluateExpression, Microsoft.Crm.Workflow, Version=9.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35\u0022 DisplayName=\u0022EvaluateExpression\u0022\u003E\n          \u003Cmxswa:ActivityReference.Arguments\u003E\n            \u003CInArgument x:TypeArguments=\u0022x:String\u0022 x:Key=\u0022ExpressionOperator\u0022\u003ESum\u003C/InArgument\u003E\n            \u003CInArgument x:TypeArguments=\u0022s:Object[]\u0022 x:Key=\u0022Parameters\u0022\u003E[New Object() { RollupRuleStep1_5 }]\u003C/InArgument\u003E\n            \u003CInArgument x:TypeArguments=\u0022s:Type\u0022 x:Key=\u0022TargetType\u0022\u003E\n              \u003Cmxswa:ReferenceLiteral x:TypeArguments=\u0022s:Type\u0022\u003E\n                \u003Cx:Null /\u003E\n              \u003C/mxswa:ReferenceLiteral\u003E\n            \u003C/InArgument\u003E\n            \u003COutArgument x:TypeArguments=\u0022x:Object\u0022 x:Key=\u0022Result\u0022\u003E[RollupRuleStep1_4]\u003C/OutArgument\u003E\n          \u003C/mxswa:ActivityReference.Arguments\u003E\n        \u003C/mxswa:ActivityReference\u003E\n      \u003C/Sequence\u003E\n    \u003C/Sequence\u003E\n  \u003C/mxswa:Workflow\u003E\n\u003C/Activity\u003E","AttributeType":"Decimal","AttributeTypeName":{"Value":"DecimalType"},"DisplayName":{"LocalizedLabels":[{"Label":"Tag total","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Tag total","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_tagtotal","SchemaName":"st_tagtotal","SourceType":2}
+      EntityName: String "st_project"
+      SolutionUniqueName: String "sttwin"
+extras: none
+rejections:
+  Column 'st_project.st_accountid': the lookup target 'account' is not a table of the schema or of the org.
+=== everything without a solution against an empty organization (empty) ===
+changes:
+  - create choice st_level
+    CreateOptionSet
+      OptionSet: ChoiceSet {"@odata.type":"Microsoft.Dynamics.CRM.OptionSetMetadata","Options":[{"Value":100000000,"Label":{"LocalizedLabels":[{"Label":"Low","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Low","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000001,"Label":{"LocalizedLabels":[{"Label":"High","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"High","LanguageCode":1033}},"ExternalValue":"","IsHidden":false}],"Description":{"LocalizedLabels":[{"Label":"The level of a project","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"The level of a project","LanguageCode":1033}},"DisplayName":{"LocalizedLabels":[{"Label":"Level","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Level","LanguageCode":1033}},"IsGlobal":true,"Name":"st_level","OptionSetType":"Picklist"}
+  - create table st_project
+    CreateEntity
+      Entity: TableDefinition {"Description":{"LocalizedLabels":[{"Label":"A project","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"A project","LanguageCode":1033}},"DisplayCollectionName":{"LocalizedLabels":[{"Label":"Projects","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Projects","LanguageCode":1033}},"DisplayName":{"LocalizedLabels":[{"Label":"Project","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Project","LanguageCode":1033}},"LogicalName":"st_project","OwnershipType":"UserOwned","SchemaName":"st_Project","HasNotes":true}
+      HasActivities: Boolean false
+      HasNotes: Boolean true
+      HasFeedback: Boolean false
+      PrimaryAttribute: TextColumn {"@odata.type":"Microsoft.Dynamics.CRM.StringAttributeMetadata","MaxLength":200,"AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"Description":{"LocalizedLabels":[{"Label":"The name","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"The name","LanguageCode":1033}},"DisplayName":{"LocalizedLabels":[{"Label":"Name","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Name","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_name","SchemaName":"st_Name"}
+  - create table st_tag
+    CreateEntity
+      Entity: TableDefinition {"DisplayCollectionName":{"LocalizedLabels":[{"Label":"Tags","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Tags","LanguageCode":1033}},"DisplayName":{"LocalizedLabels":[{"Label":"Tag","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Tag","LanguageCode":1033}},"IsValidForQueue":{"Value":true,"CanBeChanged":true},"LogicalName":"st_tag","OwnershipType":"OrganizationOwned","SchemaName":"st_tag","HasActivities":true}
+      HasActivities: Boolean true
+      HasNotes: Boolean false
+      HasFeedback: Boolean false
+      PrimaryAttribute: TextColumn {"@odata.type":"Microsoft.Dynamics.CRM.StringAttributeMetadata","MaxLength":20,"AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"DisplayName":{"LocalizedLabels":[{"Label":"Number","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Number","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_number","SchemaName":"st_number","AutoNumberFormat":"TAG-{SEQNUM:3}"}
+  - create table st_sms
+    CreateEntity
+      Entity: TableDefinition {"DisplayCollectionName":{"LocalizedLabels":[{"Label":"SMS messages","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"SMS messages","LanguageCode":1033}},"DisplayName":{"LocalizedLabels":[{"Label":"SMS","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"SMS","LanguageCode":1033}},"IsActivity":true,"LogicalName":"st_sms","OwnershipType":"UserOwned","SchemaName":"st_sms"}
+      HasActivities: Boolean false
+      HasNotes: Boolean false
+      HasFeedback: Boolean false
+      PrimaryAttribute: TextColumn {"@odata.type":"Microsoft.Dynamics.CRM.StringAttributeMetadata","AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"DisplayName":{"LocalizedLabels":[{"Label":"Subject","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Subject","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"subject","SchemaName":"Subject"}
+  - create table st_sensor
+    CreateEntity
+      Entity: TableDefinition {"DisplayName":{"LocalizedLabels":[{"Label":"Sensor","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Sensor","LanguageCode":1033}},"LogicalName":"st_sensor","OwnershipType":"OrganizationOwned","SchemaName":"st_sensor","TableType":"Elastic"}
+      HasActivities: Boolean false
+      HasNotes: Boolean false
+      HasFeedback: Boolean false
+      PrimaryAttribute: TextColumn {"@odata.type":"Microsoft.Dynamics.CRM.StringAttributeMetadata","AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"DisplayName":{"LocalizedLabels":[{"Label":"Name","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Name","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_name","SchemaName":"st_name"}
+  - create column st_project.st_text (string)
+    CreateAttribute
+      Attribute: TextColumn {"@odata.type":"Microsoft.Dynamics.CRM.StringAttributeMetadata","MaxLength":30,"AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"Description":{"LocalizedLabels":[{"Label":"A text","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"A text","LanguageCode":1033}},"DisplayName":{"LocalizedLabels":[{"Label":"Text","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Text","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_text","SchemaName":"st_Text"}
+      EntityName: String "st_project"
+  - create column st_project.st_plain (string)
+    CreateAttribute
+      Attribute: TextColumn {"@odata.type":"Microsoft.Dynamics.CRM.StringAttributeMetadata","AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"IsValidODataAttribute":false,"LogicalName":"st_plain","SchemaName":"st_plain"}
+      EntityName: String "st_project"
+  - create column st_project.st_code (string)
+    CreateAttribute
+      Attribute: TextColumn {"@odata.type":"Microsoft.Dynamics.CRM.StringAttributeMetadata","MaxLength":40,"AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"DisplayName":{"LocalizedLabels":[{"Label":"Code","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Code","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_code","SchemaName":"st_code","AutoNumberFormat":"PRJ-{SEQNUM:4}"}
+      EntityName: String "st_project"
+  - create column st_project.st_memo (memo)
+    CreateAttribute
+      Attribute: MemoColumn {"@odata.type":"Microsoft.Dynamics.CRM.MemoAttributeMetadata","MaxLength":2000,"AttributeType":"Memo","AttributeTypeName":{"Value":"MemoType"},"DisplayName":{"LocalizedLabels":[{"Label":"Memo","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Memo","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_memo","SchemaName":"st_memo"}
+      EntityName: String "st_project"
+  - create column st_project.st_memo2 (memo)
+    CreateAttribute
+      Attribute: MemoColumn {"@odata.type":"Microsoft.Dynamics.CRM.MemoAttributeMetadata","AttributeType":"Memo","AttributeTypeName":{"Value":"MemoType"},"DisplayName":{"LocalizedLabels":[{"Label":"Memo 2","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Memo 2","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_memo2","SchemaName":"st_memo2"}
+      EntityName: String "st_project"
+  - create column st_project.st_count (int)
+    CreateAttribute
+      Attribute: IntegerColumn {"@odata.type":"Microsoft.Dynamics.CRM.IntegerAttributeMetadata","AttributeType":"Integer","AttributeTypeName":{"Value":"IntegerType"},"DisplayName":{"LocalizedLabels":[{"Label":"Count","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Count","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_count","SchemaName":"st_count"}
+      EntityName: String "st_project"
+  - create column st_project.st_ratio (decimal)
+    CreateAttribute
+      Attribute: DecimalColumn {"@odata.type":"Microsoft.Dynamics.CRM.DecimalAttributeMetadata","Precision":3,"AttributeType":"Decimal","AttributeTypeName":{"Value":"DecimalType"},"DisplayName":{"LocalizedLabels":[{"Label":"Ratio","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Ratio","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_ratio","SchemaName":"st_ratio"}
+      EntityName: String "st_project"
+  - create column st_project.st_ratio2 (decimal)
+    CreateAttribute
+      Attribute: DecimalColumn {"@odata.type":"Microsoft.Dynamics.CRM.DecimalAttributeMetadata","AttributeType":"Decimal","AttributeTypeName":{"Value":"DecimalType"},"DisplayName":{"LocalizedLabels":[{"Label":"Ratio 2","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Ratio 2","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_ratio2","SchemaName":"st_ratio2"}
+      EntityName: String "st_project"
+  - create column st_project.st_amount (money)
+    CreateAttribute
+      Attribute: MoneyColumn {"@odata.type":"Microsoft.Dynamics.CRM.MoneyAttributeMetadata","AttributeType":"Money","AttributeTypeName":{"Value":"MoneyType"},"DisplayName":{"LocalizedLabels":[{"Label":"Amount","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Amount","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_amount","SchemaName":"st_amount"}
+      EntityName: String "st_project"
+  - create column st_project.st_flag (bool)
+    CreateAttribute
+      Attribute: BooleanColumn {"@odata.type":"Microsoft.Dynamics.CRM.BooleanAttributeMetadata","OptionSet":{"TrueOption":{"Value":1,"Label":{"LocalizedLabels":[{"Label":"Yes","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Yes","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},"FalseOption":{"Value":0,"Label":{"LocalizedLabels":[{"Label":"No","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"No","LanguageCode":1033}},"ExternalValue":"","IsHidden":false}},"AttributeType":"Boolean","AttributeTypeName":{"Value":"BooleanType"},"DisplayName":{"LocalizedLabels":[{"Label":"Flag","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Flag","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_flag","SchemaName":"st_flag"}
+      EntityName: String "st_project"
+  - create column st_project.st_when (datetime)
+    CreateAttribute
+      Attribute: DateTimeColumn {"@odata.type":"Microsoft.Dynamics.CRM.DateTimeAttributeMetadata","AttributeType":"DateTime","AttributeTypeName":{"Value":"DateTimeType"},"DisplayName":{"LocalizedLabels":[{"Label":"When","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"When","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_when","SchemaName":"st_when"}
+      EntityName: String "st_project"
+  - create column st_project.st_shared (choice)
+    CreateAttribute
+      Attribute: ChoiceColumn {"@odata.type":"Microsoft.Dynamics.CRM.PicklistAttributeMetadata","OptionSet":{"Options":[],"IsGlobal":true,"Name":"st_level","OptionSetType":"Picklist"},"AttributeType":"Picklist","AttributeTypeName":{"Value":"PicklistType"},"DisplayName":{"LocalizedLabels":[{"Label":"Shared","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Shared","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_shared","SchemaName":"st_shared"}
+      EntityName: String "st_project"
+  - create column st_project.st_own (choice)
+    CreateAttribute
+      Attribute: ChoiceColumn {"@odata.type":"Microsoft.Dynamics.CRM.PicklistAttributeMetadata","OptionSet":{"Options":[{"Value":2,"Label":{"LocalizedLabels":[{"Label":"B","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"B","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":1,"Label":{"LocalizedLabels":[{"Label":"A","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"A","LanguageCode":1033}},"ExternalValue":"","IsHidden":false}],"IsGlobal":false,"OptionSetType":"Picklist"},"AttributeType":"Picklist","AttributeTypeName":{"Value":"PicklistType"},"DisplayName":{"LocalizedLabels":[{"Label":"Own","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Own","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_own","SchemaName":"st_own"}
+      EntityName: String "st_project"
+  - create column st_project.st_sharedmany (choices)
+    CreateAttribute
+      Attribute: MultiChoiceColumn {"@odata.type":"Microsoft.Dynamics.CRM.MultiSelectPicklistAttributeMetadata","OptionSet":{"Options":[],"IsGlobal":true,"Name":"st_level","OptionSetType":"Picklist"},"AttributeType":"Virtual","AttributeTypeName":{"Value":"MultiSelectPicklistType"},"DisplayName":{"LocalizedLabels":[{"Label":"Shared many","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Shared many","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_sharedmany","SchemaName":"st_sharedmany"}
+      EntityName: String "st_project"
+  - create column st_project.st_many (choices)
+    CreateAttribute
+      Attribute: MultiChoiceColumn {"@odata.type":"Microsoft.Dynamics.CRM.MultiSelectPicklistAttributeMetadata","OptionSet":{"Options":[{"Value":1,"Label":{"LocalizedLabels":[{"Label":"X","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"X","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":2,"Label":{"LocalizedLabels":[{"Label":"Y","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Y","LanguageCode":1033}},"ExternalValue":"","IsHidden":false}],"IsGlobal":false,"OptionSetType":"Picklist"},"AttributeType":"Virtual","AttributeTypeName":{"Value":"MultiSelectPicklistType"},"DisplayName":{"LocalizedLabels":[{"Label":"Many","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Many","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_many","SchemaName":"st_many"}
+      EntityName: String "st_project"
+  - create column st_project.st_contract (file)
+    CreateAttribute
+      Attribute: FileColumn {"@odata.type":"Microsoft.Dynamics.CRM.FileAttributeMetadata","MaxSizeInKB":65536,"AttributeType":"Virtual","AttributeTypeName":{"Value":"FileType"},"DisplayName":{"LocalizedLabels":[{"Label":"Contract","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Contract","LanguageCode":1033}},"IsValidODataAttribute":false,"IsValidForCreate":false,"IsValidForUpdate":false,"LogicalName":"st_contract","RequiredLevel":{"IsValueModified":true,"IsCanBeChangedPropertyModified":true,"Value":"None","CanBeChanged":true},"SchemaName":"st_contract"}
+      EntityName: String "st_project"
+  - create column st_project.st_doc (file)
+    CreateAttribute
+      Attribute: FileColumn {"@odata.type":"Microsoft.Dynamics.CRM.FileAttributeMetadata","AttributeType":"Virtual","AttributeTypeName":{"Value":"FileType"},"DisplayName":{"LocalizedLabels":[{"Label":"Doc","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Doc","LanguageCode":1033}},"IsValidODataAttribute":false,"IsValidForCreate":false,"IsValidForUpdate":false,"LogicalName":"st_doc","RequiredLevel":{"IsValueModified":true,"IsCanBeChangedPropertyModified":true,"Value":"None","CanBeChanged":true},"SchemaName":"st_doc"}
+      EntityName: String "st_project"
+  - create column st_project.st_photo (image)
+    CreateAttribute
+      Attribute: ImageColumn {"@odata.type":"Microsoft.Dynamics.CRM.ImageAttributeMetadata","AttributeType":"Virtual","AttributeTypeName":{"Value":"ImageType"},"DisplayName":{"LocalizedLabels":[{"Label":"Photo","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Photo","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_photo","SchemaName":"st_photo"}
+      EntityName: String "st_project"
+  - create column st_project.st_logo (image)
+    CreateAttribute
+      Attribute: ImageColumn {"@odata.type":"Microsoft.Dynamics.CRM.ImageAttributeMetadata","MaxSizeInKB":2048,"CanStoreFullImage":true,"AttributeType":"Virtual","AttributeTypeName":{"Value":"ImageType"},"DisplayName":{"LocalizedLabels":[{"Label":"Logo","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Logo","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_logo","SchemaName":"st_logo"}
+      EntityName: String "st_project"
+  - update column st_project.st_logo
+    UpdateAttribute
+      Attribute: ImageColumn {"@odata.type":"Microsoft.Dynamics.CRM.ImageAttributeMetadata","IsPrimaryImage":true,"AttributeType":"Virtual","AttributeTypeName":{"Value":"ImageType"},"IsValidODataAttribute":false,"LogicalName":"st_logo"}
+      EntityName: String "st_project"
+      MergeLabels: Boolean false
+  - create column st_tag.st_status (choice)
+    CreateAttribute
+      Attribute: ChoiceColumn {"@odata.type":"Microsoft.Dynamics.CRM.PicklistAttributeMetadata","OptionSet":{"Options":[{"Value":1,"Label":{"LocalizedLabels":[{"Label":"Open","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Open","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":2,"Label":{"LocalizedLabels":[{"Label":"Done","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Done","LanguageCode":1033}},"ExternalValue":"","IsHidden":false}],"IsGlobal":false,"OptionSetType":"Picklist"},"AttributeType":"Picklist","AttributeTypeName":{"Value":"PicklistType"},"DisplayName":{"LocalizedLabels":[{"Label":"Status","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Status","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_status","SchemaName":"st_status"}
+      EntityName: String "st_tag"
+  - create column st_tag.st_amount (decimal)
+    CreateAttribute
+      Attribute: DecimalColumn {"@odata.type":"Microsoft.Dynamics.CRM.DecimalAttributeMetadata","AttributeType":"Decimal","AttributeTypeName":{"Value":"DecimalType"},"DisplayName":{"LocalizedLabels":[{"Label":"Amount","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Amount","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_amount","SchemaName":"st_amount"}
+      EntityName: String "st_tag"
+  - create column st_sms.st_number (string)
+    CreateAttribute
+      Attribute: TextColumn {"@odata.type":"Microsoft.Dynamics.CRM.StringAttributeMetadata","MaxLength":20,"AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"DisplayName":{"LocalizedLabels":[{"Label":"Number","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Number","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_number","SchemaName":"st_number"}
+      EntityName: String "st_sms"
+  - create column st_sensor.st_reading (decimal)
+    CreateAttribute
+      Attribute: DecimalColumn {"@odata.type":"Microsoft.Dynamics.CRM.DecimalAttributeMetadata","Precision":4,"AttributeType":"Decimal","AttributeTypeName":{"Value":"DecimalType"},"DisplayName":{"LocalizedLabels":[{"Label":"Reading","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Reading","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_reading","SchemaName":"st_reading"}
+      EntityName: String "st_sensor"
+  - create column st_project.st_parent (lookup to st_project)
+    CreateOneToMany
+      Lookup: LookupColumn {"@odata.type":"Microsoft.Dynamics.CRM.LookupAttributeMetadata","Targets":["st_project"],"AttributeType":"Lookup","AttributeTypeName":{"Value":"LookupType"},"DisplayName":{"LocalizedLabels":[{"Label":"Parent","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Parent","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_parent","SchemaName":"st_parent"}
+      OneToManyRelationship: OneToManyRelationship {"@odata.type":"Microsoft.Dynamics.CRM.OneToManyRelationshipMetadata","ReferencedAttribute":"st_projectid","ReferencedEntity":"st_project","ReferencingEntity":"st_project","SchemaName":"st_project_st_parent_st_project","RelationshipType":"OneToManyRelationship"}
+  - create column st_project.st_customerid (customer)
+    CreateCustomerRelationships
+      Lookup: LookupColumn {"@odata.type":"Microsoft.Dynamics.CRM.LookupAttributeMetadata","AttributeType":"Lookup","AttributeTypeName":{"Value":"LookupType"},"Description":{"LocalizedLabels":[{"Label":"Who pays","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Who pays","LanguageCode":1033}},"DisplayName":{"LocalizedLabels":[{"Label":"Customer","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Customer","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_customerid","SchemaName":"st_customerid"}
+      OneToManyRelationships: OneToManyRelationship[] [OneToManyRelationship {"@odata.type":"Microsoft.Dynamics.CRM.OneToManyRelationshipMetadata","ReferencedAttribute":"accountid","ReferencedEntity":"account","ReferencingEntity":"st_project","SchemaName":"st_project_st_customerid_account","RelationshipType":"OneToManyRelationship"}, OneToManyRelationship {"@odata.type":"Microsoft.Dynamics.CRM.OneToManyRelationshipMetadata","ReferencedAttribute":"contactid","ReferencedEntity":"contact","ReferencingEntity":"st_project","SchemaName":"st_project_st_customerid_contact","RelationshipType":"OneToManyRelationship"}]
+  - create column st_tag.st_projectid (lookup to st_project)
+    CreateOneToMany
+      Lookup: LookupColumn {"@odata.type":"Microsoft.Dynamics.CRM.LookupAttributeMetadata","Targets":["st_project"],"AttributeType":"Lookup","AttributeTypeName":{"Value":"LookupType"},"DisplayName":{"LocalizedLabels":[{"Label":"Project","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Project","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_projectid","SchemaName":"st_projectid"}
+      OneToManyRelationship: OneToManyRelationship {"@odata.type":"Microsoft.Dynamics.CRM.OneToManyRelationshipMetadata","ReferencedAttribute":"st_projectid","ReferencedEntity":"st_project","ReferencingEntity":"st_tag","SchemaName":"st_tag_st_projectid_st_project","RelationshipType":"OneToManyRelationship"}
+  - create many-to-many st_project_st_tag
+    CreateManyToMany
+      IntersectEntitySchemaName: String "st_project_st_tag"
+      ManyToManyRelationship: ManyToManyRelationship {"@odata.type":"Microsoft.Dynamics.CRM.ManyToManyRelationshipMetadata","Entity1LogicalName":"st_project","Entity2LogicalName":"st_tag","SchemaName":"st_project_st_tag","RelationshipType":"ManyToManyRelationship"}
+  - create column st_project.st_fxlabel (string)
+    CreateAttribute
+      Attribute: TextColumn {"@odata.type":"Microsoft.Dynamics.CRM.StringAttributeMetadata","MaxLength":4000,"FormulaDefinition":"Upper(st_text)","AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"DisplayName":{"LocalizedLabels":[{"Label":"Fx label","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Fx label","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_fxlabel","SchemaName":"st_fxlabel","SourceType":3}
+      EntityName: String "st_project"
+  - create column st_project.st_fxbig (bool)
+    CreateAttribute
+      Attribute: BooleanColumn {"@odata.type":"Microsoft.Dynamics.CRM.BooleanAttributeMetadata","FormulaDefinition":"st_count \u003E 10","OptionSet":{"TrueOption":{"Value":1,"Label":{"LocalizedLabels":[{"Label":"Yes","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Yes","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},"FalseOption":{"Value":0,"Label":{"LocalizedLabels":[{"Label":"No","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"No","LanguageCode":1033}},"ExternalValue":"","IsHidden":false}},"AttributeType":"Boolean","AttributeTypeName":{"Value":"BooleanType"},"DisplayName":{"LocalizedLabels":[{"Label":"Fx big","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Fx big","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_fxbig","SchemaName":"st_fxbig","SourceType":3}
+      EntityName: String "st_project"
+  - create column st_project.st_total (money)
+    CreateAttribute
+      Attribute: MoneyColumn {"@odata.type":"Microsoft.Dynamics.CRM.MoneyAttributeMetadata","FormulaDefinition":"\u003CActivity x:Class=\u0022XrmWorkflow00000000000000000000000000000000\u0022 xmlns=\u0022http://schemas.microsoft.com/netfx/2009/xaml/activities\u0022 xmlns:mcwc=\u0022clr-namespace:Microsoft.Crm.Workflow.ClientActivities;assembly=Microsoft.Crm.Workflow, Version=9.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35\u0022 xmlns:mva=\u0022clr-namespace:Microsoft.VisualBasic.Activities;assembly=System.Activities, Version=4.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35\u0022 xmlns:mxs=\u0022clr-namespace:Microsoft.Xrm.Sdk;assembly=Microsoft.Xrm.Sdk, Version=9.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35\u0022 xmlns:mxsq=\u0022clr-namespace:Microsoft.Xrm.Sdk.Query;assembly=Microsoft.Xrm.Sdk, Version=9.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35\u0022 xmlns:mxswa=\u0022clr-namespace:Microsoft.Xrm.Sdk.Workflow.Activities;assembly=Microsoft.Xrm.Sdk.Workflow, Version=9.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35\u0022 xmlns:s=\u0022clr-namespace:System;assembly=mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089\u0022 xmlns:scg=\u0022clr-namespace:System.Collections.Generic;assembly=mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089\u0022 xmlns:sco=\u0022clr-namespace:System.Collections.ObjectModel;assembly=mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089\u0022 xmlns:this=\u0022clr-namespace:\u0022 xmlns:x=\u0022http://schemas.microsoft.com/winfx/2006/xaml\u0022\u003E\n  \u003Cx:Members\u003E\n    \u003Cx:Property Name=\u0022InputEntities\u0022 Type=\u0022InArgument(scg:IDictionary(x:String, mxs:Entity))\u0022 /\u003E\n    \u003Cx:Property Name=\u0022CreatedEntities\u0022 Type=\u0022InArgument(scg:IDictionary(x:String, mxs:Entity))\u0022 /\u003E\n  \u003C/x:Members\u003E\n  \u003Cthis:XrmWorkflow00000000000000000000000000000000.InputEntities\u003E\n    \u003CInArgument x:TypeArguments=\u0022scg:IDictionary(x:String, mxs:Entity)\u0022 /\u003E\n  \u003C/this:XrmWorkflow00000000000000000000000000000000.InputEntities\u003E\n  \u003Cthis:XrmWorkflow00000000000000000000000000000000.CreatedEntities\u003E\n    \u003CInArgument x:TypeArguments=\u0022scg:IDictionary(x:String, mxs:Entity)\u0022 /\u003E\n  \u003C/this:XrmWorkflow00000000000000000000000000000000.CreatedEntities\u003E\n  \u003Cmxswa:Workflow\u003E\n    \u003CSequence DisplayName=\u0022SetAttributeValueStep1: st_total\u0022\u003E\n      \u003CSequence.Variables\u003E\n        \u003CVariable x:TypeArguments=\u0022x:Object\u0022 Name=\u0022SetAttributeValueStep1_1\u0022 /\u003E\n        \u003CVariable x:TypeArguments=\u0022x:Object\u0022 Name=\u0022SetAttributeValueStep1_2\u0022 /\u003E\n        \u003CVariable x:TypeArguments=\u0022x:Object\u0022 Name=\u0022SetAttributeValueStep1_3\u0022 /\u003E\n      \u003C/Sequence.Variables\u003E\n      \u003CAssign x:TypeArguments=\u0022mxs:Entity\u0022 To=\u0022[CreatedEntities(\u0026quot;primaryEntity#Temp\u0026quot;)]\u0022 Value=\u0022[New Entity(\u0026quot;st_project\u0026quot;)]\u0022 /\u003E\n      \u003CAssign x:TypeArguments=\u0022s:Guid\u0022 To=\u0022[CreatedEntities(\u0026quot;primaryEntity#Temp\u0026quot;).Id]\u0022 Value=\u0022[InputEntities(\u0026quot;primaryEntity\u0026quot;).Id]\u0022 /\u003E\n      \u003Cmxswa:GetEntityProperty Attribute=\u0022st_amount\u0022 Entity=\u0022[InputEntities(\u0026quot;primaryEntity\u0026quot;)]\u0022 EntityName=\u0022st_project\u0022 Value=\u0022[SetAttributeValueStep1_2]\u0022\u003E\n        \u003Cmxswa:GetEntityProperty.TargetType\u003E\n          \u003CInArgument x:TypeArguments=\u0022s:Type\u0022\u003E\n            \u003Cmxswa:ReferenceLiteral x:TypeArguments=\u0022s:Type\u0022\u003E\n              \u003Cx:Null /\u003E\n            \u003C/mxswa:ReferenceLiteral\u003E\n          \u003C/InArgument\u003E\n        \u003C/mxswa:GetEntityProperty.TargetType\u003E\n      \u003C/mxswa:GetEntityProperty\u003E\n      \u003Cmxswa:GetEntityProperty Attribute=\u0022st_count\u0022 Entity=\u0022[InputEntities(\u0026quot;primaryEntity\u0026quot;)]\u0022 EntityName=\u0022st_project\u0022 Value=\u0022[SetAttributeValueStep1_3]\u0022\u003E\n        \u003Cmxswa:GetEntityProperty.TargetType\u003E\n          \u003CInArgument x:TypeArguments=\u0022s:Type\u0022\u003E\n            \u003Cmxswa:ReferenceLiteral x:TypeArguments=\u0022s:Type\u0022\u003E\n              \u003Cx:Null /\u003E\n            \u003C/mxswa:ReferenceLiteral\u003E\n          \u003C/InArgument\u003E\n        \u003C/mxswa:GetEntityProperty.TargetType\u003E\n      \u003C/mxswa:GetEntityProperty\u003E\n      \u003Cmxswa:ActivityReference AssemblyQualifiedName=\u0022Microsoft.Crm.Workflow.Activities.EvaluateExpression, Microsoft.Crm.Workflow, Version=9.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35\u0022 DisplayName=\u0022EvaluateExpression\u0022\u003E\n        \u003Cmxswa:ActivityReference.Arguments\u003E\n          \u003CInArgument x:TypeArguments=\u0022x:String\u0022 x:Key=\u0022ExpressionOperator\u0022\u003EMultiply\u003C/InArgument\u003E\n          \u003CInArgument x:TypeArguments=\u0022s:Object[]\u0022 x:Key=\u0022Parameters\u0022\u003E[New Object() { SetAttributeValueStep1_2, SetAttributeValueStep1_3 }]\u003C/InArgument\u003E\n          \u003CInArgument x:TypeArguments=\u0022s:Type\u0022 x:Key=\u0022TargetType\u0022\u003E\n            \u003Cmxswa:ReferenceLiteral x:TypeArguments=\u0022s:Type\u0022 Value=\u0022mxs:Money\u0022 /\u003E\n          \u003C/InArgument\u003E\n          \u003COutArgument x:TypeArguments=\u0022x:Object\u0022 x:Key=\u0022Result\u0022\u003E[SetAttributeValueStep1_1]\u003C/OutArgument\u003E\n        \u003C/mxswa:ActivityReference.Arguments\u003E\n      \u003C/mxswa:ActivityReference\u003E\n      \u003Cmxswa:SetEntityProperty Attribute=\u0022st_total\u0022 Entity=\u0022[CreatedEntities(\u0026quot;primaryEntity#Temp\u0026quot;)]\u0022 EntityName=\u0022st_project\u0022 Value=\u0022[SetAttributeValueStep1_1]\u0022\u003E\n        \u003Cmxswa:SetEntityProperty.TargetType\u003E\n          \u003CInArgument x:TypeArguments=\u0022s:Type\u0022\u003E\n            \u003Cmxswa:ReferenceLiteral x:TypeArguments=\u0022s:Type\u0022 Value=\u0022mxs:Money\u0022 /\u003E\n          \u003C/InArgument\u003E\n        \u003C/mxswa:SetEntityProperty.TargetType\u003E\n      \u003C/mxswa:SetEntityProperty\u003E\n      \u003Cmcwc:SetAttributeValue DisplayName=\u0022SetAttributeValueStep1\u0022 Entity=\u0022[CreatedEntities(\u0026quot;primaryEntity#Temp\u0026quot;)]\u0022 EntityName=\u0022st_project\u0022 /\u003E\n      \u003CAssign x:TypeArguments=\u0022mxs:Entity\u0022 To=\u0022[InputEntities(\u0026quot;primaryEntity\u0026quot;)]\u0022 Value=\u0022[CreatedEntities(\u0026quot;primaryEntity#Temp\u0026quot;)]\u0022 /\u003E\n    \u003C/Sequence\u003E\n  \u003C/mxswa:Workflow\u003E\n\u003C/Activity\u003E\n","AttributeType":"Money","AttributeTypeName":{"Value":"MoneyType"},"DisplayName":{"LocalizedLabels":[{"Label":"Total","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Total","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_total","SchemaName":"st_total","SourceType":1}
+      EntityName: String "st_project"
+  - create column st_project.st_tagtotal (decimal)
+    CreateAttribute
+      Attribute: DecimalColumn {"@odata.type":"Microsoft.Dynamics.CRM.DecimalAttributeMetadata","FormulaDefinition":"\u003CActivity x:Class=\u0022XrmWorkflow00000000000000000000000000000000\u0022 xmlns=\u0022http://schemas.microsoft.com/netfx/2009/xaml/activities\u0022 xmlns:mcwc=\u0022clr-namespace:Microsoft.Crm.Workflow.ClientActivities;assembly=Microsoft.Crm.Workflow, Version=9.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35\u0022 xmlns:mva=\u0022clr-namespace:Microsoft.VisualBasic.Activities;assembly=System.Activities, Version=4.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35\u0022 xmlns:mxs=\u0022clr-namespace:Microsoft.Xrm.Sdk;assembly=Microsoft.Xrm.Sdk, Version=9.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35\u0022 xmlns:mxsq=\u0022clr-namespace:Microsoft.Xrm.Sdk.Query;assembly=Microsoft.Xrm.Sdk, Version=9.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35\u0022 xmlns:mxswa=\u0022clr-namespace:Microsoft.Xrm.Sdk.Workflow.Activities;assembly=Microsoft.Xrm.Sdk.Workflow, Version=9.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35\u0022 xmlns:s=\u0022clr-namespace:System;assembly=mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089\u0022 xmlns:scg=\u0022clr-namespace:System.Collections.Generic;assembly=mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089\u0022 xmlns:srs=\u0022clr-namespace:System.Runtime.Serialization;assembly=System.Runtime.Serialization, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089\u0022 xmlns:this=\u0022clr-namespace:\u0022 xmlns:x=\u0022http://schemas.microsoft.com/winfx/2006/xaml\u0022\u003E\n  \u003Cx:Members\u003E\n    \u003Cx:Property Name=\u0022InputEntities\u0022 Type=\u0022InArgument(scg:IDictionary(x:String, mxs:Entity))\u0022 /\u003E\n    \u003Cx:Property Name=\u0022CreatedEntities\u0022 Type=\u0022InArgument(scg:IDictionary(x:String, mxs:Entity))\u0022 /\u003E\n  \u003C/x:Members\u003E\n  \u003Cthis:XrmWorkflow00000000000000000000000000000000.InputEntities\u003E\n    \u003CInArgument x:TypeArguments=\u0022scg:IDictionary(x:String, mxs:Entity)\u0022 /\u003E\n  \u003C/this:XrmWorkflow00000000000000000000000000000000.InputEntities\u003E\n  \u003Cthis:XrmWorkflow00000000000000000000000000000000.CreatedEntities\u003E\n    \u003CInArgument x:TypeArguments=\u0022scg:IDictionary(x:String, mxs:Entity)\u0022 /\u003E\n  \u003C/this:XrmWorkflow00000000000000000000000000000000.CreatedEntities\u003E\n  \u003Cmva:VisualBasic.Settings\u003EAssembly references and imported namespaces for internal implementation\u003C/mva:VisualBasic.Settings\u003E\n  \u003Cmxswa:Workflow\u003E\n    \u003CSequence DisplayName=\u0022RollupRuleStep1\u0022\u003E\n      \u003CSequence DisplayName=\u0022Source\u0022\u003E\n        \u003CSequence.Variables\u003E\n          \u003CVariable x:TypeArguments=\u0022x:String\u0022 Default=\u0022[Nothing]\u0022 Name=\u0022HierarchicalRelationshipName\u0022 /\u003E\n        \u003C/Sequence.Variables\u003E\n      \u003C/Sequence\u003E\n      \u003CSequence DisplayName=\u0022Target\u0022\u003E\n        \u003CSequence.Variables\u003E\n          \u003CVariable x:TypeArguments=\u0022x:Boolean\u0022 Default=\u0022False\u0022 Name=\u0022RollupRuleStep1_1\u0022 /\u003E\n          \u003CVariable x:TypeArguments=\u0022x:Object\u0022 Name=\u0022RollupRuleStep1_2\u0022 /\u003E\n          \u003CVariable x:TypeArguments=\u0022x:Object\u0022 Name=\u0022RollupRuleStep1_3\u0022 /\u003E\n        \u003C/Sequence.Variables\u003E\n        \u003Cmcwc:SetAttributeValue DisplayName=\u0022st_tag.st_projectid.st_tag_st_projectid_st_project\u0022 Entity=\u0022[CreatedEntities(\u0026quot;relatedlinked_st_tag_st_projectid_st_project#st_projectid#st_tag#Temp\u0026quot;)]\u0022 EntityName=\u0022st_tag\u0022 /\u003E\n        \u003Cmxswa:GetEntityProperty Attribute=\u0022st_status\u0022 Entity=\u0022[InputEntities(\u0026quot;primaryEntity\u0026quot;)]\u0022 EntityName=\u0022st_tag\u0022 Value=\u0022[RollupRuleStep1_2]\u0022\u003E\n          \u003Cmxswa:GetEntityProperty.TargetType\u003E\n            \u003CInArgument x:TypeArguments=\u0022s:Type\u0022\u003E\n              \u003Cmxswa:ReferenceLiteral x:TypeArguments=\u0022s:Type\u0022\u003E\n                \u003Cx:Null /\u003E\n              \u003C/mxswa:ReferenceLiteral\u003E\n            \u003C/InArgument\u003E\n          \u003C/mxswa:GetEntityProperty.TargetType\u003E\n        \u003C/mxswa:GetEntityProperty\u003E\n        \u003Cmxswa:ActivityReference AssemblyQualifiedName=\u0022Microsoft.Crm.Workflow.Activities.EvaluateExpression, Microsoft.Crm.Workflow, Version=9.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35\u0022 DisplayName=\u0022EvaluateExpression\u0022\u003E\n          \u003Cmxswa:ActivityReference.Arguments\u003E\n            \u003CInArgument x:TypeArguments=\u0022x:String\u0022 x:Key=\u0022ExpressionOperator\u0022\u003ECreateCrmType\u003C/InArgument\u003E\n            \u003CInArgument x:TypeArguments=\u0022s:Object[]\u0022 x:Key=\u0022Parameters\u0022\u003E[New Object() { Microsoft.Xrm.Sdk.Workflow.WorkflowPropertyType.OptionSetValue, \u00222\u0022, \u0022Picklist\u0022 }]\u003C/InArgument\u003E\n            \u003CInArgument x:TypeArguments=\u0022s:Type\u0022 x:Key=\u0022TargetType\u0022\u003E\n              \u003Cmxswa:ReferenceLiteral x:TypeArguments=\u0022s:Type\u0022 Value=\u0022mxs:OptionSetValue\u0022 /\u003E\n            \u003C/InArgument\u003E\n            \u003COutArgument x:TypeArguments=\u0022x:Object\u0022 x:Key=\u0022Result\u0022\u003E[RollupRuleStep1_3]\u003C/OutArgument\u003E\n          \u003C/mxswa:ActivityReference.Arguments\u003E\n        \u003C/mxswa:ActivityReference\u003E\n        \u003Cmxswa:ActivityReference AssemblyQualifiedName=\u0022Microsoft.Crm.Workflow.Activities.EvaluateCondition, Microsoft.Crm.Workflow, Version=9.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35\u0022 DisplayName=\u0022EvaluateCondition\u0022\u003E\n          \u003Cmxswa:ActivityReference.Arguments\u003E\n            \u003CInArgument x:TypeArguments=\u0022mxsq:ConditionOperator\u0022 x:Key=\u0022ConditionOperator\u0022\u003EEqual\u003C/InArgument\u003E\n            \u003CInArgument x:TypeArguments=\u0022s:Object[]\u0022 x:Key=\u0022Parameters\u0022\u003E[New Object() { RollupRuleStep1_3 }]\u003C/InArgument\u003E\n            \u003CInArgument x:TypeArguments=\u0022x:Object\u0022 x:Key=\u0022Operand\u0022\u003E[RollupRuleStep1_2]\u003C/InArgument\u003E\n            \u003COutArgument x:TypeArguments=\u0022x:Boolean\u0022 x:Key=\u0022Result\u0022\u003E[RollupRuleStep1_1]\u003C/OutArgument\u003E\n          \u003C/mxswa:ActivityReference.Arguments\u003E\n        \u003C/mxswa:ActivityReference\u003E\n      \u003C/Sequence\u003E\n      \u003CSequence DisplayName=\u0022Aggregate\u0022\u003E\n        \u003CSequence.Variables\u003E\n          \u003CVariable x:TypeArguments=\u0022x:Object\u0022 Name=\u0022RollupRuleStep1_4\u0022 /\u003E\n          \u003CVariable x:TypeArguments=\u0022x:Object\u0022 Name=\u0022RollupRuleStep1_5\u0022 /\u003E\n        \u003C/Sequence.Variables\u003E\n        \u003Cmxswa:GetEntityProperty Attribute=\u0022st_amount\u0022 Entity=\u0022[InputEntities(\u0026quot;primaryEntity\u0026quot;)]\u0022 EntityName=\u0022st_tag\u0022 Value=\u0022[RollupRuleStep1_5]\u0022\u003E\n          \u003Cmxswa:GetEntityProperty.TargetType\u003E\n            \u003CInArgument x:TypeArguments=\u0022s:Type\u0022\u003E\n              \u003Cmxswa:ReferenceLiteral x:TypeArguments=\u0022s:Type\u0022\u003E\n                \u003Cx:Null /\u003E\n              \u003C/mxswa:ReferenceLiteral\u003E\n            \u003C/InArgument\u003E\n          \u003C/mxswa:GetEntityProperty.TargetType\u003E\n        \u003C/mxswa:GetEntityProperty\u003E\n        \u003Cmxswa:ActivityReference AssemblyQualifiedName=\u0022Microsoft.Crm.Workflow.Activities.EvaluateExpression, Microsoft.Crm.Workflow, Version=9.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35\u0022 DisplayName=\u0022EvaluateExpression\u0022\u003E\n          \u003Cmxswa:ActivityReference.Arguments\u003E\n            \u003CInArgument x:TypeArguments=\u0022x:String\u0022 x:Key=\u0022ExpressionOperator\u0022\u003ESum\u003C/InArgument\u003E\n            \u003CInArgument x:TypeArguments=\u0022s:Object[]\u0022 x:Key=\u0022Parameters\u0022\u003E[New Object() { RollupRuleStep1_5 }]\u003C/InArgument\u003E\n            \u003CInArgument x:TypeArguments=\u0022s:Type\u0022 x:Key=\u0022TargetType\u0022\u003E\n              \u003Cmxswa:ReferenceLiteral x:TypeArguments=\u0022s:Type\u0022\u003E\n                \u003Cx:Null /\u003E\n              \u003C/mxswa:ReferenceLiteral\u003E\n            \u003C/InArgument\u003E\n            \u003COutArgument x:TypeArguments=\u0022x:Object\u0022 x:Key=\u0022Result\u0022\u003E[RollupRuleStep1_4]\u003C/OutArgument\u003E\n          \u003C/mxswa:ActivityReference.Arguments\u003E\n        \u003C/mxswa:ActivityReference\u003E\n      \u003C/Sequence\u003E\n    \u003C/Sequence\u003E\n  \u003C/mxswa:Workflow\u003E\n\u003C/Activity\u003E","AttributeType":"Decimal","AttributeTypeName":{"Value":"DecimalType"},"DisplayName":{"LocalizedLabels":[{"Label":"Tag total","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Tag total","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_tagtotal","SchemaName":"st_tagtotal","SourceType":2}
+      EntityName: String "st_project"
+extras: none
+rejections:
+  Column 'st_project.st_accountid': the lookup target 'account' is not a table of the schema or of the org.
+=== sample against an empty organization (empty) ===
+changes:
+  - create choice st_priority
+    CreateOptionSet
+      OptionSet: ChoiceSet {"@odata.type":"Microsoft.Dynamics.CRM.OptionSetMetadata","Options":[{"Value":100000000,"Label":{"LocalizedLabels":[{"Label":"Low","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Low","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000001,"Label":{"LocalizedLabels":[{"Label":"High","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"High","LanguageCode":1033}},"ExternalValue":"","IsHidden":false}],"DisplayName":{"LocalizedLabels":[{"Label":"Priority","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Priority","LanguageCode":1033}},"IsGlobal":true,"Name":"st_priority","OptionSetType":"Picklist"}
+      SolutionUniqueName: String "sttwin"
+  - create table st_item
+    CreateEntity
+      Entity: TableDefinition {"DisplayCollectionName":{"LocalizedLabels":[{"Label":"Items","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Items","LanguageCode":1033}},"DisplayName":{"LocalizedLabels":[{"Label":"Item","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Item","LanguageCode":1033}},"LogicalName":"st_item","OwnershipType":"UserOwned","SchemaName":"st_item"}
+      HasActivities: Boolean false
+      HasNotes: Boolean false
+      HasFeedback: Boolean false
+      PrimaryAttribute: TextColumn {"@odata.type":"Microsoft.Dynamics.CRM.StringAttributeMetadata","MaxLength":200,"AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"DisplayName":{"LocalizedLabels":[{"Label":"Name","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Name","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_name","SchemaName":"st_name"}
+      SolutionUniqueName: String "sttwin"
+  - create table st_label
+    CreateEntity
+      Entity: TableDefinition {"Description":{"LocalizedLabels":[{"Label":"A label: free text","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"A label: free text","LanguageCode":1033}},"DisplayCollectionName":{"LocalizedLabels":[{"Label":"Labels","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Labels","LanguageCode":1033}},"DisplayName":{"LocalizedLabels":[{"Label":"Label","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Label","LanguageCode":1033}},"LogicalName":"st_label","OwnershipType":"OrganizationOwned","SchemaName":"st_Label"}
+      HasActivities: Boolean false
+      HasNotes: Boolean false
+      HasFeedback: Boolean false
+      PrimaryAttribute: TextColumn {"@odata.type":"Microsoft.Dynamics.CRM.StringAttributeMetadata","AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"DisplayName":{"LocalizedLabels":[{"Label":"Name","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Name","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_name","SchemaName":"st_name"}
+      SolutionUniqueName: String "sttwin"
+  - create column st_item.st_budget (money)
+    CreateAttribute
+      Attribute: MoneyColumn {"@odata.type":"Microsoft.Dynamics.CRM.MoneyAttributeMetadata","AttributeType":"Money","AttributeTypeName":{"Value":"MoneyType"},"DisplayName":{"LocalizedLabels":[{"Label":"Budget","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Budget","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_budget","SchemaName":"st_budget"}
+      EntityName: String "st_item"
+      SolutionUniqueName: String "sttwin"
+  - create column st_item.st_priority (choice)
+    CreateAttribute
+      Attribute: ChoiceColumn {"@odata.type":"Microsoft.Dynamics.CRM.PicklistAttributeMetadata","OptionSet":{"Options":[],"IsGlobal":true,"Name":"st_priority","OptionSetType":"Picklist"},"AttributeType":"Picklist","AttributeTypeName":{"Value":"PicklistType"},"IsValidODataAttribute":false,"LogicalName":"st_priority","SchemaName":"st_priority"}
+      EntityName: String "st_item"
+      SolutionUniqueName: String "sttwin"
+  - create column st_label.st_code (string)
+    CreateAttribute
+      Attribute: TextColumn {"@odata.type":"Microsoft.Dynamics.CRM.StringAttributeMetadata","MaxLength":20,"AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"Description":{"LocalizedLabels":[{"Label":"Short code","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Short code","LanguageCode":1033}},"DisplayName":{"LocalizedLabels":[{"Label":"Code","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Code","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_code","SchemaName":"st_Code"}
+      EntityName: String "st_label"
+      SolutionUniqueName: String "sttwin"
+  - create column st_label.st_notes (memo)
+    CreateAttribute
+      Attribute: MemoColumn {"@odata.type":"Microsoft.Dynamics.CRM.MemoAttributeMetadata","MaxLength":2000,"AttributeType":"Memo","AttributeTypeName":{"Value":"MemoType"},"DisplayName":{"LocalizedLabels":[{"Label":"Notes","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Notes","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_notes","SchemaName":"st_notes"}
+      EntityName: String "st_label"
+      SolutionUniqueName: String "sttwin"
+  - create column st_label.st_rank (int)
+    CreateAttribute
+      Attribute: IntegerColumn {"@odata.type":"Microsoft.Dynamics.CRM.IntegerAttributeMetadata","AttributeType":"Integer","AttributeTypeName":{"Value":"IntegerType"},"DisplayName":{"LocalizedLabels":[{"Label":"Rank","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Rank","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_rank","SchemaName":"st_rank"}
+      EntityName: String "st_label"
+      SolutionUniqueName: String "sttwin"
+  - create column st_label.st_weight (decimal)
+    CreateAttribute
+      Attribute: DecimalColumn {"@odata.type":"Microsoft.Dynamics.CRM.DecimalAttributeMetadata","Precision":3,"AttributeType":"Decimal","AttributeTypeName":{"Value":"DecimalType"},"DisplayName":{"LocalizedLabels":[{"Label":"Weight","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Weight","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_weight","SchemaName":"st_weight"}
+      EntityName: String "st_label"
+      SolutionUniqueName: String "sttwin"
+  - create column st_label.st_active (bool)
+    CreateAttribute
+      Attribute: BooleanColumn {"@odata.type":"Microsoft.Dynamics.CRM.BooleanAttributeMetadata","OptionSet":{"TrueOption":{"Value":1,"Label":{"LocalizedLabels":[{"Label":"Yes","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Yes","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},"FalseOption":{"Value":0,"Label":{"LocalizedLabels":[{"Label":"No","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"No","LanguageCode":1033}},"ExternalValue":"","IsHidden":false}},"AttributeType":"Boolean","AttributeTypeName":{"Value":"BooleanType"},"DisplayName":{"LocalizedLabels":[{"Label":"Active","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Active","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_active","SchemaName":"st_active"}
+      EntityName: String "st_label"
+      SolutionUniqueName: String "sttwin"
+  - create column st_label.st_since (datetime)
+    CreateAttribute
+      Attribute: DateTimeColumn {"@odata.type":"Microsoft.Dynamics.CRM.DateTimeAttributeMetadata","AttributeType":"DateTime","AttributeTypeName":{"Value":"DateTimeType"},"DisplayName":{"LocalizedLabels":[{"Label":"Since","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Since","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_since","SchemaName":"st_since"}
+      EntityName: String "st_label"
+      SolutionUniqueName: String "sttwin"
+  - create column st_label.st_color (choice)
+    CreateAttribute
+      Attribute: ChoiceColumn {"@odata.type":"Microsoft.Dynamics.CRM.PicklistAttributeMetadata","OptionSet":{"Options":[{"Value":1,"Label":{"LocalizedLabels":[{"Label":"Red","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Red","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":2,"Label":{"LocalizedLabels":[{"Label":"Green","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Green","LanguageCode":1033}},"ExternalValue":"","IsHidden":false}],"IsGlobal":false,"OptionSetType":"Picklist"},"AttributeType":"Picklist","AttributeTypeName":{"Value":"PicklistType"},"DisplayName":{"LocalizedLabels":[{"Label":"Color","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Color","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_color","SchemaName":"st_color"}
+      EntityName: String "st_label"
+      SolutionUniqueName: String "sttwin"
+  - create column st_label.st_sizes (choices)
+    CreateAttribute
+      Attribute: MultiChoiceColumn {"@odata.type":"Microsoft.Dynamics.CRM.MultiSelectPicklistAttributeMetadata","OptionSet":{"Options":[{"Value":1,"Label":{"LocalizedLabels":[{"Label":"S","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"S","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":2,"Label":{"LocalizedLabels":[{"Label":"M","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"M","LanguageCode":1033}},"ExternalValue":"","IsHidden":false}],"IsGlobal":false,"OptionSetType":"Picklist"},"AttributeType":"Virtual","AttributeTypeName":{"Value":"MultiSelectPicklistType"},"DisplayName":{"LocalizedLabels":[{"Label":"Sizes","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Sizes","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_sizes","SchemaName":"st_sizes"}
+      EntityName: String "st_label"
+      SolutionUniqueName: String "sttwin"
+  - create column st_item.st_parent (lookup to st_item)
+    CreateOneToMany
+      Lookup: LookupColumn {"@odata.type":"Microsoft.Dynamics.CRM.LookupAttributeMetadata","Targets":["st_item"],"AttributeType":"Lookup","AttributeTypeName":{"Value":"LookupType"},"DisplayName":{"LocalizedLabels":[{"Label":"Parent","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Parent","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_parent","SchemaName":"st_parent"}
+      OneToManyRelationship: OneToManyRelationship {"@odata.type":"Microsoft.Dynamics.CRM.OneToManyRelationshipMetadata","ReferencedAttribute":"st_itemid","ReferencedEntity":"st_item","ReferencingEntity":"st_item","SchemaName":"st_item_st_parent_st_item","RelationshipType":"OneToManyRelationship"}
+      SolutionUniqueName: String "sttwin"
+  - create many-to-many st_item_st_label
+    CreateManyToMany
+      IntersectEntitySchemaName: String "st_item_st_label"
+      ManyToManyRelationship: ManyToManyRelationship {"@odata.type":"Microsoft.Dynamics.CRM.ManyToManyRelationshipMetadata","Entity1LogicalName":"st_item","Entity2LogicalName":"st_label","SchemaName":"st_item_st_label","RelationshipType":"ManyToManyRelationship"}
+      SolutionUniqueName: String "sttwin"
+extras: none
+rejections: none
+=== activity sample against an empty organization (empty) ===
+changes:
+  - create table st_call
+    CreateEntity
+      Entity: TableDefinition {"DisplayCollectionName":{"LocalizedLabels":[{"Label":"Calls","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Calls","LanguageCode":1033}},"DisplayName":{"LocalizedLabels":[{"Label":"Call","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Call","LanguageCode":1033}},"IsActivity":true,"LogicalName":"st_call","OwnershipType":"UserOwned","SchemaName":"st_call","HasNotes":true}
+      HasActivities: Boolean false
+      HasNotes: Boolean true
+      HasFeedback: Boolean false
+      PrimaryAttribute: TextColumn {"@odata.type":"Microsoft.Dynamics.CRM.StringAttributeMetadata","AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"DisplayName":{"LocalizedLabels":[{"Label":"Subject","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Subject","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"subject","SchemaName":"Subject"}
+  - create table st_site
+    CreateEntity
+      Entity: TableDefinition {"DisplayName":{"LocalizedLabels":[{"Label":"Site","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Site","LanguageCode":1033}},"LogicalName":"st_site","OwnershipType":"UserOwned","SchemaName":"st_site","HasNotes":true,"HasActivities":true}
+      HasActivities: Boolean true
+      HasNotes: Boolean true
+      HasFeedback: Boolean false
+      PrimaryAttribute: TextColumn {"@odata.type":"Microsoft.Dynamics.CRM.StringAttributeMetadata","AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"DisplayName":{"LocalizedLabels":[{"Label":"Name","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Name","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_name","SchemaName":"st_name"}
+  - create table st_plain
+    CreateEntity
+      Entity: TableDefinition {"DisplayName":{"LocalizedLabels":[{"Label":"Plain","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Plain","LanguageCode":1033}},"LogicalName":"st_plain","OwnershipType":"UserOwned","SchemaName":"st_plain"}
+      HasActivities: Boolean false
+      HasNotes: Boolean false
+      HasFeedback: Boolean false
+      PrimaryAttribute: TextColumn {"@odata.type":"Microsoft.Dynamics.CRM.StringAttributeMetadata","AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"DisplayName":{"LocalizedLabels":[{"Label":"Name","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Name","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_name","SchemaName":"st_name"}
+  - create column st_call.st_number (string)
+    CreateAttribute
+      Attribute: TextColumn {"@odata.type":"Microsoft.Dynamics.CRM.StringAttributeMetadata","MaxLength":20,"AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"DisplayName":{"LocalizedLabels":[{"Label":"Number","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Number","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_number","SchemaName":"st_number"}
+      EntityName: String "st_call"
+extras: none
+rejections: none
+=== everything again (published) ===
+changes: none
+extras: none
+rejections: none
+=== everything again without a solution (published) ===
+changes: none
+extras: none
+rejections: none
+=== sample against the published organization (published) ===
+changes:
+  - create choice st_priority
+    CreateOptionSet
+      OptionSet: ChoiceSet {"@odata.type":"Microsoft.Dynamics.CRM.OptionSetMetadata","Options":[{"Value":100000000,"Label":{"LocalizedLabels":[{"Label":"Low","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Low","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000001,"Label":{"LocalizedLabels":[{"Label":"High","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"High","LanguageCode":1033}},"ExternalValue":"","IsHidden":false}],"DisplayName":{"LocalizedLabels":[{"Label":"Priority","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Priority","LanguageCode":1033}},"IsGlobal":true,"Name":"st_priority","OptionSetType":"Picklist"}
+      SolutionUniqueName: String "sttwin"
+  - create table st_item
+    CreateEntity
+      Entity: TableDefinition {"DisplayCollectionName":{"LocalizedLabels":[{"Label":"Items","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Items","LanguageCode":1033}},"DisplayName":{"LocalizedLabels":[{"Label":"Item","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Item","LanguageCode":1033}},"LogicalName":"st_item","OwnershipType":"UserOwned","SchemaName":"st_item"}
+      HasActivities: Boolean false
+      HasNotes: Boolean false
+      HasFeedback: Boolean false
+      PrimaryAttribute: TextColumn {"@odata.type":"Microsoft.Dynamics.CRM.StringAttributeMetadata","MaxLength":200,"AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"DisplayName":{"LocalizedLabels":[{"Label":"Name","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Name","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_name","SchemaName":"st_name"}
+      SolutionUniqueName: String "sttwin"
+  - create table st_label
+    CreateEntity
+      Entity: TableDefinition {"Description":{"LocalizedLabels":[{"Label":"A label: free text","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"A label: free text","LanguageCode":1033}},"DisplayCollectionName":{"LocalizedLabels":[{"Label":"Labels","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Labels","LanguageCode":1033}},"DisplayName":{"LocalizedLabels":[{"Label":"Label","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Label","LanguageCode":1033}},"LogicalName":"st_label","OwnershipType":"OrganizationOwned","SchemaName":"st_Label"}
+      HasActivities: Boolean false
+      HasNotes: Boolean false
+      HasFeedback: Boolean false
+      PrimaryAttribute: TextColumn {"@odata.type":"Microsoft.Dynamics.CRM.StringAttributeMetadata","AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"DisplayName":{"LocalizedLabels":[{"Label":"Name","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Name","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_name","SchemaName":"st_name"}
+      SolutionUniqueName: String "sttwin"
+  - create column st_item.st_budget (money)
+    CreateAttribute
+      Attribute: MoneyColumn {"@odata.type":"Microsoft.Dynamics.CRM.MoneyAttributeMetadata","AttributeType":"Money","AttributeTypeName":{"Value":"MoneyType"},"DisplayName":{"LocalizedLabels":[{"Label":"Budget","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Budget","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_budget","SchemaName":"st_budget"}
+      EntityName: String "st_item"
+      SolutionUniqueName: String "sttwin"
+  - create column st_item.st_priority (choice)
+    CreateAttribute
+      Attribute: ChoiceColumn {"@odata.type":"Microsoft.Dynamics.CRM.PicklistAttributeMetadata","OptionSet":{"Options":[],"IsGlobal":true,"Name":"st_priority","OptionSetType":"Picklist"},"AttributeType":"Picklist","AttributeTypeName":{"Value":"PicklistType"},"IsValidODataAttribute":false,"LogicalName":"st_priority","SchemaName":"st_priority"}
+      EntityName: String "st_item"
+      SolutionUniqueName: String "sttwin"
+  - create column st_label.st_code (string)
+    CreateAttribute
+      Attribute: TextColumn {"@odata.type":"Microsoft.Dynamics.CRM.StringAttributeMetadata","MaxLength":20,"AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"Description":{"LocalizedLabels":[{"Label":"Short code","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Short code","LanguageCode":1033}},"DisplayName":{"LocalizedLabels":[{"Label":"Code","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Code","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_code","SchemaName":"st_Code"}
+      EntityName: String "st_label"
+      SolutionUniqueName: String "sttwin"
+  - create column st_label.st_notes (memo)
+    CreateAttribute
+      Attribute: MemoColumn {"@odata.type":"Microsoft.Dynamics.CRM.MemoAttributeMetadata","MaxLength":2000,"AttributeType":"Memo","AttributeTypeName":{"Value":"MemoType"},"DisplayName":{"LocalizedLabels":[{"Label":"Notes","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Notes","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_notes","SchemaName":"st_notes"}
+      EntityName: String "st_label"
+      SolutionUniqueName: String "sttwin"
+  - create column st_label.st_rank (int)
+    CreateAttribute
+      Attribute: IntegerColumn {"@odata.type":"Microsoft.Dynamics.CRM.IntegerAttributeMetadata","AttributeType":"Integer","AttributeTypeName":{"Value":"IntegerType"},"DisplayName":{"LocalizedLabels":[{"Label":"Rank","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Rank","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_rank","SchemaName":"st_rank"}
+      EntityName: String "st_label"
+      SolutionUniqueName: String "sttwin"
+  - create column st_label.st_weight (decimal)
+    CreateAttribute
+      Attribute: DecimalColumn {"@odata.type":"Microsoft.Dynamics.CRM.DecimalAttributeMetadata","Precision":3,"AttributeType":"Decimal","AttributeTypeName":{"Value":"DecimalType"},"DisplayName":{"LocalizedLabels":[{"Label":"Weight","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Weight","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_weight","SchemaName":"st_weight"}
+      EntityName: String "st_label"
+      SolutionUniqueName: String "sttwin"
+  - create column st_label.st_active (bool)
+    CreateAttribute
+      Attribute: BooleanColumn {"@odata.type":"Microsoft.Dynamics.CRM.BooleanAttributeMetadata","OptionSet":{"TrueOption":{"Value":1,"Label":{"LocalizedLabels":[{"Label":"Yes","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Yes","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},"FalseOption":{"Value":0,"Label":{"LocalizedLabels":[{"Label":"No","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"No","LanguageCode":1033}},"ExternalValue":"","IsHidden":false}},"AttributeType":"Boolean","AttributeTypeName":{"Value":"BooleanType"},"DisplayName":{"LocalizedLabels":[{"Label":"Active","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Active","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_active","SchemaName":"st_active"}
+      EntityName: String "st_label"
+      SolutionUniqueName: String "sttwin"
+  - create column st_label.st_since (datetime)
+    CreateAttribute
+      Attribute: DateTimeColumn {"@odata.type":"Microsoft.Dynamics.CRM.DateTimeAttributeMetadata","AttributeType":"DateTime","AttributeTypeName":{"Value":"DateTimeType"},"DisplayName":{"LocalizedLabels":[{"Label":"Since","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Since","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_since","SchemaName":"st_since"}
+      EntityName: String "st_label"
+      SolutionUniqueName: String "sttwin"
+  - create column st_label.st_color (choice)
+    CreateAttribute
+      Attribute: ChoiceColumn {"@odata.type":"Microsoft.Dynamics.CRM.PicklistAttributeMetadata","OptionSet":{"Options":[{"Value":1,"Label":{"LocalizedLabels":[{"Label":"Red","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Red","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":2,"Label":{"LocalizedLabels":[{"Label":"Green","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Green","LanguageCode":1033}},"ExternalValue":"","IsHidden":false}],"IsGlobal":false,"OptionSetType":"Picklist"},"AttributeType":"Picklist","AttributeTypeName":{"Value":"PicklistType"},"DisplayName":{"LocalizedLabels":[{"Label":"Color","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Color","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_color","SchemaName":"st_color"}
+      EntityName: String "st_label"
+      SolutionUniqueName: String "sttwin"
+  - create column st_label.st_sizes (choices)
+    CreateAttribute
+      Attribute: MultiChoiceColumn {"@odata.type":"Microsoft.Dynamics.CRM.MultiSelectPicklistAttributeMetadata","OptionSet":{"Options":[{"Value":1,"Label":{"LocalizedLabels":[{"Label":"S","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"S","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":2,"Label":{"LocalizedLabels":[{"Label":"M","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"M","LanguageCode":1033}},"ExternalValue":"","IsHidden":false}],"IsGlobal":false,"OptionSetType":"Picklist"},"AttributeType":"Virtual","AttributeTypeName":{"Value":"MultiSelectPicklistType"},"DisplayName":{"LocalizedLabels":[{"Label":"Sizes","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Sizes","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_sizes","SchemaName":"st_sizes"}
+      EntityName: String "st_label"
+      SolutionUniqueName: String "sttwin"
+  - create column st_item.st_parent (lookup to st_item)
+    CreateOneToMany
+      Lookup: LookupColumn {"@odata.type":"Microsoft.Dynamics.CRM.LookupAttributeMetadata","Targets":["st_item"],"AttributeType":"Lookup","AttributeTypeName":{"Value":"LookupType"},"DisplayName":{"LocalizedLabels":[{"Label":"Parent","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Parent","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_parent","SchemaName":"st_parent"}
+      OneToManyRelationship: OneToManyRelationship {"@odata.type":"Microsoft.Dynamics.CRM.OneToManyRelationshipMetadata","ReferencedAttribute":"st_itemid","ReferencedEntity":"st_item","ReferencingEntity":"st_item","SchemaName":"st_item_st_parent_st_item","RelationshipType":"OneToManyRelationship"}
+      SolutionUniqueName: String "sttwin"
+  - create many-to-many st_item_st_label
+    CreateManyToMany
+      IntersectEntitySchemaName: String "st_item_st_label"
+      ManyToManyRelationship: ManyToManyRelationship {"@odata.type":"Microsoft.Dynamics.CRM.ManyToManyRelationshipMetadata","Entity1LogicalName":"st_item","Entity2LogicalName":"st_label","SchemaName":"st_item_st_label","RelationshipType":"ManyToManyRelationship"}
+      SolutionUniqueName: String "sttwin"
+extras:
+  choice st_level
+  table st_project
+  table st_sensor
+  table st_sms
+  table st_tag
+rejections: none
+=== labels and descriptions (published) ===
+changes:
+  - update choice st_level
+    UpdateOptionSet
+      OptionSet: ChoiceSet {"@odata.type":"Microsoft.Dynamics.CRM.OptionSetMetadata","Options":[],"Description":{"LocalizedLabels":[{"Label":"The level 2","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"The level 2","LanguageCode":1033}},"DisplayName":{"LocalizedLabels":[{"Label":"Level 2","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Level 2","LanguageCode":1033}},"Name":"st_level"}
+      MergeLabels: Boolean false
+      SolutionUniqueName: String "sttwin"
+  - update table st_project
+    UpdateEntity
+      Entity: TableDefinition {"Description":{"LocalizedLabels":[{"Label":"A project 2","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"A project 2","LanguageCode":1033}},"DisplayCollectionName":{"LocalizedLabels":[{"Label":"Projects 2","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Projects 2","LanguageCode":1033}},"DisplayName":{"LocalizedLabels":[{"Label":"Project 2","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Project 2","LanguageCode":1033}},"LogicalName":"st_project"}
+      MergeLabels: Boolean false
+      SolutionUniqueName: String "sttwin"
+  - update column st_project.st_name
+    UpdateAttribute
+      Attribute: TextColumn {"@odata.type":"Microsoft.Dynamics.CRM.StringAttributeMetadata","AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"Description":{"LocalizedLabels":[{"Label":"The name 2","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"The name 2","LanguageCode":1033}},"DisplayName":{"LocalizedLabels":[{"Label":"Name 2","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Name 2","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_name"}
+      EntityName: String "st_project"
+      MergeLabels: Boolean false
+      SolutionUniqueName: String "sttwin"
+  - update table st_tag
+    UpdateEntity
+      Entity: TableDefinition {"Description":{"LocalizedLabels":[{"Label":"A tag","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"A tag","LanguageCode":1033}},"LogicalName":"st_tag"}
+      MergeLabels: Boolean false
+      SolutionUniqueName: String "sttwin"
+  - update column st_project.st_text
+    UpdateAttribute
+      Attribute: TextColumn {"@odata.type":"Microsoft.Dynamics.CRM.StringAttributeMetadata","AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"Description":{"LocalizedLabels":[{"Label":"A text 2","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"A text 2","LanguageCode":1033}},"DisplayName":{"LocalizedLabels":[{"Label":"Text 2","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Text 2","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_text"}
+      EntityName: String "st_project"
+      MergeLabels: Boolean false
+      SolutionUniqueName: String "sttwin"
+  - update column st_project.st_plain
+    UpdateAttribute
+      Attribute: TextColumn {"@odata.type":"Microsoft.Dynamics.CRM.StringAttributeMetadata","AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"DisplayName":{"LocalizedLabels":[{"Label":"Plain","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Plain","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_plain"}
+      EntityName: String "st_project"
+      MergeLabels: Boolean false
+      SolutionUniqueName: String "sttwin"
+  - update column st_project.st_parent
+    UpdateAttribute
+      Attribute: LookupColumn {"@odata.type":"Microsoft.Dynamics.CRM.LookupAttributeMetadata","AttributeType":"Lookup","AttributeTypeName":{"Value":"LookupType"},"Description":{"LocalizedLabels":[{"Label":"The parent","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"The parent","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_parent"}
+      EntityName: String "st_project"
+      MergeLabels: Boolean false
+      SolutionUniqueName: String "sttwin"
+  - update column st_project.st_customerid
+    UpdateAttribute
+      Attribute: LookupColumn {"@odata.type":"Microsoft.Dynamics.CRM.LookupAttributeMetadata","AttributeType":"Lookup","AttributeTypeName":{"Value":"LookupType"},"DisplayName":{"LocalizedLabels":[{"Label":"Customer 2","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Customer 2","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_customerid"}
+      EntityName: String "st_project"
+      MergeLabels: Boolean false
+      SolutionUniqueName: String "sttwin"
+  - update column st_project.st_total
+    UpdateAttribute
+      Attribute: MoneyColumn {"@odata.type":"Microsoft.Dynamics.CRM.MoneyAttributeMetadata","AttributeType":"Money","AttributeTypeName":{"Value":"MoneyType"},"DisplayName":{"LocalizedLabels":[{"Label":"Total 2","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Total 2","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_total"}
+      EntityName: String "st_project"
+      MergeLabels: Boolean false
+      SolutionUniqueName: String "sttwin"
+extras: none
+rejections: none
+=== larger MaxLength (published) ===
+changes:
+  - update column st_project.st_name
+    UpdateAttribute
+      Attribute: TextColumn {"@odata.type":"Microsoft.Dynamics.CRM.StringAttributeMetadata","MaxLength":300,"AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"IsValidODataAttribute":false,"LogicalName":"st_name"}
+      EntityName: String "st_project"
+      MergeLabels: Boolean false
+      SolutionUniqueName: String "sttwin"
+  - update column st_project.st_text
+    UpdateAttribute
+      Attribute: TextColumn {"@odata.type":"Microsoft.Dynamics.CRM.StringAttributeMetadata","MaxLength":60,"AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"IsValidODataAttribute":false,"LogicalName":"st_text"}
+      EntityName: String "st_project"
+      MergeLabels: Boolean false
+      SolutionUniqueName: String "sttwin"
+  - update column st_project.st_plain
+    UpdateAttribute
+      Attribute: TextColumn {"@odata.type":"Microsoft.Dynamics.CRM.StringAttributeMetadata","MaxLength":150,"AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"IsValidODataAttribute":false,"LogicalName":"st_plain"}
+      EntityName: String "st_project"
+      MergeLabels: Boolean false
+      SolutionUniqueName: String "sttwin"
+  - update column st_project.st_memo
+    UpdateAttribute
+      Attribute: MemoColumn {"@odata.type":"Microsoft.Dynamics.CRM.MemoAttributeMetadata","MaxLength":4000,"AttributeType":"Memo","AttributeTypeName":{"Value":"MemoType"},"IsValidODataAttribute":false,"LogicalName":"st_memo"}
+      EntityName: String "st_project"
+      MergeLabels: Boolean false
+      SolutionUniqueName: String "sttwin"
+  - update column st_project.st_memo2
+    UpdateAttribute
+      Attribute: MemoColumn {"@odata.type":"Microsoft.Dynamics.CRM.MemoAttributeMetadata","MaxLength":3000,"AttributeType":"Memo","AttributeTypeName":{"Value":"MemoType"},"IsValidODataAttribute":false,"LogicalName":"st_memo2"}
+      EntityName: String "st_project"
+      MergeLabels: Boolean false
+      SolutionUniqueName: String "sttwin"
+extras: none
+rejections: none
+=== same MaxLength stated (published) ===
+changes: none
+extras: none
+rejections: none
+=== new autonumber formats (published) ===
+changes:
+  - update column st_tag.st_number
+    UpdateAttribute
+      Attribute: TextColumn {"@odata.type":"Microsoft.Dynamics.CRM.StringAttributeMetadata","AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"IsValidODataAttribute":false,"LogicalName":"st_number","AutoNumberFormat":"T-{SEQNUM:4}"}
+      EntityName: String "st_tag"
+      MergeLabels: Boolean false
+      SolutionUniqueName: String "sttwin"
+  - update column st_project.st_plain
+    UpdateAttribute
+      Attribute: TextColumn {"@odata.type":"Microsoft.Dynamics.CRM.StringAttributeMetadata","AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"IsValidODataAttribute":false,"LogicalName":"st_plain","AutoNumberFormat":"N-{SEQNUM:3}"}
+      EntityName: String "st_project"
+      MergeLabels: Boolean false
+      SolutionUniqueName: String "sttwin"
+  - update column st_project.st_code
+    UpdateAttribute
+      Attribute: TextColumn {"@odata.type":"Microsoft.Dynamics.CRM.StringAttributeMetadata","AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"IsValidODataAttribute":false,"LogicalName":"st_code","AutoNumberFormat":"P-{SEQNUM:5}"}
+      EntityName: String "st_project"
+      MergeLabels: Boolean false
+      SolutionUniqueName: String "sttwin"
+extras: none
+rejections: none
+=== one-way flags switched on (published) ===
+changes:
+  - update table st_project
+    UpdateEntity
+      Entity: TableDefinition {"IsValidForQueue":{"Value":true,"CanBeChanged":true},"LogicalName":"st_project","HasActivities":true}
+      MergeLabels: Boolean false
+      SolutionUniqueName: String "sttwin"
+  - update table st_tag
+    UpdateEntity
+      Entity: TableDefinition {"LogicalName":"st_tag","HasNotes":true}
+      MergeLabels: Boolean false
+      SolutionUniqueName: String "sttwin"
+extras: none
+rejections: none
+=== options relabelled and added (published) ===
+changes:
+  - update choice st_level
+    UpdateOptionSet
+      OptionSet: ChoiceSet {"@odata.type":"Microsoft.Dynamics.CRM.OptionSetMetadata","Options":[{"Value":100000000,"Label":{"LocalizedLabels":[{"Label":"Lower","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Lower","LanguageCode":1033}},"ExternalValue":"","IsHidden":false}],"Name":"st_level"}
+      MergeLabels: Boolean false
+      SolutionUniqueName: String "sttwin"
+  - add option 100000002 (Top) to choice st_level
+    InsertOptionValue
+      Label: LabelSet {"LocalizedLabels":[{"Label":"Top","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Top","LanguageCode":1033}}
+      OptionSetName: String "st_level"
+      Value: Int32 100000002
+      SolutionUniqueName: String "sttwin"
+  - update column st_project.st_own
+    UpdateAttribute
+      Attribute: ChoiceColumn {"@odata.type":"Microsoft.Dynamics.CRM.PicklistAttributeMetadata","OptionSet":{"Options":[{"Value":2,"Label":{"LocalizedLabels":[{"Label":"Bee","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Bee","LanguageCode":1033}},"ExternalValue":"","IsHidden":false}]},"AttributeType":"Picklist","AttributeTypeName":{"Value":"PicklistType"},"IsValidODataAttribute":false,"LogicalName":"st_own"}
+      EntityName: String "st_project"
+      MergeLabels: Boolean false
+      SolutionUniqueName: String "sttwin"
+  - add option 3 (C) to choice 
+    InsertOptionValue
+      Label: LabelSet {"LocalizedLabels":[{"Label":"C","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"C","LanguageCode":1033}}
+      EntityLogicalName: String "st_project"
+      AttributeLogicalName: String "st_own"
+      Value: Int32 3
+      SolutionUniqueName: String "sttwin"
+  - update column st_project.st_many
+    UpdateAttribute
+      Attribute: MultiChoiceColumn {"@odata.type":"Microsoft.Dynamics.CRM.MultiSelectPicklistAttributeMetadata","OptionSet":{"Options":[{"Value":1,"Label":{"LocalizedLabels":[{"Label":"Ex","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Ex","LanguageCode":1033}},"ExternalValue":"","IsHidden":false}]},"AttributeType":"Virtual","AttributeTypeName":{"Value":"MultiSelectPicklistType"},"IsValidODataAttribute":false,"LogicalName":"st_many"}
+      EntityName: String "st_project"
+      MergeLabels: Boolean false
+      SolutionUniqueName: String "sttwin"
+  - add option 3 (Z) to choice 
+    InsertOptionValue
+      Label: LabelSet {"LocalizedLabels":[{"Label":"Z","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Z","LanguageCode":1033}}
+      EntityLogicalName: String "st_project"
+      AttributeLogicalName: String "st_many"
+      Value: Int32 3
+      SolutionUniqueName: String "sttwin"
+  - update column st_tag.st_status
+    UpdateAttribute
+      Attribute: ChoiceColumn {"@odata.type":"Microsoft.Dynamics.CRM.PicklistAttributeMetadata","OptionSet":{"Options":[{"Value":2,"Label":{"LocalizedLabels":[{"Label":"Closed","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Closed","LanguageCode":1033}},"ExternalValue":"","IsHidden":false}]},"AttributeType":"Picklist","AttributeTypeName":{"Value":"PicklistType"},"IsValidODataAttribute":false,"LogicalName":"st_status"}
+      EntityName: String "st_tag"
+      MergeLabels: Boolean false
+      SolutionUniqueName: String "sttwin"
+extras: none
+rejections: none
+=== changed formulas (published) ===
+changes:
+  - update column st_project.st_fxlabel
+    UpdateAttribute
+      Attribute: TextColumn {"@odata.type":"Microsoft.Dynamics.CRM.StringAttributeMetadata","FormulaDefinition":"Lower(st_text)","AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"IsValidODataAttribute":false,"LogicalName":"st_fxlabel","SourceType":3}
+      EntityName: String "st_project"
+      MergeLabels: Boolean false
+      SolutionUniqueName: String "sttwin"
+  - update column st_project.st_total
+    UpdateAttribute
+      Attribute: MoneyColumn {"@odata.type":"Microsoft.Dynamics.CRM.MoneyAttributeMetadata","FormulaDefinition":"\u003CActivity x:Class=\u0022XrmWorkflow00000000000000000000000000000000\u0022 xmlns=\u0022http://schemas.microsoft.com/netfx/2009/xaml/activities\u0022 xmlns:mcwc=\u0022clr-namespace:Microsoft.Crm.Workflow.ClientActivities;assembly=Microsoft.Crm.Workflow, Version=9.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35\u0022 xmlns:mva=\u0022clr-namespace:Microsoft.VisualBasic.Activities;assembly=System.Activities, Version=4.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35\u0022 xmlns:mxs=\u0022clr-namespace:Microsoft.Xrm.Sdk;assembly=Microsoft.Xrm.Sdk, Version=9.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35\u0022 xmlns:mxsq=\u0022clr-namespace:Microsoft.Xrm.Sdk.Query;assembly=Microsoft.Xrm.Sdk, Version=9.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35\u0022 xmlns:mxswa=\u0022clr-namespace:Microsoft.Xrm.Sdk.Workflow.Activities;assembly=Microsoft.Xrm.Sdk.Workflow, Version=9.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35\u0022 xmlns:s=\u0022clr-namespace:System;assembly=mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089\u0022 xmlns:scg=\u0022clr-namespace:System.Collections.Generic;assembly=mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089\u0022 xmlns:sco=\u0022clr-namespace:System.Collections.ObjectModel;assembly=mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089\u0022 xmlns:this=\u0022clr-namespace:\u0022 xmlns:x=\u0022http://schemas.microsoft.com/winfx/2006/xaml\u0022\u003E\n  \u003Cx:Members\u003E\n    \u003Cx:Property Name=\u0022InputEntities\u0022 Type=\u0022InArgument(scg:IDictionary(x:String, mxs:Entity))\u0022 /\u003E\n    \u003Cx:Property Name=\u0022CreatedEntities\u0022 Type=\u0022InArgument(scg:IDictionary(x:String, mxs:Entity))\u0022 /\u003E\n  \u003C/x:Members\u003E\n  \u003Cthis:XrmWorkflow00000000000000000000000000000000.InputEntities\u003E\n    \u003CInArgument x:TypeArguments=\u0022scg:IDictionary(x:String, mxs:Entity)\u0022 /\u003E\n  \u003C/this:XrmWorkflow00000000000000000000000000000000.InputEntities\u003E\n  \u003Cthis:XrmWorkflow00000000000000000000000000000000.CreatedEntities\u003E\n    \u003CInArgument x:TypeArguments=\u0022scg:IDictionary(x:String, mxs:Entity)\u0022 /\u003E\n  \u003C/this:XrmWorkflow00000000000000000000000000000000.CreatedEntities\u003E\n  \u003Cmxswa:Workflow\u003E\n    \u003CSequence DisplayName=\u0022SetAttributeValueStep1: st_total\u0022\u003E\n      \u003CSequence.Variables\u003E\n        \u003CVariable x:TypeArguments=\u0022x:Object\u0022 Name=\u0022SetAttributeValueStep1_1\u0022 /\u003E\n        \u003CVariable x:TypeArguments=\u0022x:Object\u0022 Name=\u0022SetAttributeValueStep1_2\u0022 /\u003E\n        \u003CVariable x:TypeArguments=\u0022x:Object\u0022 Name=\u0022SetAttributeValueStep1_3\u0022 /\u003E\n      \u003C/Sequence.Variables\u003E\n      \u003CAssign x:TypeArguments=\u0022mxs:Entity\u0022 To=\u0022[CreatedEntities(\u0026quot;primaryEntity#Temp\u0026quot;)]\u0022 Value=\u0022[New Entity(\u0026quot;st_project\u0026quot;)]\u0022 /\u003E\n      \u003CAssign x:TypeArguments=\u0022s:Guid\u0022 To=\u0022[CreatedEntities(\u0026quot;primaryEntity#Temp\u0026quot;).Id]\u0022 Value=\u0022[InputEntities(\u0026quot;primaryEntity\u0026quot;).Id]\u0022 /\u003E\n      \u003Cmxswa:GetEntityProperty Attribute=\u0022st_amount\u0022 Entity=\u0022[InputEntities(\u0026quot;primaryEntity\u0026quot;)]\u0022 EntityName=\u0022st_project\u0022 Value=\u0022[SetAttributeValueStep1_2]\u0022\u003E\n        \u003Cmxswa:GetEntityProperty.TargetType\u003E\n          \u003CInArgument x:TypeArguments=\u0022s:Type\u0022\u003E\n            \u003Cmxswa:ReferenceLiteral x:TypeArguments=\u0022s:Type\u0022\u003E\n              \u003Cx:Null /\u003E\n            \u003C/mxswa:ReferenceLiteral\u003E\n          \u003C/InArgument\u003E\n        \u003C/mxswa:GetEntityProperty.TargetType\u003E\n      \u003C/mxswa:GetEntityProperty\u003E\n      \u003Cmxswa:GetEntityProperty Attribute=\u0022st_ratio\u0022 Entity=\u0022[InputEntities(\u0026quot;primaryEntity\u0026quot;)]\u0022 EntityName=\u0022st_project\u0022 Value=\u0022[SetAttributeValueStep1_3]\u0022\u003E\n        \u003Cmxswa:GetEntityProperty.TargetType\u003E\n          \u003CInArgument x:TypeArguments=\u0022s:Type\u0022\u003E\n            \u003Cmxswa:ReferenceLiteral x:TypeArguments=\u0022s:Type\u0022\u003E\n              \u003Cx:Null /\u003E\n            \u003C/mxswa:ReferenceLiteral\u003E\n          \u003C/InArgument\u003E\n        \u003C/mxswa:GetEntityProperty.TargetType\u003E\n      \u003C/mxswa:GetEntityProperty\u003E\n      \u003Cmxswa:ActivityReference AssemblyQualifiedName=\u0022Microsoft.Crm.Workflow.Activities.EvaluateExpression, Microsoft.Crm.Workflow, Version=9.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35\u0022 DisplayName=\u0022EvaluateExpression\u0022\u003E\n        \u003Cmxswa:ActivityReference.Arguments\u003E\n          \u003CInArgument x:TypeArguments=\u0022x:String\u0022 x:Key=\u0022ExpressionOperator\u0022\u003EMultiply\u003C/InArgument\u003E\n          \u003CInArgument x:TypeArguments=\u0022s:Object[]\u0022 x:Key=\u0022Parameters\u0022\u003E[New Object() { SetAttributeValueStep1_2, SetAttributeValueStep1_3 }]\u003C/InArgument\u003E\n          \u003CInArgument x:TypeArguments=\u0022s:Type\u0022 x:Key=\u0022TargetType\u0022\u003E\n            \u003Cmxswa:ReferenceLiteral x:TypeArguments=\u0022s:Type\u0022 Value=\u0022mxs:Money\u0022 /\u003E\n          \u003C/InArgument\u003E\n          \u003COutArgument x:TypeArguments=\u0022x:Object\u0022 x:Key=\u0022Result\u0022\u003E[SetAttributeValueStep1_1]\u003C/OutArgument\u003E\n        \u003C/mxswa:ActivityReference.Arguments\u003E\n      \u003C/mxswa:ActivityReference\u003E\n      \u003Cmxswa:SetEntityProperty Attribute=\u0022st_total\u0022 Entity=\u0022[CreatedEntities(\u0026quot;primaryEntity#Temp\u0026quot;)]\u0022 EntityName=\u0022st_project\u0022 Value=\u0022[SetAttributeValueStep1_1]\u0022\u003E\n        \u003Cmxswa:SetEntityProperty.TargetType\u003E\n          \u003CInArgument x:TypeArguments=\u0022s:Type\u0022\u003E\n            \u003Cmxswa:ReferenceLiteral x:TypeArguments=\u0022s:Type\u0022 Value=\u0022mxs:Money\u0022 /\u003E\n          \u003C/InArgument\u003E\n        \u003C/mxswa:SetEntityProperty.TargetType\u003E\n      \u003C/mxswa:SetEntityProperty\u003E\n      \u003Cmcwc:SetAttributeValue DisplayName=\u0022SetAttributeValueStep1\u0022 Entity=\u0022[CreatedEntities(\u0026quot;primaryEntity#Temp\u0026quot;)]\u0022 EntityName=\u0022st_project\u0022 /\u003E\n      \u003CAssign x:TypeArguments=\u0022mxs:Entity\u0022 To=\u0022[InputEntities(\u0026quot;primaryEntity\u0026quot;)]\u0022 Value=\u0022[CreatedEntities(\u0026quot;primaryEntity#Temp\u0026quot;)]\u0022 /\u003E\n    \u003C/Sequence\u003E\n  \u003C/mxswa:Workflow\u003E\n\u003C/Activity\u003E\n","AttributeType":"Money","AttributeTypeName":{"Value":"MoneyType"},"IsValidODataAttribute":false,"LogicalName":"st_total","SourceType":1}
+      EntityName: String "st_project"
+      MergeLabels: Boolean false
+      SolutionUniqueName: String "sttwin"
+extras: none
+rejections: none
+=== formula with a leading = unchanged (published) ===
+changes: none
+extras: none
+rejections: none
+=== file and image settings (published) ===
+changes:
+  - update column st_project.st_contract
+    UpdateAttribute
+      Attribute: FileColumn {"@odata.type":"Microsoft.Dynamics.CRM.FileAttributeMetadata","MaxSizeInKB":1024,"AttributeType":"Virtual","AttributeTypeName":{"Value":"FileType"},"IsValidODataAttribute":false,"IsValidForCreate":false,"IsValidForUpdate":false,"LogicalName":"st_contract","RequiredLevel":{"IsValueModified":true,"IsCanBeChangedPropertyModified":true,"Value":"None","CanBeChanged":true}}
+      EntityName: String "st_project"
+      MergeLabels: Boolean false
+      SolutionUniqueName: String "sttwin"
+  - update column st_project.st_photo
+    UpdateAttribute
+      Attribute: ImageColumn {"@odata.type":"Microsoft.Dynamics.CRM.ImageAttributeMetadata","IsPrimaryImage":true,"MaxSizeInKB":4096,"CanStoreFullImage":true,"AttributeType":"Virtual","AttributeTypeName":{"Value":"ImageType"},"IsValidODataAttribute":false,"LogicalName":"st_photo"}
+      EntityName: String "st_project"
+      MergeLabels: Boolean false
+      SolutionUniqueName: String "sttwin"
+extras: none
+rejections: none
+=== file and image defaults stated (published) ===
+changes: none
+extras: none
+rejections: none
+=== new components in the published organization (published) ===
+changes:
+  - create choice st_size
+    CreateOptionSet
+      OptionSet: ChoiceSet {"@odata.type":"Microsoft.Dynamics.CRM.OptionSetMetadata","Options":[{"Value":100000000,"Label":{"LocalizedLabels":[{"Label":"Small","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Small","LanguageCode":1033}},"ExternalValue":"","IsHidden":false}],"DisplayName":{"LocalizedLabels":[{"Label":"Size","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Size","LanguageCode":1033}},"IsGlobal":true,"Name":"st_size","OptionSetType":"Picklist"}
+      SolutionUniqueName: String "sttwin"
+  - create table st_extra
+    CreateEntity
+      Entity: TableDefinition {"DisplayName":{"LocalizedLabels":[{"Label":"Extra","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Extra","LanguageCode":1033}},"LogicalName":"st_extra","OwnershipType":"UserOwned","SchemaName":"st_extra"}
+      HasActivities: Boolean false
+      HasNotes: Boolean false
+      HasFeedback: Boolean false
+      PrimaryAttribute: TextColumn {"@odata.type":"Microsoft.Dynamics.CRM.StringAttributeMetadata","AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"IsValidODataAttribute":false,"LogicalName":"st_name","SchemaName":"st_name"}
+      SolutionUniqueName: String "sttwin"
+  - create column st_project.st_extra (int)
+    CreateAttribute
+      Attribute: IntegerColumn {"@odata.type":"Microsoft.Dynamics.CRM.IntegerAttributeMetadata","AttributeType":"Integer","AttributeTypeName":{"Value":"IntegerType"},"DisplayName":{"LocalizedLabels":[{"Label":"Extra","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Extra","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_extra","SchemaName":"st_extra"}
+      EntityName: String "st_project"
+      SolutionUniqueName: String "sttwin"
+  - create column st_project.st_size (choice)
+    CreateAttribute
+      Attribute: ChoiceColumn {"@odata.type":"Microsoft.Dynamics.CRM.PicklistAttributeMetadata","OptionSet":{"Options":[],"IsGlobal":true,"Name":"st_size","OptionSetType":"Picklist"},"AttributeType":"Picklist","AttributeTypeName":{"Value":"PicklistType"},"IsValidODataAttribute":false,"LogicalName":"st_size","SchemaName":"st_size"}
+      EntityName: String "st_project"
+      SolutionUniqueName: String "sttwin"
+  - create column st_project.st_cover (image)
+    CreateAttribute
+      Attribute: ImageColumn {"@odata.type":"Microsoft.Dynamics.CRM.ImageAttributeMetadata","AttributeType":"Virtual","AttributeTypeName":{"Value":"ImageType"},"DisplayName":{"LocalizedLabels":[{"Label":"Cover","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Cover","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"st_cover","SchemaName":"st_cover"}
+      EntityName: String "st_project"
+      SolutionUniqueName: String "sttwin"
+  - update column st_project.st_cover
+    UpdateAttribute
+      Attribute: ImageColumn {"@odata.type":"Microsoft.Dynamics.CRM.ImageAttributeMetadata","IsPrimaryImage":true,"AttributeType":"Virtual","AttributeTypeName":{"Value":"ImageType"},"IsValidODataAttribute":false,"LogicalName":"st_cover"}
+      EntityName: String "st_project"
+      MergeLabels: Boolean false
+      SolutionUniqueName: String "sttwin"
+  - create column st_project.st_tagid (lookup to st_tag)
+    CreateOneToMany
+      Lookup: LookupColumn {"@odata.type":"Microsoft.Dynamics.CRM.LookupAttributeMetadata","Targets":["st_tag"],"AttributeType":"Lookup","AttributeTypeName":{"Value":"LookupType"},"IsValidODataAttribute":false,"LogicalName":"st_tagid","SchemaName":"st_tagid"}
+      OneToManyRelationship: OneToManyRelationship {"@odata.type":"Microsoft.Dynamics.CRM.OneToManyRelationshipMetadata","ReferencedAttribute":"st_tagid","ReferencedEntity":"st_tag","ReferencingEntity":"st_project","SchemaName":"st_project_st_tagid_st_tag","RelationshipType":"OneToManyRelationship"}
+      SolutionUniqueName: String "sttwin"
+  - create column st_project.st_payer (customer)
+    CreateCustomerRelationships
+      Lookup: LookupColumn {"@odata.type":"Microsoft.Dynamics.CRM.LookupAttributeMetadata","AttributeType":"Lookup","AttributeTypeName":{"Value":"LookupType"},"IsValidODataAttribute":false,"LogicalName":"st_payer","SchemaName":"st_payer"}
+      OneToManyRelationships: OneToManyRelationship[] [OneToManyRelationship {"@odata.type":"Microsoft.Dynamics.CRM.OneToManyRelationshipMetadata","ReferencedAttribute":"accountid","ReferencedEntity":"account","ReferencingEntity":"st_project","SchemaName":"st_project_st_payer_account","RelationshipType":"OneToManyRelationship"}, OneToManyRelationship {"@odata.type":"Microsoft.Dynamics.CRM.OneToManyRelationshipMetadata","ReferencedAttribute":"contactid","ReferencedEntity":"contact","ReferencingEntity":"st_project","SchemaName":"st_project_st_payer_contact","RelationshipType":"OneToManyRelationship"}]
+      SolutionUniqueName: String "sttwin"
+  - create column st_extra.st_projectid (lookup to st_project)
+    CreateOneToMany
+      Lookup: LookupColumn {"@odata.type":"Microsoft.Dynamics.CRM.LookupAttributeMetadata","Targets":["st_project"],"AttributeType":"Lookup","AttributeTypeName":{"Value":"LookupType"},"IsValidODataAttribute":false,"LogicalName":"st_projectid","SchemaName":"st_projectid"}
+      OneToManyRelationship: OneToManyRelationship {"@odata.type":"Microsoft.Dynamics.CRM.OneToManyRelationshipMetadata","ReferencedAttribute":"st_projectid","ReferencedEntity":"st_project","ReferencingEntity":"st_extra","SchemaName":"st_extra_st_projectid_st_project","RelationshipType":"OneToManyRelationship"}
+      SolutionUniqueName: String "sttwin"
+  - create many-to-many st_tag_st_sms
+    CreateManyToMany
+      IntersectEntitySchemaName: String "st_tag_st_sms"
+      ManyToManyRelationship: ManyToManyRelationship {"@odata.type":"Microsoft.Dynamics.CRM.ManyToManyRelationshipMetadata","Entity1LogicalName":"st_tag","Entity2LogicalName":"st_sms","SchemaName":"st_tag_st_sms","RelationshipType":"ManyToManyRelationship"}
+      SolutionUniqueName: String "sttwin"
+  - create column st_project.st_fxnew (int)
+    CreateAttribute
+      Attribute: IntegerColumn {"@odata.type":"Microsoft.Dynamics.CRM.IntegerAttributeMetadata","FormulaDefinition":"st_count * 2","AttributeType":"Integer","AttributeTypeName":{"Value":"IntegerType"},"IsValidODataAttribute":false,"LogicalName":"st_fxnew","SchemaName":"st_fxnew","SourceType":3}
+      EntityName: String "st_project"
+      SolutionUniqueName: String "sttwin"
+extras: none
+rejections: none
+=== extras of every kind (published) ===
+changes: none
+extras:
+  choice st_level
+  option st_project.st_own.2
+  option st_project.st_many.1
+  column st_project.st_memo2
+  column st_project.st_parent
+  column st_project.st_shared
+  column st_project.st_sharedmany
+  relationship st_project_st_tag
+  table st_sensor
+rejections: none
+=== extras of other publishers are not listed (published) ===
+changes: none
+extras:
+  choice sv_kind
+  table sv_thing
+rejections: none
+=== type change of every column (published) ===
+changes: none
+extras: none
+rejections:
+  Column 'st_project.st_text' is a string column: its type cannot change to int.
+  Column 'st_project.st_plain' is a string column: its type cannot change to int.
+  Column 'st_project.st_code' is a string column: its type cannot change to int.
+  Column 'st_project.st_memo' is a memo column: its type cannot change to string.
+  Column 'st_project.st_memo2' is a memo column: its type cannot change to string.
+  Column 'st_project.st_count' is a int column: its type cannot change to string.
+  Column 'st_project.st_ratio' is a decimal column: its type cannot change to string.
+  Column 'st_project.st_ratio2' is a decimal column: its type cannot change to string.
+  Column 'st_project.st_amount' is a money column: its type cannot change to string.
+  Column 'st_project.st_flag' is a bool column: its type cannot change to string.
+  Column 'st_project.st_when' is a datetime column: its type cannot change to string.
+  Column 'st_project.st_shared' is a choice column: its type cannot change to string.
+  Column 'st_project.st_own' is a choice column: its type cannot change to string.
+  Column 'st_project.st_sharedmany' is a choices column: its type cannot change to string.
+  Column 'st_project.st_many' is a choices column: its type cannot change to string.
+  Column 'st_project.st_parent' is a lookup column: its type cannot change to string.
+  Column 'st_project.st_accountid' is a lookup column: its type cannot change to string.
+  Column 'st_project.st_customerid' is a customer column: its type cannot change to string.
+  Column 'st_project.st_contract' is a file column: its type cannot change to string.
+  Column 'st_project.st_doc' is a file column: its type cannot change to string.
+  Column 'st_project.st_photo' is a image column: its type cannot change to string.
+  Column 'st_project.st_logo' is a image column: its type cannot change to string.
+  Column 'st_project.st_fxlabel' is a string column: its type cannot change to int.
+  Column 'st_project.st_fxbig' is a bool column: its type cannot change to string.
+  Column 'st_project.st_total' is a money column: its type cannot change to string.
+  Column 'st_project.st_tagtotal' is a decimal column: its type cannot change to string.
+  Column 'st_tag.st_status' is a choice column: its type cannot change to string.
+  Column 'st_tag.st_amount' is a decimal column: its type cannot change to string.
+  Column 'st_tag.st_projectid' is a lookup column: its type cannot change to string.
+  Column 'st_sms.st_number' is a string column: its type cannot change to int.
+  Column 'st_sensor.st_reading' is a decimal column: its type cannot change to string.
+=== a lookup becomes a customer and a customer a lookup (published) ===
+changes: none
+extras: none
+rejections:
+  Column 'st_project.st_parent' is a lookup column: its type cannot change to customer.
+  Column 'st_project.st_customerid' is a customer column: its type cannot change to lookup.
+=== smaller MaxLength (published) ===
+changes: none
+extras: none
+rejections:
+  Column 'st_project.st_name': MaxLength cannot decrease (it is 200, 150 was requested).
+  Column 'st_project.st_text': MaxLength cannot decrease (it is 30, 10 was requested).
+  Column 'st_project.st_plain': MaxLength cannot decrease (it is 100, 50 was requested).
+  Column 'st_project.st_memo': MaxLength cannot decrease (it is 2000, 100 was requested).
+=== another precision (published) ===
+changes: none
+extras: none
+rejections:
+  Column 'st_project.st_ratio': the precision cannot change from 3 to 4.
+  Column 'st_project.st_ratio2': the precision cannot change from 2 to 5.
+=== another lookup target (published) ===
+changes: none
+extras: none
+rejections:
+  Column 'st_project.st_parent': the lookup target cannot change from 'st_project' to 'st_tag'.
+=== another ownership (published) ===
+changes: none
+extras: none
+rejections:
+  Table 'st_project': the ownership cannot change from user to organization.
+  Table 'st_tag': the ownership cannot change from organization to user.
+=== another table type (published) ===
+changes: none
+extras: none
+rejections:
+  Table 'st_project': the table type cannot change from Standard to Elastic.
+  Table 'st_sensor': the table type cannot change from Elastic to Standard.
+=== another schema name (published) ===
+changes: none
+extras: none
+rejections:
+  Table 'st_project': the SchemaName cannot change from 'st_Project' to 'st_PROJECT'.
+  Column 'st_project.st_name': the SchemaName cannot change from 'st_Name' to 'st_NAME'.
+  Column 'st_project.st_text': the SchemaName cannot change from 'st_Text' to 'st_TEXT'.
+  Column 'st_project.st_count': the SchemaName cannot change from 'st_count' to 'st_Count'.
+=== another primary name (published) ===
+changes: none
+extras: none
+rejections:
+  Table 'st_project': the primary name column is 'st_name', it cannot change to 'st_title'.
+  Table 'st_sms': the primary name column is 'subject', it cannot change to 'st_subject'.
+=== a choice bound otherwise (published) ===
+changes:
+  - create choice st_other
+    CreateOptionSet
+      OptionSet: ChoiceSet {"@odata.type":"Microsoft.Dynamics.CRM.OptionSetMetadata","Options":[{"Value":100000000,"Label":{"LocalizedLabels":[{"Label":"One","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"One","LanguageCode":1033}},"ExternalValue":"","IsHidden":false}],"IsGlobal":true,"Name":"st_other","OptionSetType":"Picklist"}
+      SolutionUniqueName: String "sttwin"
+extras: none
+rejections:
+  Column 'st_project.st_shared' uses the choice 'st_level': it cannot change to its own options.
+  Column 'st_project.st_own' uses its own options: it cannot change to the choice 'st_level'.
+  Column 'st_project.st_sharedmany' uses the choice 'st_level': it cannot change to the choice 'st_other'.
+  Column 'st_project.st_many' uses its own options: it cannot change to the choice 'ST_LEVEL'.
+=== a global choice bound with another case (published) ===
+changes: none
+extras: none
+rejections: none
+=== a computed kind change (published) ===
+changes: none
+extras: none
+rejections:
+  Column 'st_project.st_count' is a simple column: it cannot become a rollup column (the SourceType of a column cannot change).
+  Column 'st_project.st_amount' is a simple column: it cannot become a formula column (the SourceType of a column cannot change).
+  Column 'st_project.st_fxlabel' is a formula column: it cannot become a simple column (the SourceType of a column cannot change).
+  Column 'st_project.st_total' is a calculated column: it cannot become a simple column (the SourceType of a column cannot change).
+  Column 'st_project.st_tagtotal' is a rollup column: it cannot become a calculated column (the SourceType of a column cannot change).
+=== relationship names over 100 characters (published) ===
+changes: none
+extras: none
+rejections:
+  Column 'st_project.st_llllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll': the relationship name 'st_project_st_llllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll_st_tag' is longer than 100 characters.
+  Column 'st_project.st_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc': the relationship name 'st_project_st_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc_account' is longer than 100 characters.
+  Column 'st_project.st_kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk': the relationship name 'st_project_st_kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk_account' is longer than 100 characters.
+=== unknown targets and choices (published) ===
+changes: none
+extras: none
+rejections:
+  Column 'st_project.st_nowhereid': the lookup target 'st_nowhere' is not a table of the schema or of the org.
+  Column 'st_project.st_missing': the choice 'st_missing' is not a choice of the schema or of the org.
+  Column 'st_project.st_missings': the choice 'st_missing' is not a choice of the schema or of the org.
+  Relationship 'st_project_st_nowhere' of table 'st_project': 'st_nowhere' is not a table of the schema or of the org.
+=== flags turned off and isActivity changed (published) ===
+changes: none
+extras: none
+rejections:
+  Table 'st_project': hasNotes cannot be turned off (it is true in the org; once on, it stays on).
+  Table 'st_tag': hasActivities cannot be turned off (it is true in the org; once on, it stays on).
+  Table 'st_tag': isValidForQueue cannot be turned off (it is true in the org; once on, it stays on).
+  Table 'st_sms': isActivity cannot change from true to false (it is set when the table is created).
+  Table 'st_sensor': isActivity cannot change from false to true (it is set when the table is created).
+=== an intersect table and many-to-many relationships (published) ===
+changes: none
+extras:
+  column st_project_st_tag.st_projectid
+  column st_project_st_tag.st_tagid
+rejections:
+  Relationship 'ST_PROJECT_ST_TAG' of table 'st_tag': it relates 'st_project' and 'st_tag' in the org, it cannot change to 'st_tag' and 'st_project'.
+  Relationship 'st_sensor' of table 'st_sms': the table 'st_sensor' already exists in the org.
+  Relationship 'st_project_st_tag' of table 'st_sms': it relates 'st_project' and 'st_tag' in the org, it cannot change to 'st_sms' and 'st_tag'.
+  Table 'st_project_st_tag' is the intersect table of a many-to-many relationship in the org.
+=== a boolean option set as a choice (boolean option set) ===
+changes:
+  - create column st_project.st_flagged (choice)
+    CreateAttribute
+      Attribute: ChoiceColumn {"@odata.type":"Microsoft.Dynamics.CRM.PicklistAttributeMetadata","OptionSet":{"Options":[],"IsGlobal":true,"Name":"st_flagset","OptionSetType":"Picklist"},"AttributeType":"Picklist","AttributeTypeName":{"Value":"PicklistType"},"IsValidODataAttribute":false,"LogicalName":"st_flagged","SchemaName":"st_flagged"}
+      EntityName: String "st_project"
+      SolutionUniqueName: String "sttwin"
+extras: none
+rejections:
+  Choice 'st_flagset' is a BooleanOptionSetMetadata in the org, not a choice.
+=== a boolean option set used by a column (boolean option set) ===
+changes: none
+extras:
+  choice st_flagset
+rejections:
+  Column 'st_project.st_flagged': the choice 'st_flagset' is not a choice of the schema or of the org.
+=== columns of other types (columns of other types) ===
+changes: none
+extras: none
+rejections:
+  Column 'st_project.st_double' is a DoubleType column: its type cannot change to string.
+  Column 'st_project.st_big' is a BigIntType column: its type cannot change to string.
+  Column 'st_project.st_regarding' is a LookupType column: its type cannot change to string.
+  Column 'st_project.st_untargeted' is a LookupType column: its type cannot change to string.
+  Column 'st_project.st_typeless' is a Double column: its type cannot change to string.
+  Column 'st_project.st_codeless' is a DoubleAttributeMetadata column: its type cannot change to string.
+  Column 'st_project.st_untyped' is a Virtual column: its type cannot change to string.
+  Column 'st_project.st_bare' is a AttributeMetadata column: its type cannot change to string.
+=== a lookup without targets (columns of other types) ===
+changes: none
+extras:
+  column st_project.st_bare
+  column st_project.st_big
+  column st_project.st_codeless
+  column st_project.st_double
+  column st_project.st_regarding
+  column st_project.st_typeless
+  column st_project.st_untyped
+rejections:
+  Column 'st_project.st_untargeted' is a LookupType column: its type cannot change to lookup.
+=== a table owned by a team (team ownership) ===
+changes: none
+extras: none
+rejections:
+  Table 'st_project': the ownership cannot change from TeamOwned to user.
+=== a table the organization lists as an intersect table (intersect table) ===
+changes: none
+extras: none
+rejections:
+  Table 'st_tag' is the intersect table of a many-to-many relationship in the org.
+=== a many-to-many relationship named like an intersect table the organization lists elsewhere (intersect table) ===
+changes: none
+extras: none
+rejections: none

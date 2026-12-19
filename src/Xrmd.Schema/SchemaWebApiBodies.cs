@@ -1,14 +1,14 @@
 using System.Text.Json.Nodes;
-using Microsoft.Xrm.Sdk;
-using Microsoft.Xrm.Sdk.Metadata;
 using Xrmd.Metadata;
+using Xrmd.Model.Metadata;
 
 namespace Xrmd.Schema;
 
 /// <summary>
 /// The Web API request bodies (<c>EntityDefinitions</c>, <c>Attributes</c>, <c>RelationshipDefinitions</c>,
 /// <c>GlobalOptionSetDefinitions</c>) for the same tables, columns and choices the schema YAML describes. They are the
-/// SDK metadata of <see cref="SchemaColumnTypes"/> serialized in the Web API shape, so the CLI keeps no second type mapping.
+/// model definitions of <see cref="SchemaColumnTypes"/> written with <see cref="MetadataJson"/> in the Web API shape, so the CLI
+/// keeps no second type mapping (S.2h3a, Decision 3).
 /// </summary>
 public static class SchemaWebApiBodies
 {
@@ -16,27 +16,27 @@ public static class SchemaWebApiBodies
     public static JsonObject Entity(SchemaTable table)
     {
         ArgumentNullException.ThrowIfNull(table);
-        var primary = SchemaColumnTypes.ToPrimaryAttribute(table);
-        var entity = new EntityMetadata
+        var primary = SchemaColumnTypes.ToPrimaryDefinition(table);
+        var entity = new TableDefinition
         {
             LogicalName = table.Name,
             SchemaName = table.SchemaName ?? table.Name,
-            DisplayName = SchemaColumnTypes.Label(table.Label),
-            OwnershipType = table.Ownership == SchemaOwnership.Organization ? OwnershipTypes.OrganizationOwned : OwnershipTypes.UserOwned,
+            DisplayName = SchemaColumnTypes.LabelOf(table.Label),
+            OwnershipType = table.Ownership == SchemaOwnership.Organization ? TableOwnership.OrganizationOwned : TableOwnership.UserOwned,
         };
         if (ElasticTables.NormalizeTableType(table.TableType) == ElasticTables.TableTypeElastic) entity.TableType = ElasticTables.TableTypeElastic;
-        if (table.PluralLabel is { } plural) entity.DisplayCollectionName = SchemaColumnTypes.Label(plural);
-        if (table.Description is { } description) entity.Description = SchemaColumnTypes.Label(description);
+        if (table.PluralLabel is { } plural) entity.DisplayCollectionName = SchemaColumnTypes.LabelOf(plural);
+        if (table.Description is { } description) entity.Description = SchemaColumnTypes.LabelOf(description);
         // Plan 2.11: only true is stated (false is the default of a new table).
         if (table.IsActivity) entity.IsActivity = true;
         if (table.HasNotes == true) entity.HasNotes = true;
         if (table.HasActivities == true) entity.HasActivities = true;
-        if (table.IsValidForQueue == true) entity.IsValidForQueue = new BooleanManagedProperty(true);
-        // The entity type is not polymorphic, so the serializer writes no @odata.type: state it, as the Web API bodies do.
-        var json = new JsonObject { [MetadataSerializer.ODataTypeProperty] = MetadataSerializer.ODataTypePrefix + nameof(EntityMetadata) };
-        foreach (var (name, value) in Parse(MetadataSerializer.Serialize(entity))) json[name] = value?.DeepClone();
-        // IsPrimaryName has no public setter on the SDK type: the Web API body states it.
-        var primaryJson = Parse(MetadataSerializer.SerializeAttribute(primary));
+        if (table.IsValidForQueue == true) entity.IsValidForQueue = new ManagedFlag { Value = true };
+        // The table type is not polymorphic, so the writer writes no @odata.type: state it, as the Web API bodies do.
+        var json = new JsonObject { [MetadataJson.ODataTypeProperty] = MetadataJson.ODataTypePrefix + "EntityMetadata" };
+        foreach (var (name, value) in Parse(MetadataJson.Serialize(entity))) json[name] = value?.DeepClone();
+        // The Web API body states IsPrimaryName after the column's own settings, as it always has (S.2h3a, Decision 3).
+        var primaryJson = Parse(MetadataJson.SerializeColumn(primary));
         primaryJson["IsPrimaryName"] = true;
         json["Attributes"] = new JsonArray(primaryJson);
         return json;
@@ -51,7 +51,7 @@ public static class SchemaWebApiBodies
             throw new ArgumentException("A lookup is created with its relationship (see Lookup).", nameof(column));
         if (column.Type == SchemaColumnTypes.Customer)
             throw new ArgumentException("A customer column is created with its two relationships (see Customer).", nameof(column));
-        return Parse(MetadataSerializer.SerializeAttribute(SchemaColumnTypes.ToAttribute(column)));
+        return Column(SchemaColumnTypes.ToDefinition(column));
     }
 
     /// <summary>
@@ -59,22 +59,22 @@ public static class SchemaWebApiBodies
     /// ignores IsPrimaryImage = true when the table already has an image column, an update moves the flag.
     /// </summary>
     public static JsonObject PrimaryImage(string columnName) =>
-        Parse(MetadataSerializer.SerializeAttribute(new ImageAttributeMetadata { LogicalName = columnName, IsPrimaryImage = true }));
+        Column(new ImageColumn { LogicalName = columnName, IsPrimaryImage = true });
 
     /// <summary>A lookup column with its one-to-many relationship (<c>POST RelationshipDefinitions</c>).</summary>
     public static JsonObject Lookup(SchemaColumn column, string referencingTable, string relationshipName, string referencedAttribute)
     {
         ArgumentNullException.ThrowIfNull(column);
         if (column.Type != SchemaColumnTypes.Lookup) throw new ArgumentException("The column is not a lookup.", nameof(column));
-        var relationship = new OneToManyRelationshipMetadata
+        var relationship = new OneToManyRelationship
         {
             SchemaName = relationshipName,
             ReferencingEntity = referencingTable,
             ReferencedEntity = column.Target,
             ReferencedAttribute = referencedAttribute,
         };
-        var json = Parse(MetadataSerializer.SerializeRelationship(relationship));
-        json["Lookup"] = Parse(MetadataSerializer.SerializeAttribute(SchemaColumnTypes.ToAttribute(column)));
+        var json = Parse(MetadataJson.SerializeRelationship(relationship));
+        json["Lookup"] = Column(SchemaColumnTypes.ToDefinition(column));
         return json;
     }
 
@@ -92,7 +92,7 @@ public static class SchemaWebApiBodies
         var relationships = new JsonArray();
         foreach (var target in CustomerColumns.Targets)
         {
-            relationships.Add(Parse(MetadataSerializer.SerializeRelationship(new OneToManyRelationshipMetadata
+            relationships.Add(Parse(MetadataJson.SerializeRelationship(new OneToManyRelationship
             {
                 SchemaName = CustomerRelationshipName(referencingTable, column.Name, target),
                 ReferencingEntity = referencingTable,
@@ -102,14 +102,14 @@ public static class SchemaWebApiBodies
         }
         return new JsonObject
         {
-            ["Lookup"] = Parse(MetadataSerializer.SerializeAttribute(SchemaColumnTypes.ToAttribute(column))),
+            ["Lookup"] = Column(SchemaColumnTypes.ToDefinition(column)),
             ["OneToManyRelationships"] = relationships,
         };
     }
 
     /// <summary>A many-to-many relationship; its intersect table is named like the relationship.</summary>
     public static JsonObject ManyToMany(string relationshipName, string table, string with) =>
-        Parse(MetadataSerializer.SerializeRelationship(new ManyToManyRelationshipMetadata
+        Parse(MetadataJson.SerializeRelationship(new ManyToManyRelationship
         {
             SchemaName = relationshipName,
             Entity1LogicalName = table,
@@ -120,14 +120,43 @@ public static class SchemaWebApiBodies
     /// <summary>A global choice (<c>POST GlobalOptionSetDefinitions</c>).</summary>
     public static JsonObject Choice(string name, string label, IEnumerable<SchemaOption> options)
     {
-        var set = new OptionSetMetadata(new OptionMetadataCollection(options.Select(o => new OptionMetadata(SchemaColumnTypes.Label(o.Label), o.Value)).ToList()))
+        var set = new ChoiceSet
         {
+            Options = options.Select(o => new ChoiceOption { Label = SchemaColumnTypes.LabelOf(o.Label), Value = o.Value }).ToList(),
             Name = name,
             IsGlobal = true,
-            OptionSetType = OptionSetType.Picklist,
-            DisplayName = SchemaColumnTypes.Label(label),
+            OptionSetType = ChoiceSetKind.Picklist,
+            DisplayName = SchemaColumnTypes.LabelOf(label),
         };
-        return Parse(MetadataSerializer.SerializeOptionSet(set));
+        WithoutEmptyExternalValues(set.Options);
+        return Parse(MetadataJson.SerializeChoiceSet(set));
+    }
+
+    /// <summary>
+    /// The body of a column definition, without the empty external values of its options.
+    /// </summary>
+    /// <remarks>
+    /// <see cref="Column"/> and <see cref="Choice"/> change the options of the definition passed in (the empty external values are
+    /// removed): callers pass a fresh definition.
+    /// </remarks>
+    private static JsonObject Column(ColumnDefinition column)
+    {
+        switch (column)
+        {
+            case ChoiceColumnBase { OptionSet: { } set }: WithoutEmptyExternalValues(set.Options); break;
+            case BooleanColumn { OptionSet: { } set }: WithoutEmptyExternalValues([set.TrueOption, set.FalseOption]); break;
+        }
+        return Parse(MetadataJson.SerializeColumn(column));
+    }
+
+    /// <summary>
+    /// An option of the model has the external value "" by default, where a body has never stated one: the body leaves out an
+    /// external value that is null or empty (S.2h3a, Decision 3).
+    /// </summary>
+    private static void WithoutEmptyExternalValues(IEnumerable<ChoiceOption?>? options)
+    {
+        foreach (var option in options ?? [])
+            if (option is { ExternalValue: "" }) option.ExternalValue = null;
     }
 
     private static JsonObject Parse(string json) => JsonNode.Parse(json)!.AsObject();

@@ -132,11 +132,11 @@ public sealed class CalculatedSolutionImportTests(XrmdFixture fx) : IAsyncLifeti
         var (_, task) = await RowsAsync();
 
         // Export: the calculated columns with their XAML; applying the export plans nothing.
-        var yaml = SchemaYaml.Write(SchemaExporter.Export(Store.GetAllEntities(), Store.GetAllOptionSets(), "xv"));
+        var yaml = SchemaYaml.Write(SchemaExporter.Export(Store.GetAllTables(), Store.GetAllChoiceSets(), "xv"));
         var document = SchemaYaml.Read(yaml);
         var label = document.Tables.Single(t => t.Name == "xv_task").Columns.Single(c => c.Name == "xv_label");
         label.Calculated.Should().Be(CalculatedSolutionFixture.LabelXaml());
-        SchemaDiff.Compute(document, Store.GetAllEntities(), Store.GetAllOptionSets()).Changes.Should().BeEmpty();
+        SchemaDiff.Compute(document, Store.GetAllTables(), Store.GetAllChoiceSets()).Changes.Should().BeEmpty();
 
         // Apply: a changed formula is an UpdateAttribute, a new calculated column a CreateAttribute (K3: the server checks both).
         label.Calculated = CalculatedSolutionFixture.LabelXaml(" | ");
@@ -145,14 +145,31 @@ public sealed class CalculatedSolutionImportTests(XrmdFixture fx) : IAsyncLifeti
             Name = "xv_label2", Type = SchemaColumnTypes.String, MaxLength = 300, Label = "Label 2",
             Calculated = CalculatedSolutionFixture.LabelXaml(" + ").Replace("xv_label", "xv_label2", StringComparison.Ordinal),
         });
-        var plan = SchemaDiff.Compute(document, Store.GetAllEntities(), Store.GetAllOptionSets());
+        var plan = SchemaDiff.Compute(document, Store.GetAllTables(), Store.GetAllChoiceSets());
         plan.Rejections.Should().BeEmpty();
         plan.Changes.Should().HaveCount(2);
-        foreach (var request in plan.Changes) await Admin.ExecuteAsync(request);
+        foreach (var request in plan.Changes) await Admin.ExecuteAsync(ToSdk(request));
 
         (await ValueAsync("xv_task", task, "xv_label")).Should().Be("Design | Apollo");
         (await ValueAsync("xv_task", task, "xv_label2")).Should().Be("Design + Apollo");
         Column("xv_task", "xv_label2").SourceType.Should().Be(1);
+    }
+
+    /// <summary>
+    /// The typed SDK request of a model request of the schema diff (S.2h3a, Decision 9; a copy of the schema tests' helper): each
+    /// parameter in its order, a definition through <see cref="SdkMetadataBridge"/>, any other value as it is.
+    /// </summary>
+    private static OrganizationRequest ToSdk(Xrmd.Model.Messages.Request request)
+    {
+        OrganizationRequest typed = request.Name switch
+        {
+            "CreateAttribute" => new Microsoft.Xrm.Sdk.Messages.CreateAttributeRequest(),
+            "UpdateAttribute" => new Microsoft.Xrm.Sdk.Messages.UpdateAttributeRequest(),
+            _ => throw new InvalidOperationException($"Unexpected request {request.Name}."),
+        };
+        foreach (var (key, value) in request.Parameters)
+            typed.Parameters[key] = value is Xrmd.Model.Metadata.ColumnDefinition column ? SdkMetadataBridge.ToSdk(column) : value;
+        return typed;
     }
 
     // ---- removal (fix round 1): the calculated columns of the removed set go first ----------------------------------

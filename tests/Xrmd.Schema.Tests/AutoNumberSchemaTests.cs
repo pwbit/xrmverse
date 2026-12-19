@@ -19,7 +19,7 @@ public class AutoNumberSchemaTests
               - { name: xv_code, type: string, maxLength: 50, label: Code, autoNumberFormat: "C-{RANDSTRING:4}" }
         """;
 
-    private static SchemaPlan Diff(SchemaDocument document, InMemoryOrg org) => SchemaDiff.Compute(document, org.Entities, org.OptionSets);
+    private static SdkPlan Diff(SchemaDocument document, InMemoryOrg org) => SchemaSdkTwins.Plan(SchemaDiff.Compute(document, org.Tables, org.ChoiceSets));
 
     [Fact]
     public void Read_and_write_keep_the_format()
@@ -41,7 +41,7 @@ public class AutoNumberSchemaTests
         plan.Changes.OfType<CreateAttributeRequest>().Single().Attribute.AutoNumberFormat.Should().Be("C-{RANDSTRING:4}");
         org.Apply(plan.Changes);
 
-        var exported = SchemaExporter.Export(org.Entities, org.OptionSets, "xv");
+        var exported = SchemaExporter.Export(org.Tables, org.ChoiceSets, "xv");
 
         exported.Tables[0].PrimaryName.AutoNumberFormat.Should().Be("ORD-{SEQNUM:5}");
         exported.Tables[0].Columns.Single(c => c.Name == "xv_code").AutoNumberFormat.Should().Be("C-{RANDSTRING:4}");

@@ -4,6 +4,7 @@ using System.Text.Json.Nodes;
 using Xrmd.Abstractions.Sdk;
 using Xrmd.Cli.Http;
 using Xrmd.Metadata;
+using Xrmd.Model.Metadata;
 using Xrmd.Schema;
 
 namespace Xrmd.Cli.Commands;
@@ -271,13 +272,16 @@ public static class TableCommands
 
     private static string Camel(string property) => char.ToLowerInvariant(property[0]) + property[1..];
 
-    /// <summary>The schema type name of a column (<see cref="SchemaColumnTypes.TypeNameOf"/>), else the server's AttributeType.</summary>
+    /// <summary>
+    /// The schema type name of a column (<see cref="SchemaColumnTypes.TypeNameOf(ColumnDefinition)"/> of its
+    /// model definition, S.2h3a, Decision 4), else the server's AttributeType.
+    /// </summary>
     private static string? ColumnType(JsonElement attribute)
     {
         try
         {
             var node = JsonNode.Parse(attribute.GetRawText())!.AsObject();
-            // The deserializer needs @odata.type first and without the Web API's leading '#'.
+            // @odata.type without the Web API's leading '#', first (the model reader takes it anywhere: the order changes nothing).
             var typed = new JsonObject { ["@odata.type"] = node["@odata.type"]!.GetValue<string>().TrimStart('#') };
             foreach (var (key, value) in node.ToList())
             {
@@ -285,12 +289,13 @@ public static class TableCommands
                 node.Remove(key);
                 typed[key] = value;
             }
-            if (SchemaColumnTypes.TypeNameOf(MetadataSerializer.DeserializeAttribute(typed.ToJsonString())) is { } known) return known;
+            if (SchemaColumnTypes.TypeNameOf(MetadataJson.DeserializeColumn(typed.ToJsonString())) is { } known) return known;
         }
         // A missing Microsoft SDK is not "an unreadable column": it reaches CliApp, which prints the missing-SDK message (exit 1).
         catch (Exception ex) when (SdkAssemblyResolver.MissingAssembly(ex) is null)
         {
-            // Not a column xrmverse can read as a schema type: the server's own AttributeType below.
+            // Not a column xrmverse can read as a schema type (the options of a state or status column, among others): the server's
+            // own AttributeType below.
         }
         return Str(attribute, "AttributeType");
     }

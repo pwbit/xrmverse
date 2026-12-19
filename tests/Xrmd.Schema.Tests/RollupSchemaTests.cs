@@ -51,7 +51,7 @@ public class RollupSchemaTests
         ],
     };
 
-    private static SchemaPlan Diff(SchemaDocument document, InMemoryOrg org) => SchemaDiff.Compute(document, org.Entities, org.OptionSets);
+    private static SdkPlan Diff(SchemaDocument document, InMemoryOrg org) => SchemaSdkTwins.Plan(SchemaDiff.Compute(document, org.Tables, org.ChoiceSets));
 
     [Fact]
     public void Schema_export_and_apply_round_trip_rollup()
@@ -77,7 +77,7 @@ public class RollupSchemaTests
         changes.IndexOf(create).Should().BeLessThan(changes.FindIndex(r => r is CreateAttributeRequest { Attribute.LogicalName: "xv_half" }));
         org.Apply(plan.Changes);
 
-        var exported = SchemaExporter.Export(org.Entities, org.OptionSets, "xv");
+        var exported = SchemaExporter.Export(org.Tables, org.ChoiceSets, "xv");
         var column = exported.Tables.Single(t => t.Name == "xv_customer").Columns.Single(c => c.Name == "xv_ordertotal");
         column.Rollup.Should().Be(xaml);
         column.Calculated.Should().BeNull();

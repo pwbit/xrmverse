@@ -37,7 +37,7 @@ public class FormulaSchemaTests
         ],
     };
 
-    private static SchemaPlan Diff(SchemaDocument document, InMemoryOrg org) => SchemaDiff.Compute(document, org.Entities, org.OptionSets);
+    private static SdkPlan Diff(SchemaDocument document, InMemoryOrg org) => SchemaSdkTwins.Plan(SchemaDiff.Compute(document, org.Tables, org.ChoiceSets));
 
     [Fact]
     public void Schema_export_and_apply_round_trip_formula()
@@ -60,7 +60,7 @@ public class FormulaSchemaTests
         changes.IndexOf(create).Should().BeGreaterThan(changes.FindIndex(r => r is CreateAttributeRequest { Attribute.LogicalName: "xv_duedate" }));
         org.Apply(plan.Changes);
 
-        var exported = SchemaExporter.Export(org.Entities, org.OptionSets, "xv");
+        var exported = SchemaExporter.Export(org.Tables, org.ChoiceSets, "xv");
         var columns = exported.Tables.Single(t => t.Name == "xv_order").Columns;
         columns.Single(c => c.Name == "xv_fxlabel").Formula.Should().Be(Label);
         columns.Single(c => c.Name == "xv_fxnodue").Formula.Should().Be(NoDue);
