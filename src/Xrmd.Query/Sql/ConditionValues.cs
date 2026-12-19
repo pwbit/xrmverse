@@ -1,12 +1,11 @@
 using Xrmd.Model.Records;
-using Xrmd.Query.Sdk;
 
 namespace Xrmd.Query.Sql;
 
 /// <summary>
 /// The value types a condition may carry, unwrapped to the raw value <see cref="ValueCoercer"/> converts:
-/// <see cref="MoneyValue"/> → decimal, <see cref="ChoiceValue"/> → int, <see cref="RecordReference"/> → its id. Any other value
-/// (an SDK value type included) goes through <see cref="SdkConditionValues"/>.
+/// <see cref="MoneyValue"/> → decimal, <see cref="ChoiceValue"/> → int, <see cref="RecordReference"/> → its id. Any other value is
+/// returned unchanged: an SDK caller's condition values reach the compiler converted to these by the mirror (S.2i1, Decision 6).
 /// </summary>
 internal static class ConditionValues
 {
@@ -16,7 +15,7 @@ internal static class ConditionValues
         MoneyValue m => m.Value,
         ChoiceValue c => c.Value,
         RecordReference r => r.Id,
-        _ => SdkConditionValues.Unwrap(value),
+        _ => value,
     };
 
     /// <summary>

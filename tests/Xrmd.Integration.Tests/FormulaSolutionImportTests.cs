@@ -121,7 +121,7 @@ public sealed class FormulaSolutionImportTests(XrmdFixture fx) : IAsyncLifetime
         await ImportAsync(ReaderFirst());
 
         Column("xv_project", "xv_label").SourceType.Should().Be(ComputedColumnRules.Formula);
-        ComputedColumnRules.FormulaOf(Column("xv_project", "xv_shout")).Should().Be("Upper(xv_label)");
+        SdkComputedColumnRules.FormulaOf(Column("xv_project", "xv_shout")).Should().Be("Upper(xv_label)");
         ComputedColumnRules.MaskOf(Column("xv_project", "xv_shout")).Should().Be(8);
         var id = await Admin.CreateAsync(new Entity("xv_project") { ["xv_name"] = "Apollo" });
         (await ShoutAsync(id)).Should().Be("APOLLO (PROJECT)");
@@ -154,7 +154,7 @@ public sealed class FormulaSolutionImportTests(XrmdFixture fx) : IAsyncLifetime
 
         var label = Column("xv_project", "xv_label");
         label.SourceType.Should().Be(ComputedColumnRules.Formula);
-        ComputedColumnRules.FormulaOf(label).Should().Be("Concatenate(xv_name, \" (project)\")");
+        SdkComputedColumnRules.FormulaOf(label).Should().Be("Concatenate(xv_name, \" (project)\")");
         label.IsValidForCreate.Should().BeFalse();
         var id = await Admin.CreateAsync(new Entity("xv_project") { ["xv_name"] = "Apollo" });
         (await Admin.RetrieveAsync("xv_project", id, new ColumnSet("xv_label"))).GetAttributeValue<string>("xv_label")
@@ -184,7 +184,7 @@ public sealed class FormulaSolutionImportTests(XrmdFixture fx) : IAsyncLifetime
             }));
 
         var column = Column("xv_task", "xv_projectname");
-        ComputedColumnRules.FormulaOf(column).Should().Be("Upper(xv_ProjectId.xv_name)");
+        SdkComputedColumnRules.FormulaOf(column).Should().Be("Upper(xv_ProjectId.xv_name)");
         ComputedColumnRules.MaskOf(column).Should().Be(2);
         var project = await Admin.CreateAsync(new Entity("xv_project") { ["xv_name"] = "Apollo" });
         var task = await Admin.CreateAsync(new Entity("xv_task") { ["xv_name"] = "t1", ["xv_projectid"] = new EntityReference("xv_project", project) });
@@ -196,7 +196,7 @@ public sealed class FormulaSolutionImportTests(XrmdFixture fx) : IAsyncLifetime
     public async Task Reimport_updates_the_formula()
     {
         await ImportAsync(TwoFormulas());
-        ComputedColumnRules.FormulaOf(Column("xv_project", "xv_shout")).Should().Be("Upper(xv_label)");
+        SdkComputedColumnRules.FormulaOf(Column("xv_project", "xv_shout")).Should().Be("Upper(xv_label)");
 
         await ImportAsync(SolutionFixtureZip.BuildWithFiles(d =>
         {
@@ -207,7 +207,7 @@ public sealed class FormulaSolutionImportTests(XrmdFixture fx) : IAsyncLifetime
             [FormulaPath] = Encoding.UTF8.GetBytes("xv_label: =Concatenate(xv_name, \" [p]\")\r\nxv_shout: =Lower(xv_label)\r\n"),
         }));
 
-        ComputedColumnRules.FormulaOf(Column("xv_project", "xv_shout")).Should().Be("Lower(xv_label)");
+        SdkComputedColumnRules.FormulaOf(Column("xv_project", "xv_shout")).Should().Be("Lower(xv_label)");
         var id = await Admin.CreateAsync(new Entity("xv_project") { ["xv_name"] = "Apollo" });
         (await Admin.RetrieveAsync("xv_project", id, new ColumnSet("xv_shout"))).GetAttributeValue<string>("xv_shout")
             .Should().Be("apollo [p]");

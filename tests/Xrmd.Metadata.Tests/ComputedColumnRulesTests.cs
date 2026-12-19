@@ -171,7 +171,7 @@ public class ComputedColumnRulesTests
         ComputedColumnRules.ApplyMask(table, calc, n => table, fake);
         var stored = ComputedColumnRules.WithoutMask(calc);
         ComputedColumnRules.MaskOf(stored).Should().BeNull();
-        ComputedColumnRules.FormulaOf(stored).Should().Be("<x/>");
+        SdkComputedColumnRules.FormulaOf(stored).Should().Be("<x/>");
         ComputedColumnRules.MaskOf(calc).Should().Be(1); // the original is untouched
     }
 
@@ -182,7 +182,7 @@ public class ComputedColumnRulesTests
             Calculated(new IntegerAttributeMetadata { LogicalName = "xrmv_ok" }), Calculated(new IntegerAttributeMetadata { LogicalName = "xrmv_bad" }));
         var fake = new FakeComputedColumns().With("xrmv_t", "xrmv_ok", new ComputedExpr.Column(null, "xrmv_n"))
             .Throwing("xrmv_t", "xrmv_bad", "unexpected element");
-        var act = () => ComputedColumnRules.Dependents("xrmv_t", "xrmv_n", [table], fake);
+        var act = () => SdkComputedColumnRules.Dependents("xrmv_t", "xrmv_n", [table], fake);
         act.Should().Throw<Xrmd.Core.Errors.XrmdFaultException>().Where(e => e.HttpStatus == 400 && e.ErrorCode == Xrmd.Core.Errors.ErrorCodes.InvalidArgument)
             .WithMessage("The calculated column 'xrmv_t.xrmv_bad' has a definition that cannot be read: unexpected element.");
     }
@@ -196,11 +196,11 @@ public class ComputedColumnRulesTests
         var other = Table("xrmv_o", new IntegerAttributeMetadata { LogicalName = "xrmv_on" });
         var fake = new FakeComputedColumns().Throwing("xrmv_t", "xrmv_bad", "unexpected element");
 
-        ComputedColumnRules.Dependents("xrmv_t", "xrmv_bad", [table, other], fake).Should().BeEmpty();
-        ComputedColumnRules.DependentsOfTable(table, [table, other], fake).Should().BeEmpty();
+        SdkComputedColumnRules.Dependents("xrmv_t", "xrmv_bad", [table, other], fake).Should().BeEmpty();
+        SdkComputedColumnRules.DependentsOfTable(table, [table, other], fake).Should().BeEmpty();
 
         // Another column's check still names it.
-        var act = () => ComputedColumnRules.Dependents("xrmv_o", "xrmv_on", [table, other], fake);
+        var act = () => SdkComputedColumnRules.Dependents("xrmv_o", "xrmv_on", [table, other], fake);
         act.Should().Throw<Xrmd.Core.Errors.XrmdFaultException>().WithMessage("*'xrmv_t.xrmv_bad'*unexpected element*");
     }
 
@@ -212,12 +212,12 @@ public class ComputedColumnRulesTests
         var table = Table("xrmv_t", new IntegerAttributeMetadata { LogicalName = "xrmv_n" },
             Calculated(new IntegerAttributeMetadata { LogicalName = "xrmv_c" }), formula,
             Calculated(new IntegerAttributeMetadata { LogicalName = "xrmv_c2" }));
-        ComputedColumnRules.DeleteRefusal([], [table]).Should().BeNull();
-        ComputedColumnRules.DeleteRefusal(["xrmv_t.xrmv_c", "xrmv_t.xrmv_c2"], [table]).Should()
+        SdkComputedColumnRules.DeleteRefusal([], [table]).Should().BeNull();
+        SdkComputedColumnRules.DeleteRefusal(["xrmv_t.xrmv_c", "xrmv_t.xrmv_c2"], [table]).Should()
             .Be("The component cannot be deleted because it is referenced by calculated column 'xrmv_t.xrmv_c', 'xrmv_t.xrmv_c2'.");
-        ComputedColumnRules.DeleteRefusal(["xrmv_t.xrmv_fx"], [table]).Should()
+        SdkComputedColumnRules.DeleteRefusal(["xrmv_t.xrmv_fx"], [table]).Should()
             .Be("The component cannot be deleted because it is referenced by formula column 'xrmv_t.xrmv_fx'.");
-        ComputedColumnRules.DeleteRefusal(["xrmv_t.xrmv_c", "xrmv_t.xrmv_fx"], [table]).Should()
+        SdkComputedColumnRules.DeleteRefusal(["xrmv_t.xrmv_c", "xrmv_t.xrmv_fx"], [table]).Should()
             .Be("The component cannot be deleted because it is referenced by calculated column 'xrmv_t.xrmv_c' and formula column 'xrmv_t.xrmv_fx'.");
     }
 
@@ -227,7 +227,7 @@ public class ComputedColumnRulesTests
         // An unconfigured column makes the fake throw InvalidOperationException: not a definition error, so it is not turned into a 400.
         var table = Table("xrmv_t", new IntegerAttributeMetadata { LogicalName = "xrmv_n" },
             Calculated(new IntegerAttributeMetadata { LogicalName = "xrmv_c" }));
-        var act = () => ComputedColumnRules.Dependents("xrmv_t", "xrmv_n", [table], new FakeComputedColumns());
+        var act = () => SdkComputedColumnRules.Dependents("xrmv_t", "xrmv_n", [table], new FakeComputedColumns());
         act.Should().Throw<InvalidOperationException>();
     }
 
@@ -255,7 +255,7 @@ public class ComputedColumnRulesTests
         EntityMetadata? Find(string n) => n == "xrmv_p" ? parent : n == "xrmv_c" ? child : null;
 
         int Mask(params ComputedExpr.Column[] sources) =>
-            ComputedColumnRules.SourceTypeMask(child, new ComputedDefinition(new ComputedExpr.Literal(0), sources, 0), Find);
+            SdkComputedColumnRules.SourceTypeMask(child, new ComputedDefinition(new ComputedExpr.Literal(0), sources, 0), Find);
 
         Mask(Col(null, "xrmv_n")).Should().Be(1);
         Mask(Col("xrmv_parentid", "xrmv_pn")).Should().Be(2);
@@ -280,12 +280,12 @@ public class ComputedColumnRulesTests
             .With("xrmv_c", "xrmv_up", new ComputedExpr.Column("xrmv_parentid", "xrmv_pn"));
         EntityMetadata[] all = [parent, child];
 
-        ComputedColumnRules.Dependents("xrmv_c", "xrmv_n", all, fake).Should().Equal("xrmv_c.xrmv_own");
-        ComputedColumnRules.Dependents("xrmv_p", "xrmv_pn", all, fake).Should().Equal("xrmv_c.xrmv_up");
-        ComputedColumnRules.Dependents("xrmv_c", "xrmv_parentid", all, fake).Should().Equal("xrmv_c.xrmv_up");
-        ComputedColumnRules.Dependents("xrmv_c", "xrmv_other", all, fake).Should().BeEmpty();
-        ComputedColumnRules.DependentsOfTable(parent, all, fake).Should().Equal("xrmv_c.xrmv_up");
-        ComputedColumnRules.DependentsOfTable(child, all, fake).Should().BeEmpty();
+        SdkComputedColumnRules.Dependents("xrmv_c", "xrmv_n", all, fake).Should().Equal("xrmv_c.xrmv_own");
+        SdkComputedColumnRules.Dependents("xrmv_p", "xrmv_pn", all, fake).Should().Equal("xrmv_c.xrmv_up");
+        SdkComputedColumnRules.Dependents("xrmv_c", "xrmv_parentid", all, fake).Should().Equal("xrmv_c.xrmv_up");
+        SdkComputedColumnRules.Dependents("xrmv_c", "xrmv_other", all, fake).Should().BeEmpty();
+        SdkComputedColumnRules.DependentsOfTable(parent, all, fake).Should().Equal("xrmv_c.xrmv_up");
+        SdkComputedColumnRules.DependentsOfTable(child, all, fake).Should().BeEmpty();
 
         var added = Calculated(new IntegerAttributeMetadata { LogicalName = "xrmv_new" });
         ComputedColumnRules.ValidateDefinition(child, added, null, n => all.FirstOrDefault(t => t.LogicalName == n),

@@ -576,7 +576,7 @@ public sealed class WorkflowStoreTwinTests(XrmdFixture fx)
         {
             a.LogicalName = name;
             a.SchemaName = name;
-            a.DisplayName = SystemAttributes.CreateLabel(name, 1033);
+            a.DisplayName = SdkSystemAttributes.CreateLabel(name, 1033);
             return a;
         }
         static T Rollup<T>(T a, string name) where T : AttributeMetadata
@@ -587,7 +587,7 @@ public sealed class WorkflowStoreTwinTests(XrmdFixture fx)
             return a;
         }
         static OptionSetMetadata Options(params int[] values) =>
-            new(new OptionMetadataCollection(values.Select(v => new OptionMetadata(SystemAttributes.CreateLabel("Option " + v, 1033), v)).ToList()))
+            new(new OptionMetadataCollection(values.Select(v => new OptionMetadata(SdkSystemAttributes.CreateLabel("Option " + v, 1033), v)).ToList()))
             {
                 IsGlobal = false, OptionSetType = OptionSetType.Picklist,
             };
@@ -595,7 +595,7 @@ public sealed class WorkflowStoreTwinTests(XrmdFixture fx)
         await store.AddAttributeAsync(Account, Named(new MoneyAttributeMetadata { PrecisionSource = 2 }, "xrmv_budget"));
         await store.CreateEntityAsync(new EntityMetadata
         {
-            LogicalName = Order, SchemaName = Order, OwnershipType = OwnershipTypes.UserOwned, DisplayName = SystemAttributes.CreateLabel(Order, 1033),
+            LogicalName = Order, SchemaName = Order, OwnershipType = OwnershipTypes.UserOwned, DisplayName = SdkSystemAttributes.CreateLabel(Order, 1033),
         }, new StringAttributeMetadata { LogicalName = "xrmv_name", SchemaName = "xrmv_name", MaxLength = 100 });
         await store.AddAttributeAsync(Order, Named(new DecimalAttributeMetadata { Precision = 2 }, "xrmv_amount"));
         await store.AddAttributeAsync(Order, Named(new DateTimeAttributeMetadata(DateTimeFormat.DateAndTime) { DateTimeBehavior = DateTimeBehavior.UserLocal }, "xrmv_startedon"));
@@ -629,7 +629,7 @@ public sealed class WorkflowStoreTwinTests(XrmdFixture fx)
         {
             Lookup = new LookupAttributeMetadata
             {
-                LogicalName = Customer, SchemaName = Customer, DisplayName = SystemAttributes.CreateLabel("Customer", 1033),
+                LogicalName = Customer, SchemaName = Customer, DisplayName = SdkSystemAttributes.CreateLabel("Customer", 1033),
                 RequiredLevel = new AttributeRequiredLevelManagedProperty(AttributeRequiredLevel.None),
             },
             OneToManyRelationships = [Relationship("new_xrmv_calcorder_account", Account), Relationship("new_xrmv_calcorder_contact", "contact")],

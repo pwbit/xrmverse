@@ -376,7 +376,7 @@ public sealed partial class PipelineExecutor
         // Before anything of the message runs (stage 10 included), with the parameters as the caller sent them. What the guard writes
         // (the Target of a field share Create gets its objectid, objecttypecode and access flags) is written out into the SDK request
         // the steps and the caller see, on a refusal after the fill too (ruling 4a).
-        if (!customAction) await guard.AuthorizeAsync(model, mirror, invocation.Caller, session, ct);
+        if (!customAction) await AuthorizeCrossedAsync(guard, model, mirror, invocation.Caller, session, ct);
         if (api is not null)
         {
             CustomApiValidator.Validate(api, request);
@@ -393,7 +393,8 @@ public sealed partial class PipelineExecutor
             : PrimaryEntity(request);
         var context = await NewContextAsync(model, invocation, session, entityName, entityId, ct);
         // #76, ruling B10: Upsert is not an event on a standard table; its stage 30 runs an inner Create or Update.
-        var messageTable = !customAction && entityName is not null ? metadata.GetEntity(session, entityName) : null;
+        // The model table, not its SDK view (S.2i1, Decision 4).
+        var messageTable = !customAction && entityName is not null ? metadata.GetTable(session, entityName) : null;
         var upsertTable = messageTable is not null && string.Equals(message, StandardUpsert.MessageName, StringComparison.OrdinalIgnoreCase)
             ? metadata.GetTable(session, entityName!)
             : null;
@@ -430,6 +431,34 @@ public sealed partial class PipelineExecutor
         };
         await RunStagesAsync(run, ct);
         return FinishResponse(run);
+    }
+
+    /// <summary>
+    /// <see cref="SecurityGuard.AuthorizeAsync(Request, Caller, DataSession, CancellationToken)"/> on the model request
+    /// <paramref name="request"/> that <paramref name="mirror"/> read in (the pipeline's crossing, S.2e3c2a Decision 5), which then
+    /// writes what the guard changed out into its SDK twin: once after a check that changed it (a field share Create, whose Target gets
+    /// <c>objectid</c>, <c>objecttypecode</c> and the access flags), and on a refusal of a request the guard may have changed before
+    /// refusing it (ruling 4a: a field share refused after its Target was filled leaves the caller's Target filled, as the guard did on
+    /// the SDK request). Nothing is written otherwise. Moved here from <c>SecurityGuard.Sdk.cs</c>, its one caller (S.2i1, Decision 4).
+    /// </summary>
+    /// <exception cref="XrmdFaultException">As the model member.</exception>
+    /// <exception cref="InvalidOperationException">As the model member.</exception>
+    private static async Task AuthorizeCrossedAsync(SecurityGuard guard, Request request, SdkMirror mirror, Caller caller,
+        DataSession session, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        ArgumentNullException.ThrowIfNull(mirror);
+        bool changed;
+        try
+        {
+            changed = await guard.AuthorizeAsync(request, caller, session, ct);
+        }
+        catch (Exception) when (SecurityGuard.MayChange(request))
+        {
+            mirror.Out(request);
+            throw;
+        }
+        if (changed) mirror.Out(request);
     }
 
     /// <summary>True when a first-level write on an elastic table commits after each of stages 20, 30 and 40 (ruling E3).</summary>

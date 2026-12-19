@@ -157,7 +157,7 @@ public sealed class AppModuleSeedUpgradeTests(XrmdFixture fx) : IAsyncLifetime
         const string step = "app-setting-role-privileges";
         var store = fx.App.Services.GetRequiredService<IMetadataStore>();
         var reads = new[] { AppModuleSchema.SettingDefinition, AppModuleSchema.AppSetting }
-            .Select(t => PrivilegeNames.IdOf(PrivilegeNames.For(AccessRights.ReadAccess, store.GetEntity(t)!))).ToList();
+            .Select(t => PrivilegeNames.IdOf(SdkPrivilegeNames.For(AccessRights.ReadAccess, store.GetEntity(t)!))).ToList();
         var basic = $"roleid = '{StandardRoles.BasicUser}' AND privilegeid IN ('{reads[0]}', '{reads[1]}')";
         await MainScalarAsync($"DELETE FROM data.roleprivileges WHERE {basic}; DELETE FROM meta.upgrade_step WHERE name = N'{step}';");
         try
@@ -188,15 +188,15 @@ public sealed class AppModuleSeedUpgradeTests(XrmdFixture fx) : IAsyncLifetime
         const string step = "organization-setting-privileges";
         var store = fx.App.Services.GetRequiredService<IMetadataStore>();
         var table = store.GetEntity(AppModuleSchema.OrganizationSetting)!;
-        var readName = PrivilegeNames.For(AccessRights.ReadAccess, table);
+        var readName = SdkPrivilegeNames.For(AccessRights.ReadAccess, table);
         var names = new List<string>();
         foreach (var right in new[] { AccessRights.CreateAccess, AccessRights.ReadAccess, AccessRights.WriteAccess, AccessRights.DeleteAccess,
                      AccessRights.AppendAccess, AccessRights.AppendToAccess, AccessRights.AssignAccess, AccessRights.ShareAccess })
-            if ((await MainScalarAsync($"SELECT COUNT(*) FROM data.privilege WHERE name = N'{PrivilegeNames.For(right, table)}'")) is { } n && Convert.ToInt64(n) > 0)
-                names.Add(PrivilegeNames.For(right, table));
+            if ((await MainScalarAsync($"SELECT COUNT(*) FROM data.privilege WHERE name = N'{SdkPrivilegeNames.For(right, table)}'")) is { } n && Convert.ToInt64(n) > 0)
+                names.Add(SdkPrivilegeNames.For(right, table));
         names.Should().Contain(readName);
         var all = string.Join(", ", names.Select(n => $"'{PrivilegeNames.IdOf(n)}'"));
-        var read = PrivilegeNames.IdOf(PrivilegeNames.For(AccessRights.ReadAccess, table));
+        var read = PrivilegeNames.IdOf(SdkPrivilegeNames.For(AccessRights.ReadAccess, table));
         var rows = $"privilegeid IN ({all}) AND roleid IN ('{StandardRoles.BasicUser}', '{StandardRoles.SystemCustomizer}')";
         var saved = await MainScalarAsync($"SELECT COUNT(*) FROM data.roleprivileges WHERE {rows}");
         await MainScalarAsync($"DELETE FROM data.roleprivileges WHERE {rows}; DELETE FROM meta.upgrade_step WHERE name = N'{step}';");

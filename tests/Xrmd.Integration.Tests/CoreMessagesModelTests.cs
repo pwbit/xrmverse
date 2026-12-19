@@ -340,7 +340,7 @@ public sealed class CoreMessagesModelTests(XrmdFixture fx) : IAsyncLifetime
             {
                 await using var tx = await conn.BeginTransactionAsync();
                 var session = new DataSession(conn, tx);
-                var requested = SecurityAdministration.FromSdk(Privileges());
+                var requested = SdkSecurityAdministration.FromSdk(Privileges());
                 var before = await audit.IsAuditedAsync(session, store.GetTable("role")!, default)
                     ? await security.RolePrivilegesAsync(session, onSdk, default)
                     : null;

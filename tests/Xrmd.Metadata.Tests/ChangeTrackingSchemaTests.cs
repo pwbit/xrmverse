@@ -32,13 +32,13 @@ public class ChangeTrackingSchemaTests
     [Fact]
     public void CanBeEnabled_is_false_for_intersect_and_ineligible_tables()
     {
-        ChangeTrackingSchema.CanBeEnabled(new EntityMetadata { LogicalName = "account" }).Should().BeTrue();
-        ChangeTrackingSchema.CanBeEnabled(new EntityMetadata { LogicalName = "new_thing" }).Should().BeTrue();
+        SdkChangeTrackingSchema.CanBeEnabled(new EntityMetadata { LogicalName = "account" }).Should().BeTrue();
+        SdkChangeTrackingSchema.CanBeEnabled(new EntityMetadata { LogicalName = "new_thing" }).Should().BeTrue();
         foreach (var table in ChangeTrackingSchema.IneligibleTables)
-            ChangeTrackingSchema.CanBeEnabled(new EntityMetadata { LogicalName = table }).Should().BeFalse(table);
+            SdkChangeTrackingSchema.CanBeEnabled(new EntityMetadata { LogicalName = table }).Should().BeFalse(table);
         var intersect = new EntityMetadata { LogicalName = "new_a_b" };
         Set(intersect, nameof(EntityMetadata.IsIntersect), true);
-        ChangeTrackingSchema.CanBeEnabled(intersect).Should().BeFalse();
+        SdkChangeTrackingSchema.CanBeEnabled(intersect).Should().BeFalse();
     }
 
     // ---- the C2 guard -----------------------------------------------------------------------------------------------

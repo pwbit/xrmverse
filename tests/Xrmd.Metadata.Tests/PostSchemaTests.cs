@@ -70,7 +70,7 @@ public class PostSchemaTests
         Column<LookupAttributeMetadata>(post, "organizationid").Targets.Should().Equal("organization");
         Column<IntegerAttributeMetadata>(post, "timezoneruleversionnumber");
         Column<IntegerAttributeMetadata>(post, "utcconversiontimezonecode");
-        var all = SystemAttributes.Complete(post, post.Attributes).Select(a => a.LogicalName).ToList();
+        var all = SdkSystemAttributes.Complete(post, post.Attributes).Select(a => a.LogicalName).ToList();
         all.Should().Contain(["postid", "createdon", "createdby", "modifiedon", "modifiedby"]);
 
         var comment = Seed(PostSchema.Comment);
@@ -84,7 +84,7 @@ public class PostSchemaTests
         Column<LookupAttributeMetadata>(comment, "createdonbehalfby").Targets.Should().Equal("systemuser");
         Column<LookupAttributeMetadata>(comment, "organizationid").Targets.Should().Equal("organization");
         comment.Attributes.Select(a => a.LogicalName).Should().NotContain(["modifiedon", "modifiedby", "modifiedonbehalfby"]);
-        var commentColumns = SystemAttributes.Complete(comment, comment.Attributes).Select(a => a.LogicalName).ToList();
+        var commentColumns = SdkSystemAttributes.Complete(comment, comment.Attributes).Select(a => a.LogicalName).ToList();
         commentColumns.Should().Contain(["postcommentid", "createdon", "createdby"]).And.NotContain(["modifiedon", "modifiedby"]);
 
         var regardingTable = Seed(PostSchema.Regarding);
@@ -119,7 +119,7 @@ public class PostSchemaTests
     public void Post_tables_share_the_post_privilege_stem_and_keep_managed_regarding_lookups()
     {
         foreach (var table in new[] { PostSchema.Post, PostSchema.Comment, PostSchema.Regarding })
-            ActivitySchema.PrivilegeStem(new EntityMetadata { LogicalName = table }).Should().Be(PostSchema.PrivilegeStem, table);
+            SdkActivitySchema.PrivilegeStem(new EntityMetadata { LogicalName = table }).Should().Be(PostSchema.PrivilegeStem, table);
         PostSchema.PrivilegeStem.Should().Be("Post");
         ActivitySchema.IsManagedLookup(PostSchema.Post, "regardingobjectid").Should().BeTrue();
         ActivitySchema.IsManagedLookup(PostSchema.Regarding, "regardingobjectid").Should().BeTrue();
@@ -131,7 +131,7 @@ public class PostSchemaTests
     {
         // The relationship of postregarding.regardingobjectid to each target: {Stem}_PostRegardings, navigation
         // regardingobjectid_{target}, Delete Cascade and every other action NoCascade.
-        var account = PostSchema.PostRegardingsRelationship(Table("account", "Account", 1));
+        var account = SdkPostSchema.PostRegardingsRelationship(Table("account", "Account", 1));
         (account.SchemaName, account.ReferencedEntity, account.ReferencingEntity, account.ReferencingAttribute,
                 account.ReferencingEntityNavigationPropertyName)
             .Should().Be(("Account_PostRegardings", "account", "postregarding", "regardingobjectid", "regardingobjectid_account"));
@@ -139,7 +139,7 @@ public class PostSchemaTests
         (c.Assign, c.Delete, c.Merge, c.Reparent, c.Share, c.Unshare, c.Archive, c.RollupView).Should().Be((CascadeType.NoCascade,
             CascadeType.Cascade, CascadeType.NoCascade, CascadeType.NoCascade, CascadeType.NoCascade, CascadeType.NoCascade,
             CascadeType.NoCascade, CascadeType.NoCascade));
-        PostSchema.PostRegardingsRelationship(Table("new_project", "new_Project", 10042)).SchemaName.Should().Be("new_project_PostRegardings");
+        SdkPostSchema.PostRegardingsRelationship(Table("new_project", "new_Project", 10042)).SchemaName.Should().Be("new_project_PostRegardings");
     }
 
     [Fact]

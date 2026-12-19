@@ -31,13 +31,23 @@ public sealed class FormulaSqlSizeTests
     private readonly CalculatedColumns _computed = new(Xrmd.Abstractions.Storage.SqlServer.SqlServerDialect.Instance);
 
     /// <summary>
+    /// The metadata of this class: its own instance of <see cref="TestMetadata"/>, so the formulas <see cref="Define"/> writes go into
+    /// its own copy of <c>xrmv_fxorder</c>, never into the shared <see cref="TestMetadata.Instance"/> other classes read.
+    /// </summary>
+    private static readonly TestMetadata OwnMetadata = new();
+
+    /// <summary>The SDK fixture of <paramref name="column"/> of <c>xrmv_fxorder</c> in <see cref="OwnMetadata"/>.</summary>
+    private static Microsoft.Xrm.Sdk.Metadata.AttributeMetadata Attribute(string column) =>
+        OwnMetadata.GetEntity(Order)!.Attributes.Single(a => a.LogicalName == column);
+
+    /// <summary>
     /// Sets the formula of <paramref name="column"/> on the SDK fixture and on its model: a query compilation hands the translator
     /// the store's model itself (S.2h1a, Decision 5), and the SDK calls of these tests convert the fixture.
     /// </summary>
     private static void Define(string column, string formula)
     {
-        ComputedColumnRules.SetFormula(TestMetadata.Attribute(Order, column), formula);
-        ComputedColumnRules.SetFormula(TestMetadata.Instance.GetTable(Order)!.Attributes!.Single(a => a.LogicalName == column), formula);
+        ComputedColumnRules.SetFormula(Attribute(column), formula);
+        ComputedColumnRules.SetFormula(OwnMetadata.GetTable(Order)!.Attributes!.Single(a => a.LogicalName == column), formula);
     }
 
     /// <summary>The SQL of a query reading <paramref name="column"/> with the formula <paramref name="formula"/>, within <see cref="Limit"/>.</summary>
@@ -48,7 +58,7 @@ public sealed class FormulaSqlSizeTests
         {
             var root = new EntityNode { EntityName = Order };
             root.Columns.Add(new ColumnNode(column));
-            return new SqlQueryCompiler(TestMetadata.Instance, Xrmd.Abstractions.Storage.SqlServer.SqlServerDialect.Instance, _computed).Compile(new QueryModel { Root = root }, Context).Sql;
+            return new SqlQueryCompiler(OwnMetadata, Xrmd.Abstractions.Storage.SqlServer.SqlServerDialect.Instance, _computed).Compile(new QueryModel { Root = root }, Context).Sql;
         });
         compile.Wait(Limit).Should().BeTrue($"the SQL of {column} compiles within {Limit.TotalSeconds} s");
         return compile.Result;
@@ -254,17 +264,17 @@ public sealed class FormulaSqlSizeTests
     {
         // Each '+' of a decimal sum is computed once (the range of its intermediates): 90 applies for 90 terms, and a chain adds
         // the applies of its links. The column that passes 250 is refused when it is defined, in our words.
-        var entity = TestMetadata.Instance.GetEntity(Order)!;
+        var entity = OwnMetadata.GetEntity(Order)!;
         var terms = string.Join("+", Enumerable.Repeat("xrmv_qty", 85));
         Define("xrmv_fxchain1", "xrmv_qty+" + terms);
         Define("xrmv_fxchain2", "xrmv_fxchain1+" + terms);
         Define("xrmv_fxchain3", "xrmv_fxchain2+" + terms);
 
-        _computed.Check(entity, TestMetadata.Attribute(Order, "xrmv_fxchain2"), TestMetadata.Instance.GetEntity);
+        _computed.Check(entity, Attribute("xrmv_fxchain2"), OwnMetadata.GetEntity);
         Applies(Sql("xrmv_fxchain2")).Should().BeInRange(150, 250);
         var refusal = "The formula column 'xrmv_fxorder.xrmv_fxchain3' is too complex to compute: its SQL would need more than 250 " +
                       "intermediate values; simplify the formula.";
-        FluentActions.Invoking(() => _computed.Check(entity, TestMetadata.Attribute(Order, "xrmv_fxchain3"), TestMetadata.Instance.GetEntity))
+        FluentActions.Invoking(() => _computed.Check(entity, Attribute("xrmv_fxchain3"), OwnMetadata.GetEntity))
             .Should().Throw<Xrmd.Abstractions.XrmdValidationException>().WithMessage(refusal);
         FluentActions.Invoking(() => Sql("xrmv_fxchain3")).Should().Throw<AggregateException>()
             .WithInnerException<Xrmd.Abstractions.XrmdValidationException>().WithMessage(refusal);

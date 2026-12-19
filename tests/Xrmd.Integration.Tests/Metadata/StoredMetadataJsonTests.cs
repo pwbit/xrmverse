@@ -79,7 +79,7 @@ public sealed partial class StoredMetadataJsonTests(XrmdFixture fx) : IAsyncLife
             new EntityMetadata
             {
                 LogicalName = "pb_parent", SchemaName = "pb_Parent", EntitySetName = "pb_parents",
-                OwnershipType = OwnershipTypes.UserOwned, DisplayName = SystemAttributes.CreateLabel("Parent", 1033),
+                OwnershipType = OwnershipTypes.UserOwned, DisplayName = SdkSystemAttributes.CreateLabel("Parent", 1033),
             },
             new StringAttributeMetadata { LogicalName = "pb_name", SchemaName = "pb_Name", MaxLength = 100 });
 
@@ -87,25 +87,25 @@ public sealed partial class StoredMetadataJsonTests(XrmdFixture fx) : IAsyncLife
         var project = new EntityMetadata
         {
             LogicalName = "pb_project", SchemaName = "pb_Project", EntitySetName = "pb_projects",
-            OwnershipType = OwnershipTypes.UserOwned, DisplayName = SystemAttributes.CreateLabel("Project", 1033),
-            DisplayCollectionName = SystemAttributes.CreateLabel("Projects", 1033),
-            Description = SystemAttributes.CreateLabel("A project", 1033),
+            OwnershipType = OwnershipTypes.UserOwned, DisplayName = SdkSystemAttributes.CreateLabel("Project", 1033),
+            DisplayCollectionName = SdkSystemAttributes.CreateLabel("Projects", 1033),
+            Description = SdkSystemAttributes.CreateLabel("A project", 1033),
         };
         project.SetAttributes(
         [
             new StringAttributeMetadata
             {
                 LogicalName = "pb_code", SchemaName = "pb_Code", MaxLength = 20,
-                DisplayName = SystemAttributes.CreateLabel("Code", 1033),
+                DisplayName = SdkSystemAttributes.CreateLabel("Code", 1033),
                 RequiredLevel = new AttributeRequiredLevelManagedProperty(AttributeRequiredLevel.ApplicationRequired),
             },
             new PicklistAttributeMetadata
             {
-                LogicalName = "pb_stage", SchemaName = "pb_Stage", DisplayName = SystemAttributes.CreateLabel("Stage", 1033),
+                LogicalName = "pb_stage", SchemaName = "pb_Stage", DisplayName = SdkSystemAttributes.CreateLabel("Stage", 1033),
                 OptionSet = new OptionSetMetadata(new OptionMetadataCollection(
                 [
-                    new OptionMetadata(SystemAttributes.CreateLabel("Draft", 1033), 100000000),
-                    new OptionMetadata(SystemAttributes.CreateLabel("Active", 1033), 100000001),
+                    new OptionMetadata(SdkSystemAttributes.CreateLabel("Draft", 1033), 100000000),
+                    new OptionMetadata(SdkSystemAttributes.CreateLabel("Active", 1033), 100000001),
                 ])) { IsGlobal = false, OptionSetType = OptionSetType.Picklist },
             },
             new MoneyAttributeMetadata { LogicalName = "pb_budget", SchemaName = "pb_Budget", Precision = 2 },
@@ -120,7 +120,7 @@ public sealed partial class StoredMetadataJsonTests(XrmdFixture fx) : IAsyncLife
             },
             new LookupAttributeMetadata
             {
-                LogicalName = "pb_parentid", SchemaName = "pb_ParentId", DisplayName = SystemAttributes.CreateLabel("Parent", 1033), MetadataId = LookupId,
+                LogicalName = "pb_parentid", SchemaName = "pb_ParentId", DisplayName = SdkSystemAttributes.CreateLabel("Parent", 1033), MetadataId = LookupId,
             },
             default));
 
@@ -129,11 +129,11 @@ public sealed partial class StoredMetadataJsonTests(XrmdFixture fx) : IAsyncLife
         {
             await store.CreateOptionSetAsync(s, new OptionSetMetadata(new OptionMetadataCollection(
             [
-                new OptionMetadata(SystemAttributes.CreateLabel("Low", 1033), 100000000),
-                new OptionMetadata(SystemAttributes.CreateLabel("High", 1033), 100000001),
+                new OptionMetadata(SdkSystemAttributes.CreateLabel("Low", 1033), 100000000),
+                new OptionMetadata(SdkSystemAttributes.CreateLabel("High", 1033), 100000001),
             ]))
             {
-                Name = "pb_priority", DisplayName = SystemAttributes.CreateLabel("Priority", 1033), OptionSetType = OptionSetType.Picklist,
+                Name = "pb_priority", DisplayName = SdkSystemAttributes.CreateLabel("Priority", 1033), OptionSetType = OptionSetType.Picklist,
             }, default);
             await store.CreateManyToManyAsync(s, new ManyToManyRelationshipMetadata
             {
@@ -144,12 +144,12 @@ public sealed partial class StoredMetadataJsonTests(XrmdFixture fx) : IAsyncLife
         await InSessionAsync(async s =>
         {
             await store.UpdateEntityAsync(s,
-                new EntityMetadata { LogicalName = "pb_parent", Description = SystemAttributes.CreateLabel("The parent", 1033) }, default);
+                new EntityMetadata { LogicalName = "pb_parent", Description = SdkSystemAttributes.CreateLabel("The parent", 1033) }, default);
             await store.UpdateAttributeAsync(s, "pb_project",
-                new StringAttributeMetadata { LogicalName = "pb_code", DisplayName = SystemAttributes.CreateLabel("Project code", 1033) }, default);
+                new StringAttributeMetadata { LogicalName = "pb_code", DisplayName = SdkSystemAttributes.CreateLabel("Project code", 1033) }, default);
             await store.UpdateOptionSetAsync(s, new OptionSetMetadata
             {
-                Name = "pb_priority", Description = SystemAttributes.CreateLabel("How urgent", 1033),
+                Name = "pb_priority", Description = SdkSystemAttributes.CreateLabel("How urgent", 1033),
             }, default);
         });
 

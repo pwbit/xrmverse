@@ -98,7 +98,7 @@ public sealed class ComputedParityTests(XrmdFixture fx) : IAsyncLifetime
                  })
         {
             attribute.LogicalName = attribute.SchemaName = column;
-            attribute.DisplayName = SystemAttributes.CreateLabel(column, 1033);
+            attribute.DisplayName = SdkSystemAttributes.CreateLabel(column, 1033);
             attribute.SourceType = RollupColumns.Rollup;
             ComputedColumnRules.SetFormula(attribute, File.ReadAllText(Path.Combine(System.AppContext.BaseDirectory, "fixtures", "rollup", "real", file)));
             await Store.AddAttributeAsync("account", attribute);

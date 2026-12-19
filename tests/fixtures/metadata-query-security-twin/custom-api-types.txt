@@ -1,0 +1,754 @@
+=== 0 Boolean ===
+Describe: System.String "Boolean (Boolean)"
+Fits null: System.Boolean False
+Fits bool: System.Boolean True
+Fits DateTime: System.Boolean False
+Fits decimal: System.Boolean False
+Fits double: System.Boolean False
+Fits float: System.Boolean False
+Fits int: System.Boolean False
+Fits long: System.Boolean False
+Fits string: System.Boolean False
+Fits string[]: System.Boolean False
+Fits Guid: System.Boolean False
+Fits Entity: System.Boolean False
+Fits EntityCollection: System.Boolean False
+Fits EntityReference: System.Boolean False
+Fits Money: System.Boolean False
+Fits OptionSetValue: System.Boolean False
+Fits OptionSetValueCollection: System.Boolean False
+Fits Record: System.Boolean False
+Fits RecordCollection: System.Boolean False
+Fits RecordReference: System.Boolean False
+Fits MoneyValue: System.Boolean False
+Fits ChoiceValue: System.Boolean False
+Fits ChoiceValues: System.Boolean False
+Complete null: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Boolean (Boolean), but a plug-in of the call set it to null.
+Complete bool: dropped [sx_extra]
+  sx_value = System.Boolean True
+Complete DateTime: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Boolean (Boolean), but a plug-in of the call set it to DateTime.
+Complete decimal: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Boolean (Boolean), but a plug-in of the call set it to Decimal.
+Complete double: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Boolean (Boolean), but a plug-in of the call set it to Double.
+Complete float: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Boolean (Boolean), but a plug-in of the call set it to Single.
+Complete int: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Boolean (Boolean), but a plug-in of the call set it to Int32.
+Complete long: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Boolean (Boolean), but a plug-in of the call set it to Int64.
+Complete string: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Boolean (Boolean), but a plug-in of the call set it to String.
+Complete string[]: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Boolean (Boolean), but a plug-in of the call set it to String[].
+Complete Guid: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Boolean (Boolean), but a plug-in of the call set it to Guid.
+Complete Entity: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Boolean (Boolean), but a plug-in of the call set it to Entity.
+Complete EntityCollection: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Boolean (Boolean), but a plug-in of the call set it to EntityCollection.
+Complete EntityReference: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Boolean (Boolean), but a plug-in of the call set it to EntityReference.
+Complete Money: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Boolean (Boolean), but a plug-in of the call set it to Money.
+Complete OptionSetValue: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Boolean (Boolean), but a plug-in of the call set it to OptionSetValue.
+Complete OptionSetValueCollection: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Boolean (Boolean), but a plug-in of the call set it to OptionSetValueCollection.
+Complete Record: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Boolean (Boolean), but a plug-in of the call set it to Record.
+Complete RecordCollection: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Boolean (Boolean), but a plug-in of the call set it to RecordCollection.
+Complete RecordReference: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Boolean (Boolean), but a plug-in of the call set it to RecordReference.
+Complete MoneyValue: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Boolean (Boolean), but a plug-in of the call set it to MoneyValue.
+Complete ChoiceValue: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Boolean (Boolean), but a plug-in of the call set it to ChoiceValue.
+Complete ChoiceValues: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Boolean (Boolean), but a plug-in of the call set it to ChoiceValues.
+=== 1 DateTime ===
+Describe: System.String "DateTime (DateTime)"
+Fits null: System.Boolean False
+Fits bool: System.Boolean False
+Fits DateTime: System.Boolean True
+Fits decimal: System.Boolean False
+Fits double: System.Boolean False
+Fits float: System.Boolean False
+Fits int: System.Boolean False
+Fits long: System.Boolean False
+Fits string: System.Boolean False
+Fits string[]: System.Boolean False
+Fits Guid: System.Boolean False
+Fits Entity: System.Boolean False
+Fits EntityCollection: System.Boolean False
+Fits EntityReference: System.Boolean False
+Fits Money: System.Boolean False
+Fits OptionSetValue: System.Boolean False
+Fits OptionSetValueCollection: System.Boolean False
+Fits Record: System.Boolean False
+Fits RecordCollection: System.Boolean False
+Fits RecordReference: System.Boolean False
+Fits MoneyValue: System.Boolean False
+Fits ChoiceValue: System.Boolean False
+Fits ChoiceValues: System.Boolean False
+Complete null: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as DateTime (DateTime), but a plug-in of the call set it to null.
+Complete bool: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as DateTime (DateTime), but a plug-in of the call set it to Boolean.
+Complete DateTime: dropped [sx_extra]
+  sx_value = System.DateTime 2026-12-19T08:30:00.0000000Z Utc
+Complete decimal: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as DateTime (DateTime), but a plug-in of the call set it to Decimal.
+Complete double: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as DateTime (DateTime), but a plug-in of the call set it to Double.
+Complete float: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as DateTime (DateTime), but a plug-in of the call set it to Single.
+Complete int: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as DateTime (DateTime), but a plug-in of the call set it to Int32.
+Complete long: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as DateTime (DateTime), but a plug-in of the call set it to Int64.
+Complete string: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as DateTime (DateTime), but a plug-in of the call set it to String.
+Complete string[]: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as DateTime (DateTime), but a plug-in of the call set it to String[].
+Complete Guid: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as DateTime (DateTime), but a plug-in of the call set it to Guid.
+Complete Entity: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as DateTime (DateTime), but a plug-in of the call set it to Entity.
+Complete EntityCollection: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as DateTime (DateTime), but a plug-in of the call set it to EntityCollection.
+Complete EntityReference: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as DateTime (DateTime), but a plug-in of the call set it to EntityReference.
+Complete Money: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as DateTime (DateTime), but a plug-in of the call set it to Money.
+Complete OptionSetValue: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as DateTime (DateTime), but a plug-in of the call set it to OptionSetValue.
+Complete OptionSetValueCollection: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as DateTime (DateTime), but a plug-in of the call set it to OptionSetValueCollection.
+Complete Record: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as DateTime (DateTime), but a plug-in of the call set it to Record.
+Complete RecordCollection: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as DateTime (DateTime), but a plug-in of the call set it to RecordCollection.
+Complete RecordReference: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as DateTime (DateTime), but a plug-in of the call set it to RecordReference.
+Complete MoneyValue: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as DateTime (DateTime), but a plug-in of the call set it to MoneyValue.
+Complete ChoiceValue: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as DateTime (DateTime), but a plug-in of the call set it to ChoiceValue.
+Complete ChoiceValues: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as DateTime (DateTime), but a plug-in of the call set it to ChoiceValues.
+=== 2 Decimal ===
+Describe: System.String "Decimal (Decimal)"
+Fits null: System.Boolean False
+Fits bool: System.Boolean False
+Fits DateTime: System.Boolean False
+Fits decimal: System.Boolean True
+Fits double: System.Boolean False
+Fits float: System.Boolean False
+Fits int: System.Boolean False
+Fits long: System.Boolean False
+Fits string: System.Boolean False
+Fits string[]: System.Boolean False
+Fits Guid: System.Boolean False
+Fits Entity: System.Boolean False
+Fits EntityCollection: System.Boolean False
+Fits EntityReference: System.Boolean False
+Fits Money: System.Boolean False
+Fits OptionSetValue: System.Boolean False
+Fits OptionSetValueCollection: System.Boolean False
+Fits Record: System.Boolean False
+Fits RecordCollection: System.Boolean False
+Fits RecordReference: System.Boolean False
+Fits MoneyValue: System.Boolean False
+Fits ChoiceValue: System.Boolean False
+Fits ChoiceValues: System.Boolean False
+Complete null: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Decimal (Decimal), but a plug-in of the call set it to null.
+Complete bool: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Decimal (Decimal), but a plug-in of the call set it to Boolean.
+Complete DateTime: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Decimal (Decimal), but a plug-in of the call set it to DateTime.
+Complete decimal: dropped [sx_extra]
+  sx_value = System.Decimal 1.5
+Complete double: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Decimal (Decimal), but a plug-in of the call set it to Double.
+Complete float: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Decimal (Decimal), but a plug-in of the call set it to Single.
+Complete int: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Decimal (Decimal), but a plug-in of the call set it to Int32.
+Complete long: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Decimal (Decimal), but a plug-in of the call set it to Int64.
+Complete string: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Decimal (Decimal), but a plug-in of the call set it to String.
+Complete string[]: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Decimal (Decimal), but a plug-in of the call set it to String[].
+Complete Guid: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Decimal (Decimal), but a plug-in of the call set it to Guid.
+Complete Entity: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Decimal (Decimal), but a plug-in of the call set it to Entity.
+Complete EntityCollection: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Decimal (Decimal), but a plug-in of the call set it to EntityCollection.
+Complete EntityReference: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Decimal (Decimal), but a plug-in of the call set it to EntityReference.
+Complete Money: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Decimal (Decimal), but a plug-in of the call set it to Money.
+Complete OptionSetValue: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Decimal (Decimal), but a plug-in of the call set it to OptionSetValue.
+Complete OptionSetValueCollection: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Decimal (Decimal), but a plug-in of the call set it to OptionSetValueCollection.
+Complete Record: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Decimal (Decimal), but a plug-in of the call set it to Record.
+Complete RecordCollection: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Decimal (Decimal), but a plug-in of the call set it to RecordCollection.
+Complete RecordReference: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Decimal (Decimal), but a plug-in of the call set it to RecordReference.
+Complete MoneyValue: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Decimal (Decimal), but a plug-in of the call set it to MoneyValue.
+Complete ChoiceValue: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Decimal (Decimal), but a plug-in of the call set it to ChoiceValue.
+Complete ChoiceValues: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Decimal (Decimal), but a plug-in of the call set it to ChoiceValues.
+=== 3 Entity ===
+Describe: System.String "Entity (Entity)"
+Fits null: System.Boolean False
+Fits bool: System.Boolean False
+Fits DateTime: System.Boolean False
+Fits decimal: System.Boolean False
+Fits double: System.Boolean False
+Fits float: System.Boolean False
+Fits int: System.Boolean False
+Fits long: System.Boolean False
+Fits string: System.Boolean False
+Fits string[]: System.Boolean False
+Fits Guid: System.Boolean False
+Fits Entity: System.Boolean True
+Fits EntityCollection: System.Boolean False
+Fits EntityReference: System.Boolean False
+Fits Money: System.Boolean False
+Fits OptionSetValue: System.Boolean False
+Fits OptionSetValueCollection: System.Boolean False
+Fits Record: System.Boolean False
+Fits RecordCollection: System.Boolean False
+Fits RecordReference: System.Boolean False
+Fits MoneyValue: System.Boolean False
+Fits ChoiceValue: System.Boolean False
+Fits ChoiceValues: System.Boolean False
+Complete null: dropped [sx_extra]
+  sx_value = null
+Complete bool: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Entity (Entity), but a plug-in of the call set it to Boolean.
+Complete DateTime: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Entity (Entity), but a plug-in of the call set it to DateTime.
+Complete decimal: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Entity (Entity), but a plug-in of the call set it to Decimal.
+Complete double: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Entity (Entity), but a plug-in of the call set it to Double.
+Complete float: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Entity (Entity), but a plug-in of the call set it to Single.
+Complete int: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Entity (Entity), but a plug-in of the call set it to Int32.
+Complete long: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Entity (Entity), but a plug-in of the call set it to Int64.
+Complete string: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Entity (Entity), but a plug-in of the call set it to String.
+Complete string[]: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Entity (Entity), but a plug-in of the call set it to String[].
+Complete Guid: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Entity (Entity), but a plug-in of the call set it to Guid.
+Complete Entity: dropped [sx_extra]
+  sx_value = Microsoft.Xrm.Sdk.Entity account 5b000000-0000-0000-0000-0000000000a1
+Complete EntityCollection: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Entity (Entity), but a plug-in of the call set it to EntityCollection.
+Complete EntityReference: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Entity (Entity), but a plug-in of the call set it to EntityReference.
+Complete Money: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Entity (Entity), but a plug-in of the call set it to Money.
+Complete OptionSetValue: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Entity (Entity), but a plug-in of the call set it to OptionSetValue.
+Complete OptionSetValueCollection: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Entity (Entity), but a plug-in of the call set it to OptionSetValueCollection.
+Complete Record: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Entity (Entity), but a plug-in of the call set it to Record.
+Complete RecordCollection: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Entity (Entity), but a plug-in of the call set it to RecordCollection.
+Complete RecordReference: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Entity (Entity), but a plug-in of the call set it to RecordReference.
+Complete MoneyValue: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Entity (Entity), but a plug-in of the call set it to MoneyValue.
+Complete ChoiceValue: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Entity (Entity), but a plug-in of the call set it to ChoiceValue.
+Complete ChoiceValues: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Entity (Entity), but a plug-in of the call set it to ChoiceValues.
+=== 4 EntityCollection ===
+Describe: System.String "EntityCollection (EntityCollection)"
+Fits null: System.Boolean False
+Fits bool: System.Boolean False
+Fits DateTime: System.Boolean False
+Fits decimal: System.Boolean False
+Fits double: System.Boolean False
+Fits float: System.Boolean False
+Fits int: System.Boolean False
+Fits long: System.Boolean False
+Fits string: System.Boolean False
+Fits string[]: System.Boolean False
+Fits Guid: System.Boolean False
+Fits Entity: System.Boolean False
+Fits EntityCollection: System.Boolean True
+Fits EntityReference: System.Boolean False
+Fits Money: System.Boolean False
+Fits OptionSetValue: System.Boolean False
+Fits OptionSetValueCollection: System.Boolean False
+Fits Record: System.Boolean False
+Fits RecordCollection: System.Boolean False
+Fits RecordReference: System.Boolean False
+Fits MoneyValue: System.Boolean False
+Fits ChoiceValue: System.Boolean False
+Fits ChoiceValues: System.Boolean False
+Complete null: dropped [sx_extra]
+  sx_value = null
+Complete bool: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as EntityCollection (EntityCollection), but a plug-in of the call set it to Boolean.
+Complete DateTime: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as EntityCollection (EntityCollection), but a plug-in of the call set it to DateTime.
+Complete decimal: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as EntityCollection (EntityCollection), but a plug-in of the call set it to Decimal.
+Complete double: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as EntityCollection (EntityCollection), but a plug-in of the call set it to Double.
+Complete float: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as EntityCollection (EntityCollection), but a plug-in of the call set it to Single.
+Complete int: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as EntityCollection (EntityCollection), but a plug-in of the call set it to Int32.
+Complete long: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as EntityCollection (EntityCollection), but a plug-in of the call set it to Int64.
+Complete string: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as EntityCollection (EntityCollection), but a plug-in of the call set it to String.
+Complete string[]: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as EntityCollection (EntityCollection), but a plug-in of the call set it to String[].
+Complete Guid: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as EntityCollection (EntityCollection), but a plug-in of the call set it to Guid.
+Complete Entity: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as EntityCollection (EntityCollection), but a plug-in of the call set it to Entity.
+Complete EntityCollection: dropped [sx_extra]
+  sx_value = Microsoft.Xrm.Sdk.EntityCollection account [account 5b000000-0000-0000-0000-0000000000a1]
+Complete EntityReference: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as EntityCollection (EntityCollection), but a plug-in of the call set it to EntityReference.
+Complete Money: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as EntityCollection (EntityCollection), but a plug-in of the call set it to Money.
+Complete OptionSetValue: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as EntityCollection (EntityCollection), but a plug-in of the call set it to OptionSetValue.
+Complete OptionSetValueCollection: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as EntityCollection (EntityCollection), but a plug-in of the call set it to OptionSetValueCollection.
+Complete Record: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as EntityCollection (EntityCollection), but a plug-in of the call set it to Record.
+Complete RecordCollection: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as EntityCollection (EntityCollection), but a plug-in of the call set it to RecordCollection.
+Complete RecordReference: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as EntityCollection (EntityCollection), but a plug-in of the call set it to RecordReference.
+Complete MoneyValue: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as EntityCollection (EntityCollection), but a plug-in of the call set it to MoneyValue.
+Complete ChoiceValue: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as EntityCollection (EntityCollection), but a plug-in of the call set it to ChoiceValue.
+Complete ChoiceValues: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as EntityCollection (EntityCollection), but a plug-in of the call set it to ChoiceValues.
+=== 5 EntityReference ===
+Describe: System.String "EntityReference (EntityReference)"
+Fits null: System.Boolean False
+Fits bool: System.Boolean False
+Fits DateTime: System.Boolean False
+Fits decimal: System.Boolean False
+Fits double: System.Boolean False
+Fits float: System.Boolean False
+Fits int: System.Boolean False
+Fits long: System.Boolean False
+Fits string: System.Boolean False
+Fits string[]: System.Boolean False
+Fits Guid: System.Boolean False
+Fits Entity: System.Boolean False
+Fits EntityCollection: System.Boolean False
+Fits EntityReference: System.Boolean True
+Fits Money: System.Boolean False
+Fits OptionSetValue: System.Boolean False
+Fits OptionSetValueCollection: System.Boolean False
+Fits Record: System.Boolean False
+Fits RecordCollection: System.Boolean False
+Fits RecordReference: System.Boolean False
+Fits MoneyValue: System.Boolean False
+Fits ChoiceValue: System.Boolean False
+Fits ChoiceValues: System.Boolean False
+Complete null: dropped [sx_extra]
+  sx_value = null
+Complete bool: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as EntityReference (EntityReference), but a plug-in of the call set it to Boolean.
+Complete DateTime: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as EntityReference (EntityReference), but a plug-in of the call set it to DateTime.
+Complete decimal: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as EntityReference (EntityReference), but a plug-in of the call set it to Decimal.
+Complete double: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as EntityReference (EntityReference), but a plug-in of the call set it to Double.
+Complete float: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as EntityReference (EntityReference), but a plug-in of the call set it to Single.
+Complete int: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as EntityReference (EntityReference), but a plug-in of the call set it to Int32.
+Complete long: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as EntityReference (EntityReference), but a plug-in of the call set it to Int64.
+Complete string: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as EntityReference (EntityReference), but a plug-in of the call set it to String.
+Complete string[]: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as EntityReference (EntityReference), but a plug-in of the call set it to String[].
+Complete Guid: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as EntityReference (EntityReference), but a plug-in of the call set it to Guid.
+Complete Entity: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as EntityReference (EntityReference), but a plug-in of the call set it to Entity.
+Complete EntityCollection: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as EntityReference (EntityReference), but a plug-in of the call set it to EntityCollection.
+Complete EntityReference: dropped [sx_extra]
+  sx_value = Microsoft.Xrm.Sdk.EntityReference account 5b000000-0000-0000-0000-0000000000a2
+Complete Money: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as EntityReference (EntityReference), but a plug-in of the call set it to Money.
+Complete OptionSetValue: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as EntityReference (EntityReference), but a plug-in of the call set it to OptionSetValue.
+Complete OptionSetValueCollection: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as EntityReference (EntityReference), but a plug-in of the call set it to OptionSetValueCollection.
+Complete Record: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as EntityReference (EntityReference), but a plug-in of the call set it to Record.
+Complete RecordCollection: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as EntityReference (EntityReference), but a plug-in of the call set it to RecordCollection.
+Complete RecordReference: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as EntityReference (EntityReference), but a plug-in of the call set it to RecordReference.
+Complete MoneyValue: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as EntityReference (EntityReference), but a plug-in of the call set it to MoneyValue.
+Complete ChoiceValue: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as EntityReference (EntityReference), but a plug-in of the call set it to ChoiceValue.
+Complete ChoiceValues: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as EntityReference (EntityReference), but a plug-in of the call set it to ChoiceValues.
+=== 6 Float ===
+Describe: System.String "Float (Double)"
+Fits null: System.Boolean False
+Fits bool: System.Boolean False
+Fits DateTime: System.Boolean False
+Fits decimal: System.Boolean False
+Fits double: System.Boolean True
+Fits float: System.Boolean False
+Fits int: System.Boolean False
+Fits long: System.Boolean False
+Fits string: System.Boolean False
+Fits string[]: System.Boolean False
+Fits Guid: System.Boolean False
+Fits Entity: System.Boolean False
+Fits EntityCollection: System.Boolean False
+Fits EntityReference: System.Boolean False
+Fits Money: System.Boolean False
+Fits OptionSetValue: System.Boolean False
+Fits OptionSetValueCollection: System.Boolean False
+Fits Record: System.Boolean False
+Fits RecordCollection: System.Boolean False
+Fits RecordReference: System.Boolean False
+Fits MoneyValue: System.Boolean False
+Fits ChoiceValue: System.Boolean False
+Fits ChoiceValues: System.Boolean False
+Complete null: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Float (Double), but a plug-in of the call set it to null.
+Complete bool: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Float (Double), but a plug-in of the call set it to Boolean.
+Complete DateTime: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Float (Double), but a plug-in of the call set it to DateTime.
+Complete decimal: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Float (Double), but a plug-in of the call set it to Decimal.
+Complete double: dropped [sx_extra]
+  sx_value = System.Double 1.5
+Complete float: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Float (Double), but a plug-in of the call set it to Single.
+Complete int: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Float (Double), but a plug-in of the call set it to Int32.
+Complete long: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Float (Double), but a plug-in of the call set it to Int64.
+Complete string: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Float (Double), but a plug-in of the call set it to String.
+Complete string[]: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Float (Double), but a plug-in of the call set it to String[].
+Complete Guid: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Float (Double), but a plug-in of the call set it to Guid.
+Complete Entity: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Float (Double), but a plug-in of the call set it to Entity.
+Complete EntityCollection: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Float (Double), but a plug-in of the call set it to EntityCollection.
+Complete EntityReference: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Float (Double), but a plug-in of the call set it to EntityReference.
+Complete Money: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Float (Double), but a plug-in of the call set it to Money.
+Complete OptionSetValue: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Float (Double), but a plug-in of the call set it to OptionSetValue.
+Complete OptionSetValueCollection: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Float (Double), but a plug-in of the call set it to OptionSetValueCollection.
+Complete Record: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Float (Double), but a plug-in of the call set it to Record.
+Complete RecordCollection: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Float (Double), but a plug-in of the call set it to RecordCollection.
+Complete RecordReference: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Float (Double), but a plug-in of the call set it to RecordReference.
+Complete MoneyValue: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Float (Double), but a plug-in of the call set it to MoneyValue.
+Complete ChoiceValue: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Float (Double), but a plug-in of the call set it to ChoiceValue.
+Complete ChoiceValues: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Float (Double), but a plug-in of the call set it to ChoiceValues.
+=== 7 Integer ===
+Describe: System.String "Integer (Int32)"
+Fits null: System.Boolean False
+Fits bool: System.Boolean False
+Fits DateTime: System.Boolean False
+Fits decimal: System.Boolean False
+Fits double: System.Boolean False
+Fits float: System.Boolean False
+Fits int: System.Boolean True
+Fits long: System.Boolean False
+Fits string: System.Boolean False
+Fits string[]: System.Boolean False
+Fits Guid: System.Boolean False
+Fits Entity: System.Boolean False
+Fits EntityCollection: System.Boolean False
+Fits EntityReference: System.Boolean False
+Fits Money: System.Boolean False
+Fits OptionSetValue: System.Boolean False
+Fits OptionSetValueCollection: System.Boolean False
+Fits Record: System.Boolean False
+Fits RecordCollection: System.Boolean False
+Fits RecordReference: System.Boolean False
+Fits MoneyValue: System.Boolean False
+Fits ChoiceValue: System.Boolean False
+Fits ChoiceValues: System.Boolean False
+Complete null: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Integer (Int32), but a plug-in of the call set it to null.
+Complete bool: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Integer (Int32), but a plug-in of the call set it to Boolean.
+Complete DateTime: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Integer (Int32), but a plug-in of the call set it to DateTime.
+Complete decimal: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Integer (Int32), but a plug-in of the call set it to Decimal.
+Complete double: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Integer (Int32), but a plug-in of the call set it to Double.
+Complete float: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Integer (Int32), but a plug-in of the call set it to Single.
+Complete int: dropped [sx_extra]
+  sx_value = System.Int32 7
+Complete long: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Integer (Int32), but a plug-in of the call set it to Int64.
+Complete string: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Integer (Int32), but a plug-in of the call set it to String.
+Complete string[]: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Integer (Int32), but a plug-in of the call set it to String[].
+Complete Guid: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Integer (Int32), but a plug-in of the call set it to Guid.
+Complete Entity: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Integer (Int32), but a plug-in of the call set it to Entity.
+Complete EntityCollection: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Integer (Int32), but a plug-in of the call set it to EntityCollection.
+Complete EntityReference: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Integer (Int32), but a plug-in of the call set it to EntityReference.
+Complete Money: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Integer (Int32), but a plug-in of the call set it to Money.
+Complete OptionSetValue: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Integer (Int32), but a plug-in of the call set it to OptionSetValue.
+Complete OptionSetValueCollection: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Integer (Int32), but a plug-in of the call set it to OptionSetValueCollection.
+Complete Record: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Integer (Int32), but a plug-in of the call set it to Record.
+Complete RecordCollection: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Integer (Int32), but a plug-in of the call set it to RecordCollection.
+Complete RecordReference: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Integer (Int32), but a plug-in of the call set it to RecordReference.
+Complete MoneyValue: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Integer (Int32), but a plug-in of the call set it to MoneyValue.
+Complete ChoiceValue: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Integer (Int32), but a plug-in of the call set it to ChoiceValue.
+Complete ChoiceValues: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Integer (Int32), but a plug-in of the call set it to ChoiceValues.
+=== 8 Money ===
+Describe: System.String "Money (Money)"
+Fits null: System.Boolean False
+Fits bool: System.Boolean False
+Fits DateTime: System.Boolean False
+Fits decimal: System.Boolean False
+Fits double: System.Boolean False
+Fits float: System.Boolean False
+Fits int: System.Boolean False
+Fits long: System.Boolean False
+Fits string: System.Boolean False
+Fits string[]: System.Boolean False
+Fits Guid: System.Boolean False
+Fits Entity: System.Boolean False
+Fits EntityCollection: System.Boolean False
+Fits EntityReference: System.Boolean False
+Fits Money: System.Boolean True
+Fits OptionSetValue: System.Boolean False
+Fits OptionSetValueCollection: System.Boolean False
+Fits Record: System.Boolean False
+Fits RecordCollection: System.Boolean False
+Fits RecordReference: System.Boolean False
+Fits MoneyValue: System.Boolean False
+Fits ChoiceValue: System.Boolean False
+Fits ChoiceValues: System.Boolean False
+Complete null: dropped [sx_extra]
+  sx_value = null
+Complete bool: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Money (Money), but a plug-in of the call set it to Boolean.
+Complete DateTime: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Money (Money), but a plug-in of the call set it to DateTime.
+Complete decimal: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Money (Money), but a plug-in of the call set it to Decimal.
+Complete double: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Money (Money), but a plug-in of the call set it to Double.
+Complete float: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Money (Money), but a plug-in of the call set it to Single.
+Complete int: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Money (Money), but a plug-in of the call set it to Int32.
+Complete long: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Money (Money), but a plug-in of the call set it to Int64.
+Complete string: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Money (Money), but a plug-in of the call set it to String.
+Complete string[]: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Money (Money), but a plug-in of the call set it to String[].
+Complete Guid: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Money (Money), but a plug-in of the call set it to Guid.
+Complete Entity: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Money (Money), but a plug-in of the call set it to Entity.
+Complete EntityCollection: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Money (Money), but a plug-in of the call set it to EntityCollection.
+Complete EntityReference: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Money (Money), but a plug-in of the call set it to EntityReference.
+Complete Money: dropped [sx_extra]
+  sx_value = Microsoft.Xrm.Sdk.Money 3
+Complete OptionSetValue: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Money (Money), but a plug-in of the call set it to OptionSetValue.
+Complete OptionSetValueCollection: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Money (Money), but a plug-in of the call set it to OptionSetValueCollection.
+Complete Record: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Money (Money), but a plug-in of the call set it to Record.
+Complete RecordCollection: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Money (Money), but a plug-in of the call set it to RecordCollection.
+Complete RecordReference: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Money (Money), but a plug-in of the call set it to RecordReference.
+Complete MoneyValue: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Money (Money), but a plug-in of the call set it to MoneyValue.
+Complete ChoiceValue: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Money (Money), but a plug-in of the call set it to ChoiceValue.
+Complete ChoiceValues: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Money (Money), but a plug-in of the call set it to ChoiceValues.
+=== 9 Picklist ===
+Describe: System.String "Picklist (OptionSetValue)"
+Fits null: System.Boolean False
+Fits bool: System.Boolean False
+Fits DateTime: System.Boolean False
+Fits decimal: System.Boolean False
+Fits double: System.Boolean False
+Fits float: System.Boolean False
+Fits int: System.Boolean False
+Fits long: System.Boolean False
+Fits string: System.Boolean False
+Fits string[]: System.Boolean False
+Fits Guid: System.Boolean False
+Fits Entity: System.Boolean False
+Fits EntityCollection: System.Boolean False
+Fits EntityReference: System.Boolean False
+Fits Money: System.Boolean False
+Fits OptionSetValue: System.Boolean True
+Fits OptionSetValueCollection: System.Boolean False
+Fits Record: System.Boolean False
+Fits RecordCollection: System.Boolean False
+Fits RecordReference: System.Boolean False
+Fits MoneyValue: System.Boolean False
+Fits ChoiceValue: System.Boolean False
+Fits ChoiceValues: System.Boolean False
+Complete null: dropped [sx_extra]
+  sx_value = null
+Complete bool: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Picklist (OptionSetValue), but a plug-in of the call set it to Boolean.
+Complete DateTime: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Picklist (OptionSetValue), but a plug-in of the call set it to DateTime.
+Complete decimal: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Picklist (OptionSetValue), but a plug-in of the call set it to Decimal.
+Complete double: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Picklist (OptionSetValue), but a plug-in of the call set it to Double.
+Complete float: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Picklist (OptionSetValue), but a plug-in of the call set it to Single.
+Complete int: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Picklist (OptionSetValue), but a plug-in of the call set it to Int32.
+Complete long: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Picklist (OptionSetValue), but a plug-in of the call set it to Int64.
+Complete string: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Picklist (OptionSetValue), but a plug-in of the call set it to String.
+Complete string[]: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Picklist (OptionSetValue), but a plug-in of the call set it to String[].
+Complete Guid: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Picklist (OptionSetValue), but a plug-in of the call set it to Guid.
+Complete Entity: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Picklist (OptionSetValue), but a plug-in of the call set it to Entity.
+Complete EntityCollection: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Picklist (OptionSetValue), but a plug-in of the call set it to EntityCollection.
+Complete EntityReference: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Picklist (OptionSetValue), but a plug-in of the call set it to EntityReference.
+Complete Money: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Picklist (OptionSetValue), but a plug-in of the call set it to Money.
+Complete OptionSetValue: dropped [sx_extra]
+  sx_value = Microsoft.Xrm.Sdk.OptionSetValue 1
+Complete OptionSetValueCollection: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Picklist (OptionSetValue), but a plug-in of the call set it to OptionSetValueCollection.
+Complete Record: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Picklist (OptionSetValue), but a plug-in of the call set it to Record.
+Complete RecordCollection: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Picklist (OptionSetValue), but a plug-in of the call set it to RecordCollection.
+Complete RecordReference: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Picklist (OptionSetValue), but a plug-in of the call set it to RecordReference.
+Complete MoneyValue: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Picklist (OptionSetValue), but a plug-in of the call set it to MoneyValue.
+Complete ChoiceValue: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Picklist (OptionSetValue), but a plug-in of the call set it to ChoiceValue.
+Complete ChoiceValues: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Picklist (OptionSetValue), but a plug-in of the call set it to ChoiceValues.
+=== 10 String ===
+Describe: System.String "String (String)"
+Fits null: System.Boolean False
+Fits bool: System.Boolean False
+Fits DateTime: System.Boolean False
+Fits decimal: System.Boolean False
+Fits double: System.Boolean False
+Fits float: System.Boolean False
+Fits int: System.Boolean False
+Fits long: System.Boolean False
+Fits string: System.Boolean True
+Fits string[]: System.Boolean False
+Fits Guid: System.Boolean False
+Fits Entity: System.Boolean False
+Fits EntityCollection: System.Boolean False
+Fits EntityReference: System.Boolean False
+Fits Money: System.Boolean False
+Fits OptionSetValue: System.Boolean False
+Fits OptionSetValueCollection: System.Boolean False
+Fits Record: System.Boolean False
+Fits RecordCollection: System.Boolean False
+Fits RecordReference: System.Boolean False
+Fits MoneyValue: System.Boolean False
+Fits ChoiceValue: System.Boolean False
+Fits ChoiceValues: System.Boolean False
+Complete null: dropped [sx_extra]
+  sx_value = null
+Complete bool: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as String (String), but a plug-in of the call set it to Boolean.
+Complete DateTime: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as String (String), but a plug-in of the call set it to DateTime.
+Complete decimal: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as String (String), but a plug-in of the call set it to Decimal.
+Complete double: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as String (String), but a plug-in of the call set it to Double.
+Complete float: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as String (String), but a plug-in of the call set it to Single.
+Complete int: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as String (String), but a plug-in of the call set it to Int32.
+Complete long: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as String (String), but a plug-in of the call set it to Int64.
+Complete string: dropped [sx_extra]
+  sx_value = System.String "text"
+Complete string[]: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as String (String), but a plug-in of the call set it to String[].
+Complete Guid: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as String (String), but a plug-in of the call set it to Guid.
+Complete Entity: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as String (String), but a plug-in of the call set it to Entity.
+Complete EntityCollection: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as String (String), but a plug-in of the call set it to EntityCollection.
+Complete EntityReference: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as String (String), but a plug-in of the call set it to EntityReference.
+Complete Money: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as String (String), but a plug-in of the call set it to Money.
+Complete OptionSetValue: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as String (String), but a plug-in of the call set it to OptionSetValue.
+Complete OptionSetValueCollection: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as String (String), but a plug-in of the call set it to OptionSetValueCollection.
+Complete Record: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as String (String), but a plug-in of the call set it to Record.
+Complete RecordCollection: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as String (String), but a plug-in of the call set it to RecordCollection.
+Complete RecordReference: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as String (String), but a plug-in of the call set it to RecordReference.
+Complete MoneyValue: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as String (String), but a plug-in of the call set it to MoneyValue.
+Complete ChoiceValue: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as String (String), but a plug-in of the call set it to ChoiceValue.
+Complete ChoiceValues: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as String (String), but a plug-in of the call set it to ChoiceValues.
+=== 11 StringArray ===
+Describe: System.String "StringArray (String[])"
+Fits null: System.Boolean False
+Fits bool: System.Boolean False
+Fits DateTime: System.Boolean False
+Fits decimal: System.Boolean False
+Fits double: System.Boolean False
+Fits float: System.Boolean False
+Fits int: System.Boolean False
+Fits long: System.Boolean False
+Fits string: System.Boolean False
+Fits string[]: System.Boolean True
+Fits Guid: System.Boolean False
+Fits Entity: System.Boolean False
+Fits EntityCollection: System.Boolean False
+Fits EntityReference: System.Boolean False
+Fits Money: System.Boolean False
+Fits OptionSetValue: System.Boolean False
+Fits OptionSetValueCollection: System.Boolean False
+Fits Record: System.Boolean False
+Fits RecordCollection: System.Boolean False
+Fits RecordReference: System.Boolean False
+Fits MoneyValue: System.Boolean False
+Fits ChoiceValue: System.Boolean False
+Fits ChoiceValues: System.Boolean False
+Complete null: dropped [sx_extra]
+  sx_value = null
+Complete bool: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as StringArray (String[]), but a plug-in of the call set it to Boolean.
+Complete DateTime: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as StringArray (String[]), but a plug-in of the call set it to DateTime.
+Complete decimal: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as StringArray (String[]), but a plug-in of the call set it to Decimal.
+Complete double: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as StringArray (String[]), but a plug-in of the call set it to Double.
+Complete float: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as StringArray (String[]), but a plug-in of the call set it to Single.
+Complete int: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as StringArray (String[]), but a plug-in of the call set it to Int32.
+Complete long: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as StringArray (String[]), but a plug-in of the call set it to Int64.
+Complete string: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as StringArray (String[]), but a plug-in of the call set it to String.
+Complete string[]: dropped [sx_extra]
+  sx_value = System.String[] ["a", "b"]
+Complete Guid: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as StringArray (String[]), but a plug-in of the call set it to Guid.
+Complete Entity: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as StringArray (String[]), but a plug-in of the call set it to Entity.
+Complete EntityCollection: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as StringArray (String[]), but a plug-in of the call set it to EntityCollection.
+Complete EntityReference: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as StringArray (String[]), but a plug-in of the call set it to EntityReference.
+Complete Money: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as StringArray (String[]), but a plug-in of the call set it to Money.
+Complete OptionSetValue: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as StringArray (String[]), but a plug-in of the call set it to OptionSetValue.
+Complete OptionSetValueCollection: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as StringArray (String[]), but a plug-in of the call set it to OptionSetValueCollection.
+Complete Record: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as StringArray (String[]), but a plug-in of the call set it to Record.
+Complete RecordCollection: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as StringArray (String[]), but a plug-in of the call set it to RecordCollection.
+Complete RecordReference: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as StringArray (String[]), but a plug-in of the call set it to RecordReference.
+Complete MoneyValue: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as StringArray (String[]), but a plug-in of the call set it to MoneyValue.
+Complete ChoiceValue: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as StringArray (String[]), but a plug-in of the call set it to ChoiceValue.
+Complete ChoiceValues: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as StringArray (String[]), but a plug-in of the call set it to ChoiceValues.
+=== 12 Guid ===
+Describe: System.String "Guid (Guid)"
+Fits null: System.Boolean False
+Fits bool: System.Boolean False
+Fits DateTime: System.Boolean False
+Fits decimal: System.Boolean False
+Fits double: System.Boolean False
+Fits float: System.Boolean False
+Fits int: System.Boolean False
+Fits long: System.Boolean False
+Fits string: System.Boolean False
+Fits string[]: System.Boolean False
+Fits Guid: System.Boolean True
+Fits Entity: System.Boolean False
+Fits EntityCollection: System.Boolean False
+Fits EntityReference: System.Boolean False
+Fits Money: System.Boolean False
+Fits OptionSetValue: System.Boolean False
+Fits OptionSetValueCollection: System.Boolean False
+Fits Record: System.Boolean False
+Fits RecordCollection: System.Boolean False
+Fits RecordReference: System.Boolean False
+Fits MoneyValue: System.Boolean False
+Fits ChoiceValue: System.Boolean False
+Fits ChoiceValues: System.Boolean False
+Complete null: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Guid (Guid), but a plug-in of the call set it to null.
+Complete bool: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Guid (Guid), but a plug-in of the call set it to Boolean.
+Complete DateTime: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Guid (Guid), but a plug-in of the call set it to DateTime.
+Complete decimal: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Guid (Guid), but a plug-in of the call set it to Decimal.
+Complete double: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Guid (Guid), but a plug-in of the call set it to Double.
+Complete float: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Guid (Guid), but a plug-in of the call set it to Single.
+Complete int: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Guid (Guid), but a plug-in of the call set it to Int32.
+Complete long: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Guid (Guid), but a plug-in of the call set it to Int64.
+Complete string: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Guid (Guid), but a plug-in of the call set it to String.
+Complete string[]: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Guid (Guid), but a plug-in of the call set it to String[].
+Complete Guid: dropped [sx_extra]
+  sx_value = System.Guid 5b000000-0000-0000-0000-0000000000a1
+Complete Entity: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Guid (Guid), but a plug-in of the call set it to Entity.
+Complete EntityCollection: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Guid (Guid), but a plug-in of the call set it to EntityCollection.
+Complete EntityReference: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Guid (Guid), but a plug-in of the call set it to EntityReference.
+Complete Money: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Guid (Guid), but a plug-in of the call set it to Money.
+Complete OptionSetValue: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Guid (Guid), but a plug-in of the call set it to OptionSetValue.
+Complete OptionSetValueCollection: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Guid (Guid), but a plug-in of the call set it to OptionSetValueCollection.
+Complete Record: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Guid (Guid), but a plug-in of the call set it to Record.
+Complete RecordCollection: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Guid (Guid), but a plug-in of the call set it to RecordCollection.
+Complete RecordReference: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Guid (Guid), but a plug-in of the call set it to RecordReference.
+Complete MoneyValue: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Guid (Guid), but a plug-in of the call set it to MoneyValue.
+Complete ChoiceValue: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Guid (Guid), but a plug-in of the call set it to ChoiceValue.
+Complete ChoiceValues: throws Xrmd.Core.Errors.XrmdFaultException 500 0x80040224: Custom API 'sx_Twin' declares the response property 'sx_value' as Guid (Guid), but a plug-in of the call set it to ChoiceValues.
+=== 13 13 ===
+Describe: throws System.ArgumentOutOfRangeException (type): A custom API type is a value from 0 to 12. (Parameter 'type')
+Actual value was 13.
+Fits null: throws System.ArgumentOutOfRangeException (type): A custom API type is a value from 0 to 12. (Parameter 'type')
+Actual value was 13.
+Fits bool: throws System.ArgumentOutOfRangeException (type): A custom API type is a value from 0 to 12. (Parameter 'type')
+Actual value was 13.
+Fits DateTime: throws System.ArgumentOutOfRangeException (type): A custom API type is a value from 0 to 12. (Parameter 'type')
+Actual value was 13.
+Fits decimal: throws System.ArgumentOutOfRangeException (type): A custom API type is a value from 0 to 12. (Parameter 'type')
+Actual value was 13.
+Fits double: throws System.ArgumentOutOfRangeException (type): A custom API type is a value from 0 to 12. (Parameter 'type')
+Actual value was 13.
+Fits float: throws System.ArgumentOutOfRangeException (type): A custom API type is a value from 0 to 12. (Parameter 'type')
+Actual value was 13.
+Fits int: throws System.ArgumentOutOfRangeException (type): A custom API type is a value from 0 to 12. (Parameter 'type')
+Actual value was 13.
+Fits long: throws System.ArgumentOutOfRangeException (type): A custom API type is a value from 0 to 12. (Parameter 'type')
+Actual value was 13.
+Fits string: throws System.ArgumentOutOfRangeException (type): A custom API type is a value from 0 to 12. (Parameter 'type')
+Actual value was 13.
+Fits string[]: throws System.ArgumentOutOfRangeException (type): A custom API type is a value from 0 to 12. (Parameter 'type')
+Actual value was 13.
+Fits Guid: throws System.ArgumentOutOfRangeException (type): A custom API type is a value from 0 to 12. (Parameter 'type')
+Actual value was 13.
+Fits Entity: throws System.ArgumentOutOfRangeException (type): A custom API type is a value from 0 to 12. (Parameter 'type')
+Actual value was 13.
+Fits EntityCollection: throws System.ArgumentOutOfRangeException (type): A custom API type is a value from 0 to 12. (Parameter 'type')
+Actual value was 13.
+Fits EntityReference: throws System.ArgumentOutOfRangeException (type): A custom API type is a value from 0 to 12. (Parameter 'type')
+Actual value was 13.
+Fits Money: throws System.ArgumentOutOfRangeException (type): A custom API type is a value from 0 to 12. (Parameter 'type')
+Actual value was 13.
+Fits OptionSetValue: throws System.ArgumentOutOfRangeException (type): A custom API type is a value from 0 to 12. (Parameter 'type')
+Actual value was 13.
+Fits OptionSetValueCollection: throws System.ArgumentOutOfRangeException (type): A custom API type is a value from 0 to 12. (Parameter 'type')
+Actual value was 13.
+Fits Record: throws System.ArgumentOutOfRangeException (type): A custom API type is a value from 0 to 12. (Parameter 'type')
+Actual value was 13.
+Fits RecordCollection: throws System.ArgumentOutOfRangeException (type): A custom API type is a value from 0 to 12. (Parameter 'type')
+Actual value was 13.
+Fits RecordReference: throws System.ArgumentOutOfRangeException (type): A custom API type is a value from 0 to 12. (Parameter 'type')
+Actual value was 13.
+Fits MoneyValue: throws System.ArgumentOutOfRangeException (type): A custom API type is a value from 0 to 12. (Parameter 'type')
+Actual value was 13.
+Fits ChoiceValue: throws System.ArgumentOutOfRangeException (type): A custom API type is a value from 0 to 12. (Parameter 'type')
+Actual value was 13.
+Fits ChoiceValues: throws System.ArgumentOutOfRangeException (type): A custom API type is a value from 0 to 12. (Parameter 'type')
+Actual value was 13.
+Complete null: throws System.ArgumentOutOfRangeException (type): A custom API type is a value from 0 to 12. (Parameter 'type')
+Actual value was 13.
+Complete bool: throws System.ArgumentOutOfRangeException (type): A custom API type is a value from 0 to 12. (Parameter 'type')
+Actual value was 13.
+Complete DateTime: throws System.ArgumentOutOfRangeException (type): A custom API type is a value from 0 to 12. (Parameter 'type')
+Actual value was 13.
+Complete decimal: throws System.ArgumentOutOfRangeException (type): A custom API type is a value from 0 to 12. (Parameter 'type')
+Actual value was 13.
+Complete double: throws System.ArgumentOutOfRangeException (type): A custom API type is a value from 0 to 12. (Parameter 'type')
+Actual value was 13.
+Complete float: throws System.ArgumentOutOfRangeException (type): A custom API type is a value from 0 to 12. (Parameter 'type')
+Actual value was 13.
+Complete int: throws System.ArgumentOutOfRangeException (type): A custom API type is a value from 0 to 12. (Parameter 'type')
+Actual value was 13.
+Complete long: throws System.ArgumentOutOfRangeException (type): A custom API type is a value from 0 to 12. (Parameter 'type')
+Actual value was 13.
+Complete string: throws System.ArgumentOutOfRangeException (type): A custom API type is a value from 0 to 12. (Parameter 'type')
+Actual value was 13.
+Complete string[]: throws System.ArgumentOutOfRangeException (type): A custom API type is a value from 0 to 12. (Parameter 'type')
+Actual value was 13.
+Complete Guid: throws System.ArgumentOutOfRangeException (type): A custom API type is a value from 0 to 12. (Parameter 'type')
+Actual value was 13.
+Complete Entity: throws System.ArgumentOutOfRangeException (type): A custom API type is a value from 0 to 12. (Parameter 'type')
+Actual value was 13.
+Complete EntityCollection: throws System.ArgumentOutOfRangeException (type): A custom API type is a value from 0 to 12. (Parameter 'type')
+Actual value was 13.
+Complete EntityReference: throws System.ArgumentOutOfRangeException (type): A custom API type is a value from 0 to 12. (Parameter 'type')
+Actual value was 13.
+Complete Money: throws System.ArgumentOutOfRangeException (type): A custom API type is a value from 0 to 12. (Parameter 'type')
+Actual value was 13.
+Complete OptionSetValue: throws System.ArgumentOutOfRangeException (type): A custom API type is a value from 0 to 12. (Parameter 'type')
+Actual value was 13.
+Complete OptionSetValueCollection: throws System.ArgumentOutOfRangeException (type): A custom API type is a value from 0 to 12. (Parameter 'type')
+Actual value was 13.
+Complete Record: throws System.ArgumentOutOfRangeException (type): A custom API type is a value from 0 to 12. (Parameter 'type')
+Actual value was 13.
+Complete RecordCollection: throws System.ArgumentOutOfRangeException (type): A custom API type is a value from 0 to 12. (Parameter 'type')
+Actual value was 13.
+Complete RecordReference: throws System.ArgumentOutOfRangeException (type): A custom API type is a value from 0 to 12. (Parameter 'type')
+Actual value was 13.
+Complete MoneyValue: throws System.ArgumentOutOfRangeException (type): A custom API type is a value from 0 to 12. (Parameter 'type')
+Actual value was 13.
+Complete ChoiceValue: throws System.ArgumentOutOfRangeException (type): A custom API type is a value from 0 to 12. (Parameter 'type')
+Actual value was 13.
+Complete ChoiceValues: throws System.ArgumentOutOfRangeException (type): A custom API type is a value from 0 to 12. (Parameter 'type')
+Actual value was 13.
+=== defaults of every type ===
+dropped []
+  sx_00 = System.Boolean False
+  sx_01 = System.DateTime 0001-01-01T00:00:00.0000000 Unspecified
+  sx_02 = System.Decimal 0
+  sx_03 = null
+  sx_04 = null
+  sx_05 = null
+  sx_06 = System.Double 0
+  sx_07 = System.Int32 0
+  sx_08 = null
+  sx_09 = null
+  sx_10 = null
+  sx_11 = null
+  sx_12 = System.Guid 00000000-0000-0000-0000-000000000000

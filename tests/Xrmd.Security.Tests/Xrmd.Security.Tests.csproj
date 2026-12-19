@@ -29,4 +29,10 @@
     <ProjectReference Include="..\..\src\Xrmd.Pipeline\Xrmd.Pipeline.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Compile Include="..\Shared\SdkTwins\Security\SdkSecurityTwins.cs" Link="Shared\SdkTwins\Security\SdkSecurityTwins.cs" />
+    <Compile Include="..\Shared\SdkTwins\Security\SdkSecurityTypes.cs" Link="Shared\SdkTwins\Security\SdkSecurityTypes.cs" />
+    <Compile Include="..\Shared\SdkTwins\Security\SecurityRules.Sdk.cs" Link="Shared\SdkTwins\Security\SecurityRules.Sdk.cs" />
+  </ItemGroup>
+
 </Project>

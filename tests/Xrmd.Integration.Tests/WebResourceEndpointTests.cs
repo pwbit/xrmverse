@@ -221,7 +221,7 @@ public sealed class WebResourceEndpointTests(XrmdFixture fx)
     {
         const string step = "web-resource-role-privileges";
         var store = fx.App.Services.GetRequiredService<IMetadataStore>();
-        var read = PrivilegeNames.IdOf(PrivilegeNames.For(AccessRights.ReadAccess, store.GetEntity("webresource")!));
+        var read = PrivilegeNames.IdOf(SdkPrivilegeNames.For(AccessRights.ReadAccess, store.GetEntity("webresource")!));
         var basic = $"roleid = '{StandardRoles.BasicUser}' AND privilegeid = '{read}'";
         await ScalarAsync(fx.ConnectionString, $"DELETE FROM data.roleprivileges WHERE {basic}");
         await ScalarAsync(fx.ConnectionString, $"DELETE FROM meta.upgrade_step WHERE name = N'{step}'");

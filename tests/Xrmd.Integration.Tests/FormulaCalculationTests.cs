@@ -273,7 +273,7 @@ public sealed class FormulaCalculationTests(XrmdFixture fx) : IAsyncLifetime
         {
             var read = (RetrieveAttributeResponse)await Admin.ExecuteAsync(new RetrieveAttributeRequest { EntityLogicalName = table, LogicalName = name });
             ComputedColumnRules.MaskOf(read.AttributeMetadata).Should().Be(name == "new_fxacc" ? 2 : 1, name);
-            ComputedColumnRules.FormulaOf(read.AttributeMetadata).Should().Be(definitions[name]);
+            SdkComputedColumnRules.FormulaOf(read.AttributeMetadata).Should().Be(definitions[name]);
         }
 
         // The follow-up columns (findings 10 and 11): a formula reading a failed formula column, Max with blank arguments.

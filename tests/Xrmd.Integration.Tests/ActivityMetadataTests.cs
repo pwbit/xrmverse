@@ -120,11 +120,11 @@ public sealed class ActivityMetadataTests(XrmdFixture fx)
         (sms.PrimaryIdAttribute, sms.PrimaryNameAttribute, sms.IsActivity, sms.HasNotes, sms.HasActivities, sms.ActivityTypeMask)
             .Should().Be(("activityid", "subject", true, true, false, 1));
         sms.Attributes.Single(a => a.LogicalName == "subject").SchemaName.Should().Be("Subject");
-        sms.Attributes.Select(a => a.LogicalName).Should().Contain(ActivitySchema.CommonAttributes().Select(a => a.LogicalName));
-        sms.Attributes.Where(ActivitySchema.IsPartyList).Select(a => a.LogicalName).Should().BeEquivalentTo(
+        sms.Attributes.Select(a => a.LogicalName).Should().Contain(SdkActivitySchema.CommonAttributes().Select(a => a.LogicalName));
+        sms.Attributes.Where(SdkActivitySchema.IsPartyList).Select(a => a.LogicalName).Should().BeEquivalentTo(
             "from", "to", "cc", "bcc", "requiredattendees", "optionalattendees", "organizer", "customers", "resources");
         sms.Attributes.OfType<StateAttributeMetadata>().Single().OptionSet.Options.Select(o => o.Value).Should().Equal(0, 1, 2);
-        ActivitySchema.IsActivityTable(sms).Should().BeTrue();
+        SdkActivitySchema.IsActivityTable(sms).Should().BeTrue();
         Store.ActivityTables.Should().Contain(name);
         var read = ((RetrieveEntityResponse)await Admin.ExecuteAsync(new RetrieveEntityRequest { LogicalName = name, EntityFilters = EntityFilters.Entity })).EntityMetadata;
         (read.IsActivity, read.HasNotes, read.HasActivities, read.ActivityTypeMask).Should().Be((true, true, false, 1));
@@ -143,7 +143,7 @@ public sealed class ActivityMetadataTests(XrmdFixture fx)
 
         // A regarding holder towards account and contact, a notes target, an activity of activityparty.
         Targets(name, "regardingobjectid").Should().Contain(["account", "contact"]);
-        var regarding = Relationship("Account_" + ActivitySchema.CollectionSchemaName(sms));
+        var regarding = Relationship("Account_" + SdkActivitySchema.CollectionSchemaName(sms));
         (regarding.ReferencingEntity, regarding.ReferencingEntityNavigationPropertyName).Should().Be((name, $"regardingobjectid_account_{name}"));
         Targets("annotation", "objectid").Should().Contain(name);
         Relationship($"{name}_Annotations").ReferencingEntityNavigationPropertyName.Should().Be($"objectid_{name}");
@@ -249,7 +249,7 @@ public sealed class ActivityMetadataTests(XrmdFixture fx)
         Relationship($"{project}_ActivityPointers").ReferencingEntityNavigationPropertyName.Should().Be($"regardingobjectid_{project}");
         Relationship($"{project}_Emails").ReferencingEntityNavigationPropertyName.Should().Be($"regardingobjectid_{project}_email");
         Relationship($"{project}_Phonecalls").ReferencedEntity.Should().Be(project);
-        Relationship($"{project}_{ActivitySchema.CollectionSchemaName(Store.GetEntity(sms)!)}").ReferencingEntity.Should().Be(sms);
+        Relationship($"{project}_{SdkActivitySchema.CollectionSchemaName(Store.GetEntity(sms)!)}").ReferencingEntity.Should().Be(sms);
         Targets("annotation", "objectid").Should().NotContain(project);
 
         await DeleteEntityAsync(sms);
@@ -322,7 +322,7 @@ public sealed class ActivityMetadataTests(XrmdFixture fx)
         await Admin.ExecuteAsync(CreateActivity(sms));
 
         Targets(sms, "regardingobjectid").Should().Contain(["account", "contact", project]);
-        var r = Relationship($"{project}_{ActivitySchema.CollectionSchemaName(Store.GetEntity(sms)!)}");
+        var r = Relationship($"{project}_{SdkActivitySchema.CollectionSchemaName(Store.GetEntity(sms)!)}");
         (r.ReferencedEntity, r.ReferencingEntity, r.ReferencingEntityNavigationPropertyName).Should().Be((project, sms, $"regardingobjectid_{project}_{sms}"));
 
         await DeleteEntityAsync(sms);
@@ -380,7 +380,7 @@ public sealed class ActivityMetadataTests(XrmdFixture fx)
         await Admin.ExecuteAsync(CreateActivity(sms));
         var entity = Store.GetEntity(sms)!;
         var code = entity.ObjectTypeCode!.Value;
-        var collection = ActivitySchema.CollectionSchemaName(entity);
+        var collection = SdkActivitySchema.CollectionSchemaName(entity);
         // A pointer row and a party row of one of its activities (written directly: their writes are task 3's).
         var activity = Guid.NewGuid();
         await ScalarAsync("INSERT INTO data.activitypointer (activityid, activitytypecode, subject) VALUES (@id, @code, 'x')", ("@id", activity), ("@code", code));

@@ -20,20 +20,20 @@ public class DdlGeneratorTests
 
     private static AttributeMetadata[] ProjectAttributes() =>
     [
-        SystemAttributes.PrimaryId("pb_project"),
+        SdkSystemAttributes.PrimaryId("pb_project"),
         new StringAttributeMetadata { LogicalName = "pb_name", MaxLength = 200 },
         new MoneyAttributeMetadata { LogicalName = "pb_budget" },
-        SystemAttributes.Owner(),
+        SdkSystemAttributes.Owner(),
     ];
 
     [Fact]
     public Task CreateTable_pb_project() =>
-        Verifier.Verify(DdlGenerator.CreateTable(Project(), ProjectAttributes(), D));
+        Verifier.Verify(SdkDdlGenerator.CreateTable(Project(), ProjectAttributes(), D));
 
     [Fact]
     public void CreateTable_does_not_duplicate_caller_supplied_system_columns()
     {
-        var sql = DdlGenerator.CreateTable(Project(), ProjectAttributes(), D);
+        var sql = SdkDdlGenerator.CreateTable(Project(), ProjectAttributes(), D);
 
         foreach (var col in new[] { "[ownerid]", "[owneridtype]", "[createdon]", "[versionnumber]", "[pb_budget_base]" })
             sql.Split(col).Length.Should().Be(2, $"{col} must appear exactly once");
@@ -42,32 +42,32 @@ public class DdlGeneratorTests
     [Fact]
     public void CreateTable_skips_base_attribute_metadata_already_expanded_from_money()
     {
-        var attrs = SystemAttributes.Complete(Project(), ProjectAttributes());
+        var attrs = SdkSystemAttributes.Complete(Project(), ProjectAttributes());
 
         attrs.Select(a => a.LogicalName).Should().Contain("pb_budget_base");
-        DdlGenerator.CreateTable(Project(), attrs, D).Should().Be(DdlGenerator.CreateTable(Project(), ProjectAttributes(), D));
+        SdkDdlGenerator.CreateTable(Project(), attrs, D).Should().Be(SdkDdlGenerator.CreateTable(Project(), ProjectAttributes(), D));
     }
 
     [Fact]
     public void AddColumn_money_adds_value_and_base_columns() =>
-        DdlGenerator.AddColumn("pb_project", new MoneyAttributeMetadata { LogicalName = "pb_cost" }, D)
+        SdkDdlGenerator.AddColumn("pb_project", new MoneyAttributeMetadata { LogicalName = "pb_cost" }, D)
             .Should().Be("ALTER TABLE [data].[pb_project] ADD [pb_cost] decimal(19,4) NULL, [pb_cost_base] decimal(19,4) NULL;");
 
     [Fact]
     public void AddColumn_string() =>
-        DdlGenerator.AddColumn("pb_project", new StringAttributeMetadata { LogicalName = "pb_code", MaxLength = 20 }, D)
+        SdkDdlGenerator.AddColumn("pb_project", new StringAttributeMetadata { LogicalName = "pb_code", MaxLength = 20 }, D)
             .Should().Be("ALTER TABLE [data].[pb_project] ADD [pb_code] nvarchar(20) NULL;");
 
     [Fact]
     public void DropColumn_drops_the_base_and_type_companions() =>
-        (DdlGenerator.DropColumn("pb_project", new MoneyAttributeMetadata { LogicalName = "pb_cost" }, D),
-            DdlGenerator.DropColumn("pb_project", SystemAttributes.Owner(), D))
+        (SdkDdlGenerator.DropColumn("pb_project", new MoneyAttributeMetadata { LogicalName = "pb_cost" }, D),
+            SdkDdlGenerator.DropColumn("pb_project", SdkSystemAttributes.Owner(), D))
         .Should().Be(("ALTER TABLE [data].[pb_project] DROP COLUMN [pb_cost], [pb_cost_base];",
             "ALTER TABLE [data].[pb_project] DROP COLUMN [ownerid], [owneridtype];"));
 
     [Fact]
     public void AlterColumn_and_DropTable() =>
-        (DdlGenerator.AlterColumn("pb_project", new StringAttributeMetadata { LogicalName = "pb_code", MaxLength = 300 }, D),
+        (SdkDdlGenerator.AlterColumn("pb_project", new StringAttributeMetadata { LogicalName = "pb_code", MaxLength = 300 }, D),
             DdlGenerator.DropTable("pb_project", D))
         .Should().Be(("ALTER TABLE [data].[pb_project] ALTER COLUMN [pb_code] nvarchar(300) NULL;", "DROP TABLE [data].[pb_project];"));
 
@@ -77,12 +77,12 @@ public class DdlGeneratorTests
     {
         var a = new StringAttributeMetadata { LogicalName = "pb_number", MetadataId = Guid.Parse("11111111-2222-3333-4444-555555555555") };
         const string seq = "[autonumber].[11111111-2222-3333-4444-555555555555]";
-        AutoNumberSequences.EnsureSql(a, D).Should().Be(
+        SdkAutoNumberSequences.EnsureSql(a, D).Should().Be(
             "IF SCHEMA_ID(N'autonumber') IS NULL EXEC(N'CREATE SCHEMA [autonumber]');\n" +
             $"IF OBJECT_ID(N'{seq}', N'SO') IS NULL EXEC(N'CREATE SEQUENCE {seq} AS bigint START WITH 1000 INCREMENT BY 1 MINVALUE 0 NO CACHE');");
-        AutoNumberSequences.ResetSql(a, 42, D).Should().Be(
+        SdkAutoNumberSequences.ResetSql(a, 42, D).Should().Be(
             $"IF OBJECT_ID(N'{seq}', N'SO') IS NOT NULL DROP SEQUENCE {seq};\nCREATE SEQUENCE {seq} AS bigint START WITH 42 INCREMENT BY 1 MINVALUE 0 NO CACHE;");
-        AutoNumberSequences.ReadSql(a, D).Should().EndWith($"FROM sys.sequences WHERE object_id = OBJECT_ID(N'{seq}', N'SO');");
+        SdkAutoNumberSequences.ReadSql(a, D).Should().EndWith($"FROM sys.sequences WHERE object_id = OBJECT_ID(N'{seq}', N'SO');");
         ChangeTrackingSchema.EnsureIndexSql("account", D).Should().Be(
             "IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_account_versionnumber' AND object_id = OBJECT_ID(N'[data].[account]'))\n" +
             "    CREATE INDEX [IX_account_versionnumber] ON [data].[account] ([versionnumber]);");
@@ -99,11 +99,11 @@ public class DdlGeneratorTests
     {
         FluentActions.Invoking(() => DdlGenerator.DropTable("pb_x]; DROP TABLE y", D))
             .Should().Throw<ArgumentException>();
-        FluentActions.Invoking(() => DdlGenerator.DropColumn("pb_project", new StringAttributeMetadata { LogicalName = "Bad]Name" }, D))
+        FluentActions.Invoking(() => SdkDdlGenerator.DropColumn("pb_project", new StringAttributeMetadata { LogicalName = "Bad]Name" }, D))
             .Should().Throw<ArgumentException>();
-        FluentActions.Invoking(() => DdlGenerator.AddColumn("pb_project", new StringAttributeMetadata { LogicalName = "Bad]Name" }, D))
+        FluentActions.Invoking(() => SdkDdlGenerator.AddColumn("pb_project", new StringAttributeMetadata { LogicalName = "Bad]Name" }, D))
             .Should().Throw<ArgumentException>();
-        FluentActions.Invoking(() => DdlGenerator.CreateTable(new EntityMetadata { LogicalName = "PB_X" }, [], D))
+        FluentActions.Invoking(() => SdkDdlGenerator.CreateTable(new EntityMetadata { LogicalName = "PB_X" }, [], D))
             .Should().Throw<ArgumentException>();
     }
 }

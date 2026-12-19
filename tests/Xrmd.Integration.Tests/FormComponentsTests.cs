@@ -219,7 +219,7 @@ public sealed class FormComponentsTests(XrmdFixture fx)
         var expected = await ComponentIdsAsync(app);
         var oid = Guid.NewGuid();
         var user = await CreateUserAsync(fx, await RootBusinessUnitAsync(fx), oid);
-        var read = PrivilegeNames.For(AccessRights.ReadAccess, fx.App.Services.GetRequiredService<IMetadataStore>().GetEntity("appmodule")!);
+        var read = SdkPrivilegeNames.For(AccessRights.ReadAccess, fx.App.Services.GetRequiredService<IMetadataStore>().GetEntity("appmodule")!);
         await GrantAsync(fx, user, team: false, (read, DepthMask.Global)); // nothing on appmodulecomponent
 
         var denied = await GetAsync($"appmodulecomponents?$select=appmodulecomponentid", oid);

@@ -350,8 +350,8 @@ public sealed class CurrencyRulesTests(XrmdFixture fx) : IAsyncLifetime
         fault.Message.Should().Contain("Decimal");
 
         // A rule reached without the front-end check (a plug-in's request) reads any number as a rate.
-        CurrencyRules.DemandRateInRange(NewCurrency("QPA").Also(c => c[CurrencySchema.ExchangeRate] = 2));
-        var outOfRange = FluentActions.Invoking(() => CurrencyRules.DemandRateInRange(
+        SdkCurrencyRules.DemandRateInRange(NewCurrency("QPA").Also(c => c[CurrencySchema.ExchangeRate] = 2));
+        var outOfRange = FluentActions.Invoking(() => SdkCurrencyRules.DemandRateInRange(
             NewCurrency("QPA").Also(c => c[CurrencySchema.ExchangeRate] = 0.0)));
         outOfRange.Should().Throw<XrmdFaultException>().Which.ErrorCode.Should().Be(ErrorCodes.InvalidExchangeRate);
 

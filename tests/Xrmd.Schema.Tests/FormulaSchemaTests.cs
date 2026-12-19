@@ -54,7 +54,7 @@ public class FormulaSchemaTests
         plan.Rejections.Should().BeEmpty();
         var create = plan.Changes.OfType<CreateAttributeRequest>().Single(r => r.Attribute.LogicalName == "xv_fxlabel");
         create.Attribute.SourceType.Should().Be(ComputedColumnRules.Formula);
-        ComputedColumnRules.FormulaOf(create.Attribute).Should().Be(Label);
+        SdkComputedColumnRules.FormulaOf(create.Attribute).Should().Be(Label);
         // In the computed phase: after every simple column.
         var changes = plan.Changes.ToList();
         changes.IndexOf(create).Should().BeGreaterThan(changes.FindIndex(r => r is CreateAttributeRequest { Attribute.LogicalName: "xv_duedate" }));
@@ -85,13 +85,13 @@ public class FormulaSchemaTests
         var update = plan.Changes.OfType<UpdateAttributeRequest>().Should().ContainSingle().Subject;
         update.Attribute.LogicalName.Should().Be("xv_fxlabel");
         update.Attribute.SourceType.Should().Be(ComputedColumnRules.Formula);
-        ComputedColumnRules.FormulaOf(update.Attribute).Should().Be(changed);
+        SdkComputedColumnRules.FormulaOf(update.Attribute).Should().Be(changed);
 
         // The server refuses a FormulaDefinition starting with '=' (Q1 finding 8): a schema file may keep it, the request has none.
         var withEquals = Diff(Document("=" + changed), new InMemoryOrg());
-        ComputedColumnRules.FormulaOf(withEquals.Changes.OfType<CreateAttributeRequest>().Single(r => r.Attribute.LogicalName == "xv_fxlabel")
+        SdkComputedColumnRules.FormulaOf(withEquals.Changes.OfType<CreateAttributeRequest>().Single(r => r.Attribute.LogicalName == "xv_fxlabel")
             .Attribute).Should().Be(changed);
-        ComputedColumnRules.FormulaOf(Diff(Document("=" + changed), org).Changes.OfType<UpdateAttributeRequest>().Single().Attribute)
+        SdkComputedColumnRules.FormulaOf(Diff(Document("=" + changed), org).Changes.OfType<UpdateAttributeRequest>().Single().Attribute)
             .Should().Be(changed);
     }
 

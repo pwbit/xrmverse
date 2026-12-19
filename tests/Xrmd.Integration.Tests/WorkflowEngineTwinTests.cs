@@ -1749,9 +1749,9 @@ public sealed class WorkflowEngineTwinTests(XrmdFixture fx, CustomActivityHosts 
                     SchemaName = "xrmv_Kind",
                     OptionSet = new OptionSetMetadata(new OptionMetadataCollection
                     {
-                        new OptionMetadata(SystemAttributes.CreateLabel("One", 1033), 1),
-                        new OptionMetadata(SystemAttributes.CreateLabel("Two", 1033), 2),
-                        new OptionMetadata(SystemAttributes.CreateLabel("Three", 1033), 3),
+                        new OptionMetadata(SdkSystemAttributes.CreateLabel("One", 1033), 1),
+                        new OptionMetadata(SdkSystemAttributes.CreateLabel("Two", 1033), 2),
+                        new OptionMetadata(SdkSystemAttributes.CreateLabel("Three", 1033), 3),
                     }) { IsGlobal = false, OptionSetType = OptionSetType.Picklist },
                 },
                 new LookupAttributeMetadata { LogicalName = "xrmv_accountid", SchemaName = "xrmv_AccountId", Targets = ["account"] },

@@ -37,9 +37,9 @@ public class RollupColumnsModelTests
         var modelInteger = RollupColumns.EmptySetValue(integer, d);
         var modelDecimal = RollupColumns.EmptySetValue(@decimal, d);
         var modelMoney = RollupColumns.EmptySetValue(money, d);
-        var sdkInteger = RollupColumns.EmptySetValue(SdkMetadataBridge.ToSdk(integer), d);
-        var sdkDecimal = RollupColumns.EmptySetValue(SdkMetadataBridge.ToSdk(@decimal), d);
-        var sdkMoney = RollupColumns.EmptySetValue(SdkMetadataBridge.ToSdk(money), d);
+        var sdkInteger = SdkRollupColumns.EmptySetValue(SdkMetadataBridge.ToSdk(integer), d);
+        var sdkDecimal = SdkRollupColumns.EmptySetValue(SdkMetadataBridge.ToSdk(@decimal), d);
+        var sdkMoney = SdkRollupColumns.EmptySetValue(SdkMetadataBridge.ToSdk(money), d);
 
         if (none)
         {

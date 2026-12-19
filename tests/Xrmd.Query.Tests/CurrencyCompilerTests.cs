@@ -44,7 +44,7 @@ public sealed class CurrencyCompilerTests
 
         var currencies = CurrencyColumns(c);
         currencies.Select(x => x.EntityAlias).Should().Equal(null, "other");
-        currencies.Should().OnlyContain(x => x.Attribute!.LogicalName == "transactioncurrencyid" && x.EntityName == "pb_project");
+        currencies.Should().OnlyContain(x => x.SdkAttribute(TestMetadata.Instance)!.LogicalName == "transactioncurrencyid" && x.EntityName == "pb_project");
         currencies.Select(x => x.ResultName).Should().Equal("transactioncurrencyid", "other.transactioncurrencyid");
         c.Sql.Should().Contain($"t0.[transactioncurrencyid] AS {currencies[0].SqlAlias}").And.Contain($"t1.[transactioncurrencyid] AS {currencies[1].SqlAlias}");
         // The requested values are unchanged: the hidden column is not a value of the result.

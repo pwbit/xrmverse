@@ -1152,8 +1152,8 @@ public sealed class WebApiMetadataProbeTests(XrmdFixture fx, Xunit.Abstractions.
         {
             var view = table.SdkView();
             if (view.GetType() != typeof(EntityMetadata)) failures.Add($"{table.LogicalName}: view class {view.GetType().Name}");
-            if (SystemAttributes.PrimaryIdName(view) != SystemAttributes.PrimaryIdName(table)) failures.Add($"{table.LogicalName}: PrimaryIdName");
-            if (ElasticTables.IsElastic(view) != ElasticTables.IsElastic(table)) failures.Add($"{table.LogicalName}: IsElastic");
+            if (SdkSystemAttributes.PrimaryIdName(view) != SystemAttributes.PrimaryIdName(table)) failures.Add($"{table.LogicalName}: PrimaryIdName");
+            if (SdkElasticTables.IsElastic(view) != ElasticTables.IsElastic(table)) failures.Add($"{table.LogicalName}: IsElastic");
             if (!ReferenceEquals(view.ToModel(), table)) failures.Add($"{table.LogicalName}: ToModel is not the store's instance");
             var modelColumns = table.Attributes ?? [];
             var sdkColumns = modelColumns.Select(c => table.SdkView(c)).ToList();
@@ -1172,14 +1172,14 @@ public sealed class WebApiMetadataProbeTests(XrmdFixture fx, Xunit.Abstractions.
                 {
                     if (viaSdk != viaModel) failures.Add($"{at}: {helper} {viaSdk} / {viaModel}");
                 }
-                Same("IsPartyList", ActivitySchema.IsPartyList(sdk), ActivitySchema.IsPartyList(column));
-                Same("IsManagedLookup", ActivitySchema.IsManagedLookup(sdk), ActivitySchema.IsManagedLookup(column));
-                Same("IsCustomer", CustomerColumns.IsCustomer(sdk), CustomerColumns.IsCustomer(column));
-                Same("IsStoredCompanion", FileColumns.IsStoredCompanion(sdk), FileColumns.IsStoredCompanion(column));
-                Same("IsStoredCompanion(siblings)", FileColumns.IsStoredCompanion(sdk, sdkColumns), FileColumns.IsStoredCompanion(column, modelColumns));
-                Same("IsUrlCompanion", FileColumns.IsUrlCompanion(sdk), FileColumns.IsUrlCompanion(column));
-                Same("IsAttachmentObjectId", FileColumns.IsAttachmentObjectId(sdk), FileColumns.IsAttachmentObjectId(column));
-                Same("IsPolymorphicLookup", TypeMapping.IsPolymorphicLookup(sdk), TypeMapping.IsPolymorphicLookup(column));
+                Same("IsPartyList", SdkActivitySchema.IsPartyList(sdk), ActivitySchema.IsPartyList(column));
+                Same("IsManagedLookup", SdkActivitySchema.IsManagedLookup(sdk), ActivitySchema.IsManagedLookup(column));
+                Same("IsCustomer", SdkCustomerColumns.IsCustomer(sdk), CustomerColumns.IsCustomer(column));
+                Same("IsStoredCompanion", SdkFileColumns.IsStoredCompanion(sdk), FileColumns.IsStoredCompanion(column));
+                Same("IsStoredCompanion(siblings)", SdkFileColumns.IsStoredCompanion(sdk, sdkColumns), FileColumns.IsStoredCompanion(column, modelColumns));
+                Same("IsUrlCompanion", SdkFileColumns.IsUrlCompanion(sdk), FileColumns.IsUrlCompanion(column));
+                Same("IsAttachmentObjectId", SdkFileColumns.IsAttachmentObjectId(sdk), FileColumns.IsAttachmentObjectId(column));
+                Same("IsPolymorphicLookup", SdkTypeMapping.IsPolymorphicLookup(sdk), TypeMapping.IsPolymorphicLookup(column));
                 if (sdk is LookupAttributeMetadata sdkLookup && column is LookupColumn lookup)
                 {
                     if (!(sdkLookup.Targets ?? []).SequenceEqual(lookup.Targets ?? [])) failures.Add($"{at}: Targets");
@@ -1188,10 +1188,10 @@ public sealed class WebApiMetadataProbeTests(XrmdFixture fx, Xunit.Abstractions.
                                  ("the store's relationships", sdkRelationships, modelRelationships), ("no relationships", null, null),
                              })
                     {
-                        var viaSdk = EntityMetadataExtensions.ReferencingNavigationName(view, sdkLookup, sdkForm);
+                        var viaSdk = SdkEntityMetadataExtensions.ReferencingNavigationName(view, sdkLookup, sdkForm);
                         var viaModel = EntityMetadataExtensions.ReferencingNavigationName(table, lookup, modelForm);
                         if (viaSdk != viaModel) failures.Add($"{at}: ReferencingNavigationName with {form} {viaSdk} / {viaModel}");
-                        var sdkNames = string.Join(",", EntityMetadataExtensions.CustomerNavigations(view, sdkLookup, sdkForm).Select(n => n.Name + ">" + n.Target));
+                        var sdkNames = string.Join(",", SdkEntityMetadataExtensions.CustomerNavigations(view, sdkLookup, sdkForm).Select(n => n.Name + ">" + n.Target));
                         var modelNames = string.Join(",", EntityMetadataExtensions.CustomerNavigations(table, lookup, modelForm).Select(n => n.Name + ">" + n.Target));
                         if (sdkNames != modelNames) failures.Add($"{at}: CustomerNavigations with {form} {sdkNames} / {modelNames}");
                     }

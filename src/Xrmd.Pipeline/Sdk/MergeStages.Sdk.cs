@@ -90,7 +90,7 @@ namespace Xrmd.Pipeline.Bulk
         public static Guid IdOf(EntityMetadata table, object? target)
         {
             ArgumentNullException.ThrowIfNull(table);
-            var pk = SystemAttributes.PrimaryIdName(table);
+            var pk = SystemAttributes.PrimaryIdName(SdkMetadataView.ToModel(table)); // the model member (S.2i1, Decision 4)
             var (id, keys, attributes) = target switch
             {
                 Entity e => (e.Id, e.KeyAttributes, (AttributeCollection?)e.Attributes),

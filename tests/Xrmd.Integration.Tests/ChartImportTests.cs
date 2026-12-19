@@ -183,7 +183,7 @@ public sealed class ChartImportTests(XrmdFixture fx) : IAsyncLifetime
     {
         const string step = "savedqueryvisualization-read";
         var store = fx.App.Services.GetRequiredService<IMetadataStore>();
-        var read = PrivilegeNames.IdOf(PrivilegeNames.For(Microsoft.Crm.Sdk.Messages.AccessRights.ReadAccess, store.GetEntity(ChartSchema.Table)!));
+        var read = PrivilegeNames.IdOf(SdkPrivilegeNames.For(Microsoft.Crm.Sdk.Messages.AccessRights.ReadAccess, store.GetEntity(ChartSchema.Table)!));
         var basic = $"roleid = '{StandardRoles.BasicUser}' AND privilegeid = '{read}'";
         var bootstrap = fx.App.Services.GetRequiredService<SecurityBootstrap>();
         await AuthoringTestHelper.ScalarAsync(fx, $"DELETE FROM data.roleprivileges WHERE {basic}; DELETE FROM meta.upgrade_step WHERE name = N'{step}';");
@@ -282,7 +282,7 @@ public sealed class ChartImportTests(XrmdFixture fx) : IAsyncLifetime
     {
         const string step = "savedqueryvisualization-customizer-privileges";
         var store = fx.App.Services.GetRequiredService<IMetadataStore>();
-        var create = PrivilegeNames.IdOf(PrivilegeNames.For(Microsoft.Crm.Sdk.Messages.AccessRights.CreateAccess, store.GetEntity(ChartSchema.Table)!));
+        var create = PrivilegeNames.IdOf(SdkPrivilegeNames.For(Microsoft.Crm.Sdk.Messages.AccessRights.CreateAccess, store.GetEntity(ChartSchema.Table)!));
         var customizer = $"roleid = '{StandardRoles.SystemCustomizer}' AND privilegeid = '{create}'";
         var bootstrap = fx.App.Services.GetRequiredService<SecurityBootstrap>();
         await AuthoringTestHelper.ScalarAsync(fx, $"DELETE FROM data.roleprivileges WHERE {customizer}; DELETE FROM meta.upgrade_step WHERE name = N'{step}';");

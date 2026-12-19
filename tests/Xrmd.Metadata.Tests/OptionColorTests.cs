@@ -30,7 +30,7 @@ public class OptionColorTests
     {
         var option = new OptionMetadata(new Label("Red", 1033), 100000001) { Color = "red" };
 
-        var act = () => OptionColor.Demand("Global option set 'xrmv_priority'", option);
+        var act = () => SdkOptionColor.Demand("Global option set 'xrmv_priority'", option);
 
         act.Should().Throw<XrmdValidationException>().WithMessage(
             "Global option set 'xrmv_priority': option 100000001 has colour 'red', which is not #RRGGBB.");
@@ -39,7 +39,7 @@ public class OptionColorTests
     [Fact]
     public void Demand_accepts_an_option_without_colour()
     {
-        var act = () => OptionColor.Demand("owner", new OptionMetadata(new Label("Red", 1033), 1));
+        var act = () => SdkOptionColor.Demand("owner", new OptionMetadata(new Label("Red", 1033), 1));
 
         act.Should().NotThrow();
     }

@@ -75,7 +75,7 @@ public sealed class RollupCalculationTests(XrmdFixture fx) : IAsyncLifetime
     {
         a.LogicalName = name;
         a.SchemaName = name;
-        a.DisplayName = SystemAttributes.CreateLabel(name, 1033);
+        a.DisplayName = SdkSystemAttributes.CreateLabel(name, 1033);
         return a;
     }
 
@@ -88,14 +88,14 @@ public sealed class RollupCalculationTests(XrmdFixture fx) : IAsyncLifetime
     }
 
     private static OptionSetMetadata Options(params int[] values) =>
-        new(new OptionMetadataCollection(values.Select(v => new OptionMetadata(SystemAttributes.CreateLabel("Option " + v, 1033), v)).ToList()))
+        new(new OptionMetadataCollection(values.Select(v => new OptionMetadata(SdkSystemAttributes.CreateLabel("Option " + v, 1033), v)).ToList()))
         {
             IsGlobal = false, OptionSetType = OptionSetType.Picklist,
         };
 
     private static EntityMetadata Table(string name) => new()
     {
-        LogicalName = name, SchemaName = name, OwnershipType = OwnershipTypes.UserOwned, DisplayName = SystemAttributes.CreateLabel(name, 1033),
+        LogicalName = name, SchemaName = name, OwnershipType = OwnershipTypes.UserOwned, DisplayName = SdkSystemAttributes.CreateLabel(name, 1033),
     };
 
     private async Task TablesAsync()

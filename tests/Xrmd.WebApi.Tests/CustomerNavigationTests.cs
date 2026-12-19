@@ -24,7 +24,7 @@ public class CustomerNavigationTests
     private static EntityMetadata Entity(string logicalName, string setName, params AttributeMetadata[] attributes)
     {
         var e = new EntityMetadata { LogicalName = logicalName, EntitySetName = setName, OwnershipType = OwnershipTypes.UserOwned };
-        e.SetAttributes(SystemAttributes.Complete(e, attributes));
+        e.SetAttributes(SdkSystemAttributes.Complete(e, attributes));
         return e;
     }
 

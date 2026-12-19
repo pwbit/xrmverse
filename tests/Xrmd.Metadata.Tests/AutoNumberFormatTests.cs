@@ -51,26 +51,26 @@ public class AutoNumberFormatTests
     [Fact]
     public void OfColumn_accepts_a_text_string_column_and_treats_empty_as_none()
     {
-        AutoNumberFormat.OfColumn("pb_x", new StringAttributeMetadata { LogicalName = "pb_n", AutoNumberFormat = "N-{SEQNUM:3}" })
+        SdkAutoNumberFormat.OfColumn("pb_x", new StringAttributeMetadata { LogicalName = "pb_n", AutoNumberFormat = "N-{SEQNUM:3}" })
             .Should().Be("N-{SEQNUM:3}");
-        AutoNumberFormat.OfColumn("pb_x", new StringAttributeMetadata { LogicalName = "pb_n", Format = StringFormat.Text, AutoNumberFormat = "N" })
+        SdkAutoNumberFormat.OfColumn("pb_x", new StringAttributeMetadata { LogicalName = "pb_n", Format = StringFormat.Text, AutoNumberFormat = "N" })
             .Should().Be("N");
-        AutoNumberFormat.OfColumn("pb_x", new StringAttributeMetadata { LogicalName = "pb_n", AutoNumberFormat = "" }).Should().BeNull();
-        AutoNumberFormat.OfColumn("pb_x", new StringAttributeMetadata { LogicalName = "pb_n" }).Should().BeNull();
+        SdkAutoNumberFormat.OfColumn("pb_x", new StringAttributeMetadata { LogicalName = "pb_n", AutoNumberFormat = "" }).Should().BeNull();
+        SdkAutoNumberFormat.OfColumn("pb_x", new StringAttributeMetadata { LogicalName = "pb_n" }).Should().BeNull();
     }
 
     [Fact]
     public void OfColumn_refuses_another_format_or_type()
     {
-        var email = () => AutoNumberFormat.OfColumn("pb_x", new StringAttributeMetadata { LogicalName = "pb_n", Format = StringFormat.Email, AutoNumberFormat = "N" });
+        var email = () => SdkAutoNumberFormat.OfColumn("pb_x", new StringAttributeMetadata { LogicalName = "pb_n", Format = StringFormat.Email, AutoNumberFormat = "N" });
         email.Should().Throw<XrmdValidationException>().WithMessage("*'pb_x.pb_n'*format is Text*");
-        var memo = () => AutoNumberFormat.OfColumn("pb_x", new MemoAttributeMetadata { LogicalName = "pb_n", AutoNumberFormat = "N" });
+        var memo = () => SdkAutoNumberFormat.OfColumn("pb_x", new MemoAttributeMetadata { LogicalName = "pb_n", AutoNumberFormat = "N" });
         memo.Should().Throw<XrmdValidationException>().WithMessage("*only on a string column.");
         // Plan 2.12a: a calculated column's value is computed, never numbered.
-        var calculated = () => AutoNumberFormat.OfColumn("pb_x", new StringAttributeMetadata { LogicalName = "pb_n", SourceType = 1, AutoNumberFormat = "N" });
+        var calculated = () => SdkAutoNumberFormat.OfColumn("pb_x", new StringAttributeMetadata { LogicalName = "pb_n", SourceType = 1, AutoNumberFormat = "N" });
         calculated.Should().Throw<XrmdValidationException>().WithMessage("*'pb_x.pb_n'*calculated column.");
         // Plan 2.12c: nor a formula column's.
-        var formula = () => AutoNumberFormat.OfColumn("pb_x", new StringAttributeMetadata { LogicalName = "pb_n", SourceType = 3, AutoNumberFormat = "N" });
+        var formula = () => SdkAutoNumberFormat.OfColumn("pb_x", new StringAttributeMetadata { LogicalName = "pb_n", SourceType = 3, AutoNumberFormat = "N" });
         formula.Should().Throw<XrmdValidationException>().WithMessage("*'pb_x.pb_n'*formula column.");
     }
 }

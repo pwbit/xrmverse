@@ -45,7 +45,7 @@ internal static class TestHelpers
             LogicalName = logicalName,
             SchemaName = schemaName,
             OwnershipType = OwnershipTypes.UserOwned,
-            DisplayName = SystemAttributes.CreateLabel(displayName, 1033),
+            DisplayName = SdkSystemAttributes.CreateLabel(displayName, 1033),
         };
         entity.SetAttributes(attributes);
         return entity;

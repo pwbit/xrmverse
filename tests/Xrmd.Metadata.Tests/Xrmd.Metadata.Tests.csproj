@@ -38,6 +38,18 @@
   <ItemGroup>
     <Compile Include="..\Shared\FakeComputedColumns.cs" Link="Shared\FakeComputedColumns.cs" />
     <Compile Include="..\Shared\FakeRollupColumns.cs" Link="Shared\FakeRollupColumns.cs" />
+    <Compile Include="..\Shared\SdkTwins\Metadata\SdkActivitySchema.cs" Link="Shared\SdkTwins\Metadata\SdkActivitySchema.cs" />
+    <Compile Include="..\Shared\SdkTwins\Metadata\SdkAutoNumber.cs" Link="Shared\SdkTwins\Metadata\SdkAutoNumber.cs" />
+    <Compile Include="..\Shared\SdkTwins\Metadata\SdkComputed.cs" Link="Shared\SdkTwins\Metadata\SdkComputed.cs" />
+    <Compile Include="..\Shared\SdkTwins\Metadata\SdkCustomApiTypes.cs" Link="Shared\SdkTwins\Metadata\SdkCustomApiTypes.cs" />
+    <Compile Include="..\Shared\SdkTwins\Metadata\SdkDdlGenerator.cs" Link="Shared\SdkTwins\Metadata\SdkDdlGenerator.cs" />
+    <Compile Include="..\Shared\SdkTwins\Metadata\SdkElasticTables.cs" Link="Shared\SdkTwins\Metadata\SdkElasticTables.cs" />
+    <Compile Include="..\Shared\SdkTwins\Metadata\SdkFieldSecurability.cs" Link="Shared\SdkTwins\Metadata\SdkFieldSecurability.cs" />
+    <Compile Include="..\Shared\SdkTwins\Metadata\SdkFileColumns.cs" Link="Shared\SdkTwins\Metadata\SdkFileColumns.cs" />
+    <Compile Include="..\Shared\SdkTwins\Metadata\SdkFormattedValues.cs" Link="Shared\SdkTwins\Metadata\SdkFormattedValues.cs" />
+    <Compile Include="..\Shared\SdkTwins\Metadata\SdkSchemas.cs" Link="Shared\SdkTwins\Metadata\SdkSchemas.cs" />
+    <Compile Include="..\Shared\SdkTwins\Metadata\SdkSystemAttributes.cs" Link="Shared\SdkTwins\Metadata\SdkSystemAttributes.cs" />
+    <Compile Include="..\Shared\SdkTwins\Metadata\SdkTypeMapping.cs" Link="Shared\SdkTwins\Metadata\SdkTypeMapping.cs" />
   </ItemGroup>
 
   <ItemGroup>

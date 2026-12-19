@@ -87,7 +87,7 @@ public sealed class CalculatedSolutionImportTests(XrmdFixture fx) : IAsyncLifeti
 
         var label = Column("xv_task", "xv_label");
         label.SourceType.Should().Be(1);
-        ComputedColumnRules.FormulaOf(label).Should().Be(CalculatedSolutionFixture.LabelXaml());
+        SdkComputedColumnRules.FormulaOf(label).Should().Be(CalculatedSolutionFixture.LabelXaml());
         label.IsValidForCreate.Should().BeFalse();
         ComputedColumnRules.MaskOf(label).Should().Be(1 | 2, "it reads a column of its own record and one of the parent record");
         Column("xv_project", "xv_total").SourceType.Should().Be(1);
@@ -98,7 +98,7 @@ public sealed class CalculatedSolutionImportTests(XrmdFixture fx) : IAsyncLifeti
         // A re-import (upgrade) of the same solution with another formula: the definition and the values change.
         await ImportAsync(CalculatedSolutionFixture.Build(separator: " - "));
 
-        ComputedColumnRules.FormulaOf(Column("xv_task", "xv_label")).Should().Be(CalculatedSolutionFixture.LabelXaml(" - "));
+        SdkComputedColumnRules.FormulaOf(Column("xv_task", "xv_label")).Should().Be(CalculatedSolutionFixture.LabelXaml(" - "));
         (await ValueAsync("xv_task", task, "xv_label")).Should().Be("Design - Apollo");
     }
 
@@ -122,7 +122,7 @@ public sealed class CalculatedSolutionImportTests(XrmdFixture fx) : IAsyncLifeti
 
         // The export imports again unchanged.
         await ImportAsync(exported);
-        ComputedColumnRules.FormulaOf(Column("xv_task", "xv_label")).Should().Be(CalculatedSolutionFixture.LabelXaml());
+        SdkComputedColumnRules.FormulaOf(Column("xv_task", "xv_label")).Should().Be(CalculatedSolutionFixture.LabelXaml());
     }
 
     [Fact]

@@ -188,7 +188,7 @@ public class PagingCompilerTests
         q.ReturnTotalRecordCount = true;
         var c = Compile(q);
         var total = c.Columns.Single(x => x.Kind == ResultKind.TotalCount);
-        total.Attribute.Should().BeNull();
+        total.SdkAttribute(TestMetadata.Instance).Should().BeNull();
         Normalize(c.Sql).Should().Contain($"COUNT(*) OVER() AS {total.SqlAlias}");
         c.CountSql.Should().BeNull();
     }

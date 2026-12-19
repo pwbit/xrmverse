@@ -5,6 +5,7 @@ using Microsoft.Xrm.Sdk;
 using Microsoft.Xrm.Sdk.Metadata;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
+using Xrmd.Metadata.Sdk;
 
 namespace Xrmd.Solution;
 
@@ -65,7 +66,8 @@ public static partial class MetadataRequestRules
             throw XrmdFaultException.InvalidArgument(
                 $"Entity '{name}': PrimaryNameAttribute '{given}' is not the primary name attribute '{primaryName}'.");
 
-        ElasticTables.DemandValidEntity(entity); // the table type and what an elastic table cannot be (plan 3.4, ruling E9)
+        // The table type and what an elastic table cannot be (plan 3.4, ruling E9), on the model (S.2i1, Decision 4).
+        ElasticTables.DemandValidEntity(SdkMetadataView.ToModel(entity));
         DemandCreatableAuditSetting(entity.IsAuditEnabled, $"Entity '{name}'", fixedValue: null);
         foreach (var (property, value) in Json(entity, typeof(EntityMetadata)))
         {
@@ -98,7 +100,9 @@ public static partial class MetadataRequestRules
     {
         ArgumentNullException.ThrowIfNull(attribute);
         var defaults = ExportedSettings.AttributeDefaults(attribute);
-        DemandCreatableAuditSetting(attribute.IsAuditEnabled, $"Attribute '{entity}.{attribute.LogicalName}'", AuditDefaults.ForAttribute(attribute));
+        // The fixed setting from the model member (S.2i1, Decision 4).
+        DemandCreatableAuditSetting(attribute.IsAuditEnabled, $"Attribute '{entity}.{attribute.LogicalName}'",
+            AuditDefaults.ForAttribute(SdkMetadataView.ToModel(attribute)));
         foreach (var (property, value) in Json(attribute, typeof(AttributeMetadata)))
         {
             if (value is null || property == nameof(AttributeMetadata.IsAuditEnabled)) continue;
@@ -121,7 +125,7 @@ public static partial class MetadataRequestRules
     /// the file columns, ...) takes only its fixed value.
     /// </summary>
     /// <exception cref="XrmdFaultException">400 naming <c>IsAuditEnabled</c>.</exception>
-    private static void DemandCreatableAuditSetting(BooleanManagedProperty? given, string what, BooleanManagedProperty? fixedValue)
+    private static void DemandCreatableAuditSetting(BooleanManagedProperty? given, string what, Xrmd.Model.Metadata.ManagedFlag? fixedValue)
     {
         if (given is null) return;
         if (!given.CanBeChanged)

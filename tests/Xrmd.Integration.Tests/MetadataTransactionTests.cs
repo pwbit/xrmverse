@@ -280,8 +280,8 @@ public sealed class MetadataTransactionTests(XrmdFixture fx)
                 LogicalName = "pb_priority",
                 OptionSet = new OptionSetMetadata(new OptionMetadataCollection
                 {
-                    new OptionMetadata(SystemAttributes.CreateLabel("Low", 1033), 1),
-                    new OptionMetadata(SystemAttributes.CreateLabel("High", 1033), 2),
+                    new OptionMetadata(SdkSystemAttributes.CreateLabel("Low", 1033), 1),
+                    new OptionMetadata(SdkSystemAttributes.CreateLabel("High", 1033), 2),
                 }) { IsGlobal = false, OptionSetType = OptionSetType.Picklist },
             }), PrimaryName());
         var setName = Store.GetEntity(name)!.EntitySetName;
@@ -289,7 +289,7 @@ public sealed class MetadataTransactionTests(XrmdFixture fx)
         await using (var session = await Session.OpenAsync(fx.ConnectionString))
         {
             await Store.UpdateEntityAsync(session.Data,
-                new EntityMetadata { LogicalName = name, DisplayName = SystemAttributes.CreateLabel("Renamed", 1033) }, default);
+                new EntityMetadata { LogicalName = name, DisplayName = SdkSystemAttributes.CreateLabel("Renamed", 1033) }, default);
             await Store.UpdateAttributeAsync(session.Data, name,
                 new StringAttributeMetadata
                 {
@@ -302,8 +302,8 @@ public sealed class MetadataTransactionTests(XrmdFixture fx)
                     LogicalName = "pb_priority",
                     OptionSet = new OptionSetMetadata(new OptionMetadataCollection
                     {
-                        new OptionMetadata(SystemAttributes.CreateLabel("Urgent", 1033), 2),
-                        new OptionMetadata(SystemAttributes.CreateLabel("Medium", 1033), 3),
+                        new OptionMetadata(SdkSystemAttributes.CreateLabel("Urgent", 1033), 2),
+                        new OptionMetadata(SdkSystemAttributes.CreateLabel("Medium", 1033), 3),
                     }),
                 }, default);
 

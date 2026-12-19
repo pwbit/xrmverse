@@ -119,7 +119,7 @@ public sealed class AccessTeamMetadataTests(XrmdFixture fx)
         var team = Store.GetEntity("team")!;
         Column(team, "teamtemplateid").Should().BeOfType<LookupAttributeMetadata>().Which.Targets.Should().Equal("teamtemplate");
         Column(team, "regardingobjectid").Should().BeOfType<LookupAttributeMetadata>();
-        TypeMapping.ToColumns(Column(team, "regardingobjectid")).Select(c => c.Name).Should().Equal("regardingobjectid", "regardingobjectidtype");
+        SdkTypeMapping.ToColumns(Column(team, "regardingobjectid")).Select(c => c.Name).Should().Equal("regardingobjectid", "regardingobjectidtype");
         Column(team, "systemmanaged").Should().BeOfType<BooleanAttributeMetadata>().Which.DefaultValue.Should().BeFalse();
 
         var relationship = (OneToManyRelationshipMetadata)Store.GetRelationship("teamtemplate_Teams")!;

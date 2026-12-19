@@ -209,8 +209,8 @@ public static class CoreSdkBoundary
     /// <summary>
     /// The model twin of an SDK request in a mirror of its own, registered for it. An SDK request has no chain mirror of its own (only a
     /// model request is registered), so every call gets a fresh one; both directions of the call use it. A record team mark the caller
-    /// left on the SDK request goes onto the model request (S.2e3c2a, Decision 6: <see cref="AccessTeamRules.CopyMark"/>), as the
-    /// pipeline copies the audit action at its crossing.
+    /// left on the SDK request goes onto the model request (S.2e3c2a, Decision 6: <see cref="CopyMark"/>), as the pipeline copies the
+    /// audit action at its crossing.
     /// </summary>
     private static (SdkMirror Mirror, Request Model) Cross(OrganizationRequest request)
     {
@@ -218,8 +218,36 @@ public static class CoreSdkBoundary
         var mirror = new SdkMirror();
         var model = mirror.In(request)!;
         SdkMirror.Register(model, mirror);
-        AccessTeamRules.CopyMark(request, model);
+        CopyMark(request, model);
         return (mirror, model);
+    }
+
+    /// <summary>
+    /// The record team marks a direct SDK caller of the core leaves on its SDK request (tests), until it crosses (<see cref="CopyMark"/>).
+    /// Moved here from the security rules' SDK half with <see cref="MarkChecked"/> and <see cref="CopyMark"/> (S.2i1, Decision 4).
+    /// </summary>
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<OrganizationRequest, AccessTeamRules.RecordTeamTarget> SdkChecked = new();
+
+    /// <summary>
+    /// The SDK twin of <see cref="AccessTeamRules.MarkChecked(Request, AccessTeamRules.RecordTeamTarget)"/> (tests): the mark stays on
+    /// <paramref name="request"/> until its crossing into the model copies it onto the model request (<see cref="CopyMark"/>).
+    /// </summary>
+    public static void MarkChecked(OrganizationRequest request, AccessTeamRules.RecordTeamTarget target)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        SdkChecked.AddOrUpdate(request, target);
+    }
+
+    /// <summary>
+    /// S.2e3c2a Decision 6: the record team mark of the SDK request <paramref name="from"/> (<see cref="MarkChecked"/>), copied onto its
+    /// model request <paramref name="to"/> when the request crosses into the model outside the pipeline (<see cref="Cross"/>), as the
+    /// pipeline copies the audit action. Nothing when it has none.
+    /// </summary>
+    private static void CopyMark(OrganizationRequest from, Request to)
+    {
+        ArgumentNullException.ThrowIfNull(from);
+        ArgumentNullException.ThrowIfNull(to);
+        if (SdkChecked.TryGetValue(from, out var target)) AccessTeamRules.MarkChecked(to, target);
     }
 
     /// <summary>

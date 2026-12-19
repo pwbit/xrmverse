@@ -21,7 +21,8 @@ namespace Xrmd.Security;
 /// writes (what pre-operation plug-ins left). Only the second takes the lock that settles the race with disabling the table
 /// (<see cref="DemandTemplateAsync(DataSession, IMetadataStore, Record, bool, Guid, CancellationToken)"/>).
 /// <para>
-/// S.2e3c2a (Task 3): on model values. The SDK twins are in <c>Sdk/SecurityRules.Sdk.cs</c>. Task 4: <see cref="SystemTableRules"/> calls
+/// S.2e3c2a (Task 3): on model values. The SDK twins were in <c>Sdk/SecurityRules.Sdk.cs</c>; the tests keep a copy and the SDK record
+/// team mark is in <c>CoreSdkBoundary</c> since S.2i1 (Decision 4). Task 4: <see cref="SystemTableRules"/> calls
 /// the model members. Task 5 (Decision 6): the record team marks the <c>SecurityGuard</c> leaves are keyed on the model request it
 /// checks, which for the pipeline is the request the core gets.
 /// </para>

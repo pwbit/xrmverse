@@ -318,7 +318,7 @@ public sealed class CalculatedParityTests(XrmdFixture fx) : IAsyncLifetime
             var attribute = account.Attributes.Single(a => a.LogicalName == column);
             attribute.SourceType.Should().Be(RollupColumns.Rollup, column);
             attribute.IsValidForCreate.Should().BeFalse(column);
-            ComputedColumnRules.FormulaOf(attribute).Should().Be(Encoding.UTF8.GetString(bytes), column);
+            SdkComputedColumnRules.FormulaOf(attribute).Should().Be(Encoding.UTF8.GetString(bytes), column);
             account.Attributes.Should().Contain(a => a.LogicalName == column + RollupColumns.DateSuffix, column);
             account.Attributes.Should().Contain(a => a.LogicalName == column + RollupColumns.StateSuffix, column);
         }
@@ -377,7 +377,7 @@ public sealed class CalculatedParityTests(XrmdFixture fx) : IAsyncLifetime
             attribute.SourceType.Should().Be(ComputedColumnRules.Formula, column);
             attribute.IsValidForCreate.Should().BeFalse(column);
             attribute.IsValidForUpdate.Should().BeFalse(column);
-            ComputedColumnRules.FormulaOf(attribute).Should().Be(formula, column);
+            SdkComputedColumnRules.FormulaOf(attribute).Should().Be(formula, column);
             ComputedColumnRules.MaskOf(attribute).Should().Be(1, "{0} reads columns of its own record", column);
         }
 
@@ -437,7 +437,7 @@ public sealed class CalculatedParityTests(XrmdFixture fx) : IAsyncLifetime
             var attribute = order.Attributes.Single(a => a.LogicalName == column);
             attribute.SourceType.Should().Be(1, column);
             attribute.IsValidForCreate.Should().BeFalse(column);
-            ComputedColumnRules.FormulaOf(attribute).Should().Be(Encoding.UTF8.GetString(bytes), column);
+            SdkComputedColumnRules.FormulaOf(attribute).Should().Be(Encoding.UTF8.GetString(bytes), column);
         }
         order.Attributes.OfType<Microsoft.Xrm.Sdk.Metadata.MoneyAttributeMetadata>().Single(a => a.LogicalName == "xrmv_total_base")
             .IsBaseCurrency.Should().BeTrue("the _base of a calculated Currency column is its base-currency companion");

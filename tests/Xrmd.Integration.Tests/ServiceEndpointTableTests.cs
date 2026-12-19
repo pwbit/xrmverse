@@ -61,7 +61,7 @@ public sealed class ServiceEndpointTableTests(XrmdFixture fx) : IAsyncLifetime
         (columns[ServiceEndpointSchema.IsAuthValueSet].IsValidForCreate, columns[ServiceEndpointSchema.IsAuthValueSet].IsValidForUpdate)
             .Should().Be((false, false));
         // The write-only value has no data column (plan 3.2 task 2: it lives in meta.serviceendpoint_secret).
-        TypeMapping.IsReadable(columns[ServiceEndpointSchema.AuthValue]).Should().BeFalse();
+        SdkTypeMapping.IsReadable(columns[ServiceEndpointSchema.AuthValue]).Should().BeFalse();
         (await TestSql.CountAsync(fx.ConnectionString, "SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = 'data' AND TABLE_NAME = 'serviceendpoint' AND COLUMN_NAME = 'authvalue'")).Should().Be(0);
     }
 
@@ -70,7 +70,7 @@ public sealed class ServiceEndpointTableTests(XrmdFixture fx) : IAsyncLifetime
     {
         var eventHandler = (LookupAttributeMetadata)Store.GetEntity("sdkmessageprocessingstep")!.Attributes.Single(a => a.LogicalName == "eventhandler");
         eventHandler.Targets.Should().Equal("plugintype", "serviceendpoint");
-        TypeMapping.IsPolymorphicLookup(eventHandler).Should().BeTrue();
+        SdkTypeMapping.IsPolymorphicLookup(eventHandler).Should().BeTrue();
         (await TestSql.CountAsync(fx.ConnectionString, "SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = 'data' AND TABLE_NAME = 'sdkmessageprocessingstep' AND COLUMN_NAME = 'eventhandlertype'")).Should().Be(1);
 
         var type = (OneToManyRelationshipMetadata)Store.GetRelationship("plugintype_sdkmessageprocessingstep")!;

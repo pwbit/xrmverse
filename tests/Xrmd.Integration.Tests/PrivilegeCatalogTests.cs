@@ -39,9 +39,9 @@ public sealed class PrivilegeCatalogTests(XrmdFixture fx)
         (await ScalarAsync("SELECT accessright FROM data.privilege WHERE name = 'prvReadpb_Project'")).Should().Be(1);
         (await ScalarAsync("SELECT accessright FROM data.privilege WHERE name = 'prvSharepb_Project'")).Should().Be(262144);
         (await ScalarAsync("SELECT COUNT(*) FROM data.privilegeobjecttypecodes WHERE objecttypecode = 'pb_project'")).Should().Be(8);
-        PrivilegeNames.For(AccessRights.ReadAccess, Store.GetEntity("pb_project")!).Should().Be("prvReadpb_Project");
+        SdkPrivilegeNames.For(AccessRights.ReadAccess, Store.GetEntity("pb_project")!).Should().Be("prvReadpb_Project");
         PrivilegeNames.IdOf("prvReadpb_Project").Should().Be(PrivilegeNames.IdOf("prvreadpb_project"));
-        var invalid = () => PrivilegeNames.For(AccessRights.ReadAccess | AccessRights.WriteAccess, Store.GetEntity("pb_project")!);
+        var invalid = () => SdkPrivilegeNames.For(AccessRights.ReadAccess | AccessRights.WriteAccess, Store.GetEntity("pb_project")!);
         invalid.Should().Throw<XrmdValidationException>();
     }
 
@@ -106,8 +106,8 @@ public sealed class PrivilegeCatalogTests(XrmdFixture fx)
         (await ScalarAsync("SELECT COUNT(*) FROM data.privilegeobjecttypecodes WHERE objecttypecode = 'annotation'")).Should().Be(8);
         (await ScalarAsync("SELECT COUNT(*) FROM data.privilegeobjecttypecodes WHERE objecttypecode IN ('email', 'task', 'phonecall', 'appointment', 'activityparty')"))
             .Should().Be(0);
-        PrivilegeNames.For(AccessRights.ReadAccess, Store.GetEntity("email")!).Should().Be("prvReadActivity");
-        PrivilegeNames.For(AccessRights.CreateAccess, Store.GetEntity("annotation")!).Should().Be("prvCreateNote");
+        SdkPrivilegeNames.For(AccessRights.ReadAccess, Store.GetEntity("email")!).Should().Be("prvReadActivity");
+        SdkPrivilegeNames.For(AccessRights.CreateAccess, Store.GetEntity("annotation")!).Should().Be("prvCreateNote");
 
         foreach (var stem in new[] { "Activity", "Note" })
             foreach (var verb in new[] { "Create", "Read", "Write", "Delete", "Append", "AppendTo" })

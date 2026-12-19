@@ -8,7 +8,7 @@ namespace Xrmd.Pipeline.CustomApis;
 /// <summary>
 /// Checks a custom API call against its definition (plan 15): the request before anything of the message runs (C6 steps 1–4;
 /// step 5, the execute privilege, is the <see cref="PipelineExecutor"/>'s), and the response after the main operation and
-/// after the synchronous PostOperation steps (C7). Values are judged by <see cref="CustomApiTypes.SdkType"/>, with no
+/// after the synchronous PostOperation steps (C7). Values are judged by <see cref="SdkTypeOf"/>, with no
 /// conversion: an <c>int</c> is not a Picklist value.
 /// </summary>
 public static class CustomApiValidator
@@ -82,11 +82,11 @@ public static class CustomApiValidator
     public static bool Fits(CustomApiField field, object value)
     {
         ArgumentNullException.ThrowIfNull(field);
-        return CustomApiTypes.SdkType(field.Type).IsInstanceOfType(value);
+        return SdkTypeOf(field.Type).IsInstanceOfType(value);
     }
 
     /// <summary>The type of <paramref name="type"/> as the validator's messages name it, e.g. <c>Decimal (Decimal)</c>.</summary>
-    public static string Describe(CustomApiType type) => $"{type} ({CustomApiTypes.SdkType(type).Name})";
+    public static string Describe(CustomApiType type) => $"{type} ({SdkTypeOf(type).Name})";
 
     /// <summary>
     /// Brings the main operation's <paramref name="outputs"/> to the API's declared response properties: a value of another
@@ -110,7 +110,7 @@ public static class CustomApiValidator
         foreach (var field in api.ResponseProperties)
         {
             if (!outputs.TryGetValue(field.UniqueName, out var value)) continue;
-            var expected = CustomApiTypes.SdkType(field.Type);
+            var expected = SdkTypeOf(field.Type);
             var fits = value is null ? !expected.IsValueType : expected.IsInstanceOfType(value);
             if (!fits)
                 throw XrmdFaultException.CustomApiResponseTypeMismatch(api.UniqueName, field.UniqueName, Describe(field.Type),
@@ -132,6 +132,34 @@ public static class CustomApiValidator
     internal static void LogDropped(ILogger logger, CustomApiDefinition api, IEnumerable<string> keys) =>
         logger.LogWarning("Custom API {CustomApi} does not declare the response key(s) {Keys} that its plug-ins set; they are left out of the response.",
             api.UniqueName, string.Join(", ", keys));
+
+    /// <summary>
+    /// The SDK type a value of <paramref name="type"/> must have, with no conversion: the table of the SDK twin it replaces, kept
+    /// with its one product caller (S.2i1, Decision 4). A value outside 0–12 throws what <see cref="CustomApiTypes.ModelType"/> throws.
+    /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException">A value outside 0–12.</exception>
+    private static Type SdkTypeOf(CustomApiType type)
+    {
+        // The model table refuses a value outside 0–12 first, with the same exception (S.2i1, Decision 4).
+        _ = CustomApiTypes.ModelType(type);
+        return type switch
+        {
+            CustomApiType.Boolean => typeof(bool),
+            CustomApiType.DateTime => typeof(DateTime),
+            CustomApiType.Decimal => typeof(decimal),
+            CustomApiType.Entity => typeof(Entity),
+            CustomApiType.EntityCollection => typeof(EntityCollection),
+            CustomApiType.EntityReference => typeof(EntityReference),
+            CustomApiType.Float => typeof(double),
+            CustomApiType.Integer => typeof(int),
+            CustomApiType.Money => typeof(Money),
+            CustomApiType.Picklist => typeof(OptionSetValue),
+            CustomApiType.String => typeof(string),
+            CustomApiType.StringArray => typeof(string[]),
+            CustomApiType.Guid => typeof(Guid),
+            _ => throw new System.Diagnostics.UnreachableException($"The custom API type {type} has no SDK type."),
+        };
+    }
 
     private static XrmdFaultException Invalid(CustomApiDefinition api, string problem) =>
         XrmdFaultException.CustomApiInvalidArgument(api.UniqueName, problem);

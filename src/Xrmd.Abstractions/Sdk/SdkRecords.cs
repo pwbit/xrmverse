@@ -750,8 +750,8 @@ public static class SdkRecords
         }
     }
 
-    // Access and privilege values: the rules of Xrmd.Security.Sdk.SdkSecurityTypes (Abstractions cannot reference Xrmd.Security). The
-    // access flags are cast by int value; the privilege depth is range-checked.
+    // Access and privilege values: the rules the security type conversions followed, kept by their test copy since S.2i1 (Decision 5).
+    // The access flags are cast by int value; the privilege depth is range-checked.
     private static PrincipalAccessValue PrincipalToModel(PrincipalAccess p) =>
         new(p.Principal?.ToModel()!, (AccessMask)(int)p.AccessMask);
 

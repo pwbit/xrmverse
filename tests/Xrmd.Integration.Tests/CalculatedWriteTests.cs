@@ -423,7 +423,7 @@ public sealed class CalculatedWriteTests(XrmdFixture fx) : IAsyncLifetime
 
         (await TotalAsync(table, id, "new_part")).Should().Be(7.5m);
         var read = await RetrieveAttributeAsync(table, "new_part");
-        ComputedColumnRules.FormulaOf(read).Should().Contain("Divide");
+        SdkComputedColumnRules.FormulaOf(read).Should().Contain("Divide");
         ComputedColumnRules.MaskOf(read).Should().Be(8, "it reads another calculated column");
         ComputedColumnRules.MaskOf(Store.GetEntity(table)!.Attributes.Single(a => a.LogicalName == "new_part")).Should().Be(8);
 
@@ -463,7 +463,7 @@ public sealed class CalculatedWriteTests(XrmdFixture fx) : IAsyncLifetime
         error["message"]!.GetValue<string>().Should()
             .StartWith($"The change of '{table}.new_total' would make the calculated column '{table}.new_c4' invalid: ")
             .And.Contain($"The calculated column '{table}.new_c4' chains more than 5 calculated columns: {table}.new_c4 -> ");
-        ComputedColumnRules.FormulaOf(Store.GetEntity(table)!.Attributes.Single(a => a.LogicalName == "new_total"))
+        SdkComputedColumnRules.FormulaOf(Store.GetEntity(table)!.Attributes.Single(a => a.LogicalName == "new_total"))
             .Should().NotContain("new_base", "a refused update changes nothing");
 
         var id = await OrderAsync(table, 16m, 1);

@@ -18,7 +18,7 @@ public class ODataJsonTests
     private static EntityMetadata Entity(string logicalName, string setName, OwnershipTypes ownership, params AttributeMetadata[] attributes)
     {
         var e = new EntityMetadata { LogicalName = logicalName, EntitySetName = setName, OwnershipType = ownership };
-        e.SetAttributes(SystemAttributes.Complete(e, attributes));
+        e.SetAttributes(SdkSystemAttributes.Complete(e, attributes));
         return e;
     }
 

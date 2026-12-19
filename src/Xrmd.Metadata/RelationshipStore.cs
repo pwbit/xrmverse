@@ -5,7 +5,6 @@ using Xrmd.Model.Metadata;
 using Xrmd.Abstractions;
 using Xrmd.Abstractions.Storage;
 using Xrmd.Core.Errors;
-using Xrmd.Metadata.Sdk;
 
 namespace Xrmd.Metadata;
 

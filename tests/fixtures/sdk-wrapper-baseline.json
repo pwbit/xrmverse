@@ -1,0 +1,32 @@
+{
+  "files": [
+    "src/Xrmd.Abstractions/Sdk/MetadataTwins.cs",
+    "src/Xrmd.Admin/DoctorReport.cs",
+    "src/Xrmd.Admin/Git/GitChangeSink.cs",
+    "src/Xrmd.Admin/Migration/SdkFreeMigrationCheck.cs",
+    "src/Xrmd.Admin/OrganizationDatabase.cs",
+    "src/Xrmd.Admin/OrganizationSdkRecord.cs",
+    "src/Xrmd.Cli/CliApp.cs",
+    "src/Xrmd.Cli/Commands/DataTable.cs",
+    "src/Xrmd.Cli/Commands/SdkCommands.cs",
+    "src/Xrmd.Cli/Commands/ServerCommands.SdkMode.cs",
+    "src/Xrmd.Cli/Commands/ServerCommands.cs",
+    "src/Xrmd.Cli/Commands/TableCommands.cs",
+    "src/Xrmd.Cli/Plugins/AssemblyInspector.cs",
+    "src/Xrmd.Cli/Sdk/SdkInstaller.cs",
+    "src/Xrmd.Cli/Server/Installation.cs",
+    "src/Xrmd.Host/Program.cs",
+    "src/Xrmd.Host/SdkBootstrap.cs",
+    "src/Xrmd.Host/SdkModeGuard.cs",
+    "src/Xrmd.Metadata/SystemSeed.cs",
+    "src/Xrmd.Pipeline/Async/AsyncOperationQueue.cs",
+    "src/Xrmd.Pipeline/Async/AsyncOperationWorker.cs",
+    "src/Xrmd.Pipeline/PipelineExecutor.cs",
+    "src/Xrmd.Pipeline/Registration/PluginAssemblyInspection.cs",
+    "src/Xrmd.Pipeline/Registration/RegistrationValidator.cs",
+    "src/Xrmd.Pipeline/Sdk/ModelRequestChain.Sdk.cs",
+    "src/Xrmd.WebApi/DeltaQuery.cs",
+    "src/Xrmd.Workflows/Actions/ActionMessages.cs",
+    "src/Xrmd.Workflows/OnDemand/ExecuteWorkflowMessage.cs"
+  ]
+}

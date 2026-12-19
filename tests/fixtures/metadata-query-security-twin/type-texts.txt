@@ -1,0 +1,122 @@
+=== BigIntColumn ===
+add sx_types.sx_bigintcolumn: ok
+column sx_types.sx_bigintcolumn
+to TextColumn: throws Xrmd.Abstractions.XrmdValidationException: Attribute 'sx_bigintcolumn' is a BigIntAttributeMetadata: its type cannot change to StringAttributeMetadata.
+control: ok
+from TextColumn: throws Xrmd.Abstractions.XrmdValidationException: Attribute 'sx_text' is a StringAttributeMetadata: its type cannot change to BigIntAttributeMetadata.
+=== BooleanColumn ===
+add sx_types.sx_booleancolumn: ok
+column sx_types.sx_booleancolumn
+to TextColumn: throws Xrmd.Abstractions.XrmdValidationException: Attribute 'sx_booleancolumn' is a BooleanAttributeMetadata: its type cannot change to StringAttributeMetadata.
+control: ok
+from TextColumn: throws Xrmd.Abstractions.XrmdValidationException: Attribute 'sx_text' is a StringAttributeMetadata: its type cannot change to BooleanAttributeMetadata.
+=== ChoiceColumn ===
+add sx_types.sx_choicecolumn: ok
+column sx_types.sx_choicecolumn
+to TextColumn: throws Xrmd.Abstractions.XrmdValidationException: Attribute 'sx_choicecolumn' is a PicklistAttributeMetadata: its type cannot change to StringAttributeMetadata.
+control: ok
+from TextColumn: throws Xrmd.Abstractions.XrmdValidationException: Attribute 'sx_text' is a StringAttributeMetadata: its type cannot change to PicklistAttributeMetadata.
+=== ColumnDefinition ===
+add sx_types.sx_columndefinition: throws Xrmd.Abstractions.XrmdValidationException: Attribute 'sx_columndefinition' of type ColumnDefinition () has no SQL mapping.
+no column of this type
+from TextColumn: throws Xrmd.Abstractions.XrmdValidationException: Attribute 'sx_text' is a StringAttributeMetadata: its type cannot change to AttributeMetadata.
+=== DateTimeColumn ===
+add sx_types.sx_datetimecolumn: ok
+column sx_types.sx_datetimecolumn
+to TextColumn: throws Xrmd.Abstractions.XrmdValidationException: Attribute 'sx_datetimecolumn' is a DateTimeAttributeMetadata: its type cannot change to StringAttributeMetadata.
+control: ok
+from TextColumn: throws Xrmd.Abstractions.XrmdValidationException: Attribute 'sx_text' is a StringAttributeMetadata: its type cannot change to DateTimeAttributeMetadata.
+=== DecimalColumn ===
+add sx_types.sx_decimalcolumn: ok
+column sx_types.sx_decimalcolumn
+to TextColumn: throws Xrmd.Abstractions.XrmdValidationException: Attribute 'sx_decimalcolumn' is a DecimalAttributeMetadata: its type cannot change to StringAttributeMetadata.
+control: ok
+from TextColumn: throws Xrmd.Abstractions.XrmdValidationException: Attribute 'sx_text' is a StringAttributeMetadata: its type cannot change to DecimalAttributeMetadata.
+=== DoubleColumn ===
+add sx_types.sx_doublecolumn: ok
+column sx_types.sx_doublecolumn
+to TextColumn: throws Xrmd.Abstractions.XrmdValidationException: Attribute 'sx_doublecolumn' is a DoubleAttributeMetadata: its type cannot change to StringAttributeMetadata.
+control: ok
+from TextColumn: throws Xrmd.Abstractions.XrmdValidationException: Attribute 'sx_text' is a StringAttributeMetadata: its type cannot change to DoubleAttributeMetadata.
+=== EntityNameColumn ===
+add sx_types.sx_entitynamecolumn: throws Xrmd.Abstractions.XrmdValidationException: Attribute 'sx_types.sx_entitynamecolumn' has type EntityName, which only system tables have: such a column cannot be created.
+column activitymimeattachment.objecttypecode
+to TextColumn: throws Xrmd.Abstractions.XrmdValidationException: Attribute 'objecttypecode' is a EntityNameAttributeMetadata: its type cannot change to StringAttributeMetadata.
+control: ok
+from TextColumn: throws Xrmd.Abstractions.XrmdValidationException: Attribute 'sx_text' is a StringAttributeMetadata: its type cannot change to EntityNameAttributeMetadata.
+=== FileColumn ===
+add sx_types.sx_filecolumn: ok
+column sx_types.sx_filecolumn
+to TextColumn: throws Xrmd.Abstractions.XrmdValidationException: Attribute 'sx_filecolumn' is a FileAttributeMetadata: its type cannot change to StringAttributeMetadata.
+control: ok
+from TextColumn: throws Xrmd.Abstractions.XrmdValidationException: Attribute 'sx_text' is a StringAttributeMetadata: its type cannot change to FileAttributeMetadata.
+=== ImageColumn ===
+add sx_types.sx_imagecolumn: ok
+column sx_types.sx_imagecolumn
+to TextColumn: throws Xrmd.Abstractions.XrmdValidationException: Attribute 'sx_imagecolumn' is a ImageAttributeMetadata: its type cannot change to StringAttributeMetadata.
+control: ok
+from TextColumn: throws Xrmd.Abstractions.XrmdValidationException: Attribute 'sx_text' is a StringAttributeMetadata: its type cannot change to ImageAttributeMetadata.
+=== IntegerColumn ===
+add sx_types.sx_integercolumn: ok
+column sx_types.sx_integercolumn
+to TextColumn: throws Xrmd.Abstractions.XrmdValidationException: Attribute 'sx_integercolumn' is a IntegerAttributeMetadata: its type cannot change to StringAttributeMetadata.
+control: ok
+from TextColumn: throws Xrmd.Abstractions.XrmdValidationException: Attribute 'sx_text' is a StringAttributeMetadata: its type cannot change to IntegerAttributeMetadata.
+=== LookupColumn ===
+add sx_types.sx_lookupcolumn: ok
+column sx_types.sx_lookupcolumn
+to TextColumn: throws Xrmd.Abstractions.XrmdValidationException: Attribute 'sx_lookupcolumn' is a LookupAttributeMetadata: its type cannot change to StringAttributeMetadata.
+control: ok
+from TextColumn: throws Xrmd.Abstractions.XrmdValidationException: Attribute 'sx_text' is a StringAttributeMetadata: its type cannot change to LookupAttributeMetadata.
+=== ManagedPropertyColumn ===
+add sx_types.sx_managedpropertycolumn: throws Xrmd.Abstractions.XrmdValidationException: Attribute 'sx_managedpropertycolumn' of type ManagedPropertyColumn (ManagedProperty) has no SQL mapping.
+no column of this type
+from TextColumn: throws Xrmd.Abstractions.XrmdValidationException: Attribute 'sx_text' is a StringAttributeMetadata: its type cannot change to ManagedPropertyAttributeMetadata.
+=== MemoColumn ===
+add sx_types.sx_memocolumn: ok
+column sx_types.sx_memocolumn
+to TextColumn: throws Xrmd.Abstractions.XrmdValidationException: Attribute 'sx_memocolumn' is a MemoAttributeMetadata: its type cannot change to StringAttributeMetadata.
+control: ok
+from TextColumn: throws Xrmd.Abstractions.XrmdValidationException: Attribute 'sx_text' is a StringAttributeMetadata: its type cannot change to MemoAttributeMetadata.
+=== MoneyColumn ===
+add sx_types.sx_moneycolumn: ok
+column sx_types.sx_moneycolumn
+to TextColumn: throws Xrmd.Abstractions.XrmdValidationException: Attribute 'sx_moneycolumn' is a MoneyAttributeMetadata: its type cannot change to StringAttributeMetadata.
+control: ok
+from TextColumn: throws Xrmd.Abstractions.XrmdValidationException: Attribute 'sx_text' is a StringAttributeMetadata: its type cannot change to MoneyAttributeMetadata.
+=== MultiChoiceColumn ===
+add sx_types.sx_multichoicecolumn: ok
+column sx_types.sx_multichoicecolumn
+to TextColumn: throws Xrmd.Abstractions.XrmdValidationException: Attribute 'sx_multichoicecolumn' is a MultiSelectPicklistAttributeMetadata: its type cannot change to StringAttributeMetadata.
+control: ok
+from TextColumn: throws Xrmd.Abstractions.XrmdValidationException: Attribute 'sx_text' is a StringAttributeMetadata: its type cannot change to MultiSelectPicklistAttributeMetadata.
+=== StateColumn ===
+add sx_types.sx_statecolumn: ok
+column sx_types.sx_statecolumn
+to TextColumn: throws Xrmd.Abstractions.XrmdValidationException: Attribute 'sx_statecolumn' is a StateAttributeMetadata: its type cannot change to StringAttributeMetadata.
+control: ok
+from TextColumn: throws Xrmd.Abstractions.XrmdValidationException: Attribute 'sx_text' is a StringAttributeMetadata: its type cannot change to StateAttributeMetadata.
+=== StatusColumn ===
+add sx_types.sx_statuscolumn: ok
+column sx_types.sx_statuscolumn
+to TextColumn: throws Xrmd.Abstractions.XrmdValidationException: Attribute 'sx_statuscolumn' is a StatusAttributeMetadata: its type cannot change to StringAttributeMetadata.
+control: ok
+from TextColumn: throws Xrmd.Abstractions.XrmdValidationException: Attribute 'sx_text' is a StringAttributeMetadata: its type cannot change to StatusAttributeMetadata.
+=== TextColumn ===
+add sx_types.sx_textcolumn: ok
+column sx_types.sx_textcolumn
+to TextColumn: ok
+control: ok
+from TextColumn: ok
+=== UniqueIdentifierColumn ===
+add sx_types.sx_uniqueidentifiercolumn: ok
+column sx_types.sx_uniqueidentifiercolumn
+to TextColumn: throws Xrmd.Abstractions.XrmdValidationException: Attribute 'sx_uniqueidentifiercolumn' is a UniqueIdentifierAttributeMetadata: its type cannot change to StringAttributeMetadata.
+control: ok
+from TextColumn: throws Xrmd.Abstractions.XrmdValidationException: Attribute 'sx_text' is a StringAttributeMetadata: its type cannot change to UniqueIdentifierAttributeMetadata.
+=== BooleanChoiceSet ===
+create: throws Xrmd.Abstractions.XrmdValidationException: Global option set 'sx_booleanchoiceset' is a BooleanOptionSetMetadata: only OptionSetMetadata global option sets are supported.
+update: throws Xrmd.Abstractions.XrmdValidationException: Global option set 'sx_choice' is a BooleanOptionSetMetadata: only OptionSetMetadata global option sets are supported.
+=== ChoiceSet ===
+create: ok
+update: ok

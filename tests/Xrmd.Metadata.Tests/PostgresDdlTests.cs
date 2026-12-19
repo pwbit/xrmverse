@@ -27,17 +27,17 @@ public class PostgresDdlTests
 
     private static AttributeMetadata[] AccountAttributes() =>
     [
-        SystemAttributes.PrimaryId("account"),
+        SdkSystemAttributes.PrimaryId("account"),
         new StringAttributeMetadata { LogicalName = "name", MaxLength = 160 },
         new MoneyAttributeMetadata { LogicalName = "revenue" },
         new BooleanAttributeMetadata { LogicalName = "donotemail" },
-        SystemAttributes.Owner(),
+        SdkSystemAttributes.Owner(),
     ];
 
     [Fact]
     public void CreateTable_writes_postgresql_types_and_the_versionnumber_trigger()
     {
-        var sql = DdlGenerator.CreateTable(Account(), AccountAttributes(), D);
+        var sql = SdkDdlGenerator.CreateTable(Account(), AccountAttributes(), D);
 
         sql.Should().StartWith("CREATE TABLE \"data\".\"account\" (")
             .And.Contain("\"accountid\" uuid NOT NULL CONSTRAINT \"PK_account\" PRIMARY KEY")
@@ -56,8 +56,8 @@ public class PostgresDdlTests
     public void CreateIntersectTable_keeps_the_pair_index_name()
     {
         var e = new EntityMetadata { LogicalName = "new_a_b", SchemaName = "new_a_b", OwnershipType = OwnershipTypes.None };
-        var sql = DdlGenerator.CreateIntersectTable(e,
-            [SystemAttributes.PrimaryId("new_a_b"), new UniqueIdentifierAttributeMetadata { LogicalName = "aid" }, new UniqueIdentifierAttributeMetadata { LogicalName = "bid" }],
+        var sql = SdkDdlGenerator.CreateIntersectTable(e,
+            [SdkSystemAttributes.PrimaryId("new_a_b"), new UniqueIdentifierAttributeMetadata { LogicalName = "aid" }, new UniqueIdentifierAttributeMetadata { LogicalName = "bid" }],
             "aid", "bid", D);
 
         sql.Should().Contain("CREATE UNIQUE INDEX \"UQ_new_a_b_pair\" ON \"data\".\"new_a_b\" (\"aid\", \"bid\");");
@@ -86,7 +86,7 @@ public class PostgresDdlTests
         var table = "a" + new string('b', 60); // 61 characters: its primary key column (62) is valid, PK_<table> has 64
         D.ObjectName("PK_" + table).Should().NotBe("PK_" + table);
         var e = new EntityMetadata { LogicalName = table, SchemaName = table, OwnershipType = OwnershipTypes.OrganizationOwned };
-        var sql = DdlGenerator.CreateTable(e, [SystemAttributes.PrimaryId(table)], D);
+        var sql = SdkDdlGenerator.CreateTable(e, [SdkSystemAttributes.PrimaryId(table)], D);
 
         sql.Should().Contain($"CONSTRAINT \"{D.ObjectName("PK_" + table)}\" PRIMARY KEY")
             .And.Contain($"CREATE TRIGGER \"{D.ObjectName("trg_" + table + "_versionnumber")}\"");
@@ -97,38 +97,38 @@ public class PostgresDdlTests
     {
         var table = "a" + new string('b', 63); // 64 characters: a valid logical name, one byte over PostgreSQL's identifiers
         var e = new EntityMetadata { LogicalName = table, SchemaName = table, OwnershipType = OwnershipTypes.OrganizationOwned };
-        FluentActions.Invoking(() => DdlGenerator.CreateTable(e, [SystemAttributes.PrimaryId("x")], D))
+        FluentActions.Invoking(() => SdkDdlGenerator.CreateTable(e, [SdkSystemAttributes.PrimaryId("x")], D))
             .Should().Throw<XrmdValidationException>()
             .WithMessage($"The table name '{table}' is longer than the 63 bytes PostgreSQL allows for a table or column name.");
 
         var money = new MoneyAttributeMetadata { LogicalName = "m" + new string('n', 59) }; // 60: its _base column has 65
-        FluentActions.Invoking(() => DdlGenerator.AddColumn("account", money, D))
+        FluentActions.Invoking(() => SdkDdlGenerator.AddColumn("account", money, D))
             .Should().Throw<XrmdValidationException>().WithMessage($"The column name '{money.LogicalName}_base' is longer than the 63 bytes*");
         var account = new EntityMetadata { LogicalName = "account", SchemaName = "Account", OwnershipType = OwnershipTypes.UserOwned };
-        FluentActions.Invoking(() => DdlGenerator.CreateTable(account, [SystemAttributes.PrimaryId("account"), money], D))
+        FluentActions.Invoking(() => SdkDdlGenerator.CreateTable(account, [SdkSystemAttributes.PrimaryId("account"), money], D))
             .Should().Throw<XrmdValidationException>().WithMessage("*_base' is longer than the 63 bytes*");
 
         var lookup = new LookupAttributeMetadata { LogicalName = "l" + new string('k', 59), Targets = ["account", "contact"] }; // 60 + "type"
-        FluentActions.Invoking(() => DdlGenerator.AddColumn("account", lookup, D))
+        FluentActions.Invoking(() => SdkDdlGenerator.AddColumn("account", lookup, D))
             .Should().Throw<XrmdValidationException>().WithMessage($"The column name '{lookup.LogicalName}type' is longer than the 63 bytes*");
         var text = new StringAttributeMetadata { LogicalName = "s" + new string('t', 63) };
-        FluentActions.Invoking(() => DdlGenerator.AddColumn("account", text, D))
+        FluentActions.Invoking(() => SdkDdlGenerator.AddColumn("account", text, D))
             .Should().Throw<XrmdValidationException>().WithMessage($"The column name '{text.LogicalName}' is longer than the 63 bytes*");
 
         // SQL Server (128 characters) keeps taking them.
         FluentActions.Invoking(() => SqlServerDialect.Instance.EnsureIdentifier(table, "table")).Should().NotThrow();
-        DdlGenerator.AddColumn("account", money, SqlServerDialect.Instance).Should().Contain($"[{money.LogicalName}_base]");
-        DdlGenerator.AddColumn("account", lookup, SqlServerDialect.Instance).Should().Contain($"[{lookup.LogicalName}type]");
+        SdkDdlGenerator.AddColumn("account", money, SqlServerDialect.Instance).Should().Contain($"[{money.LogicalName}_base]");
+        SdkDdlGenerator.AddColumn("account", lookup, SqlServerDialect.Instance).Should().Contain($"[{lookup.LogicalName}type]");
     }
 
     [Fact]
     public void Column_changes_use_one_clause_per_column()
     {
-        DdlGenerator.AddColumn("account", new MoneyAttributeMetadata { LogicalName = "pb_cost" }, D)
+        SdkDdlGenerator.AddColumn("account", new MoneyAttributeMetadata { LogicalName = "pb_cost" }, D)
             .Should().Be("ALTER TABLE \"data\".\"account\" ADD COLUMN \"pb_cost\" numeric(19,4) NULL, ADD COLUMN \"pb_cost_base\" numeric(19,4) NULL;");
-        DdlGenerator.DropColumn("account", SystemAttributes.Owner(), D)
+        SdkDdlGenerator.DropColumn("account", SdkSystemAttributes.Owner(), D)
             .Should().Be("ALTER TABLE \"data\".\"account\" DROP COLUMN \"ownerid\", DROP COLUMN \"owneridtype\";");
-        DdlGenerator.AlterColumn("account", new StringAttributeMetadata { LogicalName = "pb_code", MaxLength = 300 }, D)
+        SdkDdlGenerator.AlterColumn("account", new StringAttributeMetadata { LogicalName = "pb_code", MaxLength = 300 }, D)
             .Should().Be("ALTER TABLE \"data\".\"account\" ALTER COLUMN \"pb_code\" TYPE citext;");
         DdlGenerator.DropTable("account", D).Should().Be("DROP TABLE \"data\".\"account\";");
     }
@@ -148,14 +148,14 @@ public class PostgresDdlTests
         var a = new StringAttributeMetadata { LogicalName = "pb_number", MetadataId = Guid.Parse("11111111-2222-3333-4444-555555555555") };
         const string seq = "\"autonumber\".\"11111111-2222-3333-4444-555555555555\"";
 
-        AutoNumberSequences.EnsureSql(a, D).Should().Be(
+        SdkAutoNumberSequences.EnsureSql(a, D).Should().Be(
             "CREATE SCHEMA IF NOT EXISTS \"autonumber\";\n" +
             $"CREATE SEQUENCE IF NOT EXISTS {seq} AS bigint START WITH 1000 INCREMENT BY 1 MINVALUE 0 CACHE 1;");
-        AutoNumberSequences.DropSql(a, D).Should().Be($"DROP SEQUENCE IF EXISTS {seq};");
-        AutoNumberSequences.ResetSql(a, 42, D).Should().Be(
+        SdkAutoNumberSequences.DropSql(a, D).Should().Be($"DROP SEQUENCE IF EXISTS {seq};");
+        SdkAutoNumberSequences.ResetSql(a, 42, D).Should().Be(
             $"DROP SEQUENCE IF EXISTS {seq};\nCREATE SEQUENCE {seq} AS bigint START WITH 42 INCREMENT BY 1 MINVALUE 0 CACHE 1;");
-        AutoNumberSequences.NextValueSql(a, D).Should().Be($"SELECT nextval('{seq}');");
-        AutoNumberSequences.ReadSql(a, D).Should().Contain("FROM pg_catalog.pg_sequences")
+        SdkAutoNumberSequences.NextValueSql(a, D).Should().Be($"SELECT nextval('{seq}');");
+        SdkAutoNumberSequences.ReadSql(a, D).Should().Contain("FROM pg_catalog.pg_sequences")
             .And.Contain("schemaname = 'autonumber' AND sequencename = '11111111-2222-3333-4444-555555555555'");
     }
 

@@ -31,4 +31,16 @@
     <ProjectReference Include="..\..\src\Xrmd.Storage.PostgreSql\Xrmd.Storage.PostgreSql.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Test copies of the SDK twins of Xrmd.Query (S.2i1, Decision 5). -->
+    <Compile Include="..\Shared\SdkTwins\Query\SdkCompiledQuery.cs" Link="Shared\SdkTwins\Query\SdkCompiledQuery.cs" />
+    <Compile Include="..\Shared\SdkTwins\Query\SdkConditionValues.cs" Link="Shared\SdkTwins\Query\SdkConditionValues.cs" />
+    <Compile Include="..\Shared\SdkTwins\Query\SdkCosmosQueryTranslator.cs" Link="Shared\SdkTwins\Query\SdkCosmosQueryTranslator.cs" />
+    <Compile Include="..\Shared\SdkTwins\Query\SdkFormulaSqlCheck.cs" Link="Shared\SdkTwins\Query\SdkFormulaSqlCheck.cs" />
+    <Compile Include="..\Shared\SdkTwins\Query\SdkQueryEnums.cs" Link="Shared\SdkTwins\Query\SdkQueryEnums.cs" />
+    <Compile Include="..\Shared\SdkTwins\Query\SdkRollupSql.cs" Link="Shared\SdkTwins\Query\SdkRollupSql.cs" />
+    <Compile Include="..\Shared\SdkTwins\Query\SdkValueCoercer.cs" Link="Shared\SdkTwins\Query\SdkValueCoercer.cs" />
+    <Compile Include="..\Shared\SdkTwins\Metadata\SdkSystemAttributes.cs" Link="Shared\SdkTwins\Metadata\SdkSystemAttributes.cs" />
+  </ItemGroup>
+
 </Project>

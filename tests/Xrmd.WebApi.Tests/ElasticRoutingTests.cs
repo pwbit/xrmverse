@@ -21,7 +21,7 @@ public class ElasticRoutingTests
     private static EntityMetadata Entity(string logicalName, string setName, string? tableType, params AttributeMetadata[] attributes)
     {
         var e = new EntityMetadata { LogicalName = logicalName, EntitySetName = setName, OwnershipType = OwnershipTypes.UserOwned, TableType = tableType };
-        e.SetAttributes(SystemAttributes.Complete(e, attributes));
+        e.SetAttributes(SdkSystemAttributes.Complete(e, attributes));
         return e;
     }
 

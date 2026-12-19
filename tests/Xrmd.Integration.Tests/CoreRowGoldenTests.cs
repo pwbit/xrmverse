@@ -831,7 +831,7 @@ internal sealed class RowKit(CoreScenarioKit kit)
     {
         var root = new EntityNode { EntityName = table };
         foreach (var column in columns) root.Columns.Add(new ColumnNode(column));
-        root.Filter.Conditions.Add(new ConditionNode(null, SystemAttributes.PrimaryIdName(kit.Store.GetEntity(table)!), FilterOperator.Equal, [id]));
+        root.Filter.Conditions.Add(new ConditionNode(null, SdkSystemAttributes.PrimaryIdName(kit.Store.GetEntity(table)!), FilterOperator.Equal, [id]));
         return new QueryModel { Root = root, Top = 1 };
     }
 
@@ -978,7 +978,7 @@ internal sealed class RowKit(CoreScenarioKit kit)
     // ---- the dump of stored rows ----
 
     /// <summary>The row of <paramref name="table"/> whose primary key is <paramref name="id"/>.</summary>
-    public Task RowAsync(string table, Guid id) => RowsAsync("data." + table, SystemAttributes.PrimaryIdName(kit.Store.GetEntity(table)!), id);
+    public Task RowAsync(string table, Guid id) => RowsAsync("data." + table, SdkSystemAttributes.PrimaryIdName(kit.Store.GetEntity(table)!), id);
 
     /// <summary>An activity's row, its <c>activitypointer</c> row and its <c>activityparty</c> rows.</summary>
     public async Task ActivityAsync(string table, Guid id)
@@ -1077,7 +1077,7 @@ internal sealed class RowKit(CoreScenarioKit kit)
         if (logicalName is null || logicalName.StartsWith("new_crr", StringComparison.Ordinal) || logicalName.StartsWith("new_crg", StringComparison.Ordinal)
             || kit.Store.GetEntity(logicalName) is not { } m)
             return [];
-        return [.. (m.Attributes ?? []).Where(a => a.LogicalName is not null && MetadataStore.IsCustomAttribute(m, a)).Select(a => a.LogicalName)];
+        return [.. (m.Attributes ?? []).Where(a => a.LogicalName is not null && SdkMetadataStore.IsCustomAttribute(m, a)).Select(a => a.LogicalName)];
     }
 
     private static string Value(string column, object? v) => v switch

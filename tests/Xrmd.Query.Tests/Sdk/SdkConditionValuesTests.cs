@@ -37,8 +37,8 @@ public class SdkConditionValuesTests
     {
         var a = TestMetadata.Attribute("pb_project", attribute);
 
-        ValueCoercer.Coerce(a, sdkValue).Should().Be(expected);
-        ValueCoercer.DbTypeOf(a).Should().Be(dbType);
+        SdkValueCoercer.Coerce(a, sdkValue).Should().Be(expected);
+        SdkValueCoercer.DbTypeOf(a).Should().Be(dbType);
     }
 
     [Theory]
@@ -49,8 +49,8 @@ public class SdkConditionValuesTests
         object?[] values = [sdkValue, sdkValue];
 
         values.Select(v => SdkConditionValues.Unwrap(v)).Should().Equal(expected, expected);
-        values.Select(v => ValueCoercer.Coerce(a, v)).Should().Equal(expected, expected);
-        ValueCoercer.DbTypeOf(a).Should().Be(dbType);
+        values.Select(v => SdkValueCoercer.Coerce(a, v)).Should().Equal(expected, expected);
+        SdkValueCoercer.DbTypeOf(a).Should().Be(dbType);
     }
 
     [Fact]
@@ -68,7 +68,7 @@ public class SdkConditionValuesTests
     [MemberData(nameof(Mismatches))]
     public void An_sdk_value_on_another_column_type_is_still_refused(object sdkValue, string entity, string attribute)
     {
-        var act = () => ValueCoercer.Coerce(TestMetadata.Attribute(entity, attribute), sdkValue);
+        var act = () => SdkValueCoercer.Coerce(TestMetadata.Attribute(entity, attribute), sdkValue);
 
         act.Should().Throw<XrmdValidationException>().WithMessage($"Invalid value * for attribute '{attribute}' of type *");
     }

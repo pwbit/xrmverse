@@ -205,7 +205,7 @@ public sealed class SolutionRemovalTwinTests(XrmdFixture fx, Xunit.Abstractions.
             var candidates = SolutionRemovalAsBefore.ComputedCandidates(sdk, ids, deletedTables);
             if (candidates.Count < 2 || !translators) return candidates.Select(c => (c.Id, c.Listed)).ToList();
             var byKey = candidates.ToDictionary(c => (c.Entity, c.Attribute));
-            return ComputedOrder.Order(candidates.Select(c => (c.Entity, c.Attribute)).ToList(), n => store.GetEntity(n), SdkRelationship,
+            return SdkComputedOrder.Order(candidates.Select(c => (c.Entity, c.Attribute)).ToList(), n => store.GetEntity(n), SdkRelationship,
                     computed, rollups, readersLast: false)
                 .Select(k => (byKey[k].Id, byKey[k].Listed)).ToList();
         }

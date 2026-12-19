@@ -155,7 +155,7 @@ public class FormulaColumnRulesTests
         a.IsValidForCreate.Should().BeFalse();
         a.IsValidForUpdate.Should().BeFalse();
         a.RequiredLevel.Value.Should().Be(AttributeRequiredLevel.None);
-        ComputedColumnRules.FormulaOf(a).Should().Be("xrmv_qty * 2", "the formula is stored trimmed (F2)");
+        SdkComputedColumnRules.FormulaOf(a).Should().Be("xrmv_qty * 2", "the formula is stored trimmed (F2)");
     }
 
     [Theory]

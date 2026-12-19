@@ -42,7 +42,7 @@ public class ValueCoercerTests
     }
 
     private static object Coerce(string entity, string attribute, object? value) =>
-        ValueCoercer.Coerce(TestMetadata.Attribute(entity, attribute), value);
+        SdkValueCoercer.Coerce(TestMetadata.Attribute(entity, attribute), value);
 
     public static TheoryData<string, string, object?, object> Valid() => new()
     {
@@ -100,15 +100,15 @@ public class ValueCoercerTests
     [Fact]
     public void Coerce_memo()
     {
-        ValueCoercer.Coerce(new MemoAttributeMetadata { LogicalName = "pb_notes" }, "long text").Should().Be("long text");
+        SdkValueCoercer.Coerce(new MemoAttributeMetadata { LogicalName = "pb_notes" }, "long text").Should().Be("long text");
     }
 
     [Fact]
     public void Coerce_decimal()
     {
         var a = new DecimalAttributeMetadata { LogicalName = "pb_dec" };
-        ValueCoercer.Coerce(a, "1.25").Should().Be(1.25m);
-        ValueCoercer.Coerce(a, 1.25m).Should().Be(1.25m);
+        SdkValueCoercer.Coerce(a, "1.25").Should().Be(1.25m);
+        SdkValueCoercer.Coerce(a, 1.25m).Should().Be(1.25m);
     }
 
     [Theory]
@@ -120,7 +120,7 @@ public class ValueCoercerTests
     [InlineData(false, false)]
     public void Coerce_boolean(object value, bool expected)
     {
-        ValueCoercer.Coerce(new BooleanAttributeMetadata { LogicalName = "pb_flag" }, value).Should().Be(expected);
+        SdkValueCoercer.Coerce(new BooleanAttributeMetadata { LogicalName = "pb_flag" }, value).Should().Be(expected);
     }
 
     [Theory]
@@ -142,7 +142,7 @@ public class ValueCoercerTests
     [Fact]
     public void Coerce_rejects_invalid_boolean()
     {
-        FluentActions.Invoking(() => ValueCoercer.Coerce(new BooleanAttributeMetadata { LogicalName = "pb_flag" }, "yes"))
+        FluentActions.Invoking(() => SdkValueCoercer.Coerce(new BooleanAttributeMetadata { LogicalName = "pb_flag" }, "yes"))
             .Should().Throw<XrmdValidationException>().Which.Message.Should().Contain("pb_flag").And.Contain("yes");
     }
 }

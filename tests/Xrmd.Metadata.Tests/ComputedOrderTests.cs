@@ -25,7 +25,7 @@ public class ComputedOrderTests
         new DecimalAttributeMetadata { LogicalName = name, SourceType = ComputedColumnRules.Calculated };
 
     private static IReadOnlyList<string> Order(EntityMetadata table, Dictionary<string, string[]> reads, params string[] columns) =>
-        ComputedOrder.Order([.. columns.Select(c => (Table, c))], n => n == Table ? table : null, _ => null, new FakeComputed(reads), null,
+        SdkComputedOrder.Order([.. columns.Select(c => (Table, c))], n => n == Table ? table : null, _ => null, new FakeComputed(reads), null,
             readersLast: true).Select(c => c.Attribute).ToList();
 
     [Fact]

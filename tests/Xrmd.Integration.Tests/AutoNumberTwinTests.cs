@@ -313,7 +313,7 @@ public sealed class AutoNumberTwinTests(XrmdFixture fx)
             await guard.DemandPrivilegeAsync(caller, PrivilegeNames.WriteAttribute, "Attributes", ct);
             await TodaysInSessionAsync(factory, session, transaction: true, async s =>
             {
-                await using var cmd = s.Command(AutoNumberSequences.ResetSql(attribute, value, s.Dialect));
+                await using var cmd = s.Command(SdkAutoNumberSequences.ResetSql(attribute, value, s.Dialect));
                 await cmd.ExecuteNonQueryAsync(ct);
             }, ct);
             return new SetAutoNumberSeedResponse();
@@ -322,7 +322,7 @@ public sealed class AutoNumberTwinTests(XrmdFixture fx)
         long seed = 0, next = 0;
         await TodaysInSessionAsync(factory, session, transaction: false, async s =>
         {
-            await using var cmd = s.Command(AutoNumberSequences.ReadSql(attribute, s.Dialect));
+            await using var cmd = s.Command(SdkAutoNumberSequences.ReadSql(attribute, s.Dialect));
             await using var reader = await cmd.ExecuteReaderAsync(ct);
             if (await reader.ReadAsync(ct)) (seed, next) = (reader.GetInt64(0), reader.GetInt64(1));
             else (seed, next) = (AutoNumberFormat.DefaultSeed, AutoNumberFormat.DefaultSeed);

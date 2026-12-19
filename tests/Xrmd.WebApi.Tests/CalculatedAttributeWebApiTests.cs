@@ -42,7 +42,7 @@ public class CalculatedAttributeWebApiTests
             """);
 
         attribute.SourceType.Should().Be(1);
-        ComputedColumnRules.FormulaOf(attribute).Should().Be(Formula);
+        SdkComputedColumnRules.FormulaOf(attribute).Should().Be(Formula);
         FluentActions.Invoking(() => MetadataRequestRules.DemandOnlyModelledAttributeSettings(attribute, "new_order")).Should().NotThrow();
     }
 

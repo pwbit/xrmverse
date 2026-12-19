@@ -50,6 +50,22 @@
     <Compile Include="..\Shared\CalculatedSolutionFixture.cs" Link="Shared\CalculatedSolutionFixture.cs" />
     <Compile Include="..\Xrmd.WebApi.Tests\MetadataRoutesAsBefore.cs" Link="Shared\MetadataRoutesAsBefore.cs" />
     <Compile Include="..\Shared\MappingTargetSolution.cs" Link="Shared\MappingTargetSolution.cs" />
+    <Compile Include="..\Shared\SdkTwins\Security\SdkSecurityTwins.cs" Link="Shared\SdkTwins\Security\SdkSecurityTwins.cs" />
+    <Compile Include="..\Shared\SdkTwins\Security\SdkSecurityTypes.cs" Link="Shared\SdkTwins\Security\SdkSecurityTypes.cs" />
+    <Compile Include="..\Shared\SdkTwins\Security\SecurityRules.Sdk.cs" Link="Shared\SdkTwins\Security\SecurityRules.Sdk.cs" />
+    <Compile Include="..\Shared\SdkTwins\Metadata\SdkActivitySchema.cs" Link="Shared\SdkTwins\Metadata\SdkActivitySchema.cs" />
+    <Compile Include="..\Shared\SdkTwins\Metadata\SdkAuditDefaults.cs" Link="Shared\SdkTwins\Metadata\SdkAuditDefaults.cs" />
+    <Compile Include="..\Shared\SdkTwins\Metadata\SdkAutoNumber.cs" Link="Shared\SdkTwins\Metadata\SdkAutoNumber.cs" />
+    <Compile Include="..\Shared\SdkTwins\Metadata\SdkComputed.cs" Link="Shared\SdkTwins\Metadata\SdkComputed.cs" />
+    <Compile Include="..\Shared\SdkTwins\Metadata\SdkDdlGenerator.cs" Link="Shared\SdkTwins\Metadata\SdkDdlGenerator.cs" />
+    <Compile Include="..\Shared\SdkTwins\Metadata\SdkElasticTables.cs" Link="Shared\SdkTwins\Metadata\SdkElasticTables.cs" />
+    <Compile Include="..\Shared\SdkTwins\Metadata\SdkEntityMetadataExtensions.cs" Link="Shared\SdkTwins\Metadata\SdkEntityMetadataExtensions.cs" />
+    <Compile Include="..\Shared\SdkTwins\Metadata\SdkFileColumns.cs" Link="Shared\SdkTwins\Metadata\SdkFileColumns.cs" />
+    <Compile Include="..\Shared\SdkTwins\Metadata\SdkMetadataStore.cs" Link="Shared\SdkTwins\Metadata\SdkMetadataStore.cs" />
+    <Compile Include="..\Shared\SdkTwins\Metadata\SdkSchemas.cs" Link="Shared\SdkTwins\Metadata\SdkSchemas.cs" />
+    <Compile Include="..\Shared\SdkTwins\Metadata\SdkSdkMessageCatalog.cs" Link="Shared\SdkTwins\Metadata\SdkSdkMessageCatalog.cs" />
+    <Compile Include="..\Shared\SdkTwins\Metadata\SdkSystemAttributes.cs" Link="Shared\SdkTwins\Metadata\SdkSystemAttributes.cs" />
+    <Compile Include="..\Shared\SdkTwins\Metadata\SdkTypeMapping.cs" Link="Shared\SdkTwins\Metadata\SdkTypeMapping.cs" />
     <None Include="..\..\fixtures\ui\*.json" LinkBase="fixtures\ui" CopyToOutputDirectory="PreserveNewest" />
     <None Include="Git\Golden\*.yml" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\fixtures\solutions\**\*" LinkBase="fixtures\solutions" CopyToOutputDirectory="PreserveNewest" />

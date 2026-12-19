@@ -61,7 +61,7 @@ public sealed class RollupMessageTests(XrmdFixture fx) : IAsyncLifetime
         await Store.AddAttributeAsync(Account, Named(new MoneyAttributeMetadata { PrecisionSource = 2 }, "xrmv_budget"));
         await Store.CreateEntityAsync(new EntityMetadata
         {
-            LogicalName = Order, SchemaName = Order, OwnershipType = OwnershipTypes.UserOwned, DisplayName = SystemAttributes.CreateLabel(Order, 1033),
+            LogicalName = Order, SchemaName = Order, OwnershipType = OwnershipTypes.UserOwned, DisplayName = SdkSystemAttributes.CreateLabel(Order, 1033),
         }, new StringAttributeMetadata { LogicalName = "xrmv_name", SchemaName = "xrmv_name", MaxLength = 100 });
         await Store.AddAttributeAsync(Order, Named(new DecimalAttributeMetadata { Precision = 2 }, "xrmv_amount"));
         await Store.AddAttributeAsync(Order, Named(new DateTimeAttributeMetadata(DateTimeFormat.DateAndTime) { DateTimeBehavior = DateTimeBehavior.UserLocal }, "xrmv_startedon"));
@@ -87,7 +87,7 @@ public sealed class RollupMessageTests(XrmdFixture fx) : IAsyncLifetime
     {
         a.LogicalName = name;
         a.SchemaName = name;
-        a.DisplayName = SystemAttributes.CreateLabel(name, 1033);
+        a.DisplayName = SdkSystemAttributes.CreateLabel(name, 1033);
         return a;
     }
 
@@ -100,7 +100,7 @@ public sealed class RollupMessageTests(XrmdFixture fx) : IAsyncLifetime
     }
 
     private static OptionSetMetadata Options(params int[] values) =>
-        new(new OptionMetadataCollection(values.Select(v => new OptionMetadata(SystemAttributes.CreateLabel("Option " + v, 1033), v)).ToList()))
+        new(new OptionMetadataCollection(values.Select(v => new OptionMetadata(SdkSystemAttributes.CreateLabel("Option " + v, 1033), v)).ToList()))
         {
             IsGlobal = false, OptionSetType = OptionSetType.Picklist,
         };

@@ -135,7 +135,7 @@ public sealed class AppModuleTablesTests(XrmdFixture fx)
     public async Task System_form_top_up_reaches_an_existing_organization()
     {
         const string step = "system-form-role-privileges";
-        var read = PrivilegeNames.IdOf(PrivilegeNames.For(AccessRights.ReadAccess, Store.GetEntity("systemform")!));
+        var read = PrivilegeNames.IdOf(SdkPrivilegeNames.For(AccessRights.ReadAccess, Store.GetEntity("systemform")!));
         var basic = $"roleid = '{StandardRoles.BasicUser}' AND privilegeid = '{read}'";
         await ScalarAsync(fx.ConnectionString, $"DELETE FROM data.roleprivileges WHERE {basic}; DELETE FROM meta.upgrade_step WHERE name = N'{step}';");
         try
@@ -214,7 +214,7 @@ public sealed class AppModuleTablesTests(XrmdFixture fx)
                 ["exempt"] = false,
             },
         }, Caller.Internal, s, default));
-        var key = SystemAttributes.PrimaryIdName(Store.GetEntity(AppModuleSchema.RolesIntersect)!);
+        var key = SdkSystemAttributes.PrimaryIdName(Store.GetEntity(AppModuleSchema.RolesIntersect)!);
         await ScalarAsync(fx.ConnectionString, $"""
             INSERT INTO data.{AppModuleSchema.RolesIntersect} ([{key}], appmoduleid, roleid, createdon, modifiedon, statecode, statuscode)
             VALUES (NEWID(), '{appId}', '{roleId}', SYSUTCDATETIME(), SYSUTCDATETIME(), 0, 1)

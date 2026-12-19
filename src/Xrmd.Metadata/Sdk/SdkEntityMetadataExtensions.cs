@@ -5,9 +5,9 @@ using Xrmd.Model.Metadata;
 namespace Xrmd.Metadata;
 
 /// <summary>
-/// The SDK twins of <see cref="EntityMetadataExtensions"/> and the server-side setters for <see cref="EntityMetadata"/> members the
-/// SDK exposes read-only (S.2b2; removed with the SDK view, S.2i). The setters change their argument in place and keep their SDK body
-/// (ruling R3); on the model the properties are plain setters.
+/// The server-side setters for <see cref="EntityMetadata"/> members the SDK exposes read-only (S.2b2; removed with the SDK view, S.2i).
+/// The setters change their argument in place and keep their SDK body (ruling R3); on the model the properties are plain setters. The
+/// SDK twins of the navigation names, with test callers only, are copies in the tests (S.2i1, Decision 5).
 /// </summary>
 public static partial class EntityMetadataExtensions
 {
@@ -33,23 +33,5 @@ public static partial class EntityMetadataExtensions
         SdkProperty.Set(entity, nameof(EntityMetadata.ManyToOneRelationships), manyToOne);
         SdkProperty.Set(entity, nameof(EntityMetadata.OneToManyRelationships), referenced);
         SdkProperty.Set(entity, nameof(EntityMetadata.ManyToManyRelationships), related);
-    }
-
-    /// <summary>The SDK twin of <see cref="ReferencingNavigationName(TableDefinition, LookupColumn, IEnumerable{OneToManyRelationship}?)"/>.</summary>
-    public static string ReferencingNavigationName(EntityMetadata entity, LookupAttributeMetadata lookup,
-        IEnumerable<OneToManyRelationshipMetadata>? relationships = null)
-    {
-        ArgumentNullException.ThrowIfNull(entity);
-        ArgumentNullException.ThrowIfNull(lookup);
-        return ReferencingNavigationName(SdkTwin.Model(entity), (LookupColumn)SdkTwin.Model(lookup), relationships?.Select(SdkTwin.Model));
-    }
-
-    /// <summary>The SDK twin of <see cref="CustomerNavigations(TableDefinition, LookupColumn, IEnumerable{OneToManyRelationship}?)"/>.</summary>
-    public static IEnumerable<(string Name, string Target)> CustomerNavigations(EntityMetadata entity, LookupAttributeMetadata lookup,
-        IEnumerable<OneToManyRelationshipMetadata>? relationships = null)
-    {
-        ArgumentNullException.ThrowIfNull(entity);
-        ArgumentNullException.ThrowIfNull(lookup);
-        return CustomerNavigations(SdkTwin.Model(entity), (LookupColumn)SdkTwin.Model(lookup), relationships?.Select(SdkTwin.Model));
     }
 }

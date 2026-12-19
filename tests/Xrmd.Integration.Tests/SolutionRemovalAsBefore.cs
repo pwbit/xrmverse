@@ -59,8 +59,8 @@ internal static class SolutionRemovalAsBefore
     public static string? StoredBy(AttributeMetadata a)
     {
         ArgumentNullException.ThrowIfNull(a);
-        if (RollupColumns.IsCompanion(a)) return a.AttributeOf;
-        return !TypeMapping.IsStoredByOtherAttribute(a) ? null
+        if (SdkRollupColumns.IsCompanion(a)) return a.AttributeOf;
+        return !SdkTypeMapping.IsStoredByOtherAttribute(a) ? null
             : a.AttributeOf ?? (a.LogicalName.EndsWith(TypeMapping.BaseColumnSuffix, StringComparison.Ordinal)
                 ? a.LogicalName[..^TypeMapping.BaseColumnSuffix.Length]
                 : null);
@@ -80,7 +80,7 @@ internal static class SolutionRemovalAsBefore
         if (StoredBy(a) is not { } owner) return false;
         if (deletedLookups.Contains((e.LogicalName, owner))) return true;
         var ownerAttribute = (e.Attributes ?? []).FirstOrDefault(x => x.LogicalName == owner);
-        return ownerAttribute?.MetadataId is { } ownerId && ownerDeleted(ownerId) && !MetadataStore.IsSystemAttribute(e, ownerAttribute);
+        return ownerAttribute?.MetadataId is { } ownerId && ownerDeleted(ownerId) && !SdkMetadataStore.IsSystemAttribute(e, ownerAttribute);
     }
 
     /// <summary>
@@ -117,11 +117,11 @@ internal static class SolutionRemovalAsBefore
         ArgumentNullException.ThrowIfNull(deletedTables);
         var candidates = new List<(Guid Id, bool Listed, string Entity, string Attribute)>();
         foreach (var id in columns)
-            if (meta.Attributes.TryGetValue(id, out var found) && ComputedOrder.IsComputed(found.Attribute)
-                && !MetadataStore.IsSystemAttribute(found.Entity, found.Attribute) && candidates.All(c => c.Id != id))
+            if (meta.Attributes.TryGetValue(id, out var found) && SdkComputedOrder.IsComputed(found.Attribute)
+                && !SdkMetadataStore.IsSystemAttribute(found.Entity, found.Attribute) && candidates.All(c => c.Id != id))
                 candidates.Add((id, true, found.Entity.LogicalName, found.Attribute.LogicalName));
         foreach (var table in deletedTables.Order(StringComparer.Ordinal))
-            foreach (var a in (meta.EntitiesByName[table].Attributes ?? []).Where(ComputedOrder.IsComputed).OrderBy(a => a.MetadataId))
+            foreach (var a in (meta.EntitiesByName[table].Attributes ?? []).Where(SdkComputedOrder.IsComputed).OrderBy(a => a.MetadataId))
                 if (a.MetadataId is { } id && candidates.All(c => c.Id != id))
                     candidates.Add((id, false, table, a.LogicalName));
         return candidates;
@@ -130,10 +130,10 @@ internal static class SolutionRemovalAsBefore
     /// <summary>Copy of <c>DataLossGuard.PhysicalColumns(EntityMetadata, AttributeMetadata)</c> (private; src/Xrmd.Core/Solutions/DataLossGuard.cs).</summary>
     public static List<string> PhysicalColumns(EntityMetadata e, AttributeMetadata a)
     {
-        var names = TypeMapping.ToColumns(a).Select(c => c.Name).ToList();
+        var names = SdkTypeMapping.ToColumns(a).Select(c => c.Name).ToList();
         foreach (var companion in (e.Attributes ?? []).Where(c => c.LogicalName != a.LogicalName
                      && (c.AttributeOf == a.LogicalName || StoredBy(c) == a.LogicalName)))
-            names.AddRange(TypeMapping.ToColumns(companion).Select(c => c.Name));
+            names.AddRange(SdkTypeMapping.ToColumns(companion).Select(c => c.Name));
         return names.Where(n => n != "versionnumber").Distinct(StringComparer.Ordinal).ToList();
     }
 

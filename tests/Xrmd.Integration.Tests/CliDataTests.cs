@@ -383,7 +383,7 @@ public sealed class CliDataTests(XrmdFixture fx) : IAsyncLifetime
         var entity = new EntityMetadata { LogicalName = name, SchemaName = name, OwnershipType = OwnershipTypes.UserOwned };
         entity.SetAttributes(
         [
-            new StringAttributeMetadata { LogicalName = "new_code", SchemaName = "new_Code", MaxLength = 5, DisplayName = SystemAttributes.CreateLabel("Code", 1033) },
+            new StringAttributeMetadata { LogicalName = "new_code", SchemaName = "new_Code", MaxLength = 5, DisplayName = SdkSystemAttributes.CreateLabel("Code", 1033) },
             new IntegerAttributeMetadata { LogicalName = "new_qty", SchemaName = "new_Qty", MinValue = 10, MaxValue = 20 },
             new DecimalAttributeMetadata { LogicalName = "new_rate", SchemaName = "new_Rate", Precision = 2, MinValue = 1m, MaxValue = 2m },
             new DoubleAttributeMetadata { LogicalName = "new_score", SchemaName = "new_Score", Precision = 2, MinValue = -1, MaxValue = 1 },
@@ -395,8 +395,8 @@ public sealed class CliDataTests(XrmdFixture fx) : IAsyncLifetime
                 LogicalName = "new_kind", SchemaName = "new_Kind",
                 OptionSet = new OptionSetMetadata(new OptionMetadataCollection
                 {
-                    new OptionMetadata(SystemAttributes.CreateLabel("A", 1033), 100000000),
-                    new OptionMetadata(SystemAttributes.CreateLabel("B", 1033), 100000007),
+                    new OptionMetadata(SdkSystemAttributes.CreateLabel("A", 1033), 100000000),
+                    new OptionMetadata(SdkSystemAttributes.CreateLabel("B", 1033), 100000007),
                 }) { IsGlobal = false, OptionSetType = OptionSetType.Picklist },
             },
         ]);

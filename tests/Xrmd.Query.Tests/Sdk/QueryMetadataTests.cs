@@ -55,11 +55,11 @@ public sealed class QueryMetadataTests
         var table = store.GetTable(Table)!;
         security.Filtered.Should().HaveCount(2).And.OnlyContain(e => ReferenceEquals(e, table));
         security.Unreadable.Should().HaveCount(2).And.OnlyContain(e => ReferenceEquals(e, table));
-        first.Root.Should().BeSameAs(view);
-        second.Root.Should().BeSameAs(view);
+        first.SdkRoot().Should().BeSameAs(view);
+        second.SdkRoot().Should().BeSameAs(view);
         view.ToModel().Should().BeSameAs(store.GetTable(Table));
         // The SDK attribute of a result column is the column of that same view.
-        second.Columns.Single(x => x.ResultName == "xrmv_name").Attribute.Should()
+        second.Columns.Single(x => x.ResultName == "xrmv_name").SdkAttribute(store).Should()
             .BeSameAs(view.Attributes.Single(a => a.LogicalName == "xrmv_name"));
     }
 
@@ -78,7 +78,7 @@ public sealed class QueryMetadataTests
         var byName = view.Attributes.ToDictionary(a => a.LogicalName, StringComparer.Ordinal);
         var columns = compiled.Columns.Where(c => c.Column is not null).ToList();
         columns.Should().HaveCountGreaterThan(400);
-        columns.Should().OnlyContain(c => ReferenceEquals(c.Attribute, byName[c.Column!.LogicalName!]));
+        columns.Should().OnlyContain(c => ReferenceEquals(c.SdkAttribute(store), byName[c.Column!.LogicalName!]));
     }
 
     [Fact]

@@ -13,7 +13,7 @@ public class MetadataSerializerTests
         MetadataId = Guid.NewGuid(),
         LogicalName = "pb_name",
         MaxLength = 200,
-        DisplayName = SystemAttributes.CreateLabel("Name", 1033),
+        DisplayName = SdkSystemAttributes.CreateLabel("Name", 1033),
         RequiredLevel = new AttributeRequiredLevelManagedProperty(AttributeRequiredLevel.ApplicationRequired),
         FormatName = StringFormatName.Text,
     };
@@ -118,7 +118,7 @@ public class MetadataSerializerTests
     [Fact]
     public void Status_options_keep_their_state()
     {
-        var statuscode = SystemAttributes.Complete(new EntityMetadata { LogicalName = "pb_x" }, [])
+        var statuscode = SdkSystemAttributes.Complete(new EntityMetadata { LogicalName = "pb_x" }, [])
             .Single(a => a.LogicalName == "statuscode");
 
         var back = (StatusAttributeMetadata)MetadataSerializer.DeserializeAttribute(MetadataSerializer.SerializeAttribute(statuscode));

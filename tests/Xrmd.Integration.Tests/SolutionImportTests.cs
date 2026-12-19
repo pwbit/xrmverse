@@ -259,7 +259,7 @@ public sealed class SolutionImportTests(XrmdFixture fx) : IAsyncLifetime
         job.Data.Should().NotContain("System attribute 'xv_project.exchangerate' is not created");
         job.Data.Should().Contain("System attribute 'xv_project.utcconversiontimezonecode' is not created: xrmverse does not generate it.");
         var imported = Store.GetEntity("xv_project")!;
-        CurrencySchema.HasCurrencyColumns(imported).Should().BeTrue();
+        SdkCurrencySchema.HasCurrencyColumns(imported).Should().BeTrue();
         Store.GetRelationship("TransactionCurrency_xv_project").Should().BeOfType<OneToManyRelationshipMetadata>()
             .Which.CascadeConfiguration.Delete.Should().Be(CascadeType.Restrict);
     }
@@ -1054,16 +1054,16 @@ public sealed class SolutionImportTests(XrmdFixture fx) : IAsyncLifetime
         sms.PrimaryIdAttribute.Should().Be("activityid");
         sms.PrimaryNameAttribute.Should().Be("subject");
         var columns = sms.Attributes.Select(a => a.LogicalName).ToList();
-        columns.Should().Contain(ActivitySchema.CustomActivityAttributes().Select(a => a.LogicalName));
+        columns.Should().Contain(SdkActivitySchema.CustomActivityAttributes().Select(a => a.LogicalName));
         columns.Should().Contain(["activityid", "subject", "xv_phonenumber", "ownerid"]);
-        MetadataStore.IsCustomAttribute(sms, sms.Attributes.Single(a => a.LogicalName == "xv_phonenumber")).Should().BeTrue();
-        MetadataStore.IsCustomAttribute(sms, sms.Attributes.Single(a => a.LogicalName == "to")).Should().BeFalse();
-        sms.Attributes.Where(ActivitySchema.IsPartyList).Select(a => a.LogicalName).Should().HaveCount(9);
+        SdkMetadataStore.IsCustomAttribute(sms, sms.Attributes.Single(a => a.LogicalName == "xv_phonenumber")).Should().BeTrue();
+        SdkMetadataStore.IsCustomAttribute(sms, sms.Attributes.Single(a => a.LogicalName == "to")).Should().BeFalse();
+        sms.Attributes.Where(SdkActivitySchema.IsPartyList).Select(a => a.LogicalName).Should().HaveCount(9);
         ((StringAttributeMetadata)sms.Attributes.Single(a => a.LogicalName == "subject")).MaxLength.Should().Be(400);
         ((LookupAttributeMetadata)sms.Attributes.Single(a => a.LogicalName == "regardingobjectid")).Targets.Should().Contain(["account", "contact"]);
-        Store.GetRelationship(ActivitySchema.RegardingRelationship(Store.GetEntity("account")!, sms).SchemaName).Should().NotBeNull();
-        Store.GetRelationship(ActivitySchema.PartiesRelationship(sms).SchemaName).Should().NotBeNull();
-        Store.GetRelationship(ActivitySchema.NotesRelationship(sms).SchemaName).Should().NotBeNull();
+        Store.GetRelationship(SdkActivitySchema.RegardingRelationship(Store.GetEntity("account")!, sms).SchemaName).Should().NotBeNull();
+        Store.GetRelationship(SdkActivitySchema.PartiesRelationship(sms).SchemaName).Should().NotBeNull();
+        Store.GetRelationship(SdkActivitySchema.NotesRelationship(sms).SchemaName).Should().NotBeNull();
         ((LookupAttributeMetadata)Store.GetEntity("annotation")!.Attributes.Single(a => a.LogicalName == "objectid")).Targets.Should().Contain("xv_sms");
         ((LookupAttributeMetadata)Store.GetEntity("activityparty")!.Attributes.Single(a => a.LogicalName == "activityid")).Targets.Should().Contain("xv_sms");
         // The relationships of the activity model in the file are derived, not imported (whatever IsCustomRelationship says).
@@ -1073,16 +1073,16 @@ public sealed class SolutionImportTests(XrmdFixture fx) : IAsyncLifetime
         Store.GetRelationship("xv_sms_Annotations")!.IsCustomRelationship.Should().NotBe(true);
 
         var log = (await ImportJobAsync(jobId)).Data;
-        foreach (var column in ActivitySchema.CustomActivityAttributes().Select(a => a.LogicalName).Append("activityid").Append("subject"))
+        foreach (var column in SdkActivitySchema.CustomActivityAttributes().Select(a => a.LogicalName).Append("activityid").Append("subject"))
         {
             log.Should().NotContain($"System attribute 'xv_sms.{column}' is not created", "the import derives the columns of an activity");
             log.Should().NotContain($"System attribute 'xv_sms.{column}' of type", "the import derives the columns of an activity");
         }
         // Ruling Z5: each model relationship of the file that is marked custom or named otherwise is a warning naming both names.
-        var regarding = ActivitySchema.RegardingRelationship(Store.GetEntity("account")!, sms).SchemaName;
+        var regarding = SdkActivitySchema.RegardingRelationship(Store.GetEntity("account")!, sms).SchemaName;
         log.Should().Contain($"Relationship 'xv_sms_regarding_account' (custom in the file) is of the activity model: xrmverse derives it as '{regarding}' and does not import the file's.");
-        log.Should().Contain($"Relationship 'xv_sms_activity_parties' (custom in the file) is of the activity model: xrmverse derives it as '{ActivitySchema.PartiesRelationship(sms).SchemaName}' and does not import the file's.");
-        log.Should().Contain($"Relationship 'xv_sms_Annotations' (custom in the file) is of the activity model: xrmverse derives it as '{ActivitySchema.NotesRelationship(sms).SchemaName}' and does not import the file's.");
+        log.Should().Contain($"Relationship 'xv_sms_activity_parties' (custom in the file) is of the activity model: xrmverse derives it as '{SdkActivitySchema.PartiesRelationship(sms).SchemaName}' and does not import the file's.");
+        log.Should().Contain($"Relationship 'xv_sms_Annotations' (custom in the file) is of the activity model: xrmverse derives it as '{SdkActivitySchema.NotesRelationship(sms).SchemaName}' and does not import the file's.");
         // A system column the platform has and xrmverse does not generate is still reported.
         log.Should().Contain("System attribute 'xv_sms.timezoneruleversionnumber' is not created");
 

@@ -31,13 +31,13 @@ internal static class CalculatedOrders
     private static T Calculated<T>(T attribute, string xaml) where T : AttributeMetadata
     {
         attribute.SourceType = 1;
-        attribute.DisplayName = SystemAttributes.CreateLabel(attribute.LogicalName, 1033);
+        attribute.DisplayName = SdkSystemAttributes.CreateLabel(attribute.LogicalName, 1033);
         ComputedColumnRules.SetFormula(attribute, xaml);
         return attribute;
     }
 
     private static OptionSetMetadata Options(params int[] values) =>
-        new(new OptionMetadataCollection(values.Select(v => new OptionMetadata(SystemAttributes.CreateLabel("Option " + v, 1033), v)).ToList()))
+        new(new OptionMetadataCollection(values.Select(v => new OptionMetadata(SdkSystemAttributes.CreateLabel("Option " + v, 1033), v)).ToList()))
         {
             IsGlobal = false, OptionSetType = OptionSetType.Picklist,
         };
@@ -58,8 +58,8 @@ internal static class CalculatedOrders
                 new BooleanAttributeMetadata
                 {
                     LogicalName = "xrmv_rush", SchemaName = "xrmv_Rush",
-                    OptionSet = new BooleanOptionSetMetadata(new OptionMetadata(SystemAttributes.CreateLabel("Yes", 1033), 1),
-                        new OptionMetadata(SystemAttributes.CreateLabel("No", 1033), 0)),
+                    OptionSet = new BooleanOptionSetMetadata(new OptionMetadata(SdkSystemAttributes.CreateLabel("Yes", 1033), 1),
+                        new OptionMetadata(SdkSystemAttributes.CreateLabel("No", 1033), 0)),
                 },
                 new PicklistAttributeMetadata { LogicalName = "xrmv_status", SchemaName = "xrmv_Status", OptionSet = Options(100000000, 100000001) },
                 new LookupAttributeMetadata { LogicalName = "xrmv_accountid", SchemaName = "xrmv_AccountId", Targets = ["account"] },
@@ -79,8 +79,8 @@ internal static class CalculatedOrders
                 Calculated(new BooleanAttributeMetadata
                 {
                     LogicalName = "xrmv_isbig", SchemaName = "xrmv_IsBig",
-                    OptionSet = new BooleanOptionSetMetadata(new OptionMetadata(SystemAttributes.CreateLabel("Yes", 1033), 1),
-                        new OptionMetadata(SystemAttributes.CreateLabel("No", 1033), 0)),
+                    OptionSet = new BooleanOptionSetMetadata(new OptionMetadata(SdkSystemAttributes.CreateLabel("Yes", 1033), 1),
+                        new OptionMetadata(SdkSystemAttributes.CreateLabel("No", 1033), 0)),
                 }, Xaml("boolean-and-or")),
                 Calculated(new PicklistAttributeMetadata
                 {
@@ -370,7 +370,7 @@ public sealed class CalculatedQueryTests(XrmdFixture fx) : IAsyncLifetime
         var divisor = new DecimalAttributeMetadata
         {
             LogicalName = "xrmv_nulldiv", SchemaName = "xrmv_NullDiv", Precision = 2, SourceType = 1,
-            DisplayName = SystemAttributes.CreateLabel("xrmv_nulldiv", 1033),
+            DisplayName = SdkSystemAttributes.CreateLabel("xrmv_nulldiv", 1033),
         };
         ComputedColumnRules.SetFormula(divisor, File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "fixtures", "calculated", "chained.xaml"))
             .Replace("xrmv_double", "xrmv_nulldiv").Replace("{ SetAttributeValueStep1_2, SetAttributeValueStep1_3 }", "{ SetAttributeValueStep1_2, Nothing }"));

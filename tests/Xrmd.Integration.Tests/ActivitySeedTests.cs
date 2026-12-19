@@ -75,10 +75,10 @@ public sealed class ActivitySeedTests(XrmdFixture fx)
             e.IsActivity.Should().BeTrue(name);
             e.HasNotes.Should().BeTrue(name);
             e.HasActivities.Should().BeFalse(name);
-            ActivitySchema.IsActivityTable(e).Should().BeTrue(name);
+            SdkActivitySchema.IsActivityTable(e).Should().BeTrue(name);
         }
         Store.GetEntity("activitypointer")!.IsActivity.Should().BeFalse();
-        ActivitySchema.IsActivityTable(Store.GetEntity("activitypointer")!).Should().BeFalse();
+        SdkActivitySchema.IsActivityTable(Store.GetEntity("activitypointer")!).Should().BeFalse();
         // The polymorphic lookups of the model keep their type column.
         Store.GetEntity("activityparty")!.Attributes.OfType<LookupAttributeMetadata>().Single(a => a.LogicalName == "partyid")
             .Targets.Should().BeEquivalentTo("account", "contact", "queue", "systemuser");
@@ -91,7 +91,7 @@ public sealed class ActivitySeedTests(XrmdFixture fx)
     public async Task Activity_tables_carry_common_columns_and_party_lists()
     {
         var email = Store.GetEntity("email")!;
-        foreach (var common in ActivitySchema.CommonAttributes())
+        foreach (var common in SdkActivitySchema.CommonAttributes())
         {
             var a = email.Attributes.SingleOrDefault(x => x.LogicalName == common.LogicalName);
             a.Should().NotBeNull(common.LogicalName);
@@ -104,7 +104,7 @@ public sealed class ActivitySeedTests(XrmdFixture fx)
         }
         email.Attributes.Single(a => a.LogicalName == "regardingobjecttypecode").AttributeType.Should().Be(AttributeTypeCode.EntityName);
         email.Attributes.Single(a => a.LogicalName == "activitytypecode").AttributeType.Should().Be(AttributeTypeCode.EntityName);
-        CurrencySchema.HasCurrencyColumns(email).Should().BeTrue();
+        SdkCurrencySchema.HasCurrencyColumns(email).Should().BeTrue();
         Store.GetRelationship("TransactionCurrency_Email").Should().NotBeNull();
         Store.GetRelationship("TransactionCurrency_ActivityPointer").Should().NotBeNull();
         // The party lists' own one-to-many relationships do not exist (no column).

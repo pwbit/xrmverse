@@ -340,8 +340,8 @@ public sealed class RecordTeamTests(XrmdFixture fx) : IAsyncLifetime
             ["new_name"] = _tag, ["ownerid"] = new EntityReference("systemuser", _owner.Id),
         }));
         await UploadAsync(fileRecord);
-        var readFiles = PrivilegeNames.For(Read, Store.GetEntity(files)!);
-        await GrantAsync(fx, _owner.Id, team: false, (readFiles, DepthMask.Basic), (PrivilegeNames.For(AccessRights.ShareAccess, Store.GetEntity(files)!), DepthMask.Basic));
+        var readFiles = SdkPrivilegeNames.For(Read, Store.GetEntity(files)!);
+        await GrantAsync(fx, _owner.Id, team: false, (readFiles, DepthMask.Basic), (SdkPrivilegeNames.For(AccessRights.ShareAccess, Store.GetEntity(files)!), DepthMask.Basic));
         var member = await MemberAsync((readFiles, DepthMask.Basic));
 
         await AddAsync(As(_owner), fileRecord, member.Id, fileTemplate);
@@ -529,8 +529,8 @@ public sealed class RecordTeamTests(XrmdFixture fx) : IAsyncLifetime
         });
         var second = await MemberAsync();
         var request = Add(record, second.Id, template);
-        AccessTeamRules.MarkChecked(request,
-            new AccessTeamRules.RecordTeamTarget(Store.GetEntity(Account)!, record.Id, second.Id, template, Read, _a));
+        CoreSdkBoundary.MarkChecked(request,
+            SdkAccessTeamRules.RecordTeamTarget(Store.GetEntity(Account)!, record.Id, second.Id, template, Read, _a));
         var caller = await TestServices.CallerAsync(fx.App.Services, _owner.Oid);
         await using var scope = fx.App.Services.CreateAsyncScope();
         var core = scope.ServiceProvider.GetRequiredService<CoreOperations>();
@@ -777,8 +777,8 @@ public sealed class RecordTeamTests(XrmdFixture fx) : IAsyncLifetime
         var member = await MemberAsync();
         var team = await AddAsync(As(_owner), record, member.Id, template);
         var files = Store.GetEntity(await FileTableAsync())!;
-        var basic = await UserAsync(_b, (PrivilegeNames.For(AccessRights.CreateAccess, files), DepthMask.Basic),
-            (PrivilegeNames.For(Read, files), DepthMask.Basic), (PrivilegeNames.For(AccessRights.DeleteAccess, files), DepthMask.Basic));
+        var basic = await UserAsync(_b, (SdkPrivilegeNames.For(AccessRights.CreateAccess, files), DepthMask.Basic),
+            (SdkPrivilegeNames.For(Read, files), DepthMask.Basic), (SdkPrivilegeNames.For(AccessRights.DeleteAccess, files), DepthMask.Basic));
         await As(basic).CreateAsync(new Entity(files.LogicalName, record.Id) { ["new_name"] = _tag });
 
         await As(basic).DeleteAsync(files.LogicalName, record.Id);
@@ -905,8 +905,8 @@ public sealed class RecordTeamTests(XrmdFixture fx) : IAsyncLifetime
         // Learn: CreateOrganizationService(Guid.Empty) is the same user as context.UserId; never SYSTEM under a real user.
         await TestEntities.EnsurePipeAsync(Store);
         var log = Store.GetEntity(TestEntities.PipeLog)!;
-        var user = await UserAsync(_root, (PrivilegeNames.For(AccessRights.CreateAccess, log), DepthMask.Basic),
-            (PrivilegeNames.For(Read, log), DepthMask.Basic), (PrivilegeNames.For(Write, log), DepthMask.Basic));
+        var user = await UserAsync(_root, (SdkPrivilegeNames.For(AccessRights.CreateAccess, log), DepthMask.Basic),
+            (SdkPrivilegeNames.For(Read, log), DepthMask.Basic), (SdkPrivilegeNames.For(Write, log), DepthMask.Basic));
         var ofAdmin = await Admin.CreateAsync(new Entity(TestEntities.PipeLog) { ["pb_name"] = _tag + "-admin" });
         var type = await PluginTypeAsync("TryUpdateAsSameUserPlugin");
         await PluginTestHelper.RegisterStepAsync(Admin, type, "Create", TestEntities.PipeLog, 10, config: $"{TestEntities.PipeLog}|{ofAdmin}");

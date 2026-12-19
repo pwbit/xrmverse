@@ -34,9 +34,9 @@ public class ModelCoreTests
     {
         var sdk = SdkTable(name, schema, isActivity);
         var model = sdk.ToModel();
-        Assert.Equal(PrivilegeNames.Stem(sdk), PrivilegeNames.Stem(model));
+        Assert.Equal(SdkPrivilegeNames.Stem(sdk), PrivilegeNames.Stem(model));
         foreach (var right in Enum.GetValues<AccessRights>().Where(r => r != AccessRights.None))
-            Assert.Equal(PrivilegeNames.For(right, sdk), PrivilegeNames.For(right.ToModel(), model));
+            Assert.Equal(SdkPrivilegeNames.For(right, sdk), PrivilegeNames.For(right.ToModel(), model));
     }
 
     [Fact]
@@ -86,14 +86,14 @@ public class ModelCoreTests
         Assert.Equal(DepthMask.Global, DepthMasks.From(PrivilegeScope.Global));
         Assert.Throws<ArgumentOutOfRangeException>(() => DepthMasks.From(PrivilegeScope.RecordFilter));
         Assert.Throws<ArgumentOutOfRangeException>(() => DepthMasks.From((PrivilegeScope)99));
-        Assert.Throws<ArgumentOutOfRangeException>(() => DepthMasks.FromSdk(PrivilegeDepth.RecordFilter));
-        Assert.Throws<ArgumentOutOfRangeException>(() => DepthMasks.FromSdk((PrivilegeDepth)99));
+        Assert.Throws<ArgumentOutOfRangeException>(() => SdkDepthMasks.FromSdk(PrivilegeDepth.RecordFilter));
+        Assert.Throws<ArgumentOutOfRangeException>(() => SdkDepthMasks.FromSdk((PrivilegeDepth)99));
     }
 
     [Fact]
     public void DepthMasks_FromSdk_undefined_value_throws_with_the_depth_name_and_text()
     {
-        var ex = Assert.Throws<ArgumentOutOfRangeException>(() => DepthMasks.FromSdk((PrivilegeDepth)99));
+        var ex = Assert.Throws<ArgumentOutOfRangeException>(() => SdkDepthMasks.FromSdk((PrivilegeDepth)99));
         Assert.Equal("depth", ex.ParamName);
         Assert.Contains("Unknown privilege depth.", ex.Message);
     }
@@ -110,7 +110,7 @@ public class ModelCoreTests
             new(write, "prvWriteAccount", DepthMask.Global, false), new(Guid.NewGuid(), "prvNone", DepthMask.None, true),
         ];
         var grants = UserPrivileges.CombineGrants(unit, rows);
-        Assert.Equal(UserPrivileges.Combine(unit, rows).Select(p => p.ToModel()), grants);
+        Assert.Equal(SdkUserPrivileges.Combine(unit, rows).Select(p => p.ToModel()), grants);
         Assert.Equal(new[] { PrivilegeScope.Global, PrivilegeScope.Basic }, grants.Select(g => g.Depth));
     }
 }

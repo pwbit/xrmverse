@@ -7,7 +7,6 @@ using Xrmd.Abstractions.Storage;
 using Xrmd.Metadata.Computed;
 using Xrmd.Abstractions;
 using Xrmd.Core.Errors;
-using Xrmd.Metadata.Sdk;
 
 namespace Xrmd.Metadata;
 
@@ -235,11 +234,12 @@ public sealed partial class MetadataStore
             ? optionSet
             : throw new XrmdValidationException($"Global option set '{name}' does not exist.");
 
-    /// <exception cref="XrmdValidationException">Another kind of option set (only Picklist global option sets are kept).</exception>
+    /// <exception cref="XrmdValidationException">Another kind of option set (only Picklist global option sets are kept), named by
+    /// its wire name, the name of its SDK twin (S.2i1, Decision 6).</exception>
     private static ChoiceSet AsPicklistOptionSet(ChoiceSetBase optionSet) =>
         optionSet as ChoiceSet
         ?? throw new XrmdValidationException(
-            $"Global option set '{optionSet.Name}' is a {SdkTwin.Sdk(optionSet).GetType().Name}: only OptionSetMetadata global option sets are supported.");
+            $"Global option set '{optionSet.Name}' is a {MetadataTypeNames.WireName(optionSet)}: only OptionSetMetadata global option sets are supported.");
 
     [GeneratedRegex(@"\A[A-Za-z][A-Za-z0-9_]{0,127}\z", RegexOptions.CultureInvariant)]
     private static partial Regex OptionSetNamePattern();

@@ -59,7 +59,7 @@ public sealed class MetadataStoreTests(XrmdFixture fx) : IAsyncLifetime
         LogicalName = logicalName,
         SchemaName = logicalName,
         OwnershipType = OwnershipTypes.UserOwned,
-        DisplayName = SystemAttributes.CreateLabel("Project", 1033),
+        DisplayName = SdkSystemAttributes.CreateLabel("Project", 1033),
     };
 
     private static StringAttributeMetadata PrimaryName(string logicalName = "pb_name") =>

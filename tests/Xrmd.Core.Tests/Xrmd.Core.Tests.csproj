@@ -30,4 +30,10 @@
     <ProjectReference Include="..\..\src\Xrmd.Storage.PostgreSql\Xrmd.Storage.PostgreSql.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Compile Include="..\Shared\SdkTwins\Metadata\SdkFormattedValues.cs" Link="Shared\SdkTwins\Metadata\SdkFormattedValues.cs" />
+    <Compile Include="..\Shared\SdkTwins\Metadata\SdkSchemas.cs" Link="Shared\SdkTwins\Metadata\SdkSchemas.cs" />
+    <Compile Include="..\Shared\SdkTwins\Metadata\SdkSystemAttributes.cs" Link="Shared\SdkTwins\Metadata\SdkSystemAttributes.cs" />
+  </ItemGroup>
+
 </Project>

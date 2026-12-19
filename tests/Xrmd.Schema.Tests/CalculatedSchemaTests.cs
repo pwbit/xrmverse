@@ -54,7 +54,7 @@ public class CalculatedSchemaTests
         plan.Rejections.Should().BeEmpty();
         var create = plan.Changes.OfType<CreateAttributeRequest>().Single(r => r.Attribute.LogicalName == "xv_total");
         create.Attribute.SourceType.Should().Be(ComputedColumnRules.Calculated);
-        ComputedColumnRules.FormulaOf(create.Attribute).Should().Be(xaml);
+        SdkComputedColumnRules.FormulaOf(create.Attribute).Should().Be(xaml);
         // Last: after every simple column and lookup, so a reference to a column created by the same plan resolves.
         var changes = plan.Changes.ToList();
         changes.IndexOf(create).Should().BeGreaterThan(changes.FindIndex(r => r is CreateOneToManyRequest));
@@ -95,9 +95,9 @@ public class CalculatedSchemaTests
         var update = plan.Changes.OfType<UpdateAttributeRequest>().Should().ContainSingle().Subject;
         update.Attribute.LogicalName.Should().Be("xv_total");
         update.Attribute.SourceType.Should().Be(ComputedColumnRules.Calculated);
-        ComputedColumnRules.FormulaOf(update.Attribute).Should().Be(changed);
+        SdkComputedColumnRules.FormulaOf(update.Attribute).Should().Be(changed);
         org.Apply(plan.Changes);
-        ComputedColumnRules.FormulaOf(org.Attribute("xv_order", "xv_total")).Should().Be(changed);
+        SdkComputedColumnRules.FormulaOf(org.Attribute("xv_order", "xv_total")).Should().Be(changed);
     }
 
     [Fact]

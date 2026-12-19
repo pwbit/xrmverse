@@ -12,7 +12,7 @@ public class TypeMappingTests
 
     /// <summary>The columns of <paramref name="a"/> with their SQL Server types.</summary>
     private static IEnumerable<(string Name, string SqlType)> Columns(AttributeMetadata a) =>
-        TypeMapping.ToColumns(a).Select(c => (c.Name, c.SqlType(D)));
+        SdkTypeMapping.ToColumns(a).Select(c => (c.Name, c.SqlType(D)));
 
     // Keys instead of AttributeMetadata instances keep theory data serializable.
     private static AttributeMetadata Create(string kind) => kind switch
@@ -31,7 +31,7 @@ public class TypeMappingTests
         "MultiSelectPicklist" => new MultiSelectPicklistAttributeMetadata { LogicalName = "x" },
         "DateTime" => new DateTimeAttributeMetadata { LogicalName = "x" },
         "Lookup" => new LookupAttributeMetadata { LogicalName = "x" },
-        "Owner" => SystemAttributes.Owner(),
+        "Owner" => SdkSystemAttributes.Owner(),
         "Uniqueidentifier" => new UniqueIdentifierAttributeMetadata { LogicalName = "x" },
         _ => throw new ArgumentOutOfRangeException(nameof(kind)),
     };
@@ -54,7 +54,7 @@ public class TypeMappingTests
     [InlineData("Owner", "uniqueidentifier")]
     [InlineData("Uniqueidentifier", "uniqueidentifier")]
     public void ToSql_maps_sdk_type_to_tsql(string kind, string expected) =>
-        TypeMapping.ToSql(Create(kind), D).Should().Be(expected);
+        SdkTypeMapping.ToSql(Create(kind), D).Should().Be(expected);
 
     /// <summary>
     /// Pre-flight C14: <c>transactioncurrency.exchangerate</c> is seeded with Precision 12 (above the public cap of 10, which
@@ -65,7 +65,7 @@ public class TypeMappingTests
     [InlineData(11, "decimal(23,11)")]
     [InlineData(12, "decimal(24,12)")]
     public void Decimal_precision_12_maps_to_decimal_24_12(int precision, string expected) =>
-        TypeMapping.ToSql(new DecimalAttributeMetadata { LogicalName = "x", Precision = precision }, D).Should().Be(expected);
+        SdkTypeMapping.ToSql(new DecimalAttributeMetadata { LogicalName = "x", Precision = precision }, D).Should().Be(expected);
 
     [Fact]
     public void ToColumns_money_adds_base_column() =>
@@ -75,7 +75,7 @@ public class TypeMappingTests
     [Fact]
     public void ToColumns_owner_adds_type_column_but_plain_lookup_does_not()
     {
-        Columns(SystemAttributes.Owner()).Should().Equal(
+        Columns(SdkSystemAttributes.Owner()).Should().Equal(
             ("ownerid", "uniqueidentifier"), ("owneridtype", "int"));
         Columns(new LookupAttributeMetadata { LogicalName = "pb_parentid" }).Should().Equal(
             ("pb_parentid", "uniqueidentifier"));
@@ -89,8 +89,8 @@ public class TypeMappingTests
     [Fact]
     public void ToSql_file_is_a_guid_and_image_is_varbinary_max()
     {
-        TypeMapping.ToSql(new FileAttributeMetadata { LogicalName = "x" }, D).Should().Be("uniqueidentifier");
-        TypeMapping.ToSql(new ImageAttributeMetadata { LogicalName = "x" }, D).Should().Be("varbinary(max)");
+        SdkTypeMapping.ToSql(new FileAttributeMetadata { LogicalName = "x" }, D).Should().Be("uniqueidentifier");
+        SdkTypeMapping.ToSql(new ImageAttributeMetadata { LogicalName = "x" }, D).Should().Be("varbinary(max)");
     }
 
     [Fact]
@@ -101,15 +101,15 @@ public class TypeMappingTests
 
         Columns(file).Should().Equal(("new_f", "uniqueidentifier"));
         Columns(image).Should().Equal(("new_i", "varbinary(max)"));
-        FileColumns.Companions(file).SelectMany(Columns).Should().Equal(("new_f_name", "nvarchar(255)"));
-        FileColumns.Companions(image).SelectMany(Columns).Should().Equal(
+        SdkFileColumns.Companions(file).SelectMany(Columns).Should().Equal(("new_f_name", "nvarchar(255)"));
+        SdkFileColumns.Companions(image).SelectMany(Columns).Should().Equal(
             ("new_iid", "uniqueidentifier"), ("new_i_timestamp", "bigint"));
-        FileColumns.Companions(image).Should().OnlyContain(c => c.AttributeOf == "new_i" && c.IsValidForCreate == false);
+        SdkFileColumns.Companions(image).Should().OnlyContain(c => c.AttributeOf == "new_i" && c.IsValidForCreate == false);
     }
 
     [Fact]
     public void ToSql_unsupported_type_throws() =>
-        FluentActions.Invoking(() => TypeMapping.ToSql(new ManagedPropertyAttributeMetadata { LogicalName = "x" }, D))
+        FluentActions.Invoking(() => SdkTypeMapping.ToSql(new ManagedPropertyAttributeMetadata { LogicalName = "x" }, D))
             .Should().Throw<NotSupportedException>();
 
     private static void Set(object target, string property, object? value) =>
@@ -128,13 +128,13 @@ public class TypeMappingTests
         var companion = new EntityNameAttributeMetadata { LogicalName = "objecttypecode" };
         Set(companion, nameof(AttributeMetadata.AttributeOf), "objectid");
         Columns(companion).Should().BeEmpty();
-        TypeMapping.IsReadable(companion).Should().BeTrue();
-        TypeMapping.EntityNameColumn(companion).Should().Be("objectidtype");
+        SdkTypeMapping.IsReadable(companion).Should().BeTrue();
+        SdkTypeMapping.EntityNameColumn(companion).Should().Be("objectidtype");
 
         // Without AttributeOf (activitypointer.activitytypecode) it is an int column holding the object type code.
         var own = new EntityNameAttributeMetadata { LogicalName = "activitytypecode" };
         Columns(own).Should().Equal(("activitytypecode", "int"));
-        TypeMapping.EntityNameColumn(own).Should().Be("activitytypecode");
+        SdkTypeMapping.EntityNameColumn(own).Should().Be("activitytypecode");
     }
 
     /// <summary>Plan 2.11 A8: a party list has no SQL column (its rows live in activityparty).</summary>
@@ -144,8 +144,8 @@ public class TypeMappingTests
         var to = new LookupAttributeMetadata { LogicalName = "to", Targets = ["account", "contact", "systemuser"] };
         Set(to, nameof(AttributeMetadata.AttributeType), AttributeTypeCode.PartyList);
         Columns(to).Should().BeEmpty();
-        TypeMapping.IsReadable(to).Should().BeFalse();
-        TypeMapping.IsPolymorphicLookup(to).Should().BeFalse();
+        SdkTypeMapping.IsReadable(to).Should().BeFalse();
+        SdkTypeMapping.IsPolymorphicLookup(to).Should().BeFalse();
     }
 
     /// <summary>Pre-flight C2: annotation.documentbody is never stored in SQL (A16).</summary>
@@ -169,7 +169,7 @@ public class TypeMappingTests
     public void Managed_activity_lookups_are_polymorphic(string entity, string lookup)
     {
         var a = On(new LookupAttributeMetadata { LogicalName = lookup, Targets = [] }, entity);
-        TypeMapping.IsPolymorphicLookup(a).Should().BeTrue();
+        SdkTypeMapping.IsPolymorphicLookup(a).Should().BeTrue();
         Columns(a).Should().Equal((lookup, "uniqueidentifier"), (lookup + "type", "int"));
     }
 }

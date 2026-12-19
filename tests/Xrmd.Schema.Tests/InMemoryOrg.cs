@@ -66,7 +66,7 @@ internal sealed class InMemoryOrg
                 if (entity.IsValidForQueue is null && entity.IsActivity == true) entity.IsValidForQueue = new Microsoft.Xrm.Sdk.BooleanManagedProperty(true);
                 Set(entity, nameof(EntityMetadata.PrimaryNameAttribute), primary.LogicalName);
                 primary.MaxLength ??= TypeMapping.DefaultStringLength;
-                entity.SetAttributes(SystemAttributes.Complete(entity, [primary]));
+                entity.SetAttributes(SdkSystemAttributes.Complete(entity, [primary]));
                 Set(entity, nameof(EntityMetadata.ManyToManyRelationships), Array.Empty<ManyToManyRelationshipMetadata>());
                 Entities.Add(entity);
                 break;
@@ -131,7 +131,7 @@ internal sealed class InMemoryOrg
                 if (r.Attribute.Description is { } description) existing.Description = description;
                 // A calculated column's definition (plan 2.12a): the store re-validates the formula; the SourceType cannot change.
                 if (r.Attribute.SourceType is { } sourceType) sourceType.Should().Be(existing.SourceType ?? 0);
-                if (Xrmd.Metadata.Computed.ComputedColumnRules.FormulaOf(r.Attribute) is { } formula)
+                if (Xrmd.Metadata.Computed.SdkComputedColumnRules.FormulaOf(r.Attribute) is { } formula)
                     Xrmd.Metadata.Computed.ComputedColumnRules.SetFormula(existing, formula);
                 switch (r.Attribute)
                 {
@@ -187,9 +187,9 @@ internal sealed class InMemoryOrg
         List<AttributeMetadata> added = [attribute];
         if (attribute is MoneyAttributeMetadata money)
         {
-            added.Add(SystemAttributes.MoneyBase(money));
+            added.Add(SdkSystemAttributes.MoneyBase(money));
             // The first money column brings the currency pair (plan 2.10, X4).
-            if (!CurrencySchema.HasCurrencyColumns(entity)) added.AddRange([SystemAttributes.CurrencyLookup(), SystemAttributes.ExchangeRate()]);
+            if (!SdkCurrencySchema.HasCurrencyColumns(entity)) added.AddRange([SdkSystemAttributes.CurrencyLookup(), SdkSystemAttributes.ExchangeRate()]);
         }
         // File and image columns as the metadata store makes them: the defaults, their companions, the primary image (F1, F5).
         switch (attribute)
@@ -205,10 +205,10 @@ internal sealed class InMemoryOrg
                 image.IsPrimaryImage = !entity.Attributes.OfType<ImageAttributeMetadata>().Any();
                 break;
         }
-        if (FileColumns.IsFileOrImage(attribute))
+        if (SdkFileColumns.IsFileOrImage(attribute))
         {
             attribute.MetadataId ??= Guid.NewGuid();
-            added.AddRange(FileColumns.Companions(attribute));
+            added.AddRange(SdkFileColumns.Companions(attribute));
         }
         entity.SetAttributes(entity.Attributes.Concat(added));
     }

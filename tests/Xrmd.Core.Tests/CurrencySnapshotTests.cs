@@ -21,7 +21,7 @@ public sealed class CurrencySnapshotTests
     private static MoneyAttributeMetadata Money(int? precisionSource = 2, int? precision = 2) =>
         new() { LogicalName = "xv_amount", PrecisionSource = precisionSource, Precision = precision };
 
-    private static MoneyAttributeMetadata Base() => SystemAttributes.MoneyBase(Money());
+    private static MoneyAttributeMetadata Base() => SdkSystemAttributes.MoneyBase(Money());
 
     [Fact]
     public void Record_currency_gives_its_symbol_and_precision()

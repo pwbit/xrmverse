@@ -35,7 +35,8 @@ public enum ResultKind
 /// <param name="SqlAlias">Alias in the SQL text (<c>c0..cn</c>).</param>
 /// <param name="EntityAlias">Link-entity alias; null for the root entity.</param>
 /// <param name="EntityName">Logical name of the entity the column belongs to.</param>
-/// <param name="Column">The attribute; null for computed columns (total count). Its SDK view is <c>Attribute</c> (<c>Sdk/</c>).</param>
+/// <param name="Column">The attribute; null for computed columns (total count). The compiler builds no SDK view of it (S.2i1,
+/// Decision 6).</param>
 /// <param name="ResultName">Name in the result: <c>pb_name</c>, <c>u.fullname</c> or the column/aggregate alias.</param>
 /// <param name="Unreadable">A secured column the caller cannot read through its profiles
 /// (<see cref="IQuerySecurity.UnreadableColumns"/>): its value is returned only on the rows a field share grants it on, null
@@ -53,7 +54,7 @@ public sealed partial record ResultColumn(string SqlAlias, string? EntityAlias, 
 /// paging does not apply. The total record count is a <see cref="ResultKind.TotalCount"/> column
 /// (<c>COUNT(*) OVER()</c>) when present; otherwise, if requested, it is <see cref="CountSql"/>.
 /// </remarks>
-/// <param name="Table">The root table, as the store handed it out. Its SDK view is <c>Root</c> (<c>Sdk/</c>).</param>
+/// <param name="Table">The root table, as the store handed it out. The compiler builds no SDK view of it (S.2i1, Decision 6).</param>
 /// <param name="PageSize">Requested page size (5000 when not set); not applied when <c>top</c> is set.</param>
 /// <param name="UsesKeyset">True when this page is read after the paging cookie's <c>last</c> id (keyset on the root
 /// primary key) instead of OFFSET.</param>

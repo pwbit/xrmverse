@@ -35,7 +35,7 @@ public class CustomApiTypesTests
     public void Each_type_has_its_value_sdk_type_edm_type_and_default(CustomApiType type, int value, Type sdk, string edm, object? defaultValue)
     {
         ((int)type).Should().Be(value);
-        CustomApiTypes.SdkType(type).Should().Be(sdk);
+        SdkCustomApiTypes.SdkType(type).Should().Be(sdk);
         CustomApiTypes.EdmTypeName(type, null).Should().Be(edm);
         var actual = CustomApiTypes.DefaultValue(type);
         if (defaultValue is null) actual.Should().BeNull();
@@ -57,7 +57,7 @@ public class CustomApiTypesTests
     [Fact]
     public void An_out_of_range_type_is_refused()
     {
-        var act = () => CustomApiTypes.SdkType((CustomApiType)13);
+        var act = () => SdkCustomApiTypes.SdkType((CustomApiType)13);
         act.Should().Throw<ArgumentOutOfRangeException>();
     }
 
@@ -87,7 +87,7 @@ public class CustomApiTypesTests
     [MemberData(nameof(Samples))]
     public void Each_type_has_the_model_type_of_its_sdk_values_twin(CustomApiType type, object sdk, Type model)
     {
-        sdk.Should().BeOfType(CustomApiTypes.SdkType(type));
+        sdk.Should().BeOfType(SdkCustomApiTypes.SdkType(type));
         CustomApiTypes.ModelType(type).Should().Be(model);
         SdkRecords.ValueToModel(sdk).Should().BeOfType(CustomApiTypes.ModelType(type));
     }

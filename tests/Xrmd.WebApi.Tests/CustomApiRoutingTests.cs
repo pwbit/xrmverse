@@ -37,7 +37,7 @@ public sealed class CustomApiRoutingTests
     private static EntityMetadata Account()
     {
         var account = new EntityMetadata { LogicalName = "account", SchemaName = "Account", EntitySetName = "accounts" };
-        account.SetAttributes(SystemAttributes.Complete(account,
+        account.SetAttributes(SdkSystemAttributes.Complete(account,
             [new StringAttributeMetadata { LogicalName = "name", SchemaName = "Name", MaxLength = 160 }]));
         return account;
     }

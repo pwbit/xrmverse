@@ -569,7 +569,7 @@ public sealed class SystemTableRulesTests(XrmdFixture fx) : IAsyncLifetime
         await using var conn = await TestProvider.OpenAsync(fx.ConnectionString);
         var session = new DataSession(conn, null);
         Task EnforceAsync(Guid? impersonator, OrganizationRequest request) =>
-            SystemTableRules.EnforceAsync(request, new Caller(customizer.Id, _root, impersonator), _system, Cache(fx), store, session, default);
+            SdkSystemTableRules.EnforceAsync(request, new Caller(customizer.Id, _root, impersonator), _system, Cache(fx), store, session, default);
 
         await EnforceAsync(null, create);
         await EnforceAsync(withDelegate.Id, create);

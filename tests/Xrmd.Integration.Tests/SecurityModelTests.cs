@@ -321,12 +321,12 @@ public sealed class SecurityModelTests(XrmdFixture fx)
             var checkedTarget = new AccessTeamRules.RecordTeamTarget(account, record.Id, user, template, AccessMask.ReadAccess, null);
 
             var add = new AddUserToRecordTeamRequest { Record = record, SystemUserId = user, TeamTemplateId = template };
-            AccessTeamRules.MarkChecked(add, checkedTarget);
+            CoreSdkBoundary.MarkChecked(add, checkedTarget);
             var added = (AddUserToRecordTeamResponse)await core.ExecuteCoreAsync(add, kit.Caller, s, default);
             added.AccessTeamId.Should().NotBeEmpty();
 
             var remove = new RemoveUserFromRecordTeamRequest { Record = record, SystemUserId = user, TeamTemplateId = template };
-            AccessTeamRules.MarkChecked(remove, checkedTarget);
+            CoreSdkBoundary.MarkChecked(remove, checkedTarget);
             var removed = (RemoveUserFromRecordTeamResponse)await core.ExecuteCoreAsync(remove, kit.Caller, s, default);
             removed.AccessTeamId.Should().Be(added.AccessTeamId);
 
@@ -382,7 +382,7 @@ public sealed class SecurityModelTests(XrmdFixture fx)
         var request = new CreateRequest { Target = new Entity(AccessTeamSchema.TeamTemplate) { [AccessTeamSchema.DefaultAccessRightsMask] = mask } };
         var system = await kit.Cache.SystemUserIdAsync(default);
         var fault = await Assert.ThrowsAsync<XrmdFaultException>(() =>
-            SystemTableRules.EnforceAsync(request, kit.Caller, system, kit.Cache, kit.Store, session.S, default));
+            SdkSystemTableRules.EnforceAsync(request, kit.Caller, system, kit.Cache, kit.Store, session.S, default));
         fault.HttpStatus.Should().Be(400);
         fault.Message.Should().EndWith($"and nothing else; got {mask}.");
     }
@@ -561,14 +561,14 @@ public sealed class SecurityModelTests(XrmdFixture fx)
         {
             var before = CoreDump.RequestText(request);
             var fault = await Assert.ThrowsAsync<XrmdFaultException>(() =>
-                SystemTableRules.EnforceAsync(request, kit.Caller, system, kit.Cache, kit.Store, session.S, default));
+                SdkSystemTableRules.EnforceAsync(request, kit.Caller, system, kit.Cache, kit.Store, session.S, default));
             fault.ErrorCode.Should().Be(ErrorCodes.InvalidArgument);
             fault.HttpStatus.Should().Be(400);
             fault.Message.Should().Be("The attribute ismanaged of savedquery is maintained by the solution layers and cannot be set.");
             CoreDump.RequestText(request).Should().Be(before);
         }
         // The layer operations write it as the internal caller.
-        await SystemTableRules.EnforceAsync(requests[0], Caller.Internal, system, kit.Cache, kit.Store, session.S, default);
+        await SdkSystemTableRules.EnforceAsync(requests[0], Caller.Internal, system, kit.Cache, kit.Store, session.S, default);
     }
 
     // ---- Task 5: the guard on the pipeline's model request ----

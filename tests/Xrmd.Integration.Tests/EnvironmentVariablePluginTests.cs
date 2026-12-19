@@ -145,8 +145,8 @@ public sealed class EnvironmentVariablePluginTests(XrmdFixture fx) : IAsyncLifet
         var log = fx.App.Services.GetRequiredService<IMetadataStore>().GetEntity(PipeLog)!;
         var oid = Guid.NewGuid();
         var user = await CreateUserAsync(fx, await RootBusinessUnitAsync(fx), oid);
-        await GrantAsync(fx, user, team: false, (PrivilegeNames.For(AccessRights.CreateAccess, log), DepthMask.Basic),
-            (PrivilegeNames.For(AccessRights.ReadAccess, log), DepthMask.Basic), (PrivilegeNames.For(AccessRights.WriteAccess, log), DepthMask.Basic));
+        await GrantAsync(fx, user, team: false, (SdkPrivilegeNames.For(AccessRights.CreateAccess, log), DepthMask.Basic),
+            (SdkPrivilegeNames.For(AccessRights.ReadAccess, log), DepthMask.Basic), (SdkPrivilegeNames.For(AccessRights.WriteAccess, log), DepthMask.Basic));
 
         (await RunAsync(ServiceFor(fx, oid))).Should().Be("current", "the service reads as the system user");
     }

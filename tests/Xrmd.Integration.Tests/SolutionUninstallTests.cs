@@ -573,7 +573,7 @@ public sealed class SolutionUninstallTests(XrmdFixture fx) : IAsyncLifetime
         var sms = Store.GetEntity(CustomActivitySolution.Table)!;
         sms.IsActivity.Should().BeTrue();
         sms.IsManaged.Should().BeTrue();
-        var regarding = ActivitySchema.RegardingRelationship(Store.GetEntity("account")!, sms).SchemaName;
+        var regarding = SdkActivitySchema.RegardingRelationship(Store.GetEntity("account")!, sms).SchemaName;
         Store.GetRelationship(regarding).Should().NotBeNull();
 
         var accountId = await Admin.CreateAsync(new Entity("account") { ["name"] = "Uninstall target" });

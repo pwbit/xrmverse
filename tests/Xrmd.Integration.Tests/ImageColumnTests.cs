@@ -236,7 +236,7 @@ public sealed class ImageColumnTests(XrmdFixture fx) : IAsyncLifetime
                 }
 
                 // The Core's row lock after the key lock: it must not wait for the Update.
-                var key = s.Quote(SystemAttributes.PrimaryIdName(Store.GetEntity(table)!));
+                var key = s.Quote(SdkSystemAttributes.PrimaryIdName(Store.GetEntity(table)!));
                 await using (var cmd = s.Command(
                                  $"SELECT {key} FROM {s.DataTable(table)}{s.Dialect.LockHint(Xrmd.Abstractions.Storage.RowLock.UpdateRow)} " +
                                  $"WHERE {key} = @id{s.Dialect.LockClause(Xrmd.Abstractions.Storage.RowLock.UpdateRow)}"))

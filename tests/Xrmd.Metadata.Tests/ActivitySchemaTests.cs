@@ -24,26 +24,26 @@ public class ActivitySchemaTests
     [Fact]
     public void Party_lists_per_table()
     {
-        ActivitySchema.PartyLists(Table("email", true)).Should().Equal(
+        SdkActivitySchema.PartyLists(Table("email", true)).Should().Equal(
             ("from", ParticipationType.Sender, true), ("to", ParticipationType.ToRecipient, false),
             ("cc", ParticipationType.CcRecipient, false), ("bcc", ParticipationType.BccRecipient, false),
             ("related", ParticipationType.Related, false));
-        ActivitySchema.PartyLists(Table("phonecall", true)).Should().Equal(
+        SdkActivitySchema.PartyLists(Table("phonecall", true)).Should().Equal(
             ("from", ParticipationType.Sender, true), ("to", ParticipationType.ToRecipient, false),
             ("related", ParticipationType.Related, false));
-        ActivitySchema.PartyLists(Table("appointment", true)).Should().Equal(
+        SdkActivitySchema.PartyLists(Table("appointment", true)).Should().Equal(
             ("requiredattendees", ParticipationType.RequiredAttendee, false), ("optionalattendees", ParticipationType.OptionalAttendee, false),
             ("organizer", ParticipationType.Organizer, true));
-        ActivitySchema.PartyLists(Table("task", true)).Should().BeEmpty();
-        var custom = ActivitySchema.PartyLists(Table("xv_sms", true));
+        SdkActivitySchema.PartyLists(Table("task", true)).Should().BeEmpty();
+        var custom = SdkActivitySchema.PartyLists(Table("xv_sms", true));
         custom.Should().HaveCount(9);
         custom.Select(p => p.Attribute).Should().Equal(
             "from", "to", "cc", "bcc", "requiredattendees", "optionalattendees", "organizer", "customers", "resources");
         custom.Where(p => p.Single).Select(p => p.Attribute).Should().Equal("from", "organizer");
         custom.Single(p => p.Attribute == "customers").Type.Should().Be(ParticipationType.Customer);
         custom.Single(p => p.Attribute == "resources").Type.Should().Be(ParticipationType.Resource);
-        ActivitySchema.PartyLists(Table("account")).Should().BeEmpty();
-        ActivitySchema.PartyLists(Table("activitypointer", false)).Should().BeEmpty();
+        SdkActivitySchema.PartyLists(Table("account")).Should().BeEmpty();
+        SdkActivitySchema.PartyLists(Table("activitypointer", false)).Should().BeEmpty();
     }
 
     [Fact]
@@ -57,11 +57,11 @@ public class ActivitySchemaTests
     [Fact]
     public void Activity_tables_are_flagged_activities_except_the_pointer()
     {
-        ActivitySchema.IsActivityTable(Table("email", true)).Should().BeTrue();
-        ActivitySchema.IsActivityTable(Table("xv_sms", true)).Should().BeTrue();
-        ActivitySchema.IsActivityTable(Table("activitypointer", true)).Should().BeFalse();
-        ActivitySchema.IsActivityTable(Table("account", false)).Should().BeFalse();
-        ActivitySchema.IsActivityTable(Table("account")).Should().BeFalse();
+        SdkActivitySchema.IsActivityTable(Table("email", true)).Should().BeTrue();
+        SdkActivitySchema.IsActivityTable(Table("xv_sms", true)).Should().BeTrue();
+        SdkActivitySchema.IsActivityTable(Table("activitypointer", true)).Should().BeFalse();
+        SdkActivitySchema.IsActivityTable(Table("account", false)).Should().BeFalse();
+        SdkActivitySchema.IsActivityTable(Table("account")).Should().BeFalse();
         ActivitySchema.ObjectTypeCodes.Should().BeEquivalentTo(new Dictionary<string, int>
         {
             ["annotation"] = 5, ["activityparty"] = 135, ["activitypointer"] = 4200, ["appointment"] = 4201,
@@ -122,7 +122,7 @@ public class ActivitySchemaTests
         var definition = SeedDefinition(table);
         definition.PrimaryIdAttribute.Should().Be("activityid");
         definition.PrimaryNameAttribute.Should().Be("subject");
-        foreach (var common in ActivitySchema.CommonAttributes())
+        foreach (var common in SdkActivitySchema.CommonAttributes())
         {
             var seeded = definition.Attributes.SingleOrDefault(a => a.LogicalName == common.LogicalName);
             seeded.Should().NotBeNull($"{table}.{common.LogicalName}");
@@ -132,7 +132,7 @@ public class ActivitySchemaTests
         }
         var parties = definition.Attributes.OfType<LookupAttributeMetadata>().Where(a => a.AttributeType == AttributeTypeCode.PartyList)
             .Select(a => a.LogicalName);
-        parties.Should().BeEquivalentTo(ActivitySchema.PartyLists(definition).Select(p => p.Attribute), table);
+        parties.Should().BeEquivalentTo(SdkActivitySchema.PartyLists(definition).Select(p => p.Attribute), table);
     }
 
     /// <summary>
@@ -159,18 +159,18 @@ public class ActivitySchemaTests
     [Fact]
     public void Common_attributes_have_the_a2_names()
     {
-        ActivitySchema.CommonAttributes().Select(a => a.LogicalName).Should().BeEquivalentTo(
+        SdkActivitySchema.CommonAttributes().Select(a => a.LogicalName).Should().BeEquivalentTo(
             "activitytypecode", "description", "regardingobjectid", "regardingobjecttypecode", "scheduledstart", "scheduledend",
             "actualstart", "actualend", "scheduleddurationminutes", "actualdurationminutes", "prioritycode", "isbilled",
             "isworkflowcreated", "isregularactivity", "transactioncurrencyid", "exchangerate");
-        var regarding = ActivitySchema.CommonAttributes().OfType<LookupAttributeMetadata>().Single(a => a.LogicalName == "regardingobjectid");
+        var regarding = SdkActivitySchema.CommonAttributes().OfType<LookupAttributeMetadata>().Single(a => a.LogicalName == "regardingobjectid");
         regarding.AttributeType.Should().Be(AttributeTypeCode.Lookup);
-        ActivitySchema.CommonAttributes().OfType<EntityNameAttributeMetadata>().Single(a => a.LogicalName == "regardingobjecttypecode")
+        SdkActivitySchema.CommonAttributes().OfType<EntityNameAttributeMetadata>().Single(a => a.LogicalName == "regardingobjecttypecode")
             .AttributeOf.Should().Be("regardingobjectid");
-        ActivitySchema.CommonAttributes().OfType<EntityNameAttributeMetadata>().Single(a => a.LogicalName == "activitytypecode")
+        SdkActivitySchema.CommonAttributes().OfType<EntityNameAttributeMetadata>().Single(a => a.LogicalName == "activitytypecode")
             .AttributeOf.Should().BeNull();
         // Each call builds new instances (callers change them).
-        ActivitySchema.CommonAttributes()[0].Should().NotBeSameAs(ActivitySchema.CommonAttributes()[0]);
+        SdkActivitySchema.CommonAttributes()[0].Should().NotBeSameAs(SdkActivitySchema.CommonAttributes()[0]);
     }
 
     [Fact]
@@ -211,7 +211,7 @@ public class ActivitySchemaTests
             ActivitySchema.IsManagedLookup(name, "regardingobjectid").Should().Be(expected, name);
             var attribute = definition!.Attributes.Single(a => a.LogicalName == "regardingobjectid");
             typeof(AttributeMetadata).GetProperty(nameof(AttributeMetadata.EntityLogicalName))!.GetSetMethod(true)!.Invoke(attribute, [name]);
-            ActivitySchema.IsManagedLookup(attribute).Should().Be(expected && attribute is LookupAttributeMetadata, name);
+            SdkActivitySchema.IsManagedLookup(attribute).Should().Be(expected && attribute is LookupAttributeMetadata, name);
         }
     }
 
@@ -231,12 +231,12 @@ public class ActivitySchemaTests
     [Fact]
     public void Stem_is_activity_for_activity_tables()
     {
-        ActivitySchema.PrivilegeStem(Table("activitypointer", false)).Should().Be("Activity");
-        ActivitySchema.PrivilegeStem(Table("email", true)).Should().Be("Activity");
-        ActivitySchema.PrivilegeStem(Table("xv_sms", true)).Should().Be("Activity");
-        ActivitySchema.PrivilegeStem(Table("annotation")).Should().Be("Note");
-        ActivitySchema.PrivilegeStem(Table("account", false)).Should().BeNull();
-        ActivitySchema.PrivilegeStem(Table("activityparty")).Should().BeNull();
+        SdkActivitySchema.PrivilegeStem(Table("activitypointer", false)).Should().Be("Activity");
+        SdkActivitySchema.PrivilegeStem(Table("email", true)).Should().Be("Activity");
+        SdkActivitySchema.PrivilegeStem(Table("xv_sms", true)).Should().Be("Activity");
+        SdkActivitySchema.PrivilegeStem(Table("annotation")).Should().Be("Note");
+        SdkActivitySchema.PrivilegeStem(Table("account", false)).Should().BeNull();
+        SdkActivitySchema.PrivilegeStem(Table("activityparty")).Should().BeNull();
     }
 
     private static EntityMetadata Typed(string name, string schemaName, int objectTypeCode, bool? isActivity = null)
@@ -266,50 +266,50 @@ public class ActivitySchemaTests
         var pointer = Typed("activitypointer", "ActivityPointer", 4200, false);
         var sms = Typed("xv_sms", "xv_sms", 10002, true);
 
-        var r = ActivitySchema.RegardingRelationship(account, email);
+        var r = SdkActivitySchema.RegardingRelationship(account, email);
         (r.SchemaName, r.ReferencedEntity, r.ReferencingEntity, r.ReferencingAttribute, r.ReferencingEntityNavigationPropertyName,
             r.ReferencedEntityNavigationPropertyName, r.IsCustomRelationship).Should().Be(
             ("Account_Emails", "account", "email", "regardingobjectid", "regardingobjectid_account_email", "Account_Emails", false));
         Cascades(r, CascadeType.Cascade, CascadeType.Cascade, CascadeType.Cascade, CascadeType.Cascade, CascadeType.Cascade, CascadeType.Cascade);
 
-        var p = ActivitySchema.RegardingRelationship(account, pointer);
+        var p = SdkActivitySchema.RegardingRelationship(account, pointer);
         (p.SchemaName, p.ReferencingEntityNavigationPropertyName).Should().Be(("Account_ActivityPointers", "regardingobjectid_account"));
         Cascades(p, CascadeType.NoCascade, CascadeType.RemoveLink, CascadeType.NoCascade, CascadeType.NoCascade, CascadeType.NoCascade, CascadeType.NoCascade);
 
-        ActivitySchema.RegardingRelationship(contact, Typed("task", "Task", 4212, true)).SchemaName.Should().Be("Contact_Tasks");
-        ActivitySchema.RegardingRelationship(contact, Typed("phonecall", "PhoneCall", 4210, true)).SchemaName.Should().Be("Contact_Phonecalls");
-        ActivitySchema.RegardingRelationship(account, Typed("appointment", "Appointment", 4201, true)).SchemaName.Should().Be("Account_Appointments");
+        SdkActivitySchema.RegardingRelationship(contact, Typed("task", "Task", 4212, true)).SchemaName.Should().Be("Contact_Tasks");
+        SdkActivitySchema.RegardingRelationship(contact, Typed("phonecall", "PhoneCall", 4210, true)).SchemaName.Should().Be("Contact_Phonecalls");
+        SdkActivitySchema.RegardingRelationship(account, Typed("appointment", "Appointment", 4201, true)).SchemaName.Should().Be("Account_Appointments");
         // A custom target is named by its logical name, a custom activity by its collection name.
-        ActivitySchema.RegardingRelationship(project, email).SchemaName.Should().Be("xv_project_Emails");
-        ActivitySchema.CollectionSchemaName(sms).Should().Be("xv_smss");
-        var custom = ActivitySchema.RegardingRelationship(account, sms);
+        SdkActivitySchema.RegardingRelationship(project, email).SchemaName.Should().Be("xv_project_Emails");
+        SdkActivitySchema.CollectionSchemaName(sms).Should().Be("xv_smss");
+        var custom = SdkActivitySchema.RegardingRelationship(account, sms);
         (custom.SchemaName, custom.ReferencingEntityNavigationPropertyName).Should().Be(("Account_xv_smss", "regardingobjectid_account_xv_sms"));
     }
 
     [Fact]
     public void Notes_and_party_relationships_have_the_dataverse_names()
     {
-        var n = ActivitySchema.NotesRelationship(Typed("account", "Account", 1));
+        var n = SdkActivitySchema.NotesRelationship(Typed("account", "Account", 1));
         (n.SchemaName, n.ReferencedEntity, n.ReferencingEntity, n.ReferencingAttribute, n.ReferencingEntityNavigationPropertyName).Should().Be(
             ("Account_Annotation", "account", "annotation", "objectid", "objectid_account"));
         Cascades(n, CascadeType.Cascade, CascadeType.Cascade, CascadeType.NoCascade, CascadeType.Cascade, CascadeType.Cascade, CascadeType.Cascade);
-        ActivitySchema.NotesRelationship(Typed("email", "Email", 4202, true)).SchemaName.Should().Be("Email_Annotation");
-        ActivitySchema.NotesRelationship(Typed("xv_project", "xv_Project", 10001)).SchemaName.Should().Be("xv_project_Annotations");
+        SdkActivitySchema.NotesRelationship(Typed("email", "Email", 4202, true)).SchemaName.Should().Be("Email_Annotation");
+        SdkActivitySchema.NotesRelationship(Typed("xv_project", "xv_Project", 10001)).SchemaName.Should().Be("xv_project_Annotations");
 
-        var e = ActivitySchema.PartiesRelationship(Typed("email", "Email", 4202, true));
+        var e = SdkActivitySchema.PartiesRelationship(Typed("email", "Email", 4202, true));
         (e.SchemaName, e.ReferencedEntity, e.ReferencingEntity, e.ReferencingAttribute, e.ReferencingEntityNavigationPropertyName).Should().Be(
             ("email_activity_parties", "email", "activityparty", "activityid", "activityid_email"));
         Cascades(e, CascadeType.NoCascade, CascadeType.NoCascade, CascadeType.NoCascade, CascadeType.NoCascade, CascadeType.NoCascade, CascadeType.NoCascade);
-        ActivitySchema.PartiesRelationship(Typed("xv_sms", "xv_sms", 10002, true)).ReferencingEntityNavigationPropertyName
+        SdkActivitySchema.PartiesRelationship(Typed("xv_sms", "xv_sms", 10002, true)).ReferencingEntityNavigationPropertyName
             .Should().Be("activityid_xv_sms_activityparty");
 
         // The seeded relationships of activityparty are the ones these rules give.
         var seeded = SeedDefinition("activityparty").ManyToOneRelationships;
         foreach (var expected in new[]
                  {
-                     ActivitySchema.PartiesRelationship(Typed("activitypointer", "ActivityPointer", 4200, false)),
-                     ActivitySchema.PartyTargetRelationship("account"), ActivitySchema.PartyTargetRelationship("contact"),
-                     ActivitySchema.PartyTargetRelationship("queue"), ActivitySchema.PartyTargetRelationship("systemuser"),
+                     SdkActivitySchema.PartiesRelationship(Typed("activitypointer", "ActivityPointer", 4200, false)),
+                     SdkActivitySchema.PartyTargetRelationship("account"), SdkActivitySchema.PartyTargetRelationship("contact"),
+                     SdkActivitySchema.PartyTargetRelationship("queue"), SdkActivitySchema.PartyTargetRelationship("systemuser"),
                  })
         {
             var s = seeded.Single(x => x.SchemaName == expected.SchemaName);
@@ -319,18 +319,18 @@ public class ActivitySchemaTests
             (sc.Assign, sc.Delete, sc.Merge, sc.Reparent, sc.Share, sc.Unshare).Should().Be(
                 (ec.Assign, ec.Delete, ec.Merge, ec.Reparent, ec.Share, ec.Unshare), expected.SchemaName);
         }
-        ActivitySchema.PartyTargetRelationship("systemuser").SchemaName.Should().Be("system_user_activity_parties");
+        SdkActivitySchema.PartyTargetRelationship("systemuser").SchemaName.Should().Be("system_user_activity_parties");
     }
 
     /// <summary>A4: what a custom activity gets besides the caller's columns.</summary>
     [Fact]
     public void Custom_activity_attributes()
     {
-        var attributes = ActivitySchema.CustomActivityAttributes();
-        attributes.Select(a => a.LogicalName).Should().Contain(ActivitySchema.CommonAttributes().Select(a => a.LogicalName));
-        attributes.Where(ActivitySchema.IsPartyList).Select(a => a.LogicalName).Should().Equal(
+        var attributes = SdkActivitySchema.CustomActivityAttributes();
+        attributes.Select(a => a.LogicalName).Should().Contain(SdkActivitySchema.CommonAttributes().Select(a => a.LogicalName));
+        attributes.Where(SdkActivitySchema.IsPartyList).Select(a => a.LogicalName).Should().Equal(
             "from", "to", "cc", "bcc", "requiredattendees", "optionalattendees", "organizer", "customers", "resources");
-        attributes.OfType<LookupAttributeMetadata>().Where(ActivitySchema.IsPartyList)
+        attributes.OfType<LookupAttributeMetadata>().Where(SdkActivitySchema.IsPartyList)
             .Should().OnlyContain(l => l.Targets.SequenceEqual(new[] { "account", "contact", "systemuser" }));
         var state = attributes.OfType<StateAttributeMetadata>().Single();
         state.OptionSet.Options.Cast<StateOptionMetadata>().Select(o => (o.Value, o.DefaultStatus)).Should().Equal((0, 1), (1, 2), (2, 3));

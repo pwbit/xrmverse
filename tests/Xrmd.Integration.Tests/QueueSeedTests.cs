@@ -81,20 +81,20 @@ public sealed class QueueSeedTests(XrmdFixture fx)
     [Fact]
     public void ItemRelationship_FollowsLearnNaming()
     {
-        var email = QueueSchema.ItemRelationship(Store.GetEntity("email")!);
+        var email = SdkQueueSchema.ItemRelationship(Store.GetEntity("email")!);
         email.SchemaName.Should().Be("Email_QueueItem");
         email.ReferencingEntityNavigationPropertyName.Should().Be("objectid_email");
         email.CascadeConfiguration.Delete.Should().Be(CascadeType.Cascade);
         email.CascadeConfiguration.Assign.Should().Be(CascadeType.NoCascade);
-        QueueSchema.ItemRelationship(Store.GetEntity("phonecall")!).SchemaName.Should().Be("PhoneCall_QueueItem");
-        QueueSchema.ItemRelationship(Store.GetEntity("activitypointer")!).SchemaName.Should().Be("ActivityPointer_QueueItem");
+        SdkQueueSchema.ItemRelationship(Store.GetEntity("phonecall")!).SchemaName.Should().Be("PhoneCall_QueueItem");
+        SdkQueueSchema.ItemRelationship(Store.GetEntity("activitypointer")!).SchemaName.Should().Be("ActivityPointer_QueueItem");
     }
 
     [Fact]
     public void ItemRelationship_OfCustomTable_UsesLogicalName()
     {
         // A custom table (no system type code): {logicalname}_QueueItems, whatever its SchemaName (from memory, checklist 2).
-        var custom = QueueSchema.ItemRelationship(new EntityMetadata { LogicalName = "new_ticket", SchemaName = "new_Ticket" });
+        var custom = SdkQueueSchema.ItemRelationship(new EntityMetadata { LogicalName = "new_ticket", SchemaName = "new_Ticket" });
         custom.SchemaName.Should().Be("new_ticket_QueueItems");
         (custom.ReferencedEntity, custom.ReferencingEntity, custom.ReferencingAttribute).Should().Be(("new_ticket", "queueitem", "objectid"));
         custom.ReferencingEntityNavigationPropertyName.Should().Be("objectid_new_ticket");

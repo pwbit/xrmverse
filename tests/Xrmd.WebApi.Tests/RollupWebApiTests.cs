@@ -109,7 +109,7 @@ public class RollupWebApiTests
             """)!.Deserialize<AttributeMetadata>(MetadataSerializer.Options).Should().BeOfType<DecimalAttributeMetadata>().Subject;
 
         attribute.SourceType.Should().Be(RollupColumns.Rollup);
-        ComputedColumnRules.FormulaOf(attribute).Should().Be(formula);
+        SdkComputedColumnRules.FormulaOf(attribute).Should().Be(formula);
         FluentActions.Invoking(() => MetadataRequestRules.DemandOnlyModelledAttributeSettings(attribute, "account")).Should().NotThrow();
     }
 }

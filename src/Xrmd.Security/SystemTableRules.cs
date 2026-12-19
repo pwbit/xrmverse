@@ -18,7 +18,7 @@ namespace Xrmd.Security;
 /// <para>
 /// S.2e3c2a (Task 4): on model values (Decision 1). The SDK twins of <see cref="EnforceAsync(Request, Caller, Guid, SecurityCache, IMetadataStore, DataSession, CancellationToken)"/>
 /// and <see cref="EnforceFieldSharesAsync(Request, Caller, FieldSecurity, IMetadataStore, DataSession, Func{RecordReference, CancellationToken, Task}, CancellationToken)"/>,
-/// for the callers still on the SDK, are in <c>Sdk/SecurityRules.Sdk.cs</c>; the pipeline calls
+/// for the callers still on the SDK, were in <c>Sdk/SecurityRules.Sdk.cs</c> (the tests keep a copy since S.2i1, Decision 5); the pipeline calls
 /// <see cref="DemandValidProcessWrite(string, Record, Caller)"/> on its model request (S.2e3c2b).
 /// </para>
 /// </summary>

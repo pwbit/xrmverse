@@ -169,8 +169,8 @@ public sealed class PostTablesTests(XrmdFixture fx)
     private (string Create, string Read, string Delete) PostPrivileges()
     {
         var post = Store.GetEntity(PostSchema.Post)!;
-        return (PrivilegeNames.For(AccessRights.CreateAccess, post), PrivilegeNames.For(AccessRights.ReadAccess, post),
-            PrivilegeNames.For(AccessRights.DeleteAccess, post));
+        return (SdkPrivilegeNames.For(AccessRights.CreateAccess, post), SdkPrivilegeNames.For(AccessRights.ReadAccess, post),
+            SdkPrivilegeNames.For(AccessRights.DeleteAccess, post));
     }
 
     [Fact]
@@ -179,7 +179,7 @@ public sealed class PostTablesTests(XrmdFixture fx)
         var (create, read, delete) = PostPrivileges();
         (create, read, delete).Should().Be(("prvCreatePost", "prvReadPost", "prvDeletePost"));
         foreach (var table in new[] { PostSchema.Comment, PostSchema.Regarding })
-            PrivilegeNames.For(AccessRights.ReadAccess, Store.GetEntity(table)!).Should().Be("prvReadPost", table);
+            SdkPrivilegeNames.For(AccessRights.ReadAccess, Store.GetEntity(table)!).Should().Be("prvReadPost", table);
 
         // The catalog: the three Post privileges, Global only, linked to post.
         (await ScalarAsync("SELECT COUNT(*) FROM data.privilege WHERE name IN (N'prvCreatePost', N'prvReadPost', N'prvDeletePost')")).Should().Be(3);

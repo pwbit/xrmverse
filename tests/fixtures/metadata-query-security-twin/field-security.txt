@@ -1,0 +1,199 @@
+=== upper case, first read ===
+sx_secured.SX_TEXT: System.Boolean True
+SX_SECURED.sx_text: System.Boolean True
+SX_SECURED.SX_MONEY_BASE: System.Boolean True
+=== IsSecured, every published table ===
+account (26 columns): []
+activitymimeattachment (20 columns): []
+activityparty (20 columns): []
+activitypointer (30 columns): []
+annotation (23 columns): []
+appmodule (28 columns): []
+appmodulecomponent (19 columns): []
+appmoduleroles (14 columns): []
+appointment (35 columns): []
+appsetting (17 columns): []
+asyncoperation (33 columns): []
+attributemap (16 columns): []
+audit (15 columns): []
+businessunit (14 columns): []
+contact (28 columns): []
+copilotglossaryterm (17 columns): []
+copilotsynonyms (18 columns): []
+customapi (28 columns): []
+customapirequestparameter (22 columns): []
+customapiresponseproperty (21 columns): []
+customcontrol (21 columns): []
+duplicaterecord (17 columns): []
+duplicaterule (24 columns): []
+duplicaterulecondition (19 columns): []
+dvtablesearch (17 columns): []
+dvtablesearchattribute (18 columns): []
+dvtablesearchentity (16 columns): []
+email (53 columns): []
+emailserverprofile (39 columns): []
+entitymap (14 columns): []
+environmentvariabledefinition (25 columns): []
+environmentvariablevalue (16 columns): []
+fieldpermission (19 columns): []
+fieldsecurityprofile (15 columns): []
+fileattachment (18 columns): []
+importjob (19 columns): []
+mailbox (36 columns): []
+organization (45 columns): []
+organizationsetting (16 columns): []
+phonecall (36 columns): []
+pluginassembly (22 columns): []
+plugintracelog (27 columns): []
+plugintype (21 columns): []
+post (27 columns): []
+postcomment (17 columns): []
+postregarding (18 columns): []
+principalobjectaccess (19 columns): []
+principalobjectattributeaccess (18 columns): []
+privilege (18 columns): []
+privilegeobjecttypecodes (14 columns): []
+processtrigger (21 columns): []
+publisher (17 columns): []
+queue (25 columns): []
+queueitem (23 columns): []
+queuemembership (14 columns): []
+role (19 columns): []
+roleprivileges (15 columns): []
+savedquery (21 columns): []
+savedqueryvisualization (24 columns): []
+sdkmessage (18 columns): []
+sdkmessagefilter (19 columns): []
+sdkmessageprocessingstep (29 columns): []
+sdkmessageprocessingstepimage (20 columns): []
+serviceendpoint (27 columns): []
+settingdefinition (15 columns): []
+sitemap (17 columns): []
+solution (20 columns): []
+solutioncomponent (18 columns): []
+sx_secured (35 columns): [sx_bigint, sx_boolean, sx_choice, sx_datetime, sx_decimal, sx_double, sx_file, sx_file_name, sx_image, sx_image_timestamp, sx_image_url, sx_imageid, sx_integer, sx_memo, sx_money, sx_money_base, sx_multichoice, sx_text]
+systemform (21 columns): []
+systemuser (25 columns): []
+systemuserprofiles (14 columns): []
+systemuserroles (14 columns): []
+task (33 columns): []
+team (22 columns): []
+teammembership (14 columns): []
+teamprofiles (14 columns): []
+teamroles (14 columns): []
+teamtemplate (17 columns): []
+timezonedefinition (17 columns): []
+transactioncurrency (18 columns): []
+userentityuisettings (15 columns): []
+userquery (20 columns): []
+usersettings (26 columns): []
+webresource (19 columns): []
+workflow (45 columns): []
+xrmverse_flowsubscription (18 columns): []
+=== IsSecured, sx_secured ===
+createdby: System.Boolean False
+createdon: System.Boolean False
+exchangerate: System.Boolean False
+modifiedby: System.Boolean False
+modifiedon: System.Boolean False
+overriddencreatedon: System.Boolean False
+ownerid: System.Boolean False
+owningbusinessunit: System.Boolean False
+owningteam: System.Boolean False
+owninguser: System.Boolean False
+statecode: System.Boolean False
+statuscode: System.Boolean False
+sx_bigint: System.Boolean True
+sx_boolean: System.Boolean True
+sx_choice: System.Boolean True
+sx_datetime: System.Boolean True
+sx_decimal: System.Boolean True
+sx_double: System.Boolean True
+sx_file: System.Boolean True
+sx_file_name: System.Boolean True
+sx_image: System.Boolean True
+sx_image_timestamp: System.Boolean True
+sx_image_url: System.Boolean True
+sx_imageid: System.Boolean True
+sx_integer: System.Boolean True
+sx_memo: System.Boolean True
+sx_money: System.Boolean True
+sx_money_base: System.Boolean True
+sx_multichoice: System.Boolean True
+sx_name: System.Boolean False
+sx_plain: System.Boolean False
+sx_securedid: System.Boolean False
+sx_text: System.Boolean True
+transactioncurrencyid: System.Boolean False
+versionnumber: System.Boolean False
+sx_unknown: System.Boolean False
+=== ForAsync ===
+user 1 sx_secured: FieldPermissionSet secured 18
+  sx_bigint read False create False update False unreadable True
+  sx_boolean read False create False update False unreadable True
+  sx_choice read True create True update False unreadable False
+  sx_datetime read False create False update False unreadable True
+  sx_decimal read False create False update False unreadable True
+  sx_double read False create False update False unreadable True
+  sx_file read True create False update True unreadable False
+  sx_file_name read True create False update True unreadable False
+  sx_image read False create False update False unreadable True
+  sx_image_timestamp read False create False update False unreadable True
+  sx_image_url read False create False update False unreadable True
+  sx_imageid read False create False update False unreadable True
+  sx_integer read False create True update False unreadable True
+  sx_memo read False create False update False unreadable True
+  sx_money read True create False update False unreadable False
+  sx_money_base read True create False update False unreadable False
+  sx_multichoice read False create False update False unreadable True
+  sx_text read True create True update True unreadable False
+user 1 account: FieldPermissionSet secured 0
+user 1 sx_missing: FieldPermissionSet secured 0
+user 2 sx_secured: FieldPermissionSet secured 18
+  sx_bigint read False create False update False unreadable True
+  sx_boolean read False create False update False unreadable True
+  sx_choice read False create False update False unreadable True
+  sx_datetime read False create False update False unreadable True
+  sx_decimal read False create False update False unreadable True
+  sx_double read False create False update False unreadable True
+  sx_file read False create False update False unreadable True
+  sx_file_name read False create False update False unreadable True
+  sx_image read True create False update False unreadable False
+  sx_image_timestamp read True create False update False unreadable False
+  sx_image_url read True create False update False unreadable False
+  sx_imageid read True create False update False unreadable False
+  sx_integer read False create False update False unreadable True
+  sx_memo read False create False update True unreadable True
+  sx_money read False create False update False unreadable True
+  sx_money_base read False create False update False unreadable True
+  sx_multichoice read True create True update True unreadable False
+  sx_text read True create False update False unreadable False
+user 2 account: FieldPermissionSet secured 0
+user 2 sx_missing: FieldPermissionSet secured 0
+administrator sx_secured: FieldPermissionSet unrestricted secured 0
+administrator account: FieldPermissionSet unrestricted secured 0
+administrator sx_missing: FieldPermissionSet unrestricted secured 0
+=== SharesAsync ===
+user 1 sx_secured: 2 records
+  {record 1} read [sx_bigint, sx_memo] update [sx_bigint]
+  {record 2} read [] update [sx_image, sx_image_timestamp, sx_image_url, sx_imageid]
+user 1 sx_missing: 0 records
+user 2 sx_secured: 2 records
+  {record 1} read [] update [sx_text]
+  {record 2} read [sx_file, sx_file_name, sx_money, sx_money_base] update [sx_file, sx_file_name]
+user 2 sx_missing: 0 records
+administrator sx_secured: 0 records
+administrator sx_missing: 0 records
+user 1 sx_secured upper case: 2 records
+  {record 1} read [sx_bigint, sx_memo] update [sx_bigint]
+  {record 2} read [] update [sx_image, sx_image_timestamp, sx_image_url, sx_imageid]
+user 2 sx_secured upper case: 2 records
+  {record 1} read [] update [sx_text]
+  {record 2} read [sx_file, sx_file_name, sx_money, sx_money_base] update [sx_file, sx_file_name]
+administrator sx_secured upper case: 0 records
+=== IsSecured, a table that does not exist ===
+sx_missing.sx_text: System.Boolean False
+=== upper case, after the table is read ===
+sx_secured.SX_TEXT: System.Boolean True
+SX_SECURED.sx_text: System.Boolean True
+SX_SECURED.SX_MONEY_BASE: System.Boolean True

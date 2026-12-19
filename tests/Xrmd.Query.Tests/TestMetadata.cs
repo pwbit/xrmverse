@@ -11,7 +11,8 @@ namespace Xrmd.Query.Tests;
 /// <summary>
 /// In-memory <see cref="IMetadataStore"/> with <c>pb_project</c> (as <c>TestEntities</c> of the integration tests) and
 /// <c>systemuser</c> (as the seed), both completed with <see cref="SystemAttributes.Complete"/>. Each SDK fixture is converted to
-/// the model once, on its first read (<c>SdkMetadataView.ModelOf</c>): a fixture mutated after its first read is not seen.
+/// the model once, on its first read (<c>SdkMetadataView.ModelOf</c>): a fixture mutated after its first read is not seen. A new
+/// instance has fixtures of its own (a class that changes them keeps the shared <see cref="Instance"/> as it is).
 /// </summary>
 internal sealed class TestMetadata : IMetadataStore
 {
@@ -22,7 +23,7 @@ internal sealed class TestMetadata : IMetadataStore
 
     private readonly List<EntityMetadata> _entities;
 
-    private TestMetadata()
+    internal TestMetadata()
     {
         _entities =
         [
@@ -232,7 +233,7 @@ internal sealed class TestMetadata : IMetadataStore
         Set(e, nameof(EntityMetadata.PrimaryNameAttribute), primaryName);
         Set(e, nameof(EntityMetadata.ObjectTypeCode), (int?)otc);
         foreach (var a in attrs) Set(a, nameof(AttributeMetadata.EntityLogicalName), name);
-        e.SetAttributes(SystemAttributes.Complete(e, attrs));
+        e.SetAttributes(SdkSystemAttributes.Complete(e, attrs));
         return e;
     }
 

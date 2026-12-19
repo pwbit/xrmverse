@@ -7,7 +7,6 @@
     "Xrmd.Metadata",
     "Xrmd.Pipeline",
     "Xrmd.Query",
-    "Xrmd.Security",
     "Xrmd.Solution",
     "Xrmd.Workflows"
   ]

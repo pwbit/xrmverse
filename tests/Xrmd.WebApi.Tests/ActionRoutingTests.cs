@@ -253,7 +253,7 @@ public class ActionRoutingTests
     public void Metadata_declares_the_operations_and_the_metadata_entity_sets()
     {
         var solutionComponent = new EntityMetadata { LogicalName = "solutioncomponent", EntitySetName = "solutioncomponents" };
-        solutionComponent.SetAttributes(SystemAttributes.Complete(solutionComponent, []));
+        solutionComponent.SetAttributes(SdkSystemAttributes.Complete(solutionComponent, []));
         var model = new ODataEdmModelBuilder(new FakeStore(solutionComponent), TestCustomApis.None()).Build();
 
         model.Validate(out var errors).Should().BeTrue(string.Join("; ", errors.Select(e => e.ErrorMessage)));

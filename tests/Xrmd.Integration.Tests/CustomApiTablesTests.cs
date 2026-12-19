@@ -62,7 +62,7 @@ public sealed class CustomApiTablesTests(XrmdFixture fx)
             e.OwnershipType.Should().Be(OwnershipTypes.UserOwned);
             e.PrimaryIdAttribute.Should().Be(name + "id");
             e.PrimaryNameAttribute.Should().Be("name");
-            MetadataStore.IsSystemEntity(e).Should().BeTrue();
+            SdkMetadataStore.IsSystemEntity(e).Should().BeTrue();
             Column(name, "name").Should().BeOfType<StringAttributeMetadata>().Which.MaxLength.Should().Be(100);
             Column(name, "uniquename").Should().BeOfType<StringAttributeMetadata>().Which.MaxLength.Should().Be(128);
             Column(name, "description").Should().BeOfType<StringAttributeMetadata>().Which.MaxLength.Should().Be(300);
@@ -290,9 +290,9 @@ public sealed class CustomApiTablesTests(XrmdFixture fx)
 
             foreach (var request in new OrganizationRequest[] { create, delete })
             {
-                await SystemTableRules.EnforceAsync(request, Caller.Internal, system, cache, Store, session, default);
+                await SdkSystemTableRules.EnforceAsync(request, Caller.Internal, system, cache, Store, session, default);
                 var systemCaller = new Caller(system, await RootBusinessUnitAsync(fx));
-                await RefusedAsync(() => SystemTableRules.EnforceAsync(request, systemCaller, system, cache, Store, session, default));
+                await RefusedAsync(() => SdkSystemTableRules.EnforceAsync(request, systemCaller, system, cache, Store, session, default));
             }
         }
         finally

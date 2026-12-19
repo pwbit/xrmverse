@@ -118,7 +118,7 @@ public sealed class InitializeFromTests(XrmdFixture fx)
         var bob = Guid.NewGuid();
         var userId = await CreateUserAsync(fx, await RootBusinessUnitAsync(fx), bob);
         await AssignRoleAsync(fx, userId, StandardRoles.BasicUser);
-        await GrantAsync(fx, userId, false, (PrivilegeNames.For(AccessRights.ReadAccess, fx.App.Services.GetRequiredService<IMetadataStore>().GetEntity(_kit.Parent)!), DepthMask.Global));
+        await GrantAsync(fx, userId, false, (SdkPrivilegeNames.For(AccessRights.ReadAccess, fx.App.Services.GetRequiredService<IMetadataStore>().GetEntity(_kit.Parent)!), DepthMask.Global));
 
         var child = await InitializeAsync(Request(_kit.Parent, parent, _kit.Child), bob);
 

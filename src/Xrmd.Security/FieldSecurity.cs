@@ -4,7 +4,6 @@ using System.Text.Json;
 using Xrmd.Abstractions;
 using Xrmd.Abstractions.Storage;
 using Xrmd.Metadata;
-using Xrmd.Metadata.Sdk;
 
 namespace Xrmd.Security;
 
@@ -122,7 +121,7 @@ public sealed class FieldSecurity(SecurityCache cache, IMetadataStore metadata, 
         ArgumentNullException.ThrowIfNull(attributes);
         ArgumentNullException.ThrowIfNull(session);
         if (recordIds.Count == 0 || attributes.Count == 0) return NoShares;
-        if (metadata.GetEntity(entity) is not { } table) return NoShares;
+        if (metadata.GetTable(entity) is not { } table) return NoShares;
 
         // The columns asked for (unknown names are ignored), and the columns whose shares apply to them, by MetadataId
         // (attributeid): a companion of a secured column follows its main column, so a share on the column covers it.
@@ -131,11 +130,11 @@ public sealed class FieldSecurity(SecurityCache cache, IMetadataStore metadata, 
         var wanted = new HashSet<string>(attributes, StringComparer.OrdinalIgnoreCase);
         var asked = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase); // column asked for → its main column
         var mains = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var a in table.Attributes)
+        foreach (var a in table.Attributes ?? [])
             if (a.LogicalName is { } name && wanted.Contains(name))
                 mains.Add(asked[name] = secured.Main(name));
         var names = new Dictionary<Guid, string>();
-        foreach (var a in table.Attributes)
+        foreach (var a in table.Attributes ?? [])
             if (a.MetadataId is { } id && a.LogicalName is { } name && mains.Contains(name)) names[id] = name;
         if (names.Count == 0) return NoShares;
 
@@ -147,7 +146,7 @@ public sealed class FieldSecurity(SecurityCache cache, IMetadataStore metadata, 
         var perPrincipal = new List<(FieldPermissionSet Own, Dictionary<Guid, (HashSet<string> Read, HashSet<string> Update)> Shares)>();
         foreach (var principal in restricted)
             perPrincipal.Add((await UserSetAsync(entries, principal, entity, ct),
-                await LoadSharesAsync(principal, table.LogicalName, recordIds, names, session, ct)));
+                await LoadSharesAsync(principal, table.LogicalName!, recordIds, names, session, ct)));
 
         var result = new Dictionary<Guid, FieldShareGrant>();
         foreach (var record in perPrincipal.SelectMany(p => p.Shares.Keys).ToHashSet())
@@ -264,12 +263,13 @@ public sealed class FieldSecurity(SecurityCache cache, IMetadataStore metadata, 
     private SecuredTable SecuredColumns(Entries entries, string entity)
     {
         if (entries.Secured.TryGetValue(entity, out var cached)) return cached;
-        if (metadata.GetEntity(entity) is not { } table) return NoColumns;
+        // On the model table the store hands out, not its SDK view (S.2i1, Decision 6).
+        if (metadata.GetTable(entity) is not { } table) return NoColumns;
         var secured = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var a in table.Attributes)
+        foreach (var a in table.Attributes ?? [])
             if (a.IsSecured == true && a.LogicalName is { } name) secured.Add(name);
         var mainOf = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var a in table.Attributes)
+        foreach (var a in table.Attributes ?? [])
             if (a.LogicalName is { } name && !secured.Contains(name) && FieldSecurability.MainColumnOf(table, a) is { } main
                 && secured.Contains(main))
                 mainOf[name] = main;

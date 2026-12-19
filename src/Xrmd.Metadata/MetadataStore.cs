@@ -9,7 +9,6 @@ using Xrmd.Abstractions;
 using Xrmd.Abstractions.Storage;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata.Computed;
-using Xrmd.Metadata.Sdk;
 
 namespace Xrmd.Metadata;
 
@@ -1235,9 +1234,10 @@ public sealed partial class MetadataStore(IDbConnectionFactory factory, IEnumera
         DemandNotRollupCompanion(entity, current);
         if (current is LookupColumn && ActivitySchema.IsManagedLookup(entityLogicalName, current.LogicalName))
             throw ActivityLookupIsManaged($"Attribute '{entityLogicalName}.{current.LogicalName}'");
+        // Both types by their wire names, the names of their SDK twins (S.2i1, Decision 6).
         if (changes.GetType() != current.GetType())
             throw new XrmdValidationException(
-                $"Attribute '{current.LogicalName}' is a {SdkTwin.Sdk(current).GetType().Name}: its type cannot change to {SdkTwin.Sdk(changes).GetType().Name}.");
+                $"Attribute '{current.LogicalName}' is a {MetadataTypeNames.WireName(current)}: its type cannot change to {MetadataTypeNames.WireName(changes)}.");
 
         var updated = MetadataJson.Clone(current);
         if (Applies(changes.DisplayName, replaceLabels)) updated.DisplayName = UpdatedLabel(changes.DisplayName!);

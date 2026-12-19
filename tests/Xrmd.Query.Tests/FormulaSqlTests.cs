@@ -653,10 +653,10 @@ public sealed class FormulaSqlTests
     {
         var entity = TestMetadata.Instance.GetEntity(Order)!;
         _computed.Set("xrmv_fxdec", Sum(240));
-        FormulaSqlCheck.Check(entity, TestMetadata.Attribute(Order, "xrmv_fxdec"), TestMetadata.Instance.GetEntity, _computed, TestMetadata.Dialect);
+        SdkFormulaSqlCheck.Check(entity, TestMetadata.Attribute(Order, "xrmv_fxdec"), TestMetadata.Instance.GetEntity, _computed, TestMetadata.Dialect);
 
         _computed.Set("xrmv_fxdec", Sum(260));
-        FluentActions.Invoking(() => FormulaSqlCheck.Check(entity, TestMetadata.Attribute(Order, "xrmv_fxdec"), TestMetadata.Instance.GetEntity,
+        FluentActions.Invoking(() => SdkFormulaSqlCheck.Check(entity, TestMetadata.Attribute(Order, "xrmv_fxdec"), TestMetadata.Instance.GetEntity,
                 _computed, TestMetadata.Dialect))
             .Should().Throw<XrmdValidationException>()
             .WithMessage("The formula column 'xrmv_fxorder.xrmv_fxdec' is too complex to compute: its SQL would need more than 250 intermediate values*");
@@ -701,10 +701,10 @@ public sealed class FormulaSqlTests
         // The definition-time check: the SQL a query reading the column would hold, refused when it is too long.
         var entity = TestMetadata.Instance.GetEntity(Order)!;
         _computed.Set("xrmv_fxtext", Fx("Upper", Empty("xrmv_code")));
-        FormulaSqlCheck.Check(entity, TestMetadata.Attribute(Order, "xrmv_fxtext"), TestMetadata.Instance.GetEntity, _computed, TestMetadata.Dialect);
+        SdkFormulaSqlCheck.Check(entity, TestMetadata.Attribute(Order, "xrmv_fxtext"), TestMetadata.Instance.GetEntity, _computed, TestMetadata.Dialect);
 
         _computed.Set("xrmv_fxtext", Tree(17, () => Empty("xrmv_code"), (l, r) => Fx("Concat", l, r)));
-        FluentActions.Invoking(() => FormulaSqlCheck.Check(entity, TestMetadata.Attribute(Order, "xrmv_fxtext"), TestMetadata.Instance.GetEntity,
+        FluentActions.Invoking(() => SdkFormulaSqlCheck.Check(entity, TestMetadata.Attribute(Order, "xrmv_fxtext"), TestMetadata.Instance.GetEntity,
                 _computed, TestMetadata.Dialect))
             .Should().Throw<XrmdValidationException>()
             .WithMessage("The formula column 'xrmv_fxorder.xrmv_fxtext' is too complex to compute*");

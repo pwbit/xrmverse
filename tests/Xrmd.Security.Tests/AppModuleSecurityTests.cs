@@ -16,7 +16,7 @@ public sealed class AppModuleSecurityTests
     private static Task EnforceAsync(OrganizationRequest request, Caller caller)
     {
         using var conn = new SqlConnection();
-        return SystemTableRules.EnforceAsync(request, caller, SystemUserId, new SecurityCache(new SystemTableRulesTests.NoDatabase()), new SystemTableRulesTests.NoMetadata(),
+        return SdkSystemTableRules.EnforceAsync(request, caller, SystemUserId, new SecurityCache(new SystemTableRulesTests.NoDatabase()), new SystemTableRulesTests.NoMetadata(),
             new DataSession(conn, null), default);
     }
 

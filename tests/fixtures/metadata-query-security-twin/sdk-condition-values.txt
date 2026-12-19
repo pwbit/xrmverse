@@ -1,0 +1,1910 @@
+=== QueryExpression pb_budget Equal Money ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_budget] = @p0)
+ORDER BY t0.[pb_projectid] ASC
+@p0 Decimal System.Decimal 12.5
+@top Int32 System.Int32 5001
+=== QueryExpression pb_budget Equal OptionSetValue ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.OptionSetValue' for attribute 'pb_budget' of type Money.
+=== QueryExpression pb_budget Equal EntityReference ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.EntityReference' for attribute 'pb_budget' of type Money.
+=== QueryExpression pb_budget Equal OptionSetValueCollection ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Xrmd.Model.Records.ChoiceValues' for attribute 'pb_budget' of type Money.
+=== QueryExpression pb_budget Equal object[] mixed ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_budget' of type Money.
+=== QueryExpression pb_budget Equal object[] with null ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_budget' of type Money.
+=== QueryExpression pb_budget Equal object[] nested ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_budget' of type Money.
+=== QueryExpression pb_budget Equal List<object> ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Collections.Generic.List`1[System.Object]' for attribute 'pb_budget' of type Money.
+=== QueryExpression pb_budget Equal null ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'null' for attribute 'pb_budget' of type Money.
+=== QueryExpression pb_budget Equal string ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_budget] = @p0)
+ORDER BY t0.[pb_projectid] ASC
+@p0 Decimal System.Decimal 42
+@top Int32 System.Int32 5001
+=== QueryExpression pb_budget Equal int ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_budget] = @p0)
+ORDER BY t0.[pb_projectid] ASC
+@p0 Decimal System.Decimal 42
+@top Int32 System.Int32 5001
+=== QueryExpression pb_budget Equal decimal ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_budget] = @p0)
+ORDER BY t0.[pb_projectid] ASC
+@p0 Decimal System.Decimal 42.5
+@top Int32 System.Int32 5001
+=== QueryExpression pb_budget Equal Guid ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '5a000000-0000-0000-0000-0000000000a1' for attribute 'pb_budget' of type Money.
+=== QueryExpression pb_budget Equal DateTime ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '12/19/2026 08:30:00' for attribute 'pb_budget' of type Money.
+=== QueryExpression pb_budget Equal bool ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'True' for attribute 'pb_budget' of type Money.
+=== QueryExpression pb_budget In Money ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_budget] IN (@p0, @p1))
+ORDER BY t0.[pb_projectid] ASC
+@p0 Decimal System.Decimal 12.5
+@p1 Decimal System.Decimal 12.5
+@top Int32 System.Int32 5001
+=== QueryExpression pb_budget In OptionSetValue ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.OptionSetValue' for attribute 'pb_budget' of type Money.
+=== QueryExpression pb_budget In EntityReference ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.EntityReference' for attribute 'pb_budget' of type Money.
+=== QueryExpression pb_budget In OptionSetValueCollection ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Xrmd.Model.Records.ChoiceValues' for attribute 'pb_budget' of type Money.
+=== QueryExpression pb_budget In object[] mixed ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_budget' of type Money.
+=== QueryExpression pb_budget In spread object[] mixed ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.OptionSetValue' for attribute 'pb_budget' of type Money.
+=== QueryExpression pb_budget In object[] with null ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_budget' of type Money.
+=== QueryExpression pb_budget In spread object[] with null ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'null' for attribute 'pb_budget' of type Money.
+=== QueryExpression pb_budget In object[] nested ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_budget' of type Money.
+=== QueryExpression pb_budget In spread object[] nested ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_budget' of type Money.
+=== QueryExpression pb_budget In List<object> ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Collections.Generic.List`1[System.Object]' for attribute 'pb_budget' of type Money.
+=== QueryExpression pb_budget In null ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'null' for attribute 'pb_budget' of type Money.
+=== QueryExpression pb_budget In string ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_budget] IN (@p0, @p1))
+ORDER BY t0.[pb_projectid] ASC
+@p0 Decimal System.Decimal 42
+@p1 Decimal System.Decimal 42
+@top Int32 System.Int32 5001
+=== QueryExpression pb_budget In int ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_budget] IN (@p0, @p1))
+ORDER BY t0.[pb_projectid] ASC
+@p0 Decimal System.Decimal 42
+@p1 Decimal System.Decimal 42
+@top Int32 System.Int32 5001
+=== QueryExpression pb_budget In decimal ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_budget] IN (@p0, @p1))
+ORDER BY t0.[pb_projectid] ASC
+@p0 Decimal System.Decimal 42.5
+@p1 Decimal System.Decimal 42.5
+@top Int32 System.Int32 5001
+=== QueryExpression pb_budget In Guid ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '5a000000-0000-0000-0000-0000000000a1' for attribute 'pb_budget' of type Money.
+=== QueryExpression pb_budget In DateTime ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '12/19/2026 08:30:00' for attribute 'pb_budget' of type Money.
+=== QueryExpression pb_budget In bool ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'True' for attribute 'pb_budget' of type Money.
+=== QueryExpression pb_budget Between Money ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_budget] BETWEEN @p0 AND @p1)
+ORDER BY t0.[pb_projectid] ASC
+@p0 Decimal System.Decimal 12.5
+@p1 Decimal System.Decimal 12.5
+@top Int32 System.Int32 5001
+=== QueryExpression pb_budget Between OptionSetValue ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.OptionSetValue' for attribute 'pb_budget' of type Money.
+=== QueryExpression pb_budget Between EntityReference ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.EntityReference' for attribute 'pb_budget' of type Money.
+=== QueryExpression pb_budget Between OptionSetValueCollection ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Xrmd.Model.Records.ChoiceValues' for attribute 'pb_budget' of type Money.
+=== QueryExpression pb_budget Between object[] mixed ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_budget' of type Money.
+=== QueryExpression pb_budget Between object[] with null ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_budget' of type Money.
+=== QueryExpression pb_budget Between object[] nested ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_budget' of type Money.
+=== QueryExpression pb_budget Between List<object> ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Collections.Generic.List`1[System.Object]' for attribute 'pb_budget' of type Money.
+=== QueryExpression pb_budget Between null ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'null' for attribute 'pb_budget' of type Money.
+=== QueryExpression pb_budget Between string ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_budget] BETWEEN @p0 AND @p1)
+ORDER BY t0.[pb_projectid] ASC
+@p0 Decimal System.Decimal 42
+@p1 Decimal System.Decimal 42
+@top Int32 System.Int32 5001
+=== QueryExpression pb_budget Between int ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_budget] BETWEEN @p0 AND @p1)
+ORDER BY t0.[pb_projectid] ASC
+@p0 Decimal System.Decimal 42
+@p1 Decimal System.Decimal 42
+@top Int32 System.Int32 5001
+=== QueryExpression pb_budget Between decimal ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_budget] BETWEEN @p0 AND @p1)
+ORDER BY t0.[pb_projectid] ASC
+@p0 Decimal System.Decimal 42.5
+@p1 Decimal System.Decimal 42.5
+@top Int32 System.Int32 5001
+=== QueryExpression pb_budget Between Guid ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '5a000000-0000-0000-0000-0000000000a1' for attribute 'pb_budget' of type Money.
+=== QueryExpression pb_budget Between DateTime ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '12/19/2026 08:30:00' for attribute 'pb_budget' of type Money.
+=== QueryExpression pb_budget Between bool ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'True' for attribute 'pb_budget' of type Money.
+=== QueryExpression pb_budget NotNull Money ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_budget' takes no value.
+=== QueryExpression pb_budget NotNull OptionSetValue ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_budget' takes no value.
+=== QueryExpression pb_budget NotNull EntityReference ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_budget' takes no value.
+=== QueryExpression pb_budget NotNull OptionSetValueCollection ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_budget' takes no value.
+=== QueryExpression pb_budget NotNull object[] mixed ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_budget' takes no value.
+=== QueryExpression pb_budget NotNull object[] with null ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_budget' takes no value.
+=== QueryExpression pb_budget NotNull object[] nested ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_budget' takes no value.
+=== QueryExpression pb_budget NotNull List<object> ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_budget' takes no value.
+=== QueryExpression pb_budget NotNull null ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_budget' takes no value.
+=== QueryExpression pb_budget NotNull string ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_budget' takes no value.
+=== QueryExpression pb_budget NotNull int ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_budget' takes no value.
+=== QueryExpression pb_budget NotNull decimal ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_budget' takes no value.
+=== QueryExpression pb_budget NotNull Guid ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_budget' takes no value.
+=== QueryExpression pb_budget NotNull DateTime ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_budget' takes no value.
+=== QueryExpression pb_budget NotNull bool ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_budget' takes no value.
+=== QueryExpression pb_count Equal Money ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.Money' for attribute 'pb_count' of type Integer.
+=== QueryExpression pb_count Equal OptionSetValue ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.OptionSetValue' for attribute 'pb_count' of type Integer.
+=== QueryExpression pb_count Equal EntityReference ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.EntityReference' for attribute 'pb_count' of type Integer.
+=== QueryExpression pb_count Equal OptionSetValueCollection ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Xrmd.Model.Records.ChoiceValues' for attribute 'pb_count' of type Integer.
+=== QueryExpression pb_count Equal object[] mixed ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_count' of type Integer.
+=== QueryExpression pb_count Equal object[] with null ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_count' of type Integer.
+=== QueryExpression pb_count Equal object[] nested ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_count' of type Integer.
+=== QueryExpression pb_count Equal List<object> ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Collections.Generic.List`1[System.Object]' for attribute 'pb_count' of type Integer.
+=== QueryExpression pb_count Equal null ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'null' for attribute 'pb_count' of type Integer.
+=== QueryExpression pb_count Equal string ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_count] = @p0)
+ORDER BY t0.[pb_projectid] ASC
+@p0 Int32 System.Int32 42
+@top Int32 System.Int32 5001
+=== QueryExpression pb_count Equal int ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_count] = @p0)
+ORDER BY t0.[pb_projectid] ASC
+@p0 Int32 System.Int32 42
+@top Int32 System.Int32 5001
+=== QueryExpression pb_count Equal decimal ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '42.5' for attribute 'pb_count' of type Integer.
+=== QueryExpression pb_count Equal Guid ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '5a000000-0000-0000-0000-0000000000a1' for attribute 'pb_count' of type Integer.
+=== QueryExpression pb_count Equal DateTime ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '12/19/2026 08:30:00' for attribute 'pb_count' of type Integer.
+=== QueryExpression pb_count Equal bool ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'True' for attribute 'pb_count' of type Integer.
+=== QueryExpression pb_count In Money ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.Money' for attribute 'pb_count' of type Integer.
+=== QueryExpression pb_count In OptionSetValue ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.OptionSetValue' for attribute 'pb_count' of type Integer.
+=== QueryExpression pb_count In EntityReference ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.EntityReference' for attribute 'pb_count' of type Integer.
+=== QueryExpression pb_count In OptionSetValueCollection ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Xrmd.Model.Records.ChoiceValues' for attribute 'pb_count' of type Integer.
+=== QueryExpression pb_count In object[] mixed ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_count' of type Integer.
+=== QueryExpression pb_count In spread object[] mixed ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.Money' for attribute 'pb_count' of type Integer.
+=== QueryExpression pb_count In object[] with null ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_count' of type Integer.
+=== QueryExpression pb_count In spread object[] with null ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.Money' for attribute 'pb_count' of type Integer.
+=== QueryExpression pb_count In object[] nested ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_count' of type Integer.
+=== QueryExpression pb_count In spread object[] nested ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_count' of type Integer.
+=== QueryExpression pb_count In List<object> ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Collections.Generic.List`1[System.Object]' for attribute 'pb_count' of type Integer.
+=== QueryExpression pb_count In null ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'null' for attribute 'pb_count' of type Integer.
+=== QueryExpression pb_count In string ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_count] IN (@p0, @p1))
+ORDER BY t0.[pb_projectid] ASC
+@p0 Int32 System.Int32 42
+@p1 Int32 System.Int32 42
+@top Int32 System.Int32 5001
+=== QueryExpression pb_count In int ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_count] IN (@p0, @p1))
+ORDER BY t0.[pb_projectid] ASC
+@p0 Int32 System.Int32 42
+@p1 Int32 System.Int32 42
+@top Int32 System.Int32 5001
+=== QueryExpression pb_count In decimal ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '42.5' for attribute 'pb_count' of type Integer.
+=== QueryExpression pb_count In Guid ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '5a000000-0000-0000-0000-0000000000a1' for attribute 'pb_count' of type Integer.
+=== QueryExpression pb_count In DateTime ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '12/19/2026 08:30:00' for attribute 'pb_count' of type Integer.
+=== QueryExpression pb_count In bool ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'True' for attribute 'pb_count' of type Integer.
+=== QueryExpression pb_count Between Money ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.Money' for attribute 'pb_count' of type Integer.
+=== QueryExpression pb_count Between OptionSetValue ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.OptionSetValue' for attribute 'pb_count' of type Integer.
+=== QueryExpression pb_count Between EntityReference ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.EntityReference' for attribute 'pb_count' of type Integer.
+=== QueryExpression pb_count Between OptionSetValueCollection ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Xrmd.Model.Records.ChoiceValues' for attribute 'pb_count' of type Integer.
+=== QueryExpression pb_count Between object[] mixed ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_count' of type Integer.
+=== QueryExpression pb_count Between object[] with null ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_count' of type Integer.
+=== QueryExpression pb_count Between object[] nested ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_count' of type Integer.
+=== QueryExpression pb_count Between List<object> ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Collections.Generic.List`1[System.Object]' for attribute 'pb_count' of type Integer.
+=== QueryExpression pb_count Between null ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'null' for attribute 'pb_count' of type Integer.
+=== QueryExpression pb_count Between string ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_count] BETWEEN @p0 AND @p1)
+ORDER BY t0.[pb_projectid] ASC
+@p0 Int32 System.Int32 42
+@p1 Int32 System.Int32 42
+@top Int32 System.Int32 5001
+=== QueryExpression pb_count Between int ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_count] BETWEEN @p0 AND @p1)
+ORDER BY t0.[pb_projectid] ASC
+@p0 Int32 System.Int32 42
+@p1 Int32 System.Int32 42
+@top Int32 System.Int32 5001
+=== QueryExpression pb_count Between decimal ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '42.5' for attribute 'pb_count' of type Integer.
+=== QueryExpression pb_count Between Guid ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '5a000000-0000-0000-0000-0000000000a1' for attribute 'pb_count' of type Integer.
+=== QueryExpression pb_count Between DateTime ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '12/19/2026 08:30:00' for attribute 'pb_count' of type Integer.
+=== QueryExpression pb_count Between bool ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'True' for attribute 'pb_count' of type Integer.
+=== QueryExpression pb_count NotNull Money ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_count' takes no value.
+=== QueryExpression pb_count NotNull OptionSetValue ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_count' takes no value.
+=== QueryExpression pb_count NotNull EntityReference ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_count' takes no value.
+=== QueryExpression pb_count NotNull OptionSetValueCollection ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_count' takes no value.
+=== QueryExpression pb_count NotNull object[] mixed ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_count' takes no value.
+=== QueryExpression pb_count NotNull object[] with null ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_count' takes no value.
+=== QueryExpression pb_count NotNull object[] nested ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_count' takes no value.
+=== QueryExpression pb_count NotNull List<object> ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_count' takes no value.
+=== QueryExpression pb_count NotNull null ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_count' takes no value.
+=== QueryExpression pb_count NotNull string ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_count' takes no value.
+=== QueryExpression pb_count NotNull int ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_count' takes no value.
+=== QueryExpression pb_count NotNull decimal ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_count' takes no value.
+=== QueryExpression pb_count NotNull Guid ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_count' takes no value.
+=== QueryExpression pb_count NotNull DateTime ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_count' takes no value.
+=== QueryExpression pb_count NotNull bool ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_count' takes no value.
+=== QueryExpression pb_customerid Equal Money ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.Money' for attribute 'pb_customerid' of type Lookup.
+=== QueryExpression pb_customerid Equal OptionSetValue ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.OptionSetValue' for attribute 'pb_customerid' of type Lookup.
+=== QueryExpression pb_customerid Equal EntityReference ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_customerid] = @p0)
+ORDER BY t0.[pb_projectid] ASC
+@p0 Guid System.Guid 5a000000-0000-0000-0000-0000000000a1
+@top Int32 System.Int32 5001
+=== QueryExpression pb_customerid Equal OptionSetValueCollection ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Xrmd.Model.Records.ChoiceValues' for attribute 'pb_customerid' of type Lookup.
+=== QueryExpression pb_customerid Equal object[] mixed ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_customerid' of type Lookup.
+=== QueryExpression pb_customerid Equal object[] with null ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_customerid' of type Lookup.
+=== QueryExpression pb_customerid Equal object[] nested ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_customerid' of type Lookup.
+=== QueryExpression pb_customerid Equal List<object> ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Collections.Generic.List`1[System.Object]' for attribute 'pb_customerid' of type Lookup.
+=== QueryExpression pb_customerid Equal null ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'null' for attribute 'pb_customerid' of type Lookup.
+=== QueryExpression pb_customerid Equal string ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '42' for attribute 'pb_customerid' of type Lookup.
+=== QueryExpression pb_customerid Equal int ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '42' for attribute 'pb_customerid' of type Lookup.
+=== QueryExpression pb_customerid Equal decimal ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '42.5' for attribute 'pb_customerid' of type Lookup.
+=== QueryExpression pb_customerid Equal Guid ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_customerid] = @p0)
+ORDER BY t0.[pb_projectid] ASC
+@p0 Guid System.Guid 5a000000-0000-0000-0000-0000000000a1
+@top Int32 System.Int32 5001
+=== QueryExpression pb_customerid Equal DateTime ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '12/19/2026 08:30:00' for attribute 'pb_customerid' of type Lookup.
+=== QueryExpression pb_customerid Equal bool ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'True' for attribute 'pb_customerid' of type Lookup.
+=== QueryExpression pb_customerid In Money ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.Money' for attribute 'pb_customerid' of type Lookup.
+=== QueryExpression pb_customerid In OptionSetValue ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.OptionSetValue' for attribute 'pb_customerid' of type Lookup.
+=== QueryExpression pb_customerid In EntityReference ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_customerid] IN (@p0, @p1))
+ORDER BY t0.[pb_projectid] ASC
+@p0 Guid System.Guid 5a000000-0000-0000-0000-0000000000a1
+@p1 Guid System.Guid 5a000000-0000-0000-0000-0000000000a1
+@top Int32 System.Int32 5001
+=== QueryExpression pb_customerid In OptionSetValueCollection ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Xrmd.Model.Records.ChoiceValues' for attribute 'pb_customerid' of type Lookup.
+=== QueryExpression pb_customerid In object[] mixed ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_customerid' of type Lookup.
+=== QueryExpression pb_customerid In spread object[] mixed ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.Money' for attribute 'pb_customerid' of type Lookup.
+=== QueryExpression pb_customerid In object[] with null ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_customerid' of type Lookup.
+=== QueryExpression pb_customerid In spread object[] with null ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.Money' for attribute 'pb_customerid' of type Lookup.
+=== QueryExpression pb_customerid In object[] nested ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_customerid' of type Lookup.
+=== QueryExpression pb_customerid In spread object[] nested ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_customerid' of type Lookup.
+=== QueryExpression pb_customerid In List<object> ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Collections.Generic.List`1[System.Object]' for attribute 'pb_customerid' of type Lookup.
+=== QueryExpression pb_customerid In null ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'null' for attribute 'pb_customerid' of type Lookup.
+=== QueryExpression pb_customerid In string ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '42' for attribute 'pb_customerid' of type Lookup.
+=== QueryExpression pb_customerid In int ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '42' for attribute 'pb_customerid' of type Lookup.
+=== QueryExpression pb_customerid In decimal ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '42.5' for attribute 'pb_customerid' of type Lookup.
+=== QueryExpression pb_customerid In Guid ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_customerid] IN (@p0, @p1))
+ORDER BY t0.[pb_projectid] ASC
+@p0 Guid System.Guid 5a000000-0000-0000-0000-0000000000a1
+@p1 Guid System.Guid 5a000000-0000-0000-0000-0000000000a1
+@top Int32 System.Int32 5001
+=== QueryExpression pb_customerid In DateTime ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '12/19/2026 08:30:00' for attribute 'pb_customerid' of type Lookup.
+=== QueryExpression pb_customerid In bool ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'True' for attribute 'pb_customerid' of type Lookup.
+=== QueryExpression pb_customerid Between Money ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.Money' for attribute 'pb_customerid' of type Lookup.
+=== QueryExpression pb_customerid Between OptionSetValue ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.OptionSetValue' for attribute 'pb_customerid' of type Lookup.
+=== QueryExpression pb_customerid Between EntityReference ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_customerid] BETWEEN @p0 AND @p1)
+ORDER BY t0.[pb_projectid] ASC
+@p0 Guid System.Guid 5a000000-0000-0000-0000-0000000000a1
+@p1 Guid System.Guid 5a000000-0000-0000-0000-0000000000a1
+@top Int32 System.Int32 5001
+=== QueryExpression pb_customerid Between OptionSetValueCollection ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Xrmd.Model.Records.ChoiceValues' for attribute 'pb_customerid' of type Lookup.
+=== QueryExpression pb_customerid Between object[] mixed ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_customerid' of type Lookup.
+=== QueryExpression pb_customerid Between object[] with null ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_customerid' of type Lookup.
+=== QueryExpression pb_customerid Between object[] nested ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_customerid' of type Lookup.
+=== QueryExpression pb_customerid Between List<object> ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Collections.Generic.List`1[System.Object]' for attribute 'pb_customerid' of type Lookup.
+=== QueryExpression pb_customerid Between null ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'null' for attribute 'pb_customerid' of type Lookup.
+=== QueryExpression pb_customerid Between string ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '42' for attribute 'pb_customerid' of type Lookup.
+=== QueryExpression pb_customerid Between int ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '42' for attribute 'pb_customerid' of type Lookup.
+=== QueryExpression pb_customerid Between decimal ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '42.5' for attribute 'pb_customerid' of type Lookup.
+=== QueryExpression pb_customerid Between Guid ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_customerid] BETWEEN @p0 AND @p1)
+ORDER BY t0.[pb_projectid] ASC
+@p0 Guid System.Guid 5a000000-0000-0000-0000-0000000000a1
+@p1 Guid System.Guid 5a000000-0000-0000-0000-0000000000a1
+@top Int32 System.Int32 5001
+=== QueryExpression pb_customerid Between DateTime ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '12/19/2026 08:30:00' for attribute 'pb_customerid' of type Lookup.
+=== QueryExpression pb_customerid Between bool ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'True' for attribute 'pb_customerid' of type Lookup.
+=== QueryExpression pb_customerid NotNull Money ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_customerid' takes no value.
+=== QueryExpression pb_customerid NotNull OptionSetValue ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_customerid' takes no value.
+=== QueryExpression pb_customerid NotNull EntityReference ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_customerid' takes no value.
+=== QueryExpression pb_customerid NotNull OptionSetValueCollection ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_customerid' takes no value.
+=== QueryExpression pb_customerid NotNull object[] mixed ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_customerid' takes no value.
+=== QueryExpression pb_customerid NotNull object[] with null ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_customerid' takes no value.
+=== QueryExpression pb_customerid NotNull object[] nested ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_customerid' takes no value.
+=== QueryExpression pb_customerid NotNull List<object> ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_customerid' takes no value.
+=== QueryExpression pb_customerid NotNull null ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_customerid' takes no value.
+=== QueryExpression pb_customerid NotNull string ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_customerid' takes no value.
+=== QueryExpression pb_customerid NotNull int ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_customerid' takes no value.
+=== QueryExpression pb_customerid NotNull decimal ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_customerid' takes no value.
+=== QueryExpression pb_customerid NotNull Guid ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_customerid' takes no value.
+=== QueryExpression pb_customerid NotNull DateTime ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_customerid' takes no value.
+=== QueryExpression pb_customerid NotNull bool ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_customerid' takes no value.
+=== QueryExpression pb_flag Equal Money ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.Money' for attribute 'pb_flag' of type Boolean.
+=== QueryExpression pb_flag Equal OptionSetValue ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.OptionSetValue' for attribute 'pb_flag' of type Boolean.
+=== QueryExpression pb_flag Equal EntityReference ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.EntityReference' for attribute 'pb_flag' of type Boolean.
+=== QueryExpression pb_flag Equal OptionSetValueCollection ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Xrmd.Model.Records.ChoiceValues' for attribute 'pb_flag' of type Boolean.
+=== QueryExpression pb_flag Equal object[] mixed ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_flag' of type Boolean.
+=== QueryExpression pb_flag Equal object[] with null ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_flag' of type Boolean.
+=== QueryExpression pb_flag Equal object[] nested ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_flag' of type Boolean.
+=== QueryExpression pb_flag Equal List<object> ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Collections.Generic.List`1[System.Object]' for attribute 'pb_flag' of type Boolean.
+=== QueryExpression pb_flag Equal null ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'null' for attribute 'pb_flag' of type Boolean.
+=== QueryExpression pb_flag Equal string ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '42' for attribute 'pb_flag' of type Boolean.
+=== QueryExpression pb_flag Equal int ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '42' for attribute 'pb_flag' of type Boolean.
+=== QueryExpression pb_flag Equal decimal ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '42.5' for attribute 'pb_flag' of type Boolean.
+=== QueryExpression pb_flag Equal Guid ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '5a000000-0000-0000-0000-0000000000a1' for attribute 'pb_flag' of type Boolean.
+=== QueryExpression pb_flag Equal DateTime ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '12/19/2026 08:30:00' for attribute 'pb_flag' of type Boolean.
+=== QueryExpression pb_flag Equal bool ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_flag] = @p0)
+ORDER BY t0.[pb_projectid] ASC
+@p0 Boolean System.Boolean True
+@top Int32 System.Int32 5001
+=== QueryExpression pb_flag In Money ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.Money' for attribute 'pb_flag' of type Boolean.
+=== QueryExpression pb_flag In OptionSetValue ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.OptionSetValue' for attribute 'pb_flag' of type Boolean.
+=== QueryExpression pb_flag In EntityReference ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.EntityReference' for attribute 'pb_flag' of type Boolean.
+=== QueryExpression pb_flag In OptionSetValueCollection ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Xrmd.Model.Records.ChoiceValues' for attribute 'pb_flag' of type Boolean.
+=== QueryExpression pb_flag In object[] mixed ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_flag' of type Boolean.
+=== QueryExpression pb_flag In spread object[] mixed ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.Money' for attribute 'pb_flag' of type Boolean.
+=== QueryExpression pb_flag In object[] with null ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_flag' of type Boolean.
+=== QueryExpression pb_flag In spread object[] with null ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.Money' for attribute 'pb_flag' of type Boolean.
+=== QueryExpression pb_flag In object[] nested ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_flag' of type Boolean.
+=== QueryExpression pb_flag In spread object[] nested ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_flag' of type Boolean.
+=== QueryExpression pb_flag In List<object> ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Collections.Generic.List`1[System.Object]' for attribute 'pb_flag' of type Boolean.
+=== QueryExpression pb_flag In null ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'null' for attribute 'pb_flag' of type Boolean.
+=== QueryExpression pb_flag In string ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '42' for attribute 'pb_flag' of type Boolean.
+=== QueryExpression pb_flag In int ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '42' for attribute 'pb_flag' of type Boolean.
+=== QueryExpression pb_flag In decimal ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '42.5' for attribute 'pb_flag' of type Boolean.
+=== QueryExpression pb_flag In Guid ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '5a000000-0000-0000-0000-0000000000a1' for attribute 'pb_flag' of type Boolean.
+=== QueryExpression pb_flag In DateTime ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '12/19/2026 08:30:00' for attribute 'pb_flag' of type Boolean.
+=== QueryExpression pb_flag In bool ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_flag] IN (@p0, @p1))
+ORDER BY t0.[pb_projectid] ASC
+@p0 Boolean System.Boolean True
+@p1 Boolean System.Boolean True
+@top Int32 System.Int32 5001
+=== QueryExpression pb_flag Between Money ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.Money' for attribute 'pb_flag' of type Boolean.
+=== QueryExpression pb_flag Between OptionSetValue ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.OptionSetValue' for attribute 'pb_flag' of type Boolean.
+=== QueryExpression pb_flag Between EntityReference ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.EntityReference' for attribute 'pb_flag' of type Boolean.
+=== QueryExpression pb_flag Between OptionSetValueCollection ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Xrmd.Model.Records.ChoiceValues' for attribute 'pb_flag' of type Boolean.
+=== QueryExpression pb_flag Between object[] mixed ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_flag' of type Boolean.
+=== QueryExpression pb_flag Between object[] with null ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_flag' of type Boolean.
+=== QueryExpression pb_flag Between object[] nested ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_flag' of type Boolean.
+=== QueryExpression pb_flag Between List<object> ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Collections.Generic.List`1[System.Object]' for attribute 'pb_flag' of type Boolean.
+=== QueryExpression pb_flag Between null ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'null' for attribute 'pb_flag' of type Boolean.
+=== QueryExpression pb_flag Between string ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '42' for attribute 'pb_flag' of type Boolean.
+=== QueryExpression pb_flag Between int ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '42' for attribute 'pb_flag' of type Boolean.
+=== QueryExpression pb_flag Between decimal ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '42.5' for attribute 'pb_flag' of type Boolean.
+=== QueryExpression pb_flag Between Guid ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '5a000000-0000-0000-0000-0000000000a1' for attribute 'pb_flag' of type Boolean.
+=== QueryExpression pb_flag Between DateTime ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '12/19/2026 08:30:00' for attribute 'pb_flag' of type Boolean.
+=== QueryExpression pb_flag Between bool ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_flag] BETWEEN @p0 AND @p1)
+ORDER BY t0.[pb_projectid] ASC
+@p0 Boolean System.Boolean True
+@p1 Boolean System.Boolean True
+@top Int32 System.Int32 5001
+=== QueryExpression pb_flag NotNull Money ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_flag' takes no value.
+=== QueryExpression pb_flag NotNull OptionSetValue ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_flag' takes no value.
+=== QueryExpression pb_flag NotNull EntityReference ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_flag' takes no value.
+=== QueryExpression pb_flag NotNull OptionSetValueCollection ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_flag' takes no value.
+=== QueryExpression pb_flag NotNull object[] mixed ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_flag' takes no value.
+=== QueryExpression pb_flag NotNull object[] with null ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_flag' takes no value.
+=== QueryExpression pb_flag NotNull object[] nested ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_flag' takes no value.
+=== QueryExpression pb_flag NotNull List<object> ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_flag' takes no value.
+=== QueryExpression pb_flag NotNull null ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_flag' takes no value.
+=== QueryExpression pb_flag NotNull string ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_flag' takes no value.
+=== QueryExpression pb_flag NotNull int ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_flag' takes no value.
+=== QueryExpression pb_flag NotNull decimal ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_flag' takes no value.
+=== QueryExpression pb_flag NotNull Guid ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_flag' takes no value.
+=== QueryExpression pb_flag NotNull DateTime ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_flag' takes no value.
+=== QueryExpression pb_flag NotNull bool ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_flag' takes no value.
+=== QueryExpression pb_name Equal Money ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.Money' for attribute 'pb_name' of type String.
+=== QueryExpression pb_name Equal OptionSetValue ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.OptionSetValue' for attribute 'pb_name' of type String.
+=== QueryExpression pb_name Equal EntityReference ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.EntityReference' for attribute 'pb_name' of type String.
+=== QueryExpression pb_name Equal OptionSetValueCollection ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Xrmd.Model.Records.ChoiceValues' for attribute 'pb_name' of type String.
+=== QueryExpression pb_name Equal object[] mixed ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_name' of type String.
+=== QueryExpression pb_name Equal object[] with null ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_name' of type String.
+=== QueryExpression pb_name Equal object[] nested ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_name' of type String.
+=== QueryExpression pb_name Equal List<object> ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Collections.Generic.List`1[System.Object]' for attribute 'pb_name' of type String.
+=== QueryExpression pb_name Equal null ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'null' for attribute 'pb_name' of type String.
+=== QueryExpression pb_name Equal string ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_name] = @p0)
+ORDER BY t0.[pb_projectid] ASC
+@p0 String System.String "42"
+@top Int32 System.Int32 5001
+=== QueryExpression pb_name Equal int ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_name] = @p0)
+ORDER BY t0.[pb_projectid] ASC
+@p0 String System.String "42"
+@top Int32 System.Int32 5001
+=== QueryExpression pb_name Equal decimal ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_name] = @p0)
+ORDER BY t0.[pb_projectid] ASC
+@p0 String System.String "42.5"
+@top Int32 System.Int32 5001
+=== QueryExpression pb_name Equal Guid ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_name] = @p0)
+ORDER BY t0.[pb_projectid] ASC
+@p0 String System.String "5a000000-0000-0000-0000-0000000000a1"
+@top Int32 System.Int32 5001
+=== QueryExpression pb_name Equal DateTime ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_name] = @p0)
+ORDER BY t0.[pb_projectid] ASC
+@p0 String System.String "12/19/2026 08:30:00"
+@top Int32 System.Int32 5001
+=== QueryExpression pb_name Equal bool ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'True' for attribute 'pb_name' of type String.
+=== QueryExpression pb_name In Money ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.Money' for attribute 'pb_name' of type String.
+=== QueryExpression pb_name In OptionSetValue ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.OptionSetValue' for attribute 'pb_name' of type String.
+=== QueryExpression pb_name In EntityReference ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.EntityReference' for attribute 'pb_name' of type String.
+=== QueryExpression pb_name In OptionSetValueCollection ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Xrmd.Model.Records.ChoiceValues' for attribute 'pb_name' of type String.
+=== QueryExpression pb_name In object[] mixed ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_name' of type String.
+=== QueryExpression pb_name In spread object[] mixed ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.Money' for attribute 'pb_name' of type String.
+=== QueryExpression pb_name In object[] with null ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_name' of type String.
+=== QueryExpression pb_name In spread object[] with null ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.Money' for attribute 'pb_name' of type String.
+=== QueryExpression pb_name In object[] nested ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_name' of type String.
+=== QueryExpression pb_name In spread object[] nested ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_name' of type String.
+=== QueryExpression pb_name In List<object> ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Collections.Generic.List`1[System.Object]' for attribute 'pb_name' of type String.
+=== QueryExpression pb_name In null ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'null' for attribute 'pb_name' of type String.
+=== QueryExpression pb_name In string ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_name] IN (@p0, @p1))
+ORDER BY t0.[pb_projectid] ASC
+@p0 String System.String "42"
+@p1 String System.String "42"
+@top Int32 System.Int32 5001
+=== QueryExpression pb_name In int ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_name] IN (@p0, @p1))
+ORDER BY t0.[pb_projectid] ASC
+@p0 String System.String "42"
+@p1 String System.String "42"
+@top Int32 System.Int32 5001
+=== QueryExpression pb_name In decimal ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_name] IN (@p0, @p1))
+ORDER BY t0.[pb_projectid] ASC
+@p0 String System.String "42.5"
+@p1 String System.String "42.5"
+@top Int32 System.Int32 5001
+=== QueryExpression pb_name In Guid ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_name] IN (@p0, @p1))
+ORDER BY t0.[pb_projectid] ASC
+@p0 String System.String "5a000000-0000-0000-0000-0000000000a1"
+@p1 String System.String "5a000000-0000-0000-0000-0000000000a1"
+@top Int32 System.Int32 5001
+=== QueryExpression pb_name In DateTime ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_name] IN (@p0, @p1))
+ORDER BY t0.[pb_projectid] ASC
+@p0 String System.String "12/19/2026 08:30:00"
+@p1 String System.String "12/19/2026 08:30:00"
+@top Int32 System.Int32 5001
+=== QueryExpression pb_name In bool ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'True' for attribute 'pb_name' of type String.
+=== QueryExpression pb_name Between Money ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.Money' for attribute 'pb_name' of type String.
+=== QueryExpression pb_name Between OptionSetValue ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.OptionSetValue' for attribute 'pb_name' of type String.
+=== QueryExpression pb_name Between EntityReference ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.EntityReference' for attribute 'pb_name' of type String.
+=== QueryExpression pb_name Between OptionSetValueCollection ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Xrmd.Model.Records.ChoiceValues' for attribute 'pb_name' of type String.
+=== QueryExpression pb_name Between object[] mixed ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_name' of type String.
+=== QueryExpression pb_name Between object[] with null ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_name' of type String.
+=== QueryExpression pb_name Between object[] nested ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_name' of type String.
+=== QueryExpression pb_name Between List<object> ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Collections.Generic.List`1[System.Object]' for attribute 'pb_name' of type String.
+=== QueryExpression pb_name Between null ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'null' for attribute 'pb_name' of type String.
+=== QueryExpression pb_name Between string ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_name] BETWEEN @p0 AND @p1)
+ORDER BY t0.[pb_projectid] ASC
+@p0 String System.String "42"
+@p1 String System.String "42"
+@top Int32 System.Int32 5001
+=== QueryExpression pb_name Between int ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_name] BETWEEN @p0 AND @p1)
+ORDER BY t0.[pb_projectid] ASC
+@p0 String System.String "42"
+@p1 String System.String "42"
+@top Int32 System.Int32 5001
+=== QueryExpression pb_name Between decimal ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_name] BETWEEN @p0 AND @p1)
+ORDER BY t0.[pb_projectid] ASC
+@p0 String System.String "42.5"
+@p1 String System.String "42.5"
+@top Int32 System.Int32 5001
+=== QueryExpression pb_name Between Guid ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_name] BETWEEN @p0 AND @p1)
+ORDER BY t0.[pb_projectid] ASC
+@p0 String System.String "5a000000-0000-0000-0000-0000000000a1"
+@p1 String System.String "5a000000-0000-0000-0000-0000000000a1"
+@top Int32 System.Int32 5001
+=== QueryExpression pb_name Between DateTime ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_name] BETWEEN @p0 AND @p1)
+ORDER BY t0.[pb_projectid] ASC
+@p0 String System.String "12/19/2026 08:30:00"
+@p1 String System.String "12/19/2026 08:30:00"
+@top Int32 System.Int32 5001
+=== QueryExpression pb_name Between bool ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'True' for attribute 'pb_name' of type String.
+=== QueryExpression pb_name NotNull Money ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_name' takes no value.
+=== QueryExpression pb_name NotNull OptionSetValue ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_name' takes no value.
+=== QueryExpression pb_name NotNull EntityReference ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_name' takes no value.
+=== QueryExpression pb_name NotNull OptionSetValueCollection ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_name' takes no value.
+=== QueryExpression pb_name NotNull object[] mixed ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_name' takes no value.
+=== QueryExpression pb_name NotNull object[] with null ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_name' takes no value.
+=== QueryExpression pb_name NotNull object[] nested ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_name' takes no value.
+=== QueryExpression pb_name NotNull List<object> ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_name' takes no value.
+=== QueryExpression pb_name NotNull null ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_name' takes no value.
+=== QueryExpression pb_name NotNull string ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_name' takes no value.
+=== QueryExpression pb_name NotNull int ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_name' takes no value.
+=== QueryExpression pb_name NotNull decimal ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_name' takes no value.
+=== QueryExpression pb_name NotNull Guid ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_name' takes no value.
+=== QueryExpression pb_name NotNull DateTime ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_name' takes no value.
+=== QueryExpression pb_name NotNull bool ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_name' takes no value.
+=== QueryExpression pb_priority Equal Money ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.Money' for attribute 'pb_priority' of type Picklist.
+=== QueryExpression pb_priority Equal OptionSetValue ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_priority] = @p0)
+ORDER BY t0.[pb_projectid] ASC
+@p0 Int32 System.Int32 2
+@top Int32 System.Int32 5001
+=== QueryExpression pb_priority Equal EntityReference ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.EntityReference' for attribute 'pb_priority' of type Picklist.
+=== QueryExpression pb_priority Equal OptionSetValueCollection ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Xrmd.Model.Records.ChoiceValues' for attribute 'pb_priority' of type Picklist.
+=== QueryExpression pb_priority Equal object[] mixed ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_priority' of type Picklist.
+=== QueryExpression pb_priority Equal object[] with null ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_priority' of type Picklist.
+=== QueryExpression pb_priority Equal object[] nested ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_priority' of type Picklist.
+=== QueryExpression pb_priority Equal List<object> ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Collections.Generic.List`1[System.Object]' for attribute 'pb_priority' of type Picklist.
+=== QueryExpression pb_priority Equal null ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'null' for attribute 'pb_priority' of type Picklist.
+=== QueryExpression pb_priority Equal string ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_priority] = @p0)
+ORDER BY t0.[pb_projectid] ASC
+@p0 Int32 System.Int32 42
+@top Int32 System.Int32 5001
+=== QueryExpression pb_priority Equal int ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_priority] = @p0)
+ORDER BY t0.[pb_projectid] ASC
+@p0 Int32 System.Int32 42
+@top Int32 System.Int32 5001
+=== QueryExpression pb_priority Equal decimal ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '42.5' for attribute 'pb_priority' of type Picklist.
+=== QueryExpression pb_priority Equal Guid ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '5a000000-0000-0000-0000-0000000000a1' for attribute 'pb_priority' of type Picklist.
+=== QueryExpression pb_priority Equal DateTime ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '12/19/2026 08:30:00' for attribute 'pb_priority' of type Picklist.
+=== QueryExpression pb_priority Equal bool ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'True' for attribute 'pb_priority' of type Picklist.
+=== QueryExpression pb_priority In Money ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.Money' for attribute 'pb_priority' of type Picklist.
+=== QueryExpression pb_priority In OptionSetValue ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_priority] IN (@p0, @p1))
+ORDER BY t0.[pb_projectid] ASC
+@p0 Int32 System.Int32 2
+@p1 Int32 System.Int32 2
+@top Int32 System.Int32 5001
+=== QueryExpression pb_priority In EntityReference ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.EntityReference' for attribute 'pb_priority' of type Picklist.
+=== QueryExpression pb_priority In OptionSetValueCollection ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Xrmd.Model.Records.ChoiceValues' for attribute 'pb_priority' of type Picklist.
+=== QueryExpression pb_priority In object[] mixed ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_priority' of type Picklist.
+=== QueryExpression pb_priority In spread object[] mixed ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.Money' for attribute 'pb_priority' of type Picklist.
+=== QueryExpression pb_priority In object[] with null ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_priority' of type Picklist.
+=== QueryExpression pb_priority In spread object[] with null ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.Money' for attribute 'pb_priority' of type Picklist.
+=== QueryExpression pb_priority In object[] nested ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_priority' of type Picklist.
+=== QueryExpression pb_priority In spread object[] nested ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_priority' of type Picklist.
+=== QueryExpression pb_priority In List<object> ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Collections.Generic.List`1[System.Object]' for attribute 'pb_priority' of type Picklist.
+=== QueryExpression pb_priority In null ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'null' for attribute 'pb_priority' of type Picklist.
+=== QueryExpression pb_priority In string ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_priority] IN (@p0, @p1))
+ORDER BY t0.[pb_projectid] ASC
+@p0 Int32 System.Int32 42
+@p1 Int32 System.Int32 42
+@top Int32 System.Int32 5001
+=== QueryExpression pb_priority In int ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_priority] IN (@p0, @p1))
+ORDER BY t0.[pb_projectid] ASC
+@p0 Int32 System.Int32 42
+@p1 Int32 System.Int32 42
+@top Int32 System.Int32 5001
+=== QueryExpression pb_priority In decimal ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '42.5' for attribute 'pb_priority' of type Picklist.
+=== QueryExpression pb_priority In Guid ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '5a000000-0000-0000-0000-0000000000a1' for attribute 'pb_priority' of type Picklist.
+=== QueryExpression pb_priority In DateTime ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '12/19/2026 08:30:00' for attribute 'pb_priority' of type Picklist.
+=== QueryExpression pb_priority In bool ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'True' for attribute 'pb_priority' of type Picklist.
+=== QueryExpression pb_priority Between Money ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.Money' for attribute 'pb_priority' of type Picklist.
+=== QueryExpression pb_priority Between OptionSetValue ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_priority] BETWEEN @p0 AND @p1)
+ORDER BY t0.[pb_projectid] ASC
+@p0 Int32 System.Int32 2
+@p1 Int32 System.Int32 2
+@top Int32 System.Int32 5001
+=== QueryExpression pb_priority Between EntityReference ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.EntityReference' for attribute 'pb_priority' of type Picklist.
+=== QueryExpression pb_priority Between OptionSetValueCollection ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Xrmd.Model.Records.ChoiceValues' for attribute 'pb_priority' of type Picklist.
+=== QueryExpression pb_priority Between object[] mixed ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_priority' of type Picklist.
+=== QueryExpression pb_priority Between object[] with null ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_priority' of type Picklist.
+=== QueryExpression pb_priority Between object[] nested ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_priority' of type Picklist.
+=== QueryExpression pb_priority Between List<object> ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Collections.Generic.List`1[System.Object]' for attribute 'pb_priority' of type Picklist.
+=== QueryExpression pb_priority Between null ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'null' for attribute 'pb_priority' of type Picklist.
+=== QueryExpression pb_priority Between string ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_priority] BETWEEN @p0 AND @p1)
+ORDER BY t0.[pb_projectid] ASC
+@p0 Int32 System.Int32 42
+@p1 Int32 System.Int32 42
+@top Int32 System.Int32 5001
+=== QueryExpression pb_priority Between int ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_priority] BETWEEN @p0 AND @p1)
+ORDER BY t0.[pb_projectid] ASC
+@p0 Int32 System.Int32 42
+@p1 Int32 System.Int32 42
+@top Int32 System.Int32 5001
+=== QueryExpression pb_priority Between decimal ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '42.5' for attribute 'pb_priority' of type Picklist.
+=== QueryExpression pb_priority Between Guid ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '5a000000-0000-0000-0000-0000000000a1' for attribute 'pb_priority' of type Picklist.
+=== QueryExpression pb_priority Between DateTime ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '12/19/2026 08:30:00' for attribute 'pb_priority' of type Picklist.
+=== QueryExpression pb_priority Between bool ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'True' for attribute 'pb_priority' of type Picklist.
+=== QueryExpression pb_priority NotNull Money ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_priority' takes no value.
+=== QueryExpression pb_priority NotNull OptionSetValue ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_priority' takes no value.
+=== QueryExpression pb_priority NotNull EntityReference ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_priority' takes no value.
+=== QueryExpression pb_priority NotNull OptionSetValueCollection ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_priority' takes no value.
+=== QueryExpression pb_priority NotNull object[] mixed ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_priority' takes no value.
+=== QueryExpression pb_priority NotNull object[] with null ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_priority' takes no value.
+=== QueryExpression pb_priority NotNull object[] nested ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_priority' takes no value.
+=== QueryExpression pb_priority NotNull List<object> ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_priority' takes no value.
+=== QueryExpression pb_priority NotNull null ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_priority' takes no value.
+=== QueryExpression pb_priority NotNull string ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_priority' takes no value.
+=== QueryExpression pb_priority NotNull int ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_priority' takes no value.
+=== QueryExpression pb_priority NotNull decimal ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_priority' takes no value.
+=== QueryExpression pb_priority NotNull Guid ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_priority' takes no value.
+=== QueryExpression pb_priority NotNull DateTime ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_priority' takes no value.
+=== QueryExpression pb_priority NotNull bool ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_priority' takes no value.
+=== QueryExpression pb_projectid Equal Money ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.Money' for attribute 'pb_projectid' of type Uniqueidentifier.
+=== QueryExpression pb_projectid Equal OptionSetValue ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.OptionSetValue' for attribute 'pb_projectid' of type Uniqueidentifier.
+=== QueryExpression pb_projectid Equal EntityReference ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_projectid] = @p0)
+ORDER BY t0.[pb_projectid] ASC
+@p0 Guid System.Guid 5a000000-0000-0000-0000-0000000000a1
+@top Int32 System.Int32 5001
+=== QueryExpression pb_projectid Equal OptionSetValueCollection ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Xrmd.Model.Records.ChoiceValues' for attribute 'pb_projectid' of type Uniqueidentifier.
+=== QueryExpression pb_projectid Equal object[] mixed ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_projectid' of type Uniqueidentifier.
+=== QueryExpression pb_projectid Equal object[] with null ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_projectid' of type Uniqueidentifier.
+=== QueryExpression pb_projectid Equal object[] nested ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_projectid' of type Uniqueidentifier.
+=== QueryExpression pb_projectid Equal List<object> ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Collections.Generic.List`1[System.Object]' for attribute 'pb_projectid' of type Uniqueidentifier.
+=== QueryExpression pb_projectid Equal null ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'null' for attribute 'pb_projectid' of type Uniqueidentifier.
+=== QueryExpression pb_projectid Equal string ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '42' for attribute 'pb_projectid' of type Uniqueidentifier.
+=== QueryExpression pb_projectid Equal int ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '42' for attribute 'pb_projectid' of type Uniqueidentifier.
+=== QueryExpression pb_projectid Equal decimal ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '42.5' for attribute 'pb_projectid' of type Uniqueidentifier.
+=== QueryExpression pb_projectid Equal Guid ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_projectid] = @p0)
+ORDER BY t0.[pb_projectid] ASC
+@p0 Guid System.Guid 5a000000-0000-0000-0000-0000000000a1
+@top Int32 System.Int32 5001
+=== QueryExpression pb_projectid Equal DateTime ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '12/19/2026 08:30:00' for attribute 'pb_projectid' of type Uniqueidentifier.
+=== QueryExpression pb_projectid Equal bool ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'True' for attribute 'pb_projectid' of type Uniqueidentifier.
+=== QueryExpression pb_projectid In Money ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.Money' for attribute 'pb_projectid' of type Uniqueidentifier.
+=== QueryExpression pb_projectid In OptionSetValue ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.OptionSetValue' for attribute 'pb_projectid' of type Uniqueidentifier.
+=== QueryExpression pb_projectid In EntityReference ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_projectid] IN (@p0, @p1))
+ORDER BY t0.[pb_projectid] ASC
+@p0 Guid System.Guid 5a000000-0000-0000-0000-0000000000a1
+@p1 Guid System.Guid 5a000000-0000-0000-0000-0000000000a1
+@top Int32 System.Int32 5001
+=== QueryExpression pb_projectid In OptionSetValueCollection ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Xrmd.Model.Records.ChoiceValues' for attribute 'pb_projectid' of type Uniqueidentifier.
+=== QueryExpression pb_projectid In object[] mixed ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_projectid' of type Uniqueidentifier.
+=== QueryExpression pb_projectid In spread object[] mixed ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.Money' for attribute 'pb_projectid' of type Uniqueidentifier.
+=== QueryExpression pb_projectid In object[] with null ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_projectid' of type Uniqueidentifier.
+=== QueryExpression pb_projectid In spread object[] with null ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.Money' for attribute 'pb_projectid' of type Uniqueidentifier.
+=== QueryExpression pb_projectid In object[] nested ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_projectid' of type Uniqueidentifier.
+=== QueryExpression pb_projectid In spread object[] nested ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_projectid' of type Uniqueidentifier.
+=== QueryExpression pb_projectid In List<object> ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Collections.Generic.List`1[System.Object]' for attribute 'pb_projectid' of type Uniqueidentifier.
+=== QueryExpression pb_projectid In null ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'null' for attribute 'pb_projectid' of type Uniqueidentifier.
+=== QueryExpression pb_projectid In string ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '42' for attribute 'pb_projectid' of type Uniqueidentifier.
+=== QueryExpression pb_projectid In int ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '42' for attribute 'pb_projectid' of type Uniqueidentifier.
+=== QueryExpression pb_projectid In decimal ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '42.5' for attribute 'pb_projectid' of type Uniqueidentifier.
+=== QueryExpression pb_projectid In Guid ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_projectid] IN (@p0, @p1))
+ORDER BY t0.[pb_projectid] ASC
+@p0 Guid System.Guid 5a000000-0000-0000-0000-0000000000a1
+@p1 Guid System.Guid 5a000000-0000-0000-0000-0000000000a1
+@top Int32 System.Int32 5001
+=== QueryExpression pb_projectid In DateTime ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '12/19/2026 08:30:00' for attribute 'pb_projectid' of type Uniqueidentifier.
+=== QueryExpression pb_projectid In bool ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'True' for attribute 'pb_projectid' of type Uniqueidentifier.
+=== QueryExpression pb_projectid Between Money ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.Money' for attribute 'pb_projectid' of type Uniqueidentifier.
+=== QueryExpression pb_projectid Between OptionSetValue ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.OptionSetValue' for attribute 'pb_projectid' of type Uniqueidentifier.
+=== QueryExpression pb_projectid Between EntityReference ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_projectid] BETWEEN @p0 AND @p1)
+ORDER BY t0.[pb_projectid] ASC
+@p0 Guid System.Guid 5a000000-0000-0000-0000-0000000000a1
+@p1 Guid System.Guid 5a000000-0000-0000-0000-0000000000a1
+@top Int32 System.Int32 5001
+=== QueryExpression pb_projectid Between OptionSetValueCollection ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Xrmd.Model.Records.ChoiceValues' for attribute 'pb_projectid' of type Uniqueidentifier.
+=== QueryExpression pb_projectid Between object[] mixed ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_projectid' of type Uniqueidentifier.
+=== QueryExpression pb_projectid Between object[] with null ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_projectid' of type Uniqueidentifier.
+=== QueryExpression pb_projectid Between object[] nested ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_projectid' of type Uniqueidentifier.
+=== QueryExpression pb_projectid Between List<object> ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Collections.Generic.List`1[System.Object]' for attribute 'pb_projectid' of type Uniqueidentifier.
+=== QueryExpression pb_projectid Between null ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'null' for attribute 'pb_projectid' of type Uniqueidentifier.
+=== QueryExpression pb_projectid Between string ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '42' for attribute 'pb_projectid' of type Uniqueidentifier.
+=== QueryExpression pb_projectid Between int ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '42' for attribute 'pb_projectid' of type Uniqueidentifier.
+=== QueryExpression pb_projectid Between decimal ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '42.5' for attribute 'pb_projectid' of type Uniqueidentifier.
+=== QueryExpression pb_projectid Between Guid ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_projectid] BETWEEN @p0 AND @p1)
+ORDER BY t0.[pb_projectid] ASC
+@p0 Guid System.Guid 5a000000-0000-0000-0000-0000000000a1
+@p1 Guid System.Guid 5a000000-0000-0000-0000-0000000000a1
+@top Int32 System.Int32 5001
+=== QueryExpression pb_projectid Between DateTime ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '12/19/2026 08:30:00' for attribute 'pb_projectid' of type Uniqueidentifier.
+=== QueryExpression pb_projectid Between bool ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'True' for attribute 'pb_projectid' of type Uniqueidentifier.
+=== QueryExpression pb_projectid NotNull Money ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_projectid' takes no value.
+=== QueryExpression pb_projectid NotNull OptionSetValue ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_projectid' takes no value.
+=== QueryExpression pb_projectid NotNull EntityReference ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_projectid' takes no value.
+=== QueryExpression pb_projectid NotNull OptionSetValueCollection ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_projectid' takes no value.
+=== QueryExpression pb_projectid NotNull object[] mixed ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_projectid' takes no value.
+=== QueryExpression pb_projectid NotNull object[] with null ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_projectid' takes no value.
+=== QueryExpression pb_projectid NotNull object[] nested ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_projectid' takes no value.
+=== QueryExpression pb_projectid NotNull List<object> ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_projectid' takes no value.
+=== QueryExpression pb_projectid NotNull null ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_projectid' takes no value.
+=== QueryExpression pb_projectid NotNull string ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_projectid' takes no value.
+=== QueryExpression pb_projectid NotNull int ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_projectid' takes no value.
+=== QueryExpression pb_projectid NotNull decimal ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_projectid' takes no value.
+=== QueryExpression pb_projectid NotNull Guid ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_projectid' takes no value.
+=== QueryExpression pb_projectid NotNull DateTime ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_projectid' takes no value.
+=== QueryExpression pb_projectid NotNull bool ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_projectid' takes no value.
+=== QueryExpression pb_ratio Equal Money ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.Money' for attribute 'pb_ratio' of type Double.
+=== QueryExpression pb_ratio Equal OptionSetValue ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.OptionSetValue' for attribute 'pb_ratio' of type Double.
+=== QueryExpression pb_ratio Equal EntityReference ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.EntityReference' for attribute 'pb_ratio' of type Double.
+=== QueryExpression pb_ratio Equal OptionSetValueCollection ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Xrmd.Model.Records.ChoiceValues' for attribute 'pb_ratio' of type Double.
+=== QueryExpression pb_ratio Equal object[] mixed ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_ratio' of type Double.
+=== QueryExpression pb_ratio Equal object[] with null ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_ratio' of type Double.
+=== QueryExpression pb_ratio Equal object[] nested ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_ratio' of type Double.
+=== QueryExpression pb_ratio Equal List<object> ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Collections.Generic.List`1[System.Object]' for attribute 'pb_ratio' of type Double.
+=== QueryExpression pb_ratio Equal null ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'null' for attribute 'pb_ratio' of type Double.
+=== QueryExpression pb_ratio Equal string ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_ratio] = @p0)
+ORDER BY t0.[pb_projectid] ASC
+@p0 Double System.Double 42
+@top Int32 System.Int32 5001
+=== QueryExpression pb_ratio Equal int ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_ratio] = @p0)
+ORDER BY t0.[pb_projectid] ASC
+@p0 Double System.Double 42
+@top Int32 System.Int32 5001
+=== QueryExpression pb_ratio Equal decimal ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_ratio] = @p0)
+ORDER BY t0.[pb_projectid] ASC
+@p0 Double System.Double 42.5
+@top Int32 System.Int32 5001
+=== QueryExpression pb_ratio Equal Guid ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '5a000000-0000-0000-0000-0000000000a1' for attribute 'pb_ratio' of type Double.
+=== QueryExpression pb_ratio Equal DateTime ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '12/19/2026 08:30:00' for attribute 'pb_ratio' of type Double.
+=== QueryExpression pb_ratio Equal bool ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'True' for attribute 'pb_ratio' of type Double.
+=== QueryExpression pb_ratio In Money ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.Money' for attribute 'pb_ratio' of type Double.
+=== QueryExpression pb_ratio In OptionSetValue ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.OptionSetValue' for attribute 'pb_ratio' of type Double.
+=== QueryExpression pb_ratio In EntityReference ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.EntityReference' for attribute 'pb_ratio' of type Double.
+=== QueryExpression pb_ratio In OptionSetValueCollection ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Xrmd.Model.Records.ChoiceValues' for attribute 'pb_ratio' of type Double.
+=== QueryExpression pb_ratio In object[] mixed ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_ratio' of type Double.
+=== QueryExpression pb_ratio In spread object[] mixed ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.Money' for attribute 'pb_ratio' of type Double.
+=== QueryExpression pb_ratio In object[] with null ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_ratio' of type Double.
+=== QueryExpression pb_ratio In spread object[] with null ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.Money' for attribute 'pb_ratio' of type Double.
+=== QueryExpression pb_ratio In object[] nested ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_ratio' of type Double.
+=== QueryExpression pb_ratio In spread object[] nested ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_ratio' of type Double.
+=== QueryExpression pb_ratio In List<object> ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Collections.Generic.List`1[System.Object]' for attribute 'pb_ratio' of type Double.
+=== QueryExpression pb_ratio In null ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'null' for attribute 'pb_ratio' of type Double.
+=== QueryExpression pb_ratio In string ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_ratio] IN (@p0, @p1))
+ORDER BY t0.[pb_projectid] ASC
+@p0 Double System.Double 42
+@p1 Double System.Double 42
+@top Int32 System.Int32 5001
+=== QueryExpression pb_ratio In int ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_ratio] IN (@p0, @p1))
+ORDER BY t0.[pb_projectid] ASC
+@p0 Double System.Double 42
+@p1 Double System.Double 42
+@top Int32 System.Int32 5001
+=== QueryExpression pb_ratio In decimal ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_ratio] IN (@p0, @p1))
+ORDER BY t0.[pb_projectid] ASC
+@p0 Double System.Double 42.5
+@p1 Double System.Double 42.5
+@top Int32 System.Int32 5001
+=== QueryExpression pb_ratio In Guid ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '5a000000-0000-0000-0000-0000000000a1' for attribute 'pb_ratio' of type Double.
+=== QueryExpression pb_ratio In DateTime ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '12/19/2026 08:30:00' for attribute 'pb_ratio' of type Double.
+=== QueryExpression pb_ratio In bool ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'True' for attribute 'pb_ratio' of type Double.
+=== QueryExpression pb_ratio Between Money ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.Money' for attribute 'pb_ratio' of type Double.
+=== QueryExpression pb_ratio Between OptionSetValue ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.OptionSetValue' for attribute 'pb_ratio' of type Double.
+=== QueryExpression pb_ratio Between EntityReference ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.EntityReference' for attribute 'pb_ratio' of type Double.
+=== QueryExpression pb_ratio Between OptionSetValueCollection ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Xrmd.Model.Records.ChoiceValues' for attribute 'pb_ratio' of type Double.
+=== QueryExpression pb_ratio Between object[] mixed ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_ratio' of type Double.
+=== QueryExpression pb_ratio Between object[] with null ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_ratio' of type Double.
+=== QueryExpression pb_ratio Between object[] nested ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_ratio' of type Double.
+=== QueryExpression pb_ratio Between List<object> ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Collections.Generic.List`1[System.Object]' for attribute 'pb_ratio' of type Double.
+=== QueryExpression pb_ratio Between null ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'null' for attribute 'pb_ratio' of type Double.
+=== QueryExpression pb_ratio Between string ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_ratio] BETWEEN @p0 AND @p1)
+ORDER BY t0.[pb_projectid] ASC
+@p0 Double System.Double 42
+@p1 Double System.Double 42
+@top Int32 System.Int32 5001
+=== QueryExpression pb_ratio Between int ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_ratio] BETWEEN @p0 AND @p1)
+ORDER BY t0.[pb_projectid] ASC
+@p0 Double System.Double 42
+@p1 Double System.Double 42
+@top Int32 System.Int32 5001
+=== QueryExpression pb_ratio Between decimal ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_ratio] BETWEEN @p0 AND @p1)
+ORDER BY t0.[pb_projectid] ASC
+@p0 Double System.Double 42.5
+@p1 Double System.Double 42.5
+@top Int32 System.Int32 5001
+=== QueryExpression pb_ratio Between Guid ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '5a000000-0000-0000-0000-0000000000a1' for attribute 'pb_ratio' of type Double.
+=== QueryExpression pb_ratio Between DateTime ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '12/19/2026 08:30:00' for attribute 'pb_ratio' of type Double.
+=== QueryExpression pb_ratio Between bool ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'True' for attribute 'pb_ratio' of type Double.
+=== QueryExpression pb_ratio NotNull Money ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_ratio' takes no value.
+=== QueryExpression pb_ratio NotNull OptionSetValue ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_ratio' takes no value.
+=== QueryExpression pb_ratio NotNull EntityReference ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_ratio' takes no value.
+=== QueryExpression pb_ratio NotNull OptionSetValueCollection ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_ratio' takes no value.
+=== QueryExpression pb_ratio NotNull object[] mixed ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_ratio' takes no value.
+=== QueryExpression pb_ratio NotNull object[] with null ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_ratio' takes no value.
+=== QueryExpression pb_ratio NotNull object[] nested ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_ratio' takes no value.
+=== QueryExpression pb_ratio NotNull List<object> ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_ratio' takes no value.
+=== QueryExpression pb_ratio NotNull null ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_ratio' takes no value.
+=== QueryExpression pb_ratio NotNull string ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_ratio' takes no value.
+=== QueryExpression pb_ratio NotNull int ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_ratio' takes no value.
+=== QueryExpression pb_ratio NotNull decimal ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_ratio' takes no value.
+=== QueryExpression pb_ratio NotNull Guid ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_ratio' takes no value.
+=== QueryExpression pb_ratio NotNull DateTime ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_ratio' takes no value.
+=== QueryExpression pb_ratio NotNull bool ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_ratio' takes no value.
+=== QueryExpression pb_startdate Equal Money ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.Money' for attribute 'pb_startdate' of type DateTime.
+=== QueryExpression pb_startdate Equal OptionSetValue ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.OptionSetValue' for attribute 'pb_startdate' of type DateTime.
+=== QueryExpression pb_startdate Equal EntityReference ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.EntityReference' for attribute 'pb_startdate' of type DateTime.
+=== QueryExpression pb_startdate Equal OptionSetValueCollection ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Xrmd.Model.Records.ChoiceValues' for attribute 'pb_startdate' of type DateTime.
+=== QueryExpression pb_startdate Equal object[] mixed ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_startdate' of type DateTime.
+=== QueryExpression pb_startdate Equal object[] with null ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_startdate' of type DateTime.
+=== QueryExpression pb_startdate Equal object[] nested ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_startdate' of type DateTime.
+=== QueryExpression pb_startdate Equal List<object> ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Collections.Generic.List`1[System.Object]' for attribute 'pb_startdate' of type DateTime.
+=== QueryExpression pb_startdate Equal null ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'null' for attribute 'pb_startdate' of type DateTime.
+=== QueryExpression pb_startdate Equal string ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '42' for attribute 'pb_startdate' of type DateTime.
+=== QueryExpression pb_startdate Equal int ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '42' for attribute 'pb_startdate' of type DateTime.
+=== QueryExpression pb_startdate Equal decimal ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '42.5' for attribute 'pb_startdate' of type DateTime.
+=== QueryExpression pb_startdate Equal Guid ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '5a000000-0000-0000-0000-0000000000a1' for attribute 'pb_startdate' of type DateTime.
+=== QueryExpression pb_startdate Equal DateTime ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_startdate] = @p0)
+ORDER BY t0.[pb_projectid] ASC
+@p0 DateTime2 System.DateTime 2026-12-19T08:30:00.0000000Z Utc
+@top Int32 System.Int32 5001
+=== QueryExpression pb_startdate Equal bool ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'True' for attribute 'pb_startdate' of type DateTime.
+=== QueryExpression pb_startdate In Money ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.Money' for attribute 'pb_startdate' of type DateTime.
+=== QueryExpression pb_startdate In OptionSetValue ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.OptionSetValue' for attribute 'pb_startdate' of type DateTime.
+=== QueryExpression pb_startdate In EntityReference ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.EntityReference' for attribute 'pb_startdate' of type DateTime.
+=== QueryExpression pb_startdate In OptionSetValueCollection ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Xrmd.Model.Records.ChoiceValues' for attribute 'pb_startdate' of type DateTime.
+=== QueryExpression pb_startdate In object[] mixed ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_startdate' of type DateTime.
+=== QueryExpression pb_startdate In spread object[] mixed ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.Money' for attribute 'pb_startdate' of type DateTime.
+=== QueryExpression pb_startdate In object[] with null ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_startdate' of type DateTime.
+=== QueryExpression pb_startdate In spread object[] with null ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.Money' for attribute 'pb_startdate' of type DateTime.
+=== QueryExpression pb_startdate In object[] nested ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_startdate' of type DateTime.
+=== QueryExpression pb_startdate In spread object[] nested ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_startdate' of type DateTime.
+=== QueryExpression pb_startdate In List<object> ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Collections.Generic.List`1[System.Object]' for attribute 'pb_startdate' of type DateTime.
+=== QueryExpression pb_startdate In null ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'null' for attribute 'pb_startdate' of type DateTime.
+=== QueryExpression pb_startdate In string ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '42' for attribute 'pb_startdate' of type DateTime.
+=== QueryExpression pb_startdate In int ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '42' for attribute 'pb_startdate' of type DateTime.
+=== QueryExpression pb_startdate In decimal ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '42.5' for attribute 'pb_startdate' of type DateTime.
+=== QueryExpression pb_startdate In Guid ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '5a000000-0000-0000-0000-0000000000a1' for attribute 'pb_startdate' of type DateTime.
+=== QueryExpression pb_startdate In DateTime ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_startdate] IN (@p0, @p1))
+ORDER BY t0.[pb_projectid] ASC
+@p0 DateTime2 System.DateTime 2026-12-19T08:30:00.0000000Z Utc
+@p1 DateTime2 System.DateTime 2026-12-19T08:30:00.0000000Z Utc
+@top Int32 System.Int32 5001
+=== QueryExpression pb_startdate In bool ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'True' for attribute 'pb_startdate' of type DateTime.
+=== QueryExpression pb_startdate Between Money ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.Money' for attribute 'pb_startdate' of type DateTime.
+=== QueryExpression pb_startdate Between OptionSetValue ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.OptionSetValue' for attribute 'pb_startdate' of type DateTime.
+=== QueryExpression pb_startdate Between EntityReference ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.EntityReference' for attribute 'pb_startdate' of type DateTime.
+=== QueryExpression pb_startdate Between OptionSetValueCollection ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Xrmd.Model.Records.ChoiceValues' for attribute 'pb_startdate' of type DateTime.
+=== QueryExpression pb_startdate Between object[] mixed ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_startdate' of type DateTime.
+=== QueryExpression pb_startdate Between object[] with null ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_startdate' of type DateTime.
+=== QueryExpression pb_startdate Between object[] nested ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_startdate' of type DateTime.
+=== QueryExpression pb_startdate Between List<object> ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Collections.Generic.List`1[System.Object]' for attribute 'pb_startdate' of type DateTime.
+=== QueryExpression pb_startdate Between null ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'null' for attribute 'pb_startdate' of type DateTime.
+=== QueryExpression pb_startdate Between string ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '42' for attribute 'pb_startdate' of type DateTime.
+=== QueryExpression pb_startdate Between int ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '42' for attribute 'pb_startdate' of type DateTime.
+=== QueryExpression pb_startdate Between decimal ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '42.5' for attribute 'pb_startdate' of type DateTime.
+=== QueryExpression pb_startdate Between Guid ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '5a000000-0000-0000-0000-0000000000a1' for attribute 'pb_startdate' of type DateTime.
+=== QueryExpression pb_startdate Between DateTime ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_startdate] BETWEEN @p0 AND @p1)
+ORDER BY t0.[pb_projectid] ASC
+@p0 DateTime2 System.DateTime 2026-12-19T08:30:00.0000000Z Utc
+@p1 DateTime2 System.DateTime 2026-12-19T08:30:00.0000000Z Utc
+@top Int32 System.Int32 5001
+=== QueryExpression pb_startdate Between bool ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'True' for attribute 'pb_startdate' of type DateTime.
+=== QueryExpression pb_startdate NotNull Money ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_startdate' takes no value.
+=== QueryExpression pb_startdate NotNull OptionSetValue ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_startdate' takes no value.
+=== QueryExpression pb_startdate NotNull EntityReference ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_startdate' takes no value.
+=== QueryExpression pb_startdate NotNull OptionSetValueCollection ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_startdate' takes no value.
+=== QueryExpression pb_startdate NotNull object[] mixed ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_startdate' takes no value.
+=== QueryExpression pb_startdate NotNull object[] with null ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_startdate' takes no value.
+=== QueryExpression pb_startdate NotNull object[] nested ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_startdate' takes no value.
+=== QueryExpression pb_startdate NotNull List<object> ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_startdate' takes no value.
+=== QueryExpression pb_startdate NotNull null ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_startdate' takes no value.
+=== QueryExpression pb_startdate NotNull string ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_startdate' takes no value.
+=== QueryExpression pb_startdate NotNull int ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_startdate' takes no value.
+=== QueryExpression pb_startdate NotNull decimal ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_startdate' takes no value.
+=== QueryExpression pb_startdate NotNull Guid ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_startdate' takes no value.
+=== QueryExpression pb_startdate NotNull DateTime ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_startdate' takes no value.
+=== QueryExpression pb_startdate NotNull bool ===
+throws Xrmd.Abstractions.XrmdValidationException: Operator NotNull on attribute 'pb_startdate' takes no value.
+=== QueryByAttribute pb_budget Money ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_budget] = @p0)
+ORDER BY t0.[pb_projectid] ASC
+@p0 Decimal System.Decimal 12.5
+@top Int32 System.Int32 5001
+=== QueryByAttribute pb_budget OptionSetValue ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.OptionSetValue' for attribute 'pb_budget' of type Money.
+=== QueryByAttribute pb_budget EntityReference ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.EntityReference' for attribute 'pb_budget' of type Money.
+=== QueryByAttribute pb_budget OptionSetValueCollection ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Xrmd.Model.Records.ChoiceValues' for attribute 'pb_budget' of type Money.
+=== QueryByAttribute pb_budget object[] mixed ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_budget' of type Money.
+=== QueryByAttribute pb_budget object[] with null ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_budget' of type Money.
+=== QueryByAttribute pb_budget object[] nested ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_budget' of type Money.
+=== QueryByAttribute pb_budget List<object> ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Collections.Generic.List`1[System.Object]' for attribute 'pb_budget' of type Money.
+=== QueryByAttribute pb_budget null ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'null' for attribute 'pb_budget' of type Money.
+=== QueryByAttribute pb_budget string ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_budget] = @p0)
+ORDER BY t0.[pb_projectid] ASC
+@p0 Decimal System.Decimal 42
+@top Int32 System.Int32 5001
+=== QueryByAttribute pb_budget int ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_budget] = @p0)
+ORDER BY t0.[pb_projectid] ASC
+@p0 Decimal System.Decimal 42
+@top Int32 System.Int32 5001
+=== QueryByAttribute pb_budget decimal ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_budget] = @p0)
+ORDER BY t0.[pb_projectid] ASC
+@p0 Decimal System.Decimal 42.5
+@top Int32 System.Int32 5001
+=== QueryByAttribute pb_budget Guid ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '5a000000-0000-0000-0000-0000000000a1' for attribute 'pb_budget' of type Money.
+=== QueryByAttribute pb_budget DateTime ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '12/19/2026 08:30:00' for attribute 'pb_budget' of type Money.
+=== QueryByAttribute pb_budget bool ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'True' for attribute 'pb_budget' of type Money.
+=== QueryByAttribute pb_count Money ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.Money' for attribute 'pb_count' of type Integer.
+=== QueryByAttribute pb_count OptionSetValue ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.OptionSetValue' for attribute 'pb_count' of type Integer.
+=== QueryByAttribute pb_count EntityReference ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.EntityReference' for attribute 'pb_count' of type Integer.
+=== QueryByAttribute pb_count OptionSetValueCollection ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Xrmd.Model.Records.ChoiceValues' for attribute 'pb_count' of type Integer.
+=== QueryByAttribute pb_count object[] mixed ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_count' of type Integer.
+=== QueryByAttribute pb_count object[] with null ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_count' of type Integer.
+=== QueryByAttribute pb_count object[] nested ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_count' of type Integer.
+=== QueryByAttribute pb_count List<object> ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Collections.Generic.List`1[System.Object]' for attribute 'pb_count' of type Integer.
+=== QueryByAttribute pb_count null ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'null' for attribute 'pb_count' of type Integer.
+=== QueryByAttribute pb_count string ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_count] = @p0)
+ORDER BY t0.[pb_projectid] ASC
+@p0 Int32 System.Int32 42
+@top Int32 System.Int32 5001
+=== QueryByAttribute pb_count int ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_count] = @p0)
+ORDER BY t0.[pb_projectid] ASC
+@p0 Int32 System.Int32 42
+@top Int32 System.Int32 5001
+=== QueryByAttribute pb_count decimal ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '42.5' for attribute 'pb_count' of type Integer.
+=== QueryByAttribute pb_count Guid ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '5a000000-0000-0000-0000-0000000000a1' for attribute 'pb_count' of type Integer.
+=== QueryByAttribute pb_count DateTime ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '12/19/2026 08:30:00' for attribute 'pb_count' of type Integer.
+=== QueryByAttribute pb_count bool ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'True' for attribute 'pb_count' of type Integer.
+=== QueryByAttribute pb_customerid Money ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.Money' for attribute 'pb_customerid' of type Lookup.
+=== QueryByAttribute pb_customerid OptionSetValue ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.OptionSetValue' for attribute 'pb_customerid' of type Lookup.
+=== QueryByAttribute pb_customerid EntityReference ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_customerid] = @p0)
+ORDER BY t0.[pb_projectid] ASC
+@p0 Guid System.Guid 5a000000-0000-0000-0000-0000000000a1
+@top Int32 System.Int32 5001
+=== QueryByAttribute pb_customerid OptionSetValueCollection ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Xrmd.Model.Records.ChoiceValues' for attribute 'pb_customerid' of type Lookup.
+=== QueryByAttribute pb_customerid object[] mixed ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_customerid' of type Lookup.
+=== QueryByAttribute pb_customerid object[] with null ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_customerid' of type Lookup.
+=== QueryByAttribute pb_customerid object[] nested ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_customerid' of type Lookup.
+=== QueryByAttribute pb_customerid List<object> ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Collections.Generic.List`1[System.Object]' for attribute 'pb_customerid' of type Lookup.
+=== QueryByAttribute pb_customerid null ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'null' for attribute 'pb_customerid' of type Lookup.
+=== QueryByAttribute pb_customerid string ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '42' for attribute 'pb_customerid' of type Lookup.
+=== QueryByAttribute pb_customerid int ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '42' for attribute 'pb_customerid' of type Lookup.
+=== QueryByAttribute pb_customerid decimal ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '42.5' for attribute 'pb_customerid' of type Lookup.
+=== QueryByAttribute pb_customerid Guid ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_customerid] = @p0)
+ORDER BY t0.[pb_projectid] ASC
+@p0 Guid System.Guid 5a000000-0000-0000-0000-0000000000a1
+@top Int32 System.Int32 5001
+=== QueryByAttribute pb_customerid DateTime ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '12/19/2026 08:30:00' for attribute 'pb_customerid' of type Lookup.
+=== QueryByAttribute pb_customerid bool ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'True' for attribute 'pb_customerid' of type Lookup.
+=== QueryByAttribute pb_flag Money ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.Money' for attribute 'pb_flag' of type Boolean.
+=== QueryByAttribute pb_flag OptionSetValue ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.OptionSetValue' for attribute 'pb_flag' of type Boolean.
+=== QueryByAttribute pb_flag EntityReference ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.EntityReference' for attribute 'pb_flag' of type Boolean.
+=== QueryByAttribute pb_flag OptionSetValueCollection ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Xrmd.Model.Records.ChoiceValues' for attribute 'pb_flag' of type Boolean.
+=== QueryByAttribute pb_flag object[] mixed ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_flag' of type Boolean.
+=== QueryByAttribute pb_flag object[] with null ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_flag' of type Boolean.
+=== QueryByAttribute pb_flag object[] nested ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_flag' of type Boolean.
+=== QueryByAttribute pb_flag List<object> ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Collections.Generic.List`1[System.Object]' for attribute 'pb_flag' of type Boolean.
+=== QueryByAttribute pb_flag null ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'null' for attribute 'pb_flag' of type Boolean.
+=== QueryByAttribute pb_flag string ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '42' for attribute 'pb_flag' of type Boolean.
+=== QueryByAttribute pb_flag int ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '42' for attribute 'pb_flag' of type Boolean.
+=== QueryByAttribute pb_flag decimal ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '42.5' for attribute 'pb_flag' of type Boolean.
+=== QueryByAttribute pb_flag Guid ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '5a000000-0000-0000-0000-0000000000a1' for attribute 'pb_flag' of type Boolean.
+=== QueryByAttribute pb_flag DateTime ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '12/19/2026 08:30:00' for attribute 'pb_flag' of type Boolean.
+=== QueryByAttribute pb_flag bool ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_flag] = @p0)
+ORDER BY t0.[pb_projectid] ASC
+@p0 Boolean System.Boolean True
+@top Int32 System.Int32 5001
+=== QueryByAttribute pb_name Money ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.Money' for attribute 'pb_name' of type String.
+=== QueryByAttribute pb_name OptionSetValue ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.OptionSetValue' for attribute 'pb_name' of type String.
+=== QueryByAttribute pb_name EntityReference ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.EntityReference' for attribute 'pb_name' of type String.
+=== QueryByAttribute pb_name OptionSetValueCollection ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Xrmd.Model.Records.ChoiceValues' for attribute 'pb_name' of type String.
+=== QueryByAttribute pb_name object[] mixed ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_name' of type String.
+=== QueryByAttribute pb_name object[] with null ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_name' of type String.
+=== QueryByAttribute pb_name object[] nested ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_name' of type String.
+=== QueryByAttribute pb_name List<object> ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Collections.Generic.List`1[System.Object]' for attribute 'pb_name' of type String.
+=== QueryByAttribute pb_name null ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'null' for attribute 'pb_name' of type String.
+=== QueryByAttribute pb_name string ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_name] = @p0)
+ORDER BY t0.[pb_projectid] ASC
+@p0 String System.String "42"
+@top Int32 System.Int32 5001
+=== QueryByAttribute pb_name int ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_name] = @p0)
+ORDER BY t0.[pb_projectid] ASC
+@p0 String System.String "42"
+@top Int32 System.Int32 5001
+=== QueryByAttribute pb_name decimal ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_name] = @p0)
+ORDER BY t0.[pb_projectid] ASC
+@p0 String System.String "42.5"
+@top Int32 System.Int32 5001
+=== QueryByAttribute pb_name Guid ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_name] = @p0)
+ORDER BY t0.[pb_projectid] ASC
+@p0 String System.String "5a000000-0000-0000-0000-0000000000a1"
+@top Int32 System.Int32 5001
+=== QueryByAttribute pb_name DateTime ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_name] = @p0)
+ORDER BY t0.[pb_projectid] ASC
+@p0 String System.String "12/19/2026 08:30:00"
+@top Int32 System.Int32 5001
+=== QueryByAttribute pb_name bool ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'True' for attribute 'pb_name' of type String.
+=== QueryByAttribute pb_priority Money ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.Money' for attribute 'pb_priority' of type Picklist.
+=== QueryByAttribute pb_priority OptionSetValue ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_priority] = @p0)
+ORDER BY t0.[pb_projectid] ASC
+@p0 Int32 System.Int32 2
+@top Int32 System.Int32 5001
+=== QueryByAttribute pb_priority EntityReference ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.EntityReference' for attribute 'pb_priority' of type Picklist.
+=== QueryByAttribute pb_priority OptionSetValueCollection ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Xrmd.Model.Records.ChoiceValues' for attribute 'pb_priority' of type Picklist.
+=== QueryByAttribute pb_priority object[] mixed ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_priority' of type Picklist.
+=== QueryByAttribute pb_priority object[] with null ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_priority' of type Picklist.
+=== QueryByAttribute pb_priority object[] nested ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_priority' of type Picklist.
+=== QueryByAttribute pb_priority List<object> ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Collections.Generic.List`1[System.Object]' for attribute 'pb_priority' of type Picklist.
+=== QueryByAttribute pb_priority null ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'null' for attribute 'pb_priority' of type Picklist.
+=== QueryByAttribute pb_priority string ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_priority] = @p0)
+ORDER BY t0.[pb_projectid] ASC
+@p0 Int32 System.Int32 42
+@top Int32 System.Int32 5001
+=== QueryByAttribute pb_priority int ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_priority] = @p0)
+ORDER BY t0.[pb_projectid] ASC
+@p0 Int32 System.Int32 42
+@top Int32 System.Int32 5001
+=== QueryByAttribute pb_priority decimal ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '42.5' for attribute 'pb_priority' of type Picklist.
+=== QueryByAttribute pb_priority Guid ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '5a000000-0000-0000-0000-0000000000a1' for attribute 'pb_priority' of type Picklist.
+=== QueryByAttribute pb_priority DateTime ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '12/19/2026 08:30:00' for attribute 'pb_priority' of type Picklist.
+=== QueryByAttribute pb_priority bool ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'True' for attribute 'pb_priority' of type Picklist.
+=== QueryByAttribute pb_projectid Money ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.Money' for attribute 'pb_projectid' of type Uniqueidentifier.
+=== QueryByAttribute pb_projectid OptionSetValue ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.OptionSetValue' for attribute 'pb_projectid' of type Uniqueidentifier.
+=== QueryByAttribute pb_projectid EntityReference ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_projectid] = @p0)
+ORDER BY t0.[pb_projectid] ASC
+@p0 Guid System.Guid 5a000000-0000-0000-0000-0000000000a1
+@top Int32 System.Int32 5001
+=== QueryByAttribute pb_projectid OptionSetValueCollection ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Xrmd.Model.Records.ChoiceValues' for attribute 'pb_projectid' of type Uniqueidentifier.
+=== QueryByAttribute pb_projectid object[] mixed ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_projectid' of type Uniqueidentifier.
+=== QueryByAttribute pb_projectid object[] with null ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_projectid' of type Uniqueidentifier.
+=== QueryByAttribute pb_projectid object[] nested ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_projectid' of type Uniqueidentifier.
+=== QueryByAttribute pb_projectid List<object> ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Collections.Generic.List`1[System.Object]' for attribute 'pb_projectid' of type Uniqueidentifier.
+=== QueryByAttribute pb_projectid null ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'null' for attribute 'pb_projectid' of type Uniqueidentifier.
+=== QueryByAttribute pb_projectid string ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '42' for attribute 'pb_projectid' of type Uniqueidentifier.
+=== QueryByAttribute pb_projectid int ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '42' for attribute 'pb_projectid' of type Uniqueidentifier.
+=== QueryByAttribute pb_projectid decimal ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '42.5' for attribute 'pb_projectid' of type Uniqueidentifier.
+=== QueryByAttribute pb_projectid Guid ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_projectid] = @p0)
+ORDER BY t0.[pb_projectid] ASC
+@p0 Guid System.Guid 5a000000-0000-0000-0000-0000000000a1
+@top Int32 System.Int32 5001
+=== QueryByAttribute pb_projectid DateTime ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '12/19/2026 08:30:00' for attribute 'pb_projectid' of type Uniqueidentifier.
+=== QueryByAttribute pb_projectid bool ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'True' for attribute 'pb_projectid' of type Uniqueidentifier.
+=== QueryByAttribute pb_ratio Money ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.Money' for attribute 'pb_ratio' of type Double.
+=== QueryByAttribute pb_ratio OptionSetValue ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.OptionSetValue' for attribute 'pb_ratio' of type Double.
+=== QueryByAttribute pb_ratio EntityReference ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.EntityReference' for attribute 'pb_ratio' of type Double.
+=== QueryByAttribute pb_ratio OptionSetValueCollection ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Xrmd.Model.Records.ChoiceValues' for attribute 'pb_ratio' of type Double.
+=== QueryByAttribute pb_ratio object[] mixed ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_ratio' of type Double.
+=== QueryByAttribute pb_ratio object[] with null ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_ratio' of type Double.
+=== QueryByAttribute pb_ratio object[] nested ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_ratio' of type Double.
+=== QueryByAttribute pb_ratio List<object> ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Collections.Generic.List`1[System.Object]' for attribute 'pb_ratio' of type Double.
+=== QueryByAttribute pb_ratio null ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'null' for attribute 'pb_ratio' of type Double.
+=== QueryByAttribute pb_ratio string ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_ratio] = @p0)
+ORDER BY t0.[pb_projectid] ASC
+@p0 Double System.Double 42
+@top Int32 System.Int32 5001
+=== QueryByAttribute pb_ratio int ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_ratio] = @p0)
+ORDER BY t0.[pb_projectid] ASC
+@p0 Double System.Double 42
+@top Int32 System.Int32 5001
+=== QueryByAttribute pb_ratio decimal ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_ratio] = @p0)
+ORDER BY t0.[pb_projectid] ASC
+@p0 Double System.Double 42.5
+@top Int32 System.Int32 5001
+=== QueryByAttribute pb_ratio Guid ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '5a000000-0000-0000-0000-0000000000a1' for attribute 'pb_ratio' of type Double.
+=== QueryByAttribute pb_ratio DateTime ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '12/19/2026 08:30:00' for attribute 'pb_ratio' of type Double.
+=== QueryByAttribute pb_ratio bool ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'True' for attribute 'pb_ratio' of type Double.
+=== QueryByAttribute pb_startdate Money ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.Money' for attribute 'pb_startdate' of type DateTime.
+=== QueryByAttribute pb_startdate OptionSetValue ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.OptionSetValue' for attribute 'pb_startdate' of type DateTime.
+=== QueryByAttribute pb_startdate EntityReference ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Microsoft.Xrm.Sdk.EntityReference' for attribute 'pb_startdate' of type DateTime.
+=== QueryByAttribute pb_startdate OptionSetValueCollection ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'Xrmd.Model.Records.ChoiceValues' for attribute 'pb_startdate' of type DateTime.
+=== QueryByAttribute pb_startdate object[] mixed ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_startdate' of type DateTime.
+=== QueryByAttribute pb_startdate object[] with null ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_startdate' of type DateTime.
+=== QueryByAttribute pb_startdate object[] nested ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Object[]' for attribute 'pb_startdate' of type DateTime.
+=== QueryByAttribute pb_startdate List<object> ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'System.Collections.Generic.List`1[System.Object]' for attribute 'pb_startdate' of type DateTime.
+=== QueryByAttribute pb_startdate null ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'null' for attribute 'pb_startdate' of type DateTime.
+=== QueryByAttribute pb_startdate string ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '42' for attribute 'pb_startdate' of type DateTime.
+=== QueryByAttribute pb_startdate int ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '42' for attribute 'pb_startdate' of type DateTime.
+=== QueryByAttribute pb_startdate decimal ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '42.5' for attribute 'pb_startdate' of type DateTime.
+=== QueryByAttribute pb_startdate Guid ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value '5a000000-0000-0000-0000-0000000000a1' for attribute 'pb_startdate' of type DateTime.
+=== QueryByAttribute pb_startdate DateTime ===
+SELECT TOP (@top) t0.[pb_projectid] AS c0, t0.[pb_name] AS c1
+FROM [data].[pb_project] AS t0
+WHERE (t0.[pb_startdate] = @p0)
+ORDER BY t0.[pb_projectid] ASC
+@p0 DateTime2 System.DateTime 2026-12-19T08:30:00.0000000Z Utc
+@top Int32 System.Int32 5001
+=== QueryByAttribute pb_startdate bool ===
+throws Xrmd.Abstractions.XrmdValidationException: Invalid value 'True' for attribute 'pb_startdate' of type DateTime.

@@ -29,4 +29,9 @@
     <ProjectReference Include="..\..\src\Xrmd.WebApi\Xrmd.WebApi.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Compile Include="..\Shared\SdkTwins\Metadata\SdkComputed.cs" Link="Shared\SdkTwins\Metadata\SdkComputed.cs" />
+    <Compile Include="..\Shared\SdkTwins\Metadata\SdkSystemAttributes.cs" Link="Shared\SdkTwins\Metadata\SdkSystemAttributes.cs" />
+  </ItemGroup>
+
 </Project>

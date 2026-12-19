@@ -174,7 +174,7 @@ public sealed class DuplicateEdgeProbeTests(XrmdFixture fx)
     {
         var added = new List<string>();
         var store = kit.Store;
-        Label L(string text) => SystemAttributes.CreateLabel(text, 1033);
+        Label L(string text) => SdkSystemAttributes.CreateLabel(text, 1033);
         AttributeMetadata[] columns =
         [
             new PicklistAttributeMetadata

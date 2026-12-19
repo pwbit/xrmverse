@@ -77,8 +77,8 @@ public sealed class AggregateFormattedValueTests(XrmdFixture fx) : IAsyncLifetim
                     SchemaName = "pb_Kind",
                     OptionSet = new OptionSetMetadata(new OptionMetadataCollection
                     {
-                        new OptionMetadata(SystemAttributes.CreateLabel("Alpha", 1033), 1),
-                        new OptionMetadata(SystemAttributes.CreateLabel("Beta", 1033), 2),
+                        new OptionMetadata(SdkSystemAttributes.CreateLabel("Alpha", 1033), 1),
+                        new OptionMetadata(SdkSystemAttributes.CreateLabel("Beta", 1033), 2),
                     }) { IsGlobal = false, OptionSetType = OptionSetType.Picklist },
                 },
                 new BooleanAttributeMetadata
@@ -86,8 +86,8 @@ public sealed class AggregateFormattedValueTests(XrmdFixture fx) : IAsyncLifetim
                     LogicalName = "pb_flag",
                     SchemaName = "pb_Flag",
                     OptionSet = new BooleanOptionSetMetadata(
-                        new OptionMetadata(SystemAttributes.CreateLabel("Done", 1033), 1),
-                        new OptionMetadata(SystemAttributes.CreateLabel("Open", 1033), 0)),
+                        new OptionMetadata(SdkSystemAttributes.CreateLabel("Done", 1033), 1),
+                        new OptionMetadata(SdkSystemAttributes.CreateLabel("Open", 1033), 0)),
                 },
                 new LookupAttributeMetadata { LogicalName = "pb_userid", SchemaName = "pb_UserId", Targets = ["systemuser"] },
                 new IntegerAttributeMetadata { LogicalName = "pb_count", SchemaName = "pb_Count" },

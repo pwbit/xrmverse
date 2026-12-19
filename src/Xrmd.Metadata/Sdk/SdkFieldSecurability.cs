@@ -4,7 +4,11 @@ using Xrmd.Model.Metadata;
 
 namespace Xrmd.Metadata;
 
-/// <summary>The SDK twins of <see cref="FieldSecurability"/> (S.2b2; removed with the SDK view, S.2i).</summary>
+/// <summary>
+/// The SDK twins of <see cref="FieldSecurability"/> (S.2b2; removed with the SDK view, S.2i): <see cref="Apply(EntityMetadata, AttributeMetadata)"/>
+/// sets SDK properties the SDK exposes read-only, so it and the check it reads stay here; the twin of <c>MainColumnOf</c>, with test
+/// callers only, is a copy in the tests (S.2i1, Decision 5).
+/// </summary>
 public static partial class FieldSecurability
 {
     /// <summary>The SDK twin of <see cref="IsSecurable(TableDefinition, ColumnDefinition)"/>.</summary>
@@ -13,14 +17,6 @@ public static partial class FieldSecurability
         ArgumentNullException.ThrowIfNull(entity);
         ArgumentNullException.ThrowIfNull(attribute);
         return IsSecurable(SdkTwin.Model(entity), SdkTwin.Model(attribute));
-    }
-
-    /// <summary>The SDK twin of <see cref="MainColumnOf(TableDefinition, ColumnDefinition)"/>.</summary>
-    public static string? MainColumnOf(EntityMetadata entity, AttributeMetadata attribute)
-    {
-        ArgumentNullException.ThrowIfNull(entity);
-        ArgumentNullException.ThrowIfNull(attribute);
-        return MainColumnOf(SdkTwin.Model(entity), SdkTwin.Model(attribute));
     }
 
     /// <summary>

@@ -100,14 +100,14 @@ public sealed class SdkMessageCatalogTests(XrmdFixture fx)
     {
         var store = fx.App.Services.GetRequiredService<IMetadataStore>();
         var account = store.GetEntity("account")!;
-        SdkMessageCatalog.IsEventOn("CreateMultiple", account).Should().BeTrue();
-        SdkMessageCatalog.IsEventOn("upsert", account).Should().BeFalse();
-        SdkMessageCatalog.IsEventOn("UpsertMultiple", account).Should().BeFalse();
-        SdkMessageCatalog.IsEventOn("CreateMultiple", store.GetEntity("activitypointer")!).Should().BeFalse();
+        SdkSdkMessageCatalog.IsEventOn("CreateMultiple", account).Should().BeTrue();
+        SdkSdkMessageCatalog.IsEventOn("upsert", account).Should().BeFalse();
+        SdkSdkMessageCatalog.IsEventOn("UpsertMultiple", account).Should().BeFalse();
+        SdkSdkMessageCatalog.IsEventOn("CreateMultiple", store.GetEntity("activitypointer")!).Should().BeFalse();
         SdkMessageCatalog.MergePairs["create"].Should().Be("CreateMultiple");
         SdkMessageCatalog.MergePairs["Update"].Should().Be("UpdateMultiple");
         var elastic = await CreateElasticTableAsync(fx.App.Services, fx.AdminObjectId);
-        SdkMessageCatalog.IsEventOn("Upsert", store.GetEntity(elastic)!).Should().BeTrue();
+        SdkSdkMessageCatalog.IsEventOn("Upsert", store.GetEntity(elastic)!).Should().BeTrue();
     }
 
     [Fact]

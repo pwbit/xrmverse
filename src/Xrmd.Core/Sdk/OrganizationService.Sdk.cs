@@ -8,6 +8,7 @@ using Xrmd.Core.Elastic;
 using Xrmd.Core.Errors;
 using Xrmd.Core.Solutions;
 using Xrmd.Metadata;
+using Xrmd.Metadata.Sdk;
 using Xrmd.Model.Messages;
 using Xrmd.Model.Metadata;
 using Xrmd.Model.Records;
@@ -478,7 +479,8 @@ public sealed partial class OrganizationService : IOrganizationService
                 // Plan 3.4, ruling E6 (elastic) and #76, ruling B10 (standard: an inner Create or Update in the pipeline).
                 var upserted = Parameter<Entity>(request, "Target");
                 var upsert = new UpsertRequest { Target = upserted };
-                if (ElasticTables.IsElastic(ops.EntityOf(upserted.LogicalName)))
+                // The model table, with the same refusal of an unknown table (S.2i1, Decision 4).
+                if (ElasticTables.IsElastic(ops.TableOf(upserted.LogicalName)))
                 {
                     // The elastic Upsert replaces the row and never reads the create-only mark: refuse it rather than ignore it.
                     if (createOnly)
@@ -494,7 +496,8 @@ public sealed partial class OrganizationService : IOrganizationService
                 return await RunAsync(CarryParameters(request, upsert), createOnly, ct);
             case var name when ElasticBulkMessages.IsBulkMessage(name):
                 var bulk = BulkTargets.Prepare(request, ops.Store, out var bulkTable);
-                if (ElasticTables.IsElastic(bulkTable) || bulk.RequestName == BulkTargets.DeleteMultiple)
+                // The model of the store's view (S.2i1, Decision 4).
+                if (ElasticTables.IsElastic(SdkMetadataView.ToModel(bulkTable)) || bulk.RequestName == BulkTargets.DeleteMultiple)
                     // Plan 3.4, ruling E5: each target as a single-record message through this same entry.
                     return await ElasticBulkAsync(request, ct);
                 // #76, ruling B1: one pipeline execution, all or nothing, with the optional parameters a single message gets.

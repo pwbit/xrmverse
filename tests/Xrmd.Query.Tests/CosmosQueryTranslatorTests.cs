@@ -18,7 +18,7 @@ public sealed class CosmosQueryTranslatorTests
 
     private static CosmosQueryPlan Plan(string sql, IReadOnlyDictionary<string, object?>? parameters = null, int? pageSize = null,
         string? cookie = null) =>
-        CosmosQueryTranslator.Translate(CosmosSqlParser.Parse(sql), Table, parameters ?? NoParameters, pageSize, cookie);
+        SdkCosmosQueryTranslator.Translate(CosmosSqlParser.Parse(sql), Table, parameters ?? NoParameters, pageSize, cookie);
 
     private static FilterNode Filter(string where, IReadOnlyDictionary<string, object?>? parameters = null) =>
         Plan("SELECT c.props.pb_name FROM c WHERE " + where, parameters).Model.Root.Filter;

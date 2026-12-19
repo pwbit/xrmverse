@@ -47,7 +47,7 @@ public class ActionDoorRequestTests
     private static EntityMetadata Entity(string logicalName, string setName, params AttributeMetadata[] more)
     {
         var e = new EntityMetadata { LogicalName = logicalName, EntitySetName = setName, OwnershipType = OwnershipTypes.UserOwned };
-        e.SetAttributes(SystemAttributes.Complete(e, [new StringAttributeMetadata { LogicalName = "name", MaxLength = 100 }, .. more]));
+        e.SetAttributes(SdkSystemAttributes.Complete(e, [new StringAttributeMetadata { LogicalName = "name", MaxLength = 100 }, .. more]));
         return e;
     }
 

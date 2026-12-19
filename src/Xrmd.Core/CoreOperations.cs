@@ -233,7 +233,8 @@ public sealed partial class CoreOperations(IMetadataStore store, QueryExecutor q
     /// </summary>
     private async Task InsertUserSettingsAsync(DataSession s, Caller caller, Guid userId, CancellationToken ct)
     {
-        if (store.GetEntity(CurrencySchema.UserSettings) is not { } settings) return;
+        // The model table, not its SDK view (S.2i1, Decision 4).
+        if (store.GetTable(CurrencySchema.UserSettings) is not { } settings) return;
         // #131 (ruling Z2): UTC and the en-US formats, for the columns the table has.
         var defaults = TimeZoneSchema.UserSettingsDefaults.Where(d => settings.Attributes?.Any(a => a.LogicalName == d.Column) == true).ToList();
         // Plan 4.1c: the user's incoming email filtering, From contacts and accounts, when the table has the column.
@@ -292,9 +293,10 @@ public sealed partial class CoreOperations(IMetadataStore store, QueryExecutor q
             $"UPDATE {s.DataTable(principal.LogicalName!)} SET {s.Quote(QueueSchema.QueueIdColumn)} = @queue " +
             $"WHERE {s.Quote(SystemAttributes.PrimaryIdName(principal))} = {IdParameter}",
             [new DetachedParameter("@queue", DbType.Guid, queueId), new DetachedParameter(IdParameter, DbType.Guid, principalId)], ct);
-        if (!isTeam && store.GetEntity(QueueSchema.QueueMembership) is { } membership)
+        // The model table, not its SDK view (S.2i1, Decision 4).
+        if (!isTeam && store.GetTable(QueueSchema.QueueMembership) is { } membership)
             await ExecuteNonQueryAsync(s, $"""
-                INSERT INTO {s.DataTable(membership.LogicalName)} ({s.Quote(SystemAttributes.PrimaryIdName(membership))}, {s.Quote(QueueSchema.QueueIdColumn)},
+                INSERT INTO {s.DataTable(membership.LogicalName!)} ({s.Quote(SystemAttributes.PrimaryIdName(membership))}, {s.Quote(QueueSchema.QueueIdColumn)},
                     {s.Quote("systemuserid")}, createdon, createdby, modifiedon, modifiedby, statecode, statuscode)
                 VALUES ({s.Dialect.NewGuid}, @queue, {IdParameter}, {s.Dialect.UtcNow}, @caller, {s.Dialect.UtcNow}, @caller, 0, 1)
                 """,
@@ -406,7 +408,8 @@ public sealed partial class CoreOperations(IMetadataStore store, QueryExecutor q
     /// <summary>The component a child row of <paramref name="table"/> belongs to; null for another table or no parent.</summary>
     private async Task<Guid?> ParentComponentAsync(DataSession s, string table, Guid id, CancellationToken ct)
     {
-        if (!ComponentChildren.TryGetValue(table, out var parent) || store.GetEntity(table) is not { } m) return null;
+        // The model table, not its SDK view (S.2i1, Decision 4).
+        if (!ComponentChildren.TryGetValue(table, out var parent) || store.GetTable(table) is not { } m) return null;
         await using var cmd = s.Command(
             $"SELECT {s.Quote(parent.Column)} FROM {s.DataTable(table)} WHERE {s.Quote(SystemAttributes.PrimaryIdName(m))} = {IdParameter}");
         cmd.AddParameter(IdParameter, DbType.Guid, id);
@@ -427,7 +430,8 @@ public sealed partial class CoreOperations(IMetadataStore store, QueryExecutor q
     /// </summary>
     private async Task<string?> ComponentTableAsync(DataSession s, string table, Guid id, CancellationToken ct)
     {
-        if (!TableOfComponentColumns.TryGetValue(table, out var column) || store.GetEntity(table) is not { } m) return null;
+        // The model table, not its SDK view (S.2i1, Decision 4).
+        if (!TableOfComponentColumns.TryGetValue(table, out var column) || store.GetTable(table) is not { } m) return null;
         await using var cmd = s.Command(
             $"SELECT {s.Quote(column)} FROM {s.DataTable(table)} WHERE {s.Quote(SystemAttributes.PrimaryIdName(m))} = {IdParameter}");
         cmd.AddParameter(IdParameter, DbType.Guid, id);

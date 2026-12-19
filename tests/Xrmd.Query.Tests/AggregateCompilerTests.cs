@@ -54,9 +54,9 @@ public class AggregateCompilerTests
         sql.Should().NotContain("pb_projectid");
         Param(c, "@top").Should().Be(5001);
         c.UsesKeyset.Should().BeFalse();
-        c.Columns.Should().OnlyContain(x => x.Kind == ResultKind.Aggregate && x.Attribute != null);
+        c.Columns.Should().OnlyContain(x => x.Kind == ResultKind.Aggregate && x.SdkAttribute(TestMetadata.Instance) != null);
         c.Columns.Select(x => x.ResultName).Should().Equal("total", "prio");
-        c.Columns.Select(x => x.Attribute!.LogicalName).Should().Equal("pb_count", "pb_priority");
+        c.Columns.Select(x => x.SdkAttribute(TestMetadata.Instance)!.LogicalName).Should().Equal("pb_count", "pb_priority");
     }
 
     [Fact]

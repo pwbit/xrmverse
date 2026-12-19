@@ -84,7 +84,6 @@ public sealed class SqlQueryCompiler(IMetadataStore store, ISqlDialect dialect, 
         private readonly QueryParameters _parameters = new();
         private readonly List<Scope> _scopes = [];
         private readonly List<ResultColumn> _columns = [];
-        private readonly ResultColumnViews _views = new();
         private readonly List<string> _selectList = [];
         /// <summary>Select expression → its column alias (first occurrence).</summary>
         private readonly Dictionary<string, string> _selectAliases = new(StringComparer.Ordinal);
@@ -565,7 +564,8 @@ public sealed class SqlQueryCompiler(IMetadataStore store, ISqlDialect dialect, 
             _selectList.Add($"{expression} AS {sqlAlias}");
             _selectAliases.TryAdd(expression, sqlAlias);
             _aliasExpressions.Add(sqlAlias, expression);
-            _columns.Add(new ResultColumn(sqlAlias, scope.Alias, scope.EntityName, attribute, kind, resultName, unreadable).WithView(_views, scope.Metadata));
+            // The model column only: a compilation converts no table it touches to SDK metadata (S.2i1, Decision 6).
+            _columns.Add(new ResultColumn(sqlAlias, scope.Alias, scope.EntityName, attribute, kind, resultName, unreadable));
             return sqlAlias;
         }
 

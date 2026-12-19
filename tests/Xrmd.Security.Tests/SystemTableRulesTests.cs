@@ -87,7 +87,7 @@ public sealed class SystemTableRulesTests
             target["statuscode"] = new OptionSetValue(32);
         }
         await using var conn = new SqlConnection();
-        var act = () => SystemTableRules.EnforceAsync(new UpdateRequest { Target = target }, new Caller(SystemUserId, Guid.Empty),
+        var act = () => SdkSystemTableRules.EnforceAsync(new UpdateRequest { Target = target }, new Caller(SystemUserId, Guid.Empty),
             SystemUserId, new SecurityCache(new NoDatabase()), new NoMetadata(), new DataSession(conn, null), default);
 
         await act.Should().NotThrowAsync();

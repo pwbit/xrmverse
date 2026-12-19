@@ -60,7 +60,7 @@ public static class TestEntities
                         // Italian labels for 1 and 2 only (#109: the user's language, falling back to 1033).
                         new OptionMetadata(Bilingual("Low", "Bassa"), 1),
                         new OptionMetadata(Bilingual("Medium", "Media"), 2),
-                        new OptionMetadata(SystemAttributes.CreateLabel("High", 1033), 3),
+                        new OptionMetadata(SdkSystemAttributes.CreateLabel("High", 1033), 3),
                     }) { IsGlobal = false, OptionSetType = OptionSetType.Picklist },
                 },
             ]);
@@ -200,8 +200,8 @@ public static class TestEntities
                     SchemaName = "xrmv_Status",
                     OptionSet = new OptionSetMetadata(new OptionMetadataCollection
                     {
-                        new OptionMetadata(SystemAttributes.CreateLabel("New", 1033), 128830000),
-                        new OptionMetadata(SystemAttributes.CreateLabel("New Action", 1033), 128830001),
+                        new OptionMetadata(SdkSystemAttributes.CreateLabel("New", 1033), 128830000),
+                        new OptionMetadata(SdkSystemAttributes.CreateLabel("New Action", 1033), 128830001),
                     }) { IsGlobal = false, OptionSetType = OptionSetType.Picklist },
                 },
             ]);

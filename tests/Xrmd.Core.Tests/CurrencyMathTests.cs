@@ -13,18 +13,18 @@ public class CurrencyMathTests
     [Fact]
     public void Precision_source_0_1_2_and_null()
     {
-        CurrencyMath.EffectivePrecision(Money(0, 3), currencyPrecision: 2, pricingPrecision: 2).Should().Be(3);
-        CurrencyMath.EffectivePrecision(Money(0), currencyPrecision: 0, pricingPrecision: 0).Should().Be(2, "Precision defaults to 2");
-        CurrencyMath.EffectivePrecision(Money(1, 3), currencyPrecision: 2, pricingPrecision: 1).Should().Be(1);
-        CurrencyMath.EffectivePrecision(Money(2, 3), currencyPrecision: 0, pricingPrecision: 2).Should().Be(0);
-        CurrencyMath.EffectivePrecision(Money(null, 3), currencyPrecision: 0, pricingPrecision: 2).Should().Be(0);
+        SdkCurrencyMath.EffectivePrecision(Money(0, 3), currencyPrecision: 2, pricingPrecision: 2).Should().Be(3);
+        SdkCurrencyMath.EffectivePrecision(Money(0), currencyPrecision: 0, pricingPrecision: 0).Should().Be(2, "Precision defaults to 2");
+        SdkCurrencyMath.EffectivePrecision(Money(1, 3), currencyPrecision: 2, pricingPrecision: 1).Should().Be(1);
+        SdkCurrencyMath.EffectivePrecision(Money(2, 3), currencyPrecision: 0, pricingPrecision: 2).Should().Be(0);
+        SdkCurrencyMath.EffectivePrecision(Money(null, 3), currencyPrecision: 0, pricingPrecision: 2).Should().Be(0);
     }
 
     [Fact]
     public void Precision_never_exceeds_the_column_scale()
     {
-        CurrencyMath.EffectivePrecision(Money(1), currencyPrecision: 2, pricingPrecision: 10).Should().Be(4);
-        CurrencyMath.EffectivePrecision(Money(2), currencyPrecision: 6, pricingPrecision: 2).Should().Be(4);
+        SdkCurrencyMath.EffectivePrecision(Money(1), currencyPrecision: 2, pricingPrecision: 10).Should().Be(4);
+        SdkCurrencyMath.EffectivePrecision(Money(2), currencyPrecision: 6, pricingPrecision: 2).Should().Be(4);
     }
 
     [Fact]

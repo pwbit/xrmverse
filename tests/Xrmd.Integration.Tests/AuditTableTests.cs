@@ -184,7 +184,7 @@ public sealed class AuditTableTests(XrmdFixture fx) : IAsyncLifetime
         PrivilegeNames.DeleteRecordChangeHistory.Should().Be("prvDeleteRecordChangeHistory");
         PrivilegeNames.DeleteAuditPartitions.Should().Be("prvDeleteAuditPartitions");
         PrivilegeNames.NonEntity.Should().Contain(PrivilegeNames.Audit);
-        PrivilegeNames.For(AccessRights.ReadAccess, Store.GetEntity("audit")!).Should().Be("prvReadAuditSummary");
+        SdkPrivilegeNames.For(AccessRights.ReadAccess, Store.GetEntity("audit")!).Should().Be("prvReadAuditSummary");
 
         foreach (var name in PrivilegeNames.Audit)
         {

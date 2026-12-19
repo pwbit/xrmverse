@@ -68,7 +68,7 @@ public class RollupSchemaTests
         plan.Rejections.Should().BeEmpty();
         var create = plan.Changes.OfType<CreateAttributeRequest>().Single(r => r.Attribute.LogicalName == "xv_ordertotal");
         create.Attribute.SourceType.Should().Be(RollupColumns.Rollup);
-        ComputedColumnRules.FormulaOf(create.Attribute).Should().Be(xaml);
+        SdkComputedColumnRules.FormulaOf(create.Attribute).Should().Be(xaml);
         // In the computed phase: after every simple column and lookup (the relationship it aggregates over), and in the document's
         // order with the calculated columns (a calculated column reading the rollup comes after it).
         var changes = plan.Changes.ToList();
@@ -97,7 +97,7 @@ public class RollupSchemaTests
         var update = plan.Changes.OfType<UpdateAttributeRequest>().Should().ContainSingle().Subject;
         update.Attribute.LogicalName.Should().Be("xv_ordertotal");
         update.Attribute.SourceType.Should().Be(RollupColumns.Rollup);
-        ComputedColumnRules.FormulaOf(update.Attribute).Should().Be(changed);
+        SdkComputedColumnRules.FormulaOf(update.Attribute).Should().Be(changed);
     }
 
     [Fact]

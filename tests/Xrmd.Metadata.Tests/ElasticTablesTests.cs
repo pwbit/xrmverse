@@ -32,9 +32,9 @@ public class ElasticTablesTests
     [Fact]
     public void IsElastic_reads_the_table_type()
     {
-        ElasticTables.IsElastic(Elastic()).Should().BeTrue();
-        ElasticTables.IsElastic(new EntityMetadata { LogicalName = "account" }).Should().BeFalse();
-        ElasticTables.IsElastic(new EntityMetadata { LogicalName = "account", TableType = "Standard" }).Should().BeFalse();
+        SdkElasticTables.IsElastic(Elastic()).Should().BeTrue();
+        SdkElasticTables.IsElastic(new EntityMetadata { LogicalName = "account" }).Should().BeFalse();
+        SdkElasticTables.IsElastic(new EntityMetadata { LogicalName = "account", TableType = "Standard" }).Should().BeFalse();
     }
 
     [Fact]
@@ -42,7 +42,7 @@ public class ElasticTablesTests
     {
         var entity = Elastic();
 
-        var key = ElasticTables.NoSqlKey(entity);
+        var key = SdkElasticTables.NoSqlKey(entity);
 
         key.LogicalName.Should().Be("keyfornosqlentitywithpkpartitionid");
         key.SchemaName.Should().Be("KeyForNoSqlEntityWithPKPartitionId");
@@ -84,9 +84,9 @@ public class ElasticTablesTests
     [Fact]
     public void DemandValidEntity_accepts_user_and_organization_owned()
     {
-        ElasticTables.DemandValidEntity(Elastic());
-        ElasticTables.DemandValidEntity(Elastic(OwnershipTypes.OrganizationOwned));
-        ElasticTables.DemandValidEntity(new EntityMetadata { LogicalName = "new_std", OwnershipType = OwnershipTypes.TeamOwned });
+        SdkElasticTables.DemandValidEntity(Elastic());
+        SdkElasticTables.DemandValidEntity(Elastic(OwnershipTypes.OrganizationOwned));
+        SdkElasticTables.DemandValidEntity(new EntityMetadata { LogicalName = "new_std", OwnershipType = OwnershipTypes.TeamOwned });
     }
 
     [Fact]
@@ -103,7 +103,7 @@ public class ElasticTablesTests
         {
             var entity = Elastic();
             bad(entity);
-            ((Action)(() => ElasticTables.DemandValidEntity(entity))).Should().Throw<XrmdFaultException>().Which.HttpStatus.Should().Be(400);
+            ((Action)(() => SdkElasticTables.DemandValidEntity(entity))).Should().Throw<XrmdFaultException>().Which.HttpStatus.Should().Be(400);
         }
     }
 
@@ -133,24 +133,24 @@ public class ElasticTablesTests
     [Theory]
     [MemberData(nameof(RefusedAttributes))]
     public void DemandValidAttribute_refuses_each_E9_type(AttributeMetadata attribute) =>
-        ((Action)(() => ElasticTables.DemandValidAttribute(Elastic(), attribute))).Should().Throw<XrmdFaultException>()
+        ((Action)(() => SdkElasticTables.DemandValidAttribute(Elastic(), attribute))).Should().Throw<XrmdFaultException>()
             .Which.HttpStatus.Should().Be(400);
 
     [Fact]
     public void DemandValidAttribute_accepts_json_strings_and_plain_columns()
     {
         var json = new StringAttributeMetadata { LogicalName = "new_json", FormatName = StringFormatName.Json };
-        ElasticTables.DemandValidAttribute(Elastic(), json);
-        ElasticTables.DemandValidAttribute(Elastic(), new StringAttributeMetadata { LogicalName = "new_s" });
-        ElasticTables.DemandValidAttribute(Elastic(), new MemoAttributeMetadata { LogicalName = "new_memo" });
-        ElasticTables.DemandValidAttribute(Elastic(), new IntegerAttributeMetadata { LogicalName = "new_n", Format = IntegerFormat.None });
-        ElasticTables.DemandValidAttribute(Elastic(), new PicklistAttributeMetadata { LogicalName = "new_p" });
-        ElasticTables.DemandValidAttribute(Elastic(), new LookupAttributeMetadata { LogicalName = "new_l", Targets = ["account"] });
+        SdkElasticTables.DemandValidAttribute(Elastic(), json);
+        SdkElasticTables.DemandValidAttribute(Elastic(), new StringAttributeMetadata { LogicalName = "new_s" });
+        SdkElasticTables.DemandValidAttribute(Elastic(), new MemoAttributeMetadata { LogicalName = "new_memo" });
+        SdkElasticTables.DemandValidAttribute(Elastic(), new IntegerAttributeMetadata { LogicalName = "new_n", Format = IntegerFormat.None });
+        SdkElasticTables.DemandValidAttribute(Elastic(), new PicklistAttributeMetadata { LogicalName = "new_p" });
+        SdkElasticTables.DemandValidAttribute(Elastic(), new LookupAttributeMetadata { LogicalName = "new_l", Targets = ["account"] });
     }
 
     [Fact]
     public void DemandValidAttribute_does_not_restrict_a_standard_table() =>
-        ElasticTables.DemandValidAttribute(new EntityMetadata { LogicalName = "account" }, new MoneyAttributeMetadata { LogicalName = "new_m" });
+        SdkElasticTables.DemandValidAttribute(new EntityMetadata { LogicalName = "account" }, new MoneyAttributeMetadata { LogicalName = "new_m" });
 
     private static OneToManyRelationshipMetadata Relationship(CascadeType all) => new()
     {
@@ -165,10 +165,10 @@ public class ElasticTablesTests
     public void DemandValidRelationship_accepts_no_cascade_and_standard_pairs()
     {
         var standard = new EntityMetadata { LogicalName = "account" };
-        ElasticTables.DemandValidRelationship(Relationship(CascadeType.NoCascade), Elastic(), standard);
-        ElasticTables.DemandValidRelationship(Relationship(CascadeType.NoCascade), standard, Elastic());
-        ElasticTables.DemandValidRelationship(new OneToManyRelationshipMetadata { SchemaName = "new_r" }, Elastic(), standard);
-        ElasticTables.DemandValidRelationship(Relationship(CascadeType.Cascade), standard, standard);
+        SdkElasticTables.DemandValidRelationship(Relationship(CascadeType.NoCascade), Elastic(), standard);
+        SdkElasticTables.DemandValidRelationship(Relationship(CascadeType.NoCascade), standard, Elastic());
+        SdkElasticTables.DemandValidRelationship(new OneToManyRelationshipMetadata { SchemaName = "new_r" }, Elastic(), standard);
+        SdkElasticTables.DemandValidRelationship(Relationship(CascadeType.Cascade), standard, standard);
     }
 
     [Theory]
@@ -178,15 +178,15 @@ public class ElasticTablesTests
     public void DemandValidRelationship_refuses_cascade_when_a_side_is_elastic(CascadeType cascade)
     {
         var standard = new EntityMetadata { LogicalName = "account" };
-        ((Action)(() => ElasticTables.DemandValidRelationship(Relationship(cascade), Elastic(), standard))).Should().Throw<XrmdFaultException>();
-        ((Action)(() => ElasticTables.DemandValidRelationship(Relationship(cascade), standard, Elastic()))).Should().Throw<XrmdFaultException>();
+        ((Action)(() => SdkElasticTables.DemandValidRelationship(Relationship(cascade), Elastic(), standard))).Should().Throw<XrmdFaultException>();
+        ((Action)(() => SdkElasticTables.DemandValidRelationship(Relationship(cascade), standard, Elastic()))).Should().Throw<XrmdFaultException>();
     }
 
     [Fact]
     public void DemandNotElastic_names_the_feature()
     {
-        ElasticTables.DemandNotElastic(new EntityMetadata { LogicalName = "account" }, "many-to-many relationships");
-        ((Action)(() => ElasticTables.DemandNotElastic(Elastic(), "many-to-many relationships"))).Should().Throw<XrmdFaultException>()
+        SdkElasticTables.DemandNotElastic(new EntityMetadata { LogicalName = "account" }, "many-to-many relationships");
+        ((Action)(() => SdkElasticTables.DemandNotElastic(Elastic(), "many-to-many relationships"))).Should().Throw<XrmdFaultException>()
             .Where(e => e.HttpStatus == 400 && e.Message.Contains("many-to-many relationships") && e.Message.Contains("elastic table"));
     }
 }

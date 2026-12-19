@@ -1748,8 +1748,8 @@ public sealed class AuditWriteProbeTests(XrmdFixture fx)
         static IEnumerable<string> SdkAudited(EntityMetadata entity) => entity.IsAuditEnabled?.Value != true
             ? []
             : (entity.Attributes ?? []).Where(a => a.IsAuditEnabled?.Value == true && a.AttributeOf is null
-                                                   && !Xrmd.Metadata.FileColumns.IsFileOrImage(a) && a is not MoneyAttributeMetadata { IsBaseCurrency: true }
-                                                   && !Xrmd.Metadata.Computed.RollupColumns.IsRollup(a) && Xrmd.Metadata.TypeMapping.ToColumns(a).Count > 0)
+                                                   && !Xrmd.Metadata.SdkFileColumns.IsFileOrImage(a) && a is not MoneyAttributeMetadata { IsBaseCurrency: true }
+                                                   && !Xrmd.Metadata.Computed.SdkRollupColumns.IsRollup(a) && Xrmd.Metadata.SdkTypeMapping.ToColumns(a).Count > 0)
                 .Select(a => a.LogicalName);
         var tables = kit.Store.GetAllTables();
         tables.Should().Contain(t => t.LogicalName == Table);

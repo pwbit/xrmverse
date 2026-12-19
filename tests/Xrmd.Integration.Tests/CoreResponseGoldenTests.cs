@@ -981,13 +981,13 @@ internal sealed class CoreScenarioKit : IAsyncDisposable
         {
             await store.CreateEntityAsync(new EntityMetadata
             {
-                LogicalName = order, SchemaName = order, OwnershipType = OwnershipTypes.UserOwned, DisplayName = SystemAttributes.CreateLabel(order, 1033),
+                LogicalName = order, SchemaName = order, OwnershipType = OwnershipTypes.UserOwned, DisplayName = SdkSystemAttributes.CreateLabel(order, 1033),
             }, new StringAttributeMetadata { LogicalName = "xrmv_name", SchemaName = "xrmv_name", MaxLength = 100 });
             await store.AddAttributeAsync(order, Named(new DecimalAttributeMetadata { Precision = 2 }, "xrmv_amount"));
             await store.AddAttributeAsync(order, Named(new PicklistAttributeMetadata
             {
                 OptionSet = new OptionSetMetadata(new OptionMetadataCollection(
-                    new[] { 1, 2, 3 }.Select(v => new OptionMetadata(SystemAttributes.CreateLabel("Option " + v, 1033), v)).ToList()))
+                    new[] { 1, 2, 3 }.Select(v => new OptionMetadata(SdkSystemAttributes.CreateLabel("Option " + v, 1033), v)).ToList()))
                 {
                     IsGlobal = false, OptionSetType = OptionSetType.Picklist,
                 },
@@ -1017,7 +1017,7 @@ internal sealed class CoreScenarioKit : IAsyncDisposable
     {
         a.LogicalName = name;
         a.SchemaName = name;
-        a.DisplayName = SystemAttributes.CreateLabel(name, 1033);
+        a.DisplayName = SdkSystemAttributes.CreateLabel(name, 1033);
         return a;
     }
 }

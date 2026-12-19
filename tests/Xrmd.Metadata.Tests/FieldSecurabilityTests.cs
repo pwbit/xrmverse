@@ -19,7 +19,7 @@ public class FieldSecurabilityTests
         var entity = new EntityMetadata { LogicalName = name, OwnershipType = OwnershipTypes.UserOwned };
         Set(entity, nameof(EntityMetadata.PrimaryIdAttribute), name + "id");
         Set(entity, nameof(EntityMetadata.PrimaryNameAttribute), "new_name");
-        entity.SetAttributes(SystemAttributes.Complete(entity, [new StringAttributeMetadata { LogicalName = "new_name" }, .. extra]));
+        entity.SetAttributes(SdkSystemAttributes.Complete(entity, [new StringAttributeMetadata { LogicalName = "new_name" }, .. extra]));
         return entity;
     }
 
@@ -106,7 +106,7 @@ public class FieldSecurabilityTests
 
         var image = new ImageAttributeMetadata { LogicalName = "new_pic", MetadataId = Guid.NewGuid() };
         var file = new FileAttributeMetadata { LogicalName = "new_doc", MetadataId = Guid.NewGuid() };
-        var withFiles = Table("new_thing", [image, file, .. FileColumns.Companions(image), .. FileColumns.Companions(file)]);
+        var withFiles = Table("new_thing", [image, file, .. SdkFileColumns.Companions(image), .. SdkFileColumns.Companions(file)]);
         foreach (var companion in withFiles.Attributes.Where(a => a.AttributeOf is "new_pic" or "new_doc"))
             FieldSecurability.IsSecurable(withFiles, companion).Should().BeFalse(companion.LogicalName);
         withFiles.Attributes.Should().Contain(a => a.LogicalName == "new_pic_url").And.Contain(a => a.LogicalName == "new_pic_timestamp");
@@ -212,9 +212,9 @@ public class FieldSecurabilityTests
         var money = new MoneyAttributeMetadata { LogicalName = "new_salary" };
         var doc = new FileAttributeMetadata { LogicalName = "new_doc", MetadataId = Guid.NewGuid() };
         var pic = new ImageAttributeMetadata { LogicalName = "new_pic", MetadataId = Guid.NewGuid() };
-        var entity = Table("new_thing", [money, doc, .. FileColumns.Companions(doc), pic, .. FileColumns.Companions(pic),
+        var entity = Table("new_thing", [money, doc, .. SdkFileColumns.Companions(doc), pic, .. SdkFileColumns.Companions(pic),
             new StringAttributeMetadata { LogicalName = "new_codename" }, new StringAttributeMetadata { LogicalName = "new_code" }]);
-        string? MainOf(string column) => FieldSecurability.MainColumnOf(entity, entity.Attributes.Single(a => a.LogicalName == column));
+        string? MainOf(string column) => SdkFieldSecurability.MainColumnOf(entity, entity.Attributes.Single(a => a.LogicalName == column));
 
         MainOf("new_salary_base").Should().Be("new_salary");
         MainOf("new_doc_name").Should().Be("new_doc");

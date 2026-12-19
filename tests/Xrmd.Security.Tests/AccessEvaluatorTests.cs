@@ -28,7 +28,7 @@ public sealed class AccessEvaluatorTests
     private static Guid Bu(string name) => name switch { "R" => R, "A" => A, "A1" => A1, "B" => B, _ => throw new ArgumentException(name) };
 
     private static bool Read(EntityMetadata entity, DepthMask depth, RecordOwnership owner, AccessRights shared = 0, bool admin = false) =>
-        AccessEvaluator.HasAccess(Profile(admin), Tree, entity, depth, owner, AccessRights.ReadAccess, shared);
+        SdkAccessEvaluator.HasAccess(Profile(admin), Tree, entity, depth, owner, AccessRights.ReadAccess, shared);
 
     [Theory]
     [InlineData(DepthMask.Global, "B", false, true)]
@@ -134,5 +134,5 @@ public sealed class AccessEvaluatorTests
     [InlineData(PrivilegeDepth.Local, DepthMask.Local)]
     [InlineData(PrivilegeDepth.Deep, DepthMask.Deep)]
     [InlineData(PrivilegeDepth.Global, DepthMask.Global)]
-    public void Sdk_depth_maps_to_mask(PrivilegeDepth sdk, DepthMask expected) => DepthMasks.FromSdk(sdk).Should().Be(expected);
+    public void Sdk_depth_maps_to_mask(PrivilegeDepth sdk, DepthMask expected) => SdkDepthMasks.FromSdk(sdk).Should().Be(expected);
 }

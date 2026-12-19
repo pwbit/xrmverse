@@ -291,10 +291,10 @@ public sealed class TeamTemplateRulesTests(XrmdFixture fx)
             foreach (var name in new[] { "AddMembersTeam", "RemoveMembersTeam" })
             {
                 OrganizationRequest Request(Guid team) => new(name) { ["TeamId"] = team, ["MemberIds"] = new[] { user } };
-                (await Refused400Async(() => SystemTableRules.EnforceAsync(Request(managed), admin, system, cache, Store, session, default)))
+                (await Refused400Async(() => SdkSystemTableRules.EnforceAsync(Request(managed), admin, system, cache, Store, session, default)))
                     .Should().Contain("AddUserToRecordTeam").And.Contain("RemoveUserFromRecordTeam");
-                await SystemTableRules.EnforceAsync(Request(normal), admin, system, cache, Store, session, default);
-                await SystemTableRules.EnforceAsync(Request(managed), Caller.Internal, system, cache, Store, session, default);
+                await SdkSystemTableRules.EnforceAsync(Request(normal), admin, system, cache, Store, session, default);
+                await SdkSystemTableRules.EnforceAsync(Request(managed), Caller.Internal, system, cache, Store, session, default);
             }
             await Admin.DeleteAsync("team", normal);
         }

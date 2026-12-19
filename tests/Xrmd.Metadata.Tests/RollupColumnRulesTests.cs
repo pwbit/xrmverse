@@ -208,9 +208,9 @@ public class RollupColumnRulesTests
     {
         var rollup = Rollup(new DecimalAttributeMetadata("xrmv_OrderTotal")
         {
-            LogicalName = "xrmv_ordertotal", MetadataId = Guid.NewGuid(), DisplayName = SystemAttributes.CreateLabel("Order total", 1033),
+            LogicalName = "xrmv_ordertotal", MetadataId = Guid.NewGuid(), DisplayName = SdkSystemAttributes.CreateLabel("Order total", 1033),
         });
-        var companions = RollupColumns.Companions(rollup);
+        var companions = SdkRollupColumns.Companions(rollup);
 
         companions.Select(c => c.LogicalName).Should().Equal("xrmv_ordertotal_date", "xrmv_ordertotal_state");
         companions.Select(c => c.SchemaName).Should().Equal("xrmv_OrderTotal_Date", "xrmv_OrderTotal_State");
@@ -224,13 +224,13 @@ public class RollupColumnRulesTests
             c.LinkedAttributeId.Should().Be(rollup.MetadataId);
             c.IsValidForCreate.Should().BeFalse();
             c.IsValidForUpdate.Should().BeFalse();
-            RollupColumns.IsCompanion(c).Should().BeTrue();
-            RollupColumns.IsRollup(c).Should().BeFalse();
+            SdkRollupColumns.IsCompanion(c).Should().BeTrue();
+            SdkRollupColumns.IsRollup(c).Should().BeFalse();
             // Each companion has its own column (unlike other AttributeOf attributes).
-            TypeMapping.ToColumns(c).Should().ContainSingle().Which.Name.Should().Be(c.LogicalName);
+            SdkTypeMapping.ToColumns(c).Should().ContainSingle().Which.Name.Should().Be(c.LogicalName);
         }
-        TypeMapping.ToColumns(rollup).Should().ContainSingle().Which.Name.Should().Be("xrmv_ordertotal");
-        RollupColumns.IsRollup(rollup).Should().BeTrue();
+        SdkTypeMapping.ToColumns(rollup).Should().ContainSingle().Which.Name.Should().Be("xrmv_ordertotal");
+        SdkRollupColumns.IsRollup(rollup).Should().BeTrue();
     }
 
     [Fact]
@@ -239,7 +239,7 @@ public class RollupColumnRulesTests
         var table = Table("xrmv_t", Rollup(new DecimalAttributeMetadata { LogicalName = "xrmv_r" }), new DecimalAttributeMetadata { LogicalName = "xrmv_plain" });
         var definition = new ComputedDefinition(new ComputedExpr.Column(null, "xrmv_r"),
             [new ComputedExpr.Column(null, "xrmv_r"), new ComputedExpr.Column(null, "xrmv_plain")], 0);
-        ComputedColumnRules.SourceTypeMask(table, definition, _ => null).Should().Be(17);
+        SdkComputedColumnRules.SourceTypeMask(table, definition, _ => null).Should().Be(17);
     }
 
     [Fact]
@@ -261,10 +261,10 @@ public class RollupColumnRulesTests
         var rollups = Sum("xrmv_r", "xrmv_amount", filter: NotNull("xrmv_status"));
 
         foreach (var column in new[] { "xrmv_amount", "xrmv_tid", "xrmv_status" })
-            RollupColumnRules.Dependents("xrmv_o", column, all, rollups, _ => null).Should().Equal("xrmv_t.xrmv_r");
-        RollupColumnRules.Dependents("xrmv_o", "xrmv_qty", all, rollups, _ => null).Should().BeEmpty();
-        RollupColumnRules.DependentsOfRelationship(Relationship.ToUpperInvariant(), all, rollups, _ => null).Should().Equal("xrmv_t.xrmv_r");
-        RollupColumnRules.DependentsOfTable("xrmv_o", all, rollups, _ => null).Should().Equal("xrmv_t.xrmv_r");
-        RollupColumnRules.DependentsOfTable("xrmv_t", all, rollups, _ => null).Should().BeEmpty("a table's own rollups go with it");
+            SdkRollupColumnRules.Dependents("xrmv_o", column, all, rollups, _ => null).Should().Equal("xrmv_t.xrmv_r");
+        SdkRollupColumnRules.Dependents("xrmv_o", "xrmv_qty", all, rollups, _ => null).Should().BeEmpty();
+        SdkRollupColumnRules.DependentsOfRelationship(Relationship.ToUpperInvariant(), all, rollups, _ => null).Should().Equal("xrmv_t.xrmv_r");
+        SdkRollupColumnRules.DependentsOfTable("xrmv_o", all, rollups, _ => null).Should().Equal("xrmv_t.xrmv_r");
+        SdkRollupColumnRules.DependentsOfTable("xrmv_t", all, rollups, _ => null).Should().BeEmpty("a table's own rollups go with it");
     }
 }

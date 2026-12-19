@@ -145,14 +145,14 @@ public sealed class MetaSchemaParityTests(MetaSchemaContainers fx) : IClassFixtu
         var entity = new EntityMetadata { LogicalName = "pb_project", SchemaName = "pb_Project", OwnershipType = OwnershipTypes.UserOwned };
         AttributeMetadata[] attributes =
         [
-            SystemAttributes.PrimaryId("pb_project"),
+            SdkSystemAttributes.PrimaryId("pb_project"),
             new StringAttributeMetadata { LogicalName = "pb_name", MaxLength = 100 },
-            SystemAttributes.Owner(),
+            SdkSystemAttributes.Owner(),
         ];
 
         await using var conn = await factory.OpenAsync();
         await ExecuteAsync(conn, d.CreateSchemaIfMissing(DdlGenerator.DataSchema));
-        await ExecuteAsync(conn, DdlGenerator.CreateTable(entity, attributes, d));
+        await ExecuteAsync(conn, SdkDdlGenerator.CreateTable(entity, attributes, d));
         await ExecuteAsync(conn, ChangeTrackingSchema.EnsureIndexSql("pb_project", d));
         await ExecuteAsync(conn, ChangeTrackingSchema.EnsureIndexSql("pb_project", d)); // guarded: runs again
 
@@ -183,19 +183,19 @@ public sealed class MetaSchemaParityTests(MetaSchemaContainers fx) : IClassFixtu
         var d = factory.Dialect;
         var entity = new EntityMetadata { LogicalName = "pb_item", SchemaName = "pb_Item", OwnershipType = OwnershipTypes.OrganizationOwned };
         await using var conn = await factory.OpenAsync();
-        await ExecuteAsync(conn, DdlGenerator.CreateTable(entity, [SystemAttributes.PrimaryId("pb_item")], d));
+        await ExecuteAsync(conn, SdkDdlGenerator.CreateTable(entity, [SdkSystemAttributes.PrimaryId("pb_item")], d));
 
         var money = new MoneyAttributeMetadata { LogicalName = "pb_cost" };
-        await ExecuteAsync(conn, DdlGenerator.AddColumn("pb_item", money, d));
-        await ExecuteAsync(conn, DdlGenerator.AddColumn("pb_item", new StringAttributeMetadata { LogicalName = "pb_code", MaxLength = 10 }, d));
-        await ExecuteAsync(conn, DdlGenerator.AlterColumn("pb_item", new StringAttributeMetadata { LogicalName = "pb_code", MaxLength = 300 }, d));
+        await ExecuteAsync(conn, SdkDdlGenerator.AddColumn("pb_item", money, d));
+        await ExecuteAsync(conn, SdkDdlGenerator.AddColumn("pb_item", new StringAttributeMetadata { LogicalName = "pb_code", MaxLength = 10 }, d));
+        await ExecuteAsync(conn, SdkDdlGenerator.AlterColumn("pb_item", new StringAttributeMetadata { LogicalName = "pb_code", MaxLength = 300 }, d));
         await ExecuteAsync(conn, d.AddColumnIfMissing("data", "pb_item", "pb_parenttype", d.ColumnType(SqlColumnKind.Int32)));
         await ExecuteAsync(conn, d.AddColumnIfMissing("data", "pb_item", "pb_parenttype", d.ColumnType(SqlColumnKind.Int32)));
         await ExecuteAsync(conn, d.RenameColumn("data", "pb_item", "pb_parenttype", "pb_ownertype"));
         await ExecuteAsync(conn, d.When(d.ColumnExists("data", "pb_item", "pb_ownertype") + " AND NOT " + d.IndexExists("data", "pb_item", "IX_pb_item_ownertype"),
             "CREATE INDEX \"IX_pb_item_ownertype\" ON \"data\".\"pb_item\" (\"pb_ownertype\") WHERE \"pb_code\" <> 'x'"));
         await ExecuteAsync(conn, d.CreateIndexIfMissing("data", "pb_item", "IX_pb_item_ownertype", "\"pb_ownertype\""));
-        await ExecuteAsync(conn, DdlGenerator.DropColumn("pb_item", money, d));
+        await ExecuteAsync(conn, SdkDdlGenerator.DropColumn("pb_item", money, d));
 
         var types = await TypesAsync(conn, "data", "pb_item");
         types.Keys.Should().Contain(["pb_itemid", "pb_code", "pb_ownertype", "versionnumber"])
@@ -205,16 +205,16 @@ public sealed class MetaSchemaParityTests(MetaSchemaContainers fx) : IClassFixtu
         (await ScalarAsync(conn, $"SELECT CASE WHEN {d.TableExists("data", "pb_item")} THEN 1 ELSE 0 END")).Should().Be(1);
 
         var number = new StringAttributeMetadata { LogicalName = "pb_number", MetadataId = Guid.NewGuid() };
-        await ExecuteAsync(conn, AutoNumberSequences.EnsureSql(number, d));
-        await ExecuteAsync(conn, AutoNumberSequences.EnsureSql(number, d));
-        (await ReadSequenceAsync(conn, AutoNumberSequences.ReadSql(number, d))).Should().Be((1000L, 1000L));
-        (await ScalarAsync(conn, AutoNumberSequences.NextValueSql(number, d))).Should().Be(1000);
-        (await ReadSequenceAsync(conn, AutoNumberSequences.ReadSql(number, d))).Should().Be((1000L, 1001L));
-        await ExecuteAsync(conn, AutoNumberSequences.ResetSql(number, 5, d));
-        (await ReadSequenceAsync(conn, AutoNumberSequences.ReadSql(number, d))).Should().Be((5L, 5L));
-        await ExecuteAsync(conn, AutoNumberSequences.DropSql(number, d));
-        await ExecuteAsync(conn, AutoNumberSequences.DropSql(number, d));
-        (await ReadSequenceAsync(conn, AutoNumberSequences.ReadSql(number, d))).Should().BeNull();
+        await ExecuteAsync(conn, SdkAutoNumberSequences.EnsureSql(number, d));
+        await ExecuteAsync(conn, SdkAutoNumberSequences.EnsureSql(number, d));
+        (await ReadSequenceAsync(conn, SdkAutoNumberSequences.ReadSql(number, d))).Should().Be((1000L, 1000L));
+        (await ScalarAsync(conn, SdkAutoNumberSequences.NextValueSql(number, d))).Should().Be(1000);
+        (await ReadSequenceAsync(conn, SdkAutoNumberSequences.ReadSql(number, d))).Should().Be((1000L, 1001L));
+        await ExecuteAsync(conn, SdkAutoNumberSequences.ResetSql(number, 5, d));
+        (await ReadSequenceAsync(conn, SdkAutoNumberSequences.ReadSql(number, d))).Should().Be((5L, 5L));
+        await ExecuteAsync(conn, SdkAutoNumberSequences.DropSql(number, d));
+        await ExecuteAsync(conn, SdkAutoNumberSequences.DropSql(number, d));
+        (await ReadSequenceAsync(conn, SdkAutoNumberSequences.ReadSql(number, d))).Should().BeNull();
     }
 
     private static async Task<HashSet<string>> ColumnsAsync(IDbConnectionFactory factory)

@@ -56,7 +56,7 @@ public sealed class AccessEvaluatorHierarchyTests
 
     private static bool Has(SecurityProfile p, RecordOwnership owner, AccessRights right, AccessRights shares = 0,
         EntityMetadata? entity = null) =>
-        AccessEvaluator.HasHierarchyAccess(p, entity ?? Account, owner, right, shares);
+        SdkAccessEvaluator.HasHierarchyAccess(p, entity ?? Account, owner, right, shares);
 
     [Fact]
     public void Direct_report_records_give_read_write_append_and_append_to()

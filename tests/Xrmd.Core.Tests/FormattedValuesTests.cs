@@ -50,14 +50,14 @@ public sealed class FormattedValuesTests
     [Theory]
     [MemberData(nameof(Cases))]
     public void Format(AttributeMetadata a, object value, string? expected) =>
-        FormattedValues.Format(a, value).Should().Be(expected);
+        SdkFormattedValues.Format(a, value).Should().Be(expected);
 
     [Fact]
     public void Multi_select_joins_labels()
     {
         var a = new MultiSelectPicklistAttributeMetadata { LogicalName = "m", OptionSet = Priority().OptionSet };
 
-        FormattedValues.Format(a, new OptionSetValueCollection { new(1), new(3) }).Should().Be("Low; High");
+        SdkFormattedValues.Format(a, new OptionSetValueCollection { new(1), new(3) }).Should().Be("Low; High");
     }
 
     [Fact]
@@ -75,10 +75,10 @@ public sealed class FormattedValuesTests
             }),
         };
 
-        FormattedValues.Format(a, new OptionSetValue(1)).Should().Be("Bassa");
-        FormattedValues.Format(a, new OptionSetValue(2)).Should().Be("Low");
-        FormattedValues.Format(a, new OptionSetValue(3)).Should().Be("Mine");
-        FormattedValues.Format(a, new OptionSetValue(4)).Should().BeNull();
+        SdkFormattedValues.Format(a, new OptionSetValue(1)).Should().Be("Bassa");
+        SdkFormattedValues.Format(a, new OptionSetValue(2)).Should().Be("Low");
+        SdkFormattedValues.Format(a, new OptionSetValue(3)).Should().Be("Mine");
+        SdkFormattedValues.Format(a, new OptionSetValue(4)).Should().BeNull();
     }
 
     [Fact]
@@ -90,7 +90,7 @@ public sealed class FormattedValuesTests
             OptionSet = new OptionSetMetadata(new OptionMetadataCollection { new StateOptionMetadata { Value = 0, Label = English("Active") } }),
         };
 
-        FormattedValues.Format(state, new OptionSetValue(0)).Should().Be("Active");
+        SdkFormattedValues.Format(state, new OptionSetValue(0)).Should().Be("Active");
     }
     // ---- money with a currency (plan 2.10, ruling X11) ---------------------------------------------------------------
 
@@ -98,7 +98,7 @@ public sealed class FormattedValuesTests
 
     [Fact]
     public void Money_with_symbol_and_currency_precision() =>
-        FormattedValues.Format(Amount(), new Money(1234.5m), new MoneyFormat("$", 2, 0)).Should().Be("$1,234.50");
+        SdkFormattedValues.Format(Amount(), new Money(1234.5m), new MoneyFormat("$", 2, 0)).Should().Be("$1,234.50");
 
     [Theory]
     [InlineData(0, "$1,234.50")]
@@ -106,7 +106,7 @@ public sealed class FormattedValuesTests
     [InlineData(2, "$ 1,234.50")]
     [InlineData(3, "1,234.50 $")]
     public void Format_code_places_the_symbol(int formatCode, string expected) =>
-        FormattedValues.Format(Amount(), new Money(1234.5m), new MoneyFormat("$", 2, formatCode)).Should().Be(expected);
+        SdkFormattedValues.Format(Amount(), new Money(1234.5m), new MoneyFormat("$", 2, formatCode)).Should().Be(expected);
 
     [Theory]
     [InlineData(0, "-$1,234.50")]
@@ -114,26 +114,26 @@ public sealed class FormattedValuesTests
     [InlineData(2, "-$ 1,234.50")]
     [InlineData(3, "-1,234.50 $")]
     public void Negative_puts_minus_first(int formatCode, string expected) =>
-        FormattedValues.Format(Amount(), new Money(-1234.5m), new MoneyFormat("$", 2, formatCode)).Should().Be(expected);
+        SdkFormattedValues.Format(Amount(), new Money(-1234.5m), new MoneyFormat("$", 2, formatCode)).Should().Be(expected);
 
     [Fact]
     public void Precision_0() =>
-        FormattedValues.Format(Amount(), new Money(1234.5m), new MoneyFormat("¥", 0, 0)).Should().Be("¥1,235");
+        SdkFormattedValues.Format(Amount(), new Money(1234.5m), new MoneyFormat("¥", 0, 0)).Should().Be("¥1,235");
 
     [Fact]
     public void Precision_4_and_iso_code_as_symbol() =>
-        FormattedValues.Format(Amount(), new Money(0.12345m), new MoneyFormat("USD", 4, 3)).Should().Be("0.1235 USD");
+        SdkFormattedValues.Format(Amount(), new Money(0.12345m), new MoneyFormat("USD", 4, 3)).Should().Be("0.1235 USD");
 
     [Fact]
     public void Without_money_format_keeps_N2()
     {
-        FormattedValues.Format(Amount(), new Money(1234.5m)).Should().Be("1,234.50");
-        FormattedValues.Format(Amount(), new Money(1234.5m), null).Should().Be("1,234.50");
+        SdkFormattedValues.Format(Amount(), new Money(1234.5m)).Should().Be("1,234.50");
+        SdkFormattedValues.Format(Amount(), new Money(1234.5m), null).Should().Be("1,234.50");
     }
 
     [Fact]
     public void Money_format_is_ignored_for_other_types() =>
-        FormattedValues.Format(new DecimalAttributeMetadata { LogicalName = "d", Precision = 1 }, 2.25m, new MoneyFormat("$", 2, 0))
+        SdkFormattedValues.Format(new DecimalAttributeMetadata { LogicalName = "d", Precision = 1 }, 2.25m, new MoneyFormat("$", 2, 0))
             .Should().Be("2.3");
 
     [Fact]
@@ -151,9 +151,9 @@ public sealed class FormattedValuesTests
         }]);
         EntityMetadata? Tables(string name) => name == "task" ? task : null;
 
-        FormattedValues.ActivityStatus(3, "task", Tables).Should().Be("In Progress");
-        FormattedValues.ActivityStatus(9, "task", Tables).Should().BeNull();
-        FormattedValues.ActivityStatus(3, "email", Tables).Should().BeNull();
-        FormattedValues.ActivityStatus(3, null, Tables).Should().BeNull();
+        SdkFormattedValues.ActivityStatus(3, "task", Tables).Should().Be("In Progress");
+        SdkFormattedValues.ActivityStatus(9, "task", Tables).Should().BeNull();
+        SdkFormattedValues.ActivityStatus(3, "email", Tables).Should().BeNull();
+        SdkFormattedValues.ActivityStatus(3, null, Tables).Should().BeNull();
     }
 }

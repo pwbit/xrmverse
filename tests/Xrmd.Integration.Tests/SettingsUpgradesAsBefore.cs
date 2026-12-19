@@ -50,16 +50,16 @@ internal static class SettingsUpgradesAsBefore
         {
             if (entity.IsAuditEnabled is null)
             {
-                var fallback = AuditDefaults.ForEntity(entity.LogicalName, MetadataStore.IsSystemEntity(entity));
+                var fallback = SdkAuditDefaults.ForEntity(entity.LogicalName, SdkMetadataStore.IsSystemEntity(entity));
                 var setting = entity.IsIntersect == true
-                    ? AuditDefaults.Managed(false, canBeChanged: false)
-                    : AuditDefaults.Managed(fallback.Value, fallback.CanBeChanged);
+                    ? SdkAuditDefaults.Managed(false, canBeChanged: false)
+                    : SdkAuditDefaults.Managed(fallback.Value, fallback.CanBeChanged);
                 settings.Add((entity.LogicalName, null, setting.Value, setting.CanBeChanged));
             }
             foreach (var attribute in (entity.Attributes ?? []).Where(a => a.IsAuditEnabled is null))
             {
-                var rule = AuditDefaults.ForAttribute(attribute, entity.PrimaryIdAttribute);
-                var setting = AuditDefaults.Managed(rule.Value, rule.CanBeChanged);
+                var rule = SdkAuditDefaults.ForAttribute(attribute, entity.PrimaryIdAttribute);
+                var setting = SdkAuditDefaults.Managed(rule.Value, rule.CanBeChanged);
                 settings.Add((entity.LogicalName, attribute.LogicalName, setting.Value, setting.CanBeChanged));
             }
         }
@@ -97,7 +97,7 @@ internal static class SettingsUpgradesAsBefore
         var selection = new List<(string, string?, string)>();
         foreach (var entity in store.GetAllEntities())
             selection.Add((entity.LogicalName, null,
-                entity.ChangeTrackingEnabled == true ? "on" : ChangeTrackingSchema.CanBeEnabled(entity) ? "allowed" : "not allowed"));
+                entity.ChangeTrackingEnabled == true ? "on" : SdkChangeTrackingSchema.CanBeEnabled(entity) ? "allowed" : "not allowed"));
         return selection;
     }
 
@@ -112,7 +112,7 @@ internal static class SettingsUpgradesAsBefore
         var selection = new List<(string, string?, string)>();
         foreach (var entity in store.GetAllEntities())
             selection.Add((entity.LogicalName, null,
-                entity.IsDuplicateDetectionEnabled?.Value == true ? "on" : DuplicateDetectionSchema.CanBeEnabled(entity) ? "allowed" : "not allowed"));
+                entity.IsDuplicateDetectionEnabled?.Value == true ? "on" : SdkDuplicateDetectionSchema.CanBeEnabled(entity) ? "allowed" : "not allowed"));
         return selection;
     }
 
@@ -124,18 +124,18 @@ internal static class SettingsUpgradesAsBefore
 
     /// <summary>For each table: on, and allowed (<c>!on &amp;&amp; ChangeTrackingSchema.CanBeEnabled</c>, l. 49).</summary>
     internal static List<(string Table, bool On, bool Allowed)> ChangeTrackingState(IMetadataStore store) =>
-        [.. store.GetAllEntities().Select(e => (e.LogicalName, e.ChangeTrackingEnabled == true, e.ChangeTrackingEnabled != true && ChangeTrackingSchema.CanBeEnabled(e)))];
+        [.. store.GetAllEntities().Select(e => (e.LogicalName, e.ChangeTrackingEnabled == true, e.ChangeTrackingEnabled != true && SdkChangeTrackingSchema.CanBeEnabled(e)))];
 
     /// <summary>For each table: on, and allowed (<c>!on &amp;&amp; DuplicateDetectionSchema.CanBeEnabled</c>, l. 46).</summary>
     internal static List<(string Table, bool On, bool Allowed)> DuplicateDetectionState(IMetadataStore store) =>
-        [.. store.GetAllEntities().Select(e => (e.LogicalName, e.IsDuplicateDetectionEnabled?.Value == true, e.IsDuplicateDetectionEnabled?.Value != true && DuplicateDetectionSchema.CanBeEnabled(e)))];
+        [.. store.GetAllEntities().Select(e => (e.LogicalName, e.IsDuplicateDetectionEnabled?.Value == true, e.IsDuplicateDetectionEnabled?.Value != true && SdkDuplicateDetectionSchema.CanBeEnabled(e)))];
 
     // ---- CurrencyColumnsUpgrade ----------------------------------------------------------------------------------------------------
 
     /// <summary>The tables <c>CurrencyColumnsUpgrade.EnsureAsync</c> upgrades (l. 39–43), verbatim.</summary>
     internal static List<string> CurrencyTables(IMetadataStore store) =>
         store.GetAllEntities()
-            .Where(e => e.IsIntersect != true && CurrencySchema.MoneyAttributes(e).Count > 0 && NeedsUpgrade(store, e))
+            .Where(e => e.IsIntersect != true && SdkCurrencySchema.MoneyAttributes(e).Count > 0 && NeedsUpgrade(store, e))
             .Select(e => e.LogicalName)
             .Order(StringComparer.Ordinal)
             .ToList();
@@ -150,7 +150,7 @@ internal static class SettingsUpgradesAsBefore
         foreach (var e in store.GetAllEntities())
             selection.Add((e.LogicalName, null,
                 e.IsIntersect == true ? "intersect"
-                : CurrencySchema.MoneyAttributes(e).Count == 0 ? "no money column"
+                : SdkCurrencySchema.MoneyAttributes(e).Count == 0 ? "no money column"
                 : NeedsUpgrade(store, e) ? "to upgrade" : "up to date"));
         return selection;
     }
@@ -160,7 +160,7 @@ internal static class SettingsUpgradesAsBefore
     /// <c>SystemAttributes.SetBaseMoneyMetadata(MoneyAttributeMetadata)</c> (<see cref="SetBaseMoneyMetadata"/>).
     /// </summary>
     internal static bool NeedsUpgrade(IMetadataStore store, EntityMetadata entity) =>
-        !CurrencySchema.HasCurrencyColumns(entity)
+        !SdkCurrencySchema.HasCurrencyColumns(entity)
         || store.GetRelationship(CurrencySchema.RelationshipName(entity.LogicalName)) is null
         || (entity.Attributes ?? []).OfType<MoneyAttributeMetadata>()
             .Any(m => m.IsBaseCurrency == true && SetBaseMoneyMetadata(MetadataSerializer.Clone(m)));
@@ -235,7 +235,7 @@ internal static class SettingsUpgradesAsBefore
         foreach (var entity in store.GetAllEntities())
             selection.Add((entity.LogicalName, null,
                 $"on {Flag(entity.IsValidForQueue?.Value == true)}, value {(entity.IsValidForQueue is null ? "none" : "set")}, " +
-                $"activity table {Flag(ActivitySchema.IsActivityTable(entity))}, refused: {QueueSettingRefusal(concrete, entity) ?? "no"}"));
+                $"activity table {Flag(SdkActivitySchema.IsActivityTable(entity))}, refused: {QueueSettingRefusal(concrete, entity) ?? "no"}"));
         return selection;
     }
 
@@ -258,7 +258,7 @@ internal static class SettingsUpgradesAsBefore
         var teamType = store.GetEntity("team")?.ObjectTypeCode ?? 9;
         var membership = store.GetEntity(QueueSchema.QueueMembership);
         return string.Create(CultureInfo.InvariantCulture,
-            $"queue {SystemAttributes.PrimaryIdName(queue)}, user type {userType}, team type {teamType}, membership {(membership is null ? "none" : membership.LogicalName + " " + SystemAttributes.PrimaryIdName(membership))}");
+            $"queue {SdkSystemAttributes.PrimaryIdName(queue)}, user type {userType}, team type {teamType}, membership {(membership is null ? "none" : membership.LogicalName + " " + SdkSystemAttributes.PrimaryIdName(membership))}");
     }
 
     // ---- the pairs of store members ------------------------------------------------------------------------------------------------

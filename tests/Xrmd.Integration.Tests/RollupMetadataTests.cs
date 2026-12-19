@@ -54,7 +54,7 @@ public sealed class RollupMetadataTests(XrmdFixture fx) : IAsyncLifetime
 
     private static EntityMetadata Table(string name) => new()
     {
-        LogicalName = name, SchemaName = name, OwnershipType = OwnershipTypes.UserOwned, DisplayName = SystemAttributes.CreateLabel(name, 1033),
+        LogicalName = name, SchemaName = name, OwnershipType = OwnershipTypes.UserOwned, DisplayName = SdkSystemAttributes.CreateLabel(name, 1033),
     };
 
     private Task InSessionAsync(Func<DataSession, Task> write) => TestEntities.InSessionAsync(_connectionString, write);
@@ -74,7 +74,7 @@ public sealed class RollupMetadataTests(XrmdFixture fx) : IAsyncLifetime
     {
         a.LogicalName = name;
         a.SchemaName = name;
-        a.DisplayName = SystemAttributes.CreateLabel(name, 1033);
+        a.DisplayName = SdkSystemAttributes.CreateLabel(name, 1033);
         return a;
     }
 
@@ -148,7 +148,7 @@ public sealed class RollupMetadataTests(XrmdFixture fx) : IAsyncLifetime
             rollup.SourceType.Should().Be(2);
             rollup.IsValidForCreate.Should().BeFalse();
             rollup.IsValidForUpdate.Should().BeFalse();
-            ComputedColumnRules.FormulaOf(rollup).Should().Be("<rollup/>");
+            SdkComputedColumnRules.FormulaOf(rollup).Should().Be("<rollup/>");
             ComputedColumnRules.MaskOf(rollup).Should().Be(0);
             var date = source.Attributes.Single(a => a.LogicalName == "xrmv_ordertotal_date").Should().BeOfType<DateTimeAttributeMetadata>().Which;
             var state = source.Attributes.Single(a => a.LogicalName == "xrmv_ordertotal_state").Should().BeOfType<IntegerAttributeMetadata>().Which;
@@ -256,7 +256,7 @@ public sealed class RollupMetadataTests(XrmdFixture fx) : IAsyncLifetime
             AttributeMetadata change = companion.EndsWith("_date", StringComparison.Ordinal)
                 ? new DateTimeAttributeMetadata { LogicalName = companion }
                 : new IntegerAttributeMetadata { LogicalName = companion };
-            change.DisplayName = SystemAttributes.CreateLabel("Renamed", 1033);
+            change.DisplayName = SdkSystemAttributes.CreateLabel("Renamed", 1033);
             await FaultAsync(() => InSessionAsync(s => store.UpdateAttributeAsync(s, Account, change, default)), unchecked((int)0x80060555));
         }
         (await ColumnsAsync(Account)).Should().Contain(["xrmv_ordertotal_date", "xrmv_ordertotal_state"]);
@@ -296,7 +296,7 @@ public sealed class RollupMetadataTests(XrmdFixture fx) : IAsyncLifetime
         (await _jobs.WaitForAsync(1)).Should().Equal((Account, "xrmv_ordertotal", RollupChange.Added));
 
         // A rolled-back change notifies nothing.
-        var relabel = new DecimalAttributeMetadata { LogicalName = "xrmv_ordertotal", DisplayName = SystemAttributes.CreateLabel("Total", 1033) };
+        var relabel = new DecimalAttributeMetadata { LogicalName = "xrmv_ordertotal", DisplayName = SdkSystemAttributes.CreateLabel("Total", 1033) };
         await FluentActions.Awaiting(() => InSessionAsync(async s =>
         {
             await store.UpdateAttributeAsync(s, Account, relabel, default);
@@ -365,6 +365,6 @@ public sealed class RollupMetadataTests(XrmdFixture fx) : IAsyncLifetime
         ComputedColumnRules.SetFormula(change, "<parent/>");
         var fault = await FaultAsync(() => InSessionAsync(s => store.UpdateAttributeAsync(s, Order, change, default)), unchecked((int)0x8006053c));
         fault.Message.Should().Contain("account.xrmv_basictotal").And.Contain("xrmv_calcorder.xrmv_basic");
-        ComputedColumnRules.FormulaOf(store.GetEntity(Order)!.Attributes.Single(a => a.LogicalName == "xrmv_basic")).Should().Be("<own/>");
+        SdkComputedColumnRules.FormulaOf(store.GetEntity(Order)!.Attributes.Single(a => a.LogicalName == "xrmv_basic")).Should().Be("<own/>");
     }
 }

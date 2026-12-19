@@ -201,7 +201,7 @@ public sealed class RollupSolutionImportTests(XrmdFixture fx) : IAsyncLifetime
 
         var rollup = Column(ProjectTable, "xv_taskhours")!;
         rollup.SourceType.Should().Be(RollupColumns.Rollup);
-        ComputedColumnRules.FormulaOf(rollup).Should().Be(RollupXaml(), "the XAML is kept verbatim");
+        SdkComputedColumnRules.FormulaOf(rollup).Should().Be(RollupXaml(), "the XAML is kept verbatim");
         ComputedColumnRules.MaskOf(rollup).Should().Be(0);
         Column(ProjectTable, "xv_taskhours_date").Should().BeOfType<DateTimeAttributeMetadata>("the server generates the companions");
         Column(ProjectTable, "xv_taskhours_state").Should().BeOfType<IntegerAttributeMetadata>();
@@ -247,7 +247,7 @@ public sealed class RollupSolutionImportTests(XrmdFixture fx) : IAsyncLifetime
         var changed = RollupXaml(aggregate: "Maximum");
         await ImportAsync(Build(rollupXaml: changed));
 
-        ComputedColumnRules.FormulaOf(Column(ProjectTable, "xv_taskhours")!).Should().Be(changed);
+        SdkComputedColumnRules.FormulaOf(Column(ProjectTable, "xv_taskhours")!).Should().Be(changed);
         var mass = await MassJobAsync();
         mass.CompletedOn.Should().BeNull("the job's last run computed the old definition");
         mass.PostponeUntil.Should().BeCloseTo(before, TimeSpan.FromMinutes(1), "due at once again, as after any import");
@@ -340,7 +340,7 @@ public sealed class RollupSolutionImportTests(XrmdFixture fx) : IAsyncLifetime
             d.Descendants("UniqueName").First().Value = upper;
             d.Descendants("RootComponent").Where(r => (string?)r.Attribute("type") is not ("1" or "9")).Remove();
         }, Files(maximum)));
-        ComputedColumnRules.FormulaOf(Column(ProjectTable, "xv_taskhours")!).Should().Be(maximum);
+        SdkComputedColumnRules.FormulaOf(Column(ProjectTable, "xv_taskhours")!).Should().Be(maximum);
         await RunJobsAsync();
         (await MassJobAsync()).PostponeUntil.Should().BeAfter(DateTime.UtcNow.AddYears(9), "after a run the Mass job sleeps");
 
@@ -348,7 +348,7 @@ public sealed class RollupSolutionImportTests(XrmdFixture fx) : IAsyncLifetime
         await Admin.DeleteAsync("solution", await SolutionIdAsync(upper));
         await Store.RollupJobNotifications;
 
-        ComputedColumnRules.FormulaOf(Column(ProjectTable, "xv_taskhours")!).Should().Be(RollupXaml(), "the lower layer's definition is back");
+        SdkComputedColumnRules.FormulaOf(Column(ProjectTable, "xv_taskhours")!).Should().Be(RollupXaml(), "the lower layer's definition is back");
         var mass = await MassJobAsync();
         mass.CompletedOn.Should().BeNull("the job's last run computed the upper layer's definition");
         mass.PostponeUntil.Should().BeCloseTo(before, TimeSpan.FromMinutes(1), "R8, R14: a restored rollup is due at once, as an imported one");

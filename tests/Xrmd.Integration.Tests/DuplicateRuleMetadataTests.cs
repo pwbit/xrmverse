@@ -130,7 +130,7 @@ public sealed class DuplicateRuleMetadataTests(XrmdFixture fx)
         (record.EntitySetName, record.ObjectTypeCode, record.OwnershipType, record.PrimaryIdAttribute)
             .Should().Be(("duplicaterecords", 4415, OwnershipTypes.UserOwned, "duplicateid"));
         record.Attributes.Single(a => a.LogicalName == "duplicaterecordid").Should().BeOfType<LookupAttributeMetadata>();
-        TypeMapping.ToColumns(record.Attributes.Single(a => a.LogicalName == "baserecordid")).Select(c => c.Name)
+        SdkTypeMapping.ToColumns(record.Attributes.Single(a => a.LogicalName == "baserecordid")).Select(c => c.Name)
             .Should().Equal("baserecordid", "baserecordidtype");
 
         var cascade = ((OneToManyRelationshipMetadata)Store.GetRelationship("DuplicateRule_DuplicateRuleConditions")!).CascadeConfiguration;
@@ -388,13 +388,13 @@ public sealed class DuplicateRuleMetadataTests(XrmdFixture fx)
         var conditions = Store.GetEntity("duplicaterulecondition")!;
         var rules = Store.GetEntity("duplicaterule")!;
         await GrantAsync(fx, user, false,
-            (PrivilegeNames.For(AccessRights.CreateAccess, conditions), DepthMask.Global),
-            (PrivilegeNames.For(AccessRights.ReadAccess, conditions), DepthMask.Global),
-            (PrivilegeNames.For(AccessRights.WriteAccess, conditions), DepthMask.Global),
-            (PrivilegeNames.For(AccessRights.DeleteAccess, conditions), DepthMask.Global),
-            (PrivilegeNames.For(AccessRights.AppendAccess, conditions), DepthMask.Global),
-            (PrivilegeNames.For(AccessRights.ReadAccess, rules), DepthMask.Global),
-            (PrivilegeNames.For(AccessRights.AppendToAccess, rules), DepthMask.Global));
+            (SdkPrivilegeNames.For(AccessRights.CreateAccess, conditions), DepthMask.Global),
+            (SdkPrivilegeNames.For(AccessRights.ReadAccess, conditions), DepthMask.Global),
+            (SdkPrivilegeNames.For(AccessRights.WriteAccess, conditions), DepthMask.Global),
+            (SdkPrivilegeNames.For(AccessRights.DeleteAccess, conditions), DepthMask.Global),
+            (SdkPrivilegeNames.For(AccessRights.AppendAccess, conditions), DepthMask.Global),
+            (SdkPrivilegeNames.For(AccessRights.ReadAccess, rules), DepthMask.Global),
+            (SdkPrivilegeNames.For(AccessRights.AppendToAccess, rules), DepthMask.Global));
         var service = ServiceFor(fx, oid);
 
         (await FaultAsync(() => service.CreateAsync(Condition(rule, "new_name", "new_name", 0)))).HttpStatus.Should().Be(403);
@@ -411,7 +411,7 @@ public sealed class DuplicateRuleMetadataTests(XrmdFixture fx)
         (await ScalarAsync("SELECT COUNT(*) FROM data.duplicaterulecondition WHERE duplicateruleconditionid = @id AND regardingobjectid = @rule",
             ("@id", condition), ("@rule", rule))).Should().Be(1);
 
-        await GrantAsync(fx, user, false, (PrivilegeNames.For(AccessRights.WriteAccess, rules), DepthMask.Global));
+        await GrantAsync(fx, user, false, (SdkPrivilegeNames.For(AccessRights.WriteAccess, rules), DepthMask.Global));
         await service.ExecuteAsync(new AssociateRequest { Target = new EntityReference("duplicaterule", other), Relationship = conditionsRelationship, RelatedEntities = moved });
         (await ScalarAsync("SELECT COUNT(*) FROM data.duplicaterulecondition WHERE duplicateruleconditionid = @id AND regardingobjectid = @rule",
             ("@id", condition), ("@rule", other))).Should().Be(1);

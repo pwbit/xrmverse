@@ -17,7 +17,7 @@ public class UserPrivilegesTests
     [Fact]
     public void Own_role_keeps_depth()
     {
-        var result = UserPrivileges.Combine(Unit, [Own(Read, "prvReadAccount", DepthMask.Deep)]);
+        var result = SdkUserPrivileges.Combine(Unit, [Own(Read, "prvReadAccount", DepthMask.Deep)]);
 
         var privilege = result.Should().ContainSingle().Which;
         (privilege.PrivilegeId, privilege.PrivilegeName, privilege.Depth, privilege.BusinessUnitId)
@@ -27,7 +27,7 @@ public class UserPrivilegesTests
     [Fact]
     public void Team_role_is_basic()
     {
-        var result = UserPrivileges.Combine(Unit, [Team(Read, "prvReadAccount", DepthMask.Global)]);
+        var result = SdkUserPrivileges.Combine(Unit, [Team(Read, "prvReadAccount", DepthMask.Global)]);
 
         result.Should().ContainSingle().Which.Depth.Should().Be(PrivilegeDepth.Basic);
     }
@@ -35,7 +35,7 @@ public class UserPrivilegesTests
     [Fact]
     public void Highest_depth_wins()
     {
-        var result = UserPrivileges.Combine(Unit,
+        var result = SdkUserPrivileges.Combine(Unit,
         [
             Own(Read, "prvReadAccount", DepthMask.Local),
             Own(Read, "prvReadAccount", DepthMask.Global),
@@ -51,7 +51,7 @@ public class UserPrivilegesTests
     [Fact]
     public void Own_depth_is_kept_when_a_team_role_grants_the_same_privilege()
     {
-        var result = UserPrivileges.Combine(Unit, [Team(Read, "prvReadAccount", DepthMask.Global), Own(Read, "prvReadAccount", DepthMask.Local)]);
+        var result = SdkUserPrivileges.Combine(Unit, [Team(Read, "prvReadAccount", DepthMask.Global), Own(Read, "prvReadAccount", DepthMask.Local)]);
 
         result.Should().ContainSingle().Which.Depth.Should().Be(PrivilegeDepth.Local);
     }
@@ -59,6 +59,6 @@ public class UserPrivilegesTests
     [Fact]
     public void A_privilege_without_depth_is_not_returned()
     {
-        UserPrivileges.Combine(Unit, [Own(Read, "prvReadAccount", DepthMask.None)]).Should().BeEmpty();
+        SdkUserPrivileges.Combine(Unit, [Own(Read, "prvReadAccount", DepthMask.None)]).Should().BeEmpty();
     }
 }

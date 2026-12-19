@@ -160,10 +160,10 @@ public sealed class FieldSecurityTablesTests(XrmdFixture fx)
         const string share = "principalobjectattributeaccess";
         Column(share, "attributeid").Should().BeOfType<UniqueIdentifierAttributeMetadata>();
         Column(share, "objectid").Should().BeOfType<LookupAttributeMetadata>().Which.Targets.Should().BeEmpty();
-        TypeMapping.IsPolymorphicLookup(Column(share, "objectid")).Should().BeTrue();
+        SdkTypeMapping.IsPolymorphicLookup(Column(share, "objectid")).Should().BeTrue();
         Column(share, "objecttypecode").Should().BeOfType<StringAttributeMetadata>();
         Column(share, "principalid").Should().BeOfType<LookupAttributeMetadata>().Which.Targets.Should().BeEquivalentTo(["systemuser", "team"]);
-        TypeMapping.IsPolymorphicLookup(Column(share, "principalid")).Should().BeTrue();
+        SdkTypeMapping.IsPolymorphicLookup(Column(share, "principalid")).Should().BeTrue();
         Column(share, "readaccess").Should().BeOfType<BooleanAttributeMetadata>();
         Column(share, "updateaccess").Should().BeOfType<BooleanAttributeMetadata>();
 

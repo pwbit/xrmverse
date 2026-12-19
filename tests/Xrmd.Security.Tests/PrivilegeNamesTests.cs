@@ -18,14 +18,14 @@ public class PrivilegeNamesTests
     [Fact]
     public void Stem_is_activity_for_activity_tables()
     {
-        PrivilegeNames.Stem(Table("email", "Email", true)).Should().Be("Activity");
-        PrivilegeNames.Stem(Table("xv_sms", "xv_Sms", true)).Should().Be("Activity");
-        PrivilegeNames.Stem(Table("activitypointer", "ActivityPointer", false)).Should().Be("Activity");
-        PrivilegeNames.Stem(Table("annotation", "Annotation")).Should().Be("Note");
-        PrivilegeNames.Stem(Table("account", "Account")).Should().Be("Account");
-        PrivilegeNames.For(AccessRights.ReadAccess, Table("email", "Email", true)).Should().Be("prvReadActivity");
-        PrivilegeNames.For(AccessRights.ShareAccess, Table("xv_sms", "xv_Sms", true)).Should().Be("prvShareActivity");
-        PrivilegeNames.For(AccessRights.WriteAccess, Table("annotation", "Annotation")).Should().Be("prvWriteNote");
-        PrivilegeNames.For(AccessRights.ReadAccess, Table("account", "Account")).Should().Be("prvReadAccount");
+        SdkPrivilegeNames.Stem(Table("email", "Email", true)).Should().Be("Activity");
+        SdkPrivilegeNames.Stem(Table("xv_sms", "xv_Sms", true)).Should().Be("Activity");
+        SdkPrivilegeNames.Stem(Table("activitypointer", "ActivityPointer", false)).Should().Be("Activity");
+        SdkPrivilegeNames.Stem(Table("annotation", "Annotation")).Should().Be("Note");
+        SdkPrivilegeNames.Stem(Table("account", "Account")).Should().Be("Account");
+        SdkPrivilegeNames.For(AccessRights.ReadAccess, Table("email", "Email", true)).Should().Be("prvReadActivity");
+        SdkPrivilegeNames.For(AccessRights.ShareAccess, Table("xv_sms", "xv_Sms", true)).Should().Be("prvShareActivity");
+        SdkPrivilegeNames.For(AccessRights.WriteAccess, Table("annotation", "Annotation")).Should().Be("prvWriteNote");
+        SdkPrivilegeNames.For(AccessRights.ReadAccess, Table("account", "Account")).Should().Be("prvReadAccount");
     }
 }

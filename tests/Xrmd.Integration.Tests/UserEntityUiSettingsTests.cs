@@ -119,7 +119,7 @@ public sealed class UserEntityUiSettingsTests(XrmdFixture fx)
     {
         const string step = "user-entity-ui-settings-privileges";
         var store = fx.App.Services.GetRequiredService<IMetadataStore>();
-        var read = PrivilegeNames.IdOf(PrivilegeNames.For(AccessRights.ReadAccess, store.GetEntity(AppModuleSchema.UserEntityUiSettings)!));
+        var read = PrivilegeNames.IdOf(SdkPrivilegeNames.For(AccessRights.ReadAccess, store.GetEntity(AppModuleSchema.UserEntityUiSettings)!));
         var basic = $"roleid = '{StandardRoles.BasicUser}' AND privilegeid = '{read}'";
         await ScalarAsync($"DELETE FROM data.roleprivileges WHERE {basic}; DELETE FROM meta.upgrade_step WHERE name = N'{step}';");
         try

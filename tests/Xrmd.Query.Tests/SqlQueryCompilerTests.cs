@@ -51,7 +51,7 @@ public class SqlQueryCompilerTests
         c.Columns.Select(x => x.ResultName).Should().Equal("pb_projectid", "pb_name");
         c.Columns.Select(x => x.SqlAlias).Should().Equal("c0", "c1");
         c.Columns.Should().OnlyContain(x => x.Kind == ResultKind.Value && x.EntityAlias == null && x.EntityName == "pb_project");
-        c.Root.LogicalName.Should().Be("pb_project");
+        c.SdkRoot().LogicalName.Should().Be("pb_project");
         c.PageSize.Should().Be(5000);
         c.PageNumber.Should().Be(1);
         c.UsesKeyset.Should().BeFalse();
@@ -106,7 +106,7 @@ public class SqlQueryCompilerTests
         var name = c.Columns.Single(x => x.Kind == ResultKind.LookupName);
         name.ResultName.Should().Be("pb_customerid");
         name.EntityAlias.Should().BeNull();
-        name.Attribute!.LogicalName.Should().Be("pb_customerid");
+        name.SdkAttribute(TestMetadata.Instance)!.LogicalName.Should().Be("pb_customerid");
         sql.Should().Contain(
             $"(SELECT n.[fullname] FROM [data].[systemuser] AS n WHERE n.[systemuserid] = t0.[pb_customerid]) AS {name.SqlAlias}");
         sql.Should().Contain("WHERE (t0.[pb_name] = @p0)"); // filter parameters keep their numbering

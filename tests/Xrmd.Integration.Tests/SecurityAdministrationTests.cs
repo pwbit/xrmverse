@@ -72,7 +72,7 @@ public sealed class SecurityAdministrationTests(XrmdFixture fx) : IAsyncLifetime
     private Task<Guid> RoleAsync(params (string Privilege, DepthMask Depth)[] privileges) =>
         CreateRoleAsync(fx, "role-" + Guid.NewGuid().ToString("N")[..8], privileges);
 
-    private string Privilege(AccessRights right, string entity) => PrivilegeNames.For(right, _store.GetEntity(entity)!);
+    private string Privilege(AccessRights right, string entity) => SdkPrivilegeNames.For(right, _store.GetEntity(entity)!);
 
     private OrganizationService As((Guid Id, Guid Oid) user) => ServiceFor(fx, user.Oid);
 

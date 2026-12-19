@@ -46,8 +46,8 @@ public sealed partial record SecurityRelationship(string SchemaName, string Enti
 /// <see cref="SecurityCache"/> with <see cref="DataSession.OnCommitted"/>: whoever owns the transaction (the pipeline, the
 /// Admin API, the CLI) only reports its commit with <see cref="DataSession.Committed"/>. Existence checks and duplicate checks read with UPDLOCK/HOLDLOCK in the session's transaction.
 /// <para>
-/// S.2e3c2a (Task 3): on model values; the SDK twins of the members the migration and tests call with SDK values are in
-/// <c>Sdk/SecurityRules.Sdk.cs</c>.
+/// S.2e3c2a (Task 3): on model values; the SDK twins of the members the migration and tests called with SDK values were in
+/// <c>Sdk/SecurityRules.Sdk.cs</c> (the tests keep a copy since S.2i1, Decision 5).
 /// </para>
 /// </remarks>
 public sealed partial class SecurityAdministration(IMetadataStore store, SecurityCache cache)

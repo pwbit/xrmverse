@@ -9,7 +9,6 @@ using Xrmd.Metadata;
 using Xrmd.Model.Metadata;
 using Xrmd.Model.Query;
 using Xrmd.Query.Model;
-using Xrmd.Query.Sdk;
 
 namespace Xrmd.Query.Sql;
 

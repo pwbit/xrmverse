@@ -41,7 +41,7 @@ public sealed class SdkMetadataViewTests(XrmdFixture fx) : IAsyncLifetime
             new EntityMetadata
             {
                 LogicalName = "pb_project", SchemaName = "pb_project", EntitySetName = "pb_projects",
-                OwnershipType = OwnershipTypes.UserOwned, DisplayName = SystemAttributes.CreateLabel("Project", 1033),
+                OwnershipType = OwnershipTypes.UserOwned, DisplayName = SdkSystemAttributes.CreateLabel("Project", 1033),
             },
             new StringAttributeMetadata { LogicalName = "pb_name", MaxLength = 200 });
         return store;
@@ -118,7 +118,7 @@ public sealed class SdkMetadataViewTests(XrmdFixture fx) : IAsyncLifetime
         var before = store.GetEntity("pb_project")!;
 
         await InSessionAsync(s => store.UpdateEntityAsync(s,
-            new EntityMetadata { LogicalName = "pb_project", DisplayName = SystemAttributes.CreateLabel("Programme", 1033) }, default));
+            new EntityMetadata { LogicalName = "pb_project", DisplayName = SdkSystemAttributes.CreateLabel("Programme", 1033) }, default));
 
         var after = store.GetEntity("pb_project")!;
         after.Should().NotBeSameAs(before);
@@ -167,16 +167,16 @@ public sealed class SdkMetadataViewTests(XrmdFixture fx) : IAsyncLifetime
     {
         var store = await StoreWithProjectAsync();
         await InSessionAsync(s => store.CreateOptionSetAsync(s, new OptionSetMetadata(new OptionMetadataCollection(
-            [new OptionMetadata(SystemAttributes.CreateLabel("Low", 1033), 100000000)]))
+            [new OptionMetadata(SdkSystemAttributes.CreateLabel("Low", 1033), 100000000)]))
         {
-            Name = "pb_priority", DisplayName = SystemAttributes.CreateLabel("Priority", 1033),
+            Name = "pb_priority", DisplayName = SdkSystemAttributes.CreateLabel("Priority", 1033),
         }, default));
         var before = (OptionSetMetadata)store.GetOptionSet("pb_priority")!;
         var modelBefore = store.GetChoiceSet("pb_priority")!;
 
         // Through the SDK overload, then through the model member.
         await InSessionAsync(s => store.UpdateOptionSetAsync(s, new OptionSetMetadata(new OptionMetadataCollection(
-            [new OptionMetadata(SystemAttributes.CreateLabel("High", 1033), 100000001)])) { Name = "pb_priority" }, default));
+            [new OptionMetadata(SdkSystemAttributes.CreateLabel("High", 1033), 100000001)])) { Name = "pb_priority" }, default));
 
         var after = (OptionSetMetadata)store.GetOptionSet("pb_priority")!;
         after.Should().NotBeSameAs(before);

@@ -101,8 +101,8 @@ public class CurrencySchemaTests
         var rate = definition.Attributes.Single(a => a.LogicalName == CurrencySchema.ExchangeRate)
             .Should().BeOfType<DecimalAttributeMetadata>().Subject;
 
-        var expectedLookup = SystemAttributes.CurrencyLookup();
-        var expectedRate = SystemAttributes.ExchangeRate();
+        var expectedLookup = SdkSystemAttributes.CurrencyLookup();
+        var expectedRate = SdkSystemAttributes.ExchangeRate();
         MetadataSerializer.SerializeAttribute(lookup).Should().Be(MetadataSerializer.SerializeAttribute(expectedLookup));
         MetadataSerializer.SerializeAttribute(rate).Should().Be(MetadataSerializer.SerializeAttribute(expectedRate));
 
@@ -127,10 +127,10 @@ public class CurrencySchemaTests
     public void Complete_keeps_a_seeded_currency_pair_once()
     {
         var definition = SeedDefinition("account");
-        var completed = SystemAttributes.Complete(definition, definition.Attributes);
+        var completed = SdkSystemAttributes.Complete(definition, definition.Attributes);
         completed.Count(a => a.LogicalName == CurrencySchema.CurrencyId).Should().Be(1);
         completed.Count(a => a.LogicalName == CurrencySchema.ExchangeRate).Should().Be(1);
-        SystemAttributes.Complete(definition, completed).Select(a => a.LogicalName).Should().Equal(completed.Select(a => a.LogicalName));
+        SdkSystemAttributes.Complete(definition, completed).Select(a => a.LogicalName).Should().Equal(completed.Select(a => a.LogicalName));
     }
 
     /// <summary>
@@ -148,8 +148,8 @@ public class CurrencySchemaTests
         foreach (var name in names)
         {
             var definition = SeedDefinition(name);
-            if (CurrencySchema.MoneyAttributes(definition).Count == 0) continue;
-            CurrencySchema.HasCurrencyColumns(definition).Should().BeTrue(name);
+            if (SdkCurrencySchema.MoneyAttributes(definition).Count == 0) continue;
+            SdkCurrencySchema.HasCurrencyColumns(definition).Should().BeTrue(name);
             (definition.ManyToOneRelationships ?? []).Should().Contain(r => r.ReferencingAttribute == CurrencySchema.CurrencyId
                 && r.ReferencedEntity == CurrencySchema.Table && r.SchemaName == CurrencySchema.RelationshipName(name), name);
         }

@@ -48,8 +48,8 @@ public class SystemSeedTests
         SystemAttributes.PrimaryIdName("duplicaterule").Should().Be("duplicateruleid");
         var lookup = Column(Seed("duplicaterecord"), "baserecordid");
         typeof(AttributeMetadata).GetProperty(nameof(AttributeMetadata.EntityLogicalName))!.GetSetMethod(nonPublic: true)!.Invoke(lookup, ["duplicaterecord"]);
-        DuplicateDetectionSchema.IsRecordLookup(lookup).Should().BeTrue();
-        TypeMapping.ToColumns(lookup).Select(c => c.Name).Should().Equal("baserecordid", "baserecordidtype");
+        SdkDuplicateDetectionSchema.IsRecordLookup(lookup).Should().BeTrue();
+        SdkTypeMapping.ToColumns(lookup).Select(c => c.Name).Should().Equal("baserecordid", "baserecordidtype");
     }
 
     [Fact]
@@ -76,11 +76,11 @@ public class SystemSeedTests
         ((int)DuplicateDetectionSchema.DuplicateOperator.PickListValue).Should().Be(6);
         (DuplicateDetectionSchema.RuleStatus.Unpublished, DuplicateDetectionSchema.RuleStatus.Publishing, DuplicateDetectionSchema.RuleStatus.Published)
             .Should().Be((0, 1, 2));
-        DuplicateDetectionSchema.CanBeEnabled(new EntityMetadata { LogicalName = "new_thing" }).Should().BeTrue();
-        DuplicateDetectionSchema.CanBeEnabled(Seed("account")).Should().BeTrue();
-        DuplicateDetectionSchema.CanBeEnabled(Seed("contact")).Should().BeTrue();
-        DuplicateDetectionSchema.CanBeEnabled(Seed("systemuser")).Should().BeFalse();
-        DuplicateDetectionSchema.CanBeEnabled(Seed("duplicaterule")).Should().BeFalse();
+        SdkDuplicateDetectionSchema.CanBeEnabled(new EntityMetadata { LogicalName = "new_thing" }).Should().BeTrue();
+        SdkDuplicateDetectionSchema.CanBeEnabled(Seed("account")).Should().BeTrue();
+        SdkDuplicateDetectionSchema.CanBeEnabled(Seed("contact")).Should().BeTrue();
+        SdkDuplicateDetectionSchema.CanBeEnabled(Seed("systemuser")).Should().BeFalse();
+        SdkDuplicateDetectionSchema.CanBeEnabled(Seed("duplicaterule")).Should().BeFalse();
     }
 
     [Fact]

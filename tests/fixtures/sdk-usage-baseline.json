@@ -4,10 +4,9 @@
     "Xrmd.Admin": 1,
     "Xrmd.Core": 12,
     "Xrmd.Host": 4,
-    "Xrmd.Metadata": 22,
+    "Xrmd.Metadata": 9,
     "Xrmd.Pipeline": 18,
-    "Xrmd.Query": 9,
-    "Xrmd.Security": 3,
+    "Xrmd.Query": 1,
     "Xrmd.Solution": 4,
     "Xrmd.Workflows": 3
   }

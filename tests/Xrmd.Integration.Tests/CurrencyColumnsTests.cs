@@ -92,7 +92,7 @@ public sealed class CurrencyColumnsTests(XrmdFixture fx) : IAsyncLifetime
         var entity = new EntityMetadata
         {
             LogicalName = "xv_order", SchemaName = "xv_Order", OwnershipType = OwnershipTypes.UserOwned,
-            DisplayName = SystemAttributes.CreateLabel("Order", 1033),
+            DisplayName = SdkSystemAttributes.CreateLabel("Order", 1033),
         };
         entity.SetAttributes(attributes);
         return entity;
@@ -117,7 +117,7 @@ public sealed class CurrencyColumnsTests(XrmdFixture fx) : IAsyncLifetime
 
     private static void ShouldHavePair(EntityMetadata entity)
     {
-        CurrencySchema.HasCurrencyColumns(entity).Should().BeTrue();
+        SdkCurrencySchema.HasCurrencyColumns(entity).Should().BeTrue();
         entity.Attributes.Count(a => a.LogicalName == CurrencySchema.CurrencyId).Should().Be(1);
         entity.Attributes.Count(a => a.LogicalName == CurrencySchema.ExchangeRate).Should().Be(1);
         entity.Attributes.Single(a => a.LogicalName == CurrencySchema.CurrencyId).IsCustomAttribute.Should().NotBe(true);
@@ -155,7 +155,7 @@ public sealed class CurrencyColumnsTests(XrmdFixture fx) : IAsyncLifetime
 
         await store.CreateEntityAsync(Order(), Name());
 
-        CurrencySchema.HasCurrencyColumns(store.GetEntity("xv_order")!).Should().BeFalse();
+        SdkCurrencySchema.HasCurrencyColumns(store.GetEntity("xv_order")!).Should().BeFalse();
         (await ColumnsAsync("xv_order")).Should().NotContain(["transactioncurrencyid", "exchangerate"]);
         store.GetRelationship("TransactionCurrency_xv_order").Should().BeNull();
     }
@@ -185,10 +185,10 @@ public sealed class CurrencyColumnsTests(XrmdFixture fx) : IAsyncLifetime
         var store = await NewStoreAsync();
         await store.CreateEntityAsync(Order(), Name());
 
-        var lookup = SystemAttributes.CurrencyLookup();
+        var lookup = SdkSystemAttributes.CurrencyLookup();
         await store.Invoking(s => s.AddAttributeAsync("xv_order", lookup)).Should().ThrowAsync<XrmdValidationException>()
             .WithMessage("*transactioncurrencyid*generated*");
-        await store.Invoking(s => s.CreateEntityAsync(new EntityMetadata { LogicalName = "xv_other", SchemaName = "xv_Other" }.With(SystemAttributes.ExchangeRate()), Name()))
+        await store.Invoking(s => s.CreateEntityAsync(new EntityMetadata { LogicalName = "xv_other", SchemaName = "xv_Other" }.With(SdkSystemAttributes.ExchangeRate()), Name()))
             .Should().ThrowAsync<XrmdValidationException>().WithMessage("*exchangerate*generated*");
     }
 
@@ -201,7 +201,7 @@ public sealed class CurrencyColumnsTests(XrmdFixture fx) : IAsyncLifetime
         await InSessionAsync(s => store.DeleteAttributeAsync(s, "xv_order", "xv_amount", default));
 
         var order = store.GetEntity("xv_order")!;
-        CurrencySchema.MoneyAttributes(order).Should().BeEmpty();
+        SdkCurrencySchema.MoneyAttributes(order).Should().BeEmpty();
         ShouldHavePair(order);
         ShouldHaveCurrencyRelationship(store, "xv_order", "transactioncurrencyid");
         (await ColumnsAsync("xv_order")).Should().Contain(["transactioncurrencyid", "exchangerate"]).And.NotContain("xv_amount_base");
@@ -312,7 +312,7 @@ public sealed class CurrencyColumnsTests(XrmdFixture fx) : IAsyncLifetime
                    ('{second}', N'Two', NULL, NULL, 0, 1, SYSUTCDATETIME(), SYSUTCDATETIME());
             """);
         var old = await NewStoreAsync();
-        CurrencySchema.HasCurrencyColumns(old.GetEntity("xv_order")!).Should().BeFalse("the simulated table predates the pair");
+        SdkCurrencySchema.HasCurrencyColumns(old.GetEntity("xv_order")!).Should().BeFalse("the simulated table predates the pair");
         ((MoneyAttributeMetadata)old.GetEntity("xv_order")!.Attributes.Single(a => a.LogicalName == "xv_amount_base")).Precision.Should().Be(2);
 
         await CurrencyColumnsUpgrade.EnsureAsync(old, _factory);
@@ -325,7 +325,7 @@ public sealed class CurrencyColumnsTests(XrmdFixture fx) : IAsyncLifetime
             ShouldHaveCurrencyRelationship(upgraded, "xv_order", "transactioncurrencyid");
             var b = (MoneyAttributeMetadata)order.Attributes.Single(a => a.LogicalName == "xv_amount_base");
             (b.Precision, b.PrecisionSource, b.MinValue, b.MaxValue).Should().Be((4, 2, -922337203685477d, 922337203685477d));
-            CurrencySchema.HasCurrencyColumns(upgraded.GetEntity("xv_plain")!).Should().BeFalse("a table without money gets no pair");
+            SdkCurrencySchema.HasCurrencyColumns(upgraded.GetEntity("xv_plain")!).Should().BeFalse("a table without money gets no pair");
         }
         var rows = await RowsAsync("SELECT xv_orderid, transactioncurrencyid, exchangerate, xv_amount_base, CAST(versionnumber AS bigint) AS v FROM data.xv_order");
         rows.Should().HaveCount(2).And.OnlyContain(r => (Guid)r["transactioncurrencyid"]! == baseId && (decimal)r["exchangerate"]! == 1m);
@@ -382,7 +382,7 @@ public sealed class CurrencyColumnsTests(XrmdFixture fx) : IAsyncLifetime
             DELETE FROM meta.relationship WHERE schema_name = N'transactioncurrency_account';
             """);
         var old = await NewStoreAsync();
-        CurrencySchema.HasCurrencyColumns(old.GetEntity("account")!).Should().BeFalse();
+        SdkCurrencySchema.HasCurrencyColumns(old.GetEntity("account")!).Should().BeFalse();
         old.GetRelationship("transactioncurrency_account").Should().BeNull();
 
         await new SystemSeed(old, _factory).EnsureAsync(Options);

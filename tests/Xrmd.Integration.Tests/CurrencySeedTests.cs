@@ -417,7 +417,7 @@ public sealed class CurrencySeedTests(XrmdFixture fx) : IAsyncLifetime
     {
         var bootstrap = fx.App.Services.GetRequiredService<SecurityBootstrap>();
         var store = HostStore;
-        string Name(AccessRights right, string table) => PrivilegeNames.For(right, store.GetEntity(table)!);
+        string Name(AccessRights right, string table) => SdkPrivilegeNames.For(right, store.GetEntity(table)!);
         var expected = new[]
         {
             (Name(AccessRights.ReadAccess, CurrencySchema.Table), 8), (Name(AccessRights.AppendToAccess, CurrencySchema.Table), 8),

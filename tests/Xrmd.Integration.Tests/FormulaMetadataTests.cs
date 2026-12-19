@@ -167,7 +167,7 @@ public sealed class FormulaMetadataTests(XrmdFixture fx) : IAsyncLifetime
         }, "IsBlank(new_fxlabel)"));
 
         var label = await RetrieveAttributeAsync(table, "new_fxlabel");
-        ComputedColumnRules.FormulaOf(label).Should().Be("Upper(new_name) & \"-\" & Text(new_qty, \"0\")", "stored as written, without '=' (F2)");
+        SdkComputedColumnRules.FormulaOf(label).Should().Be("Upper(new_name) & \"-\" & Text(new_qty, \"0\")", "stored as written, without '=' (F2)");
         ComputedColumnRules.MaskOf(label).Should().Be(1);
         ComputedColumnRules.MaskOf(await RetrieveAttributeAsync(table, "new_fxowner")).Should().Be(2);
         ComputedColumnRules.MaskOf(await RetrieveAttributeAsync(table, "new_fxcalc")).Should().Be(9, "it reads a calculated column");
@@ -246,7 +246,7 @@ public sealed class FormulaMetadataTests(XrmdFixture fx) : IAsyncLifetime
         (await RefusedAsync(() => UpdateAttributeAsync(table, Formula(new DecimalAttributeMetadata { LogicalName = "new_fxtotal" }, "new_name & \"x\""))))
             .Should().Be($"The formula of '{table}.new_fxtotal' gives Text, but the column is Decimal.");
         await UpdateAttributeAsync(table, Formula(new DecimalAttributeMetadata { LogicalName = "new_fxtotal" }, "new_amount + new_qty"));
-        ComputedColumnRules.FormulaOf(await RetrieveAttributeAsync(table, "new_fxtotal")).Should().Be("new_amount + new_qty");
+        SdkComputedColumnRules.FormulaOf(await RetrieveAttributeAsync(table, "new_fxtotal")).Should().Be("new_amount + new_qty");
     }
 
     [Fact]

@@ -102,7 +102,7 @@ public sealed class RollupEdgeProbeTests(XrmdFixture fx)
     {
         a.LogicalName = name;
         a.SchemaName = name;
-        a.DisplayName = SystemAttributes.CreateLabel(name, 1033);
+        a.DisplayName = SdkSystemAttributes.CreateLabel(name, 1033);
         return a;
     }
 
@@ -471,7 +471,7 @@ public sealed class RollupEdgeProbeTests(XrmdFixture fx)
 
         var file = new StringBuilder();
         foreach (var table in kit.Store.GetAllEntities())
-            foreach (var view in (table.Attributes ?? []).Where(RollupColumns.IsRollup))
+            foreach (var view in (table.Attributes ?? []).Where(SdkRollupColumns.IsRollup))
                 file.Append(table.LogicalName).Append('.').Append(view.LogicalName).Append(": ").Append(RollupJobData.Stamp(view.ToModel())).Append('\n');
 
         file.Append("--- asyncoperation ---\n");

@@ -6,13 +6,13 @@ using Xrmd.Model.Metadata;
 namespace Xrmd.Metadata.Computed;
 
 /// <summary>
-/// The SDK twins of <see cref="ComputedColumnRules"/> (S.2b2; removed with the SDK view, S.2i). The helpers that change their argument
-/// (<see cref="ApplyMask(EntityMetadata, AttributeMetadata, Func{string, EntityMetadata?}, IComputedColumns?)"/>,
-/// <see cref="WithoutMask(AttributeMetadata)"/>, <see cref="SetFormula(AttributeMetadata, string?)"/>) keep their SDK bodies, and so do
-/// the plain reads (<see cref="IsComputed(AttributeMetadata?)"/>,
-/// <see cref="SourceTypeMask(EntityMetadata, ComputedDefinition, Func{string, EntityMetadata?})"/>); no translation calls the SDK
-/// <c>SourceTypeMask</c> any more, it stays for its test callers (S.2h1a, Decision 7). Only the translation <c>ApplyMask</c> asks for
-/// is made on a fresh model (S.2h1a, Decision 2).
+/// The SDK twins of <see cref="ComputedColumnRules"/> that change their argument in place (S.2b2; removed with the SDK view, S.2i):
+/// <see cref="ApplyMask(EntityMetadata, AttributeMetadata, Func{string, EntityMetadata?}, IComputedColumns?)"/>,
+/// <see cref="WithoutMask(AttributeMetadata)"/> and <see cref="SetFormula(AttributeMetadata, string?)"/> keep their SDK bodies, and so
+/// do the plain reads they use (<see cref="IsComputed(AttributeMetadata?)"/>, <see cref="MaskOf(AttributeMetadata)"/>). Only the
+/// translation <c>ApplyMask</c> asks for is made on a fresh model (S.2h1a, Decision 2), and the test-only <c>ValidateDefinition</c>
+/// copies the rules' changes back into its argument. They set SDK properties the SDK exposes read-only, so they stay here and move with
+/// the SDK view (S.2i3); the twins with test callers only are copies in the tests (S.2i1, Decision 5).
 /// </summary>
 public static partial class ComputedColumnRules
 {
@@ -80,146 +80,9 @@ public static partial class ComputedColumnRules
 
     private static void SetMask(AttributeMetadata a, int? mask) => SdkProperty.Set(a, "SourceTypeMask", mask);
 
-    /// <summary>The SDK twin of <see cref="SourceTypeMask(TableDefinition, ComputedDefinition, Func{string, TableDefinition?})"/>.</summary>
-    public static int SourceTypeMask(EntityMetadata entity, ComputedDefinition definition, Func<string, EntityMetadata?> entities)
-    {
-        ArgumentNullException.ThrowIfNull(entity);
-        ArgumentNullException.ThrowIfNull(definition);
-        var mask = 0;
-        foreach (var source in definition.Sources)
-        {
-            var owner = source.Lookup is null ? entity : ParentOf(entity, source.Lookup, entities);
-            var column = owner?.Attributes?.FirstOrDefault(x => x.LogicalName == source.Attribute);
-            mask |= column is not null && (column.SourceType == RollupColumns.Rollup || RollupColumns.IsCompanion(column)) ? RollupColumn
-                : column?.SourceType is Calculated or Formula ? ChainedColumn
-                : source.Lookup is null ? OwnColumn : ParentColumn;
-        }
-        return mask;
-    }
-
-    private static EntityMetadata? ParentOf(EntityMetadata entity, string lookup, Func<string, EntityMetadata?> entities) =>
-        entity.Attributes?.FirstOrDefault(x => x.LogicalName == lookup) is LookupAttributeMetadata { Targets: [var target] }
-            ? entities(target)
-            : null;
-
-    /// <summary>The SDK twin of <see cref="Dependents(string, string, IEnumerable{TableDefinition}, IComputedColumns, string?)"/>.</summary>
-    public static IReadOnlyList<string> Dependents(string entity, string attribute, IEnumerable<EntityMetadata> all, IComputedColumns computed,
-        string? replaced = null)
-    {
-        ArgumentNullException.ThrowIfNull(all);
-        return Dependents(entity, attribute, SdkTwin.Model(all).ToList(), computed, replaced);
-    }
-
-    /// <summary>The SDK twin of <see cref="DeleteRefusal(IReadOnlyList{string}, IEnumerable{TableDefinition})"/>.</summary>
-    public static string? DeleteRefusal(IReadOnlyList<string> dependents, IEnumerable<EntityMetadata> all)
-    {
-        ArgumentNullException.ThrowIfNull(all);
-        return DeleteRefusal(dependents, SdkTwin.Model(all).ToList());
-    }
-
-    /// <summary>The SDK twin of <see cref="DependentsOfTable(TableDefinition, IEnumerable{TableDefinition}, IComputedColumns)"/>.</summary>
-    public static IReadOnlyList<string> DependentsOfTable(EntityMetadata entity, IEnumerable<EntityMetadata> all, IComputedColumns computed)
-    {
-        ArgumentNullException.ThrowIfNull(entity);
-        ArgumentNullException.ThrowIfNull(all);
-        return DependentsOfTable(SdkTwin.Model(entity), SdkTwin.Model(all).ToList(), computed);
-    }
-
-    /// <summary>The SDK twin of <see cref="FormulaOf(ColumnDefinition)"/>.</summary>
-    public static string? FormulaOf(AttributeMetadata a) =>
-        a.GetType().GetProperty("FormulaDefinition")?.GetValue(a) as string;
-
     /// <summary>The SDK twin of <see cref="SetFormula(ColumnDefinition, string?)"/>.</summary>
     public static void SetFormula(AttributeMetadata a, string? formula) => SdkProperty.Set(a, "FormulaDefinition", formula);
 
     /// <summary>The SDK twin of <see cref="MaskOf(ColumnDefinition)"/>.</summary>
     public static int? MaskOf(AttributeMetadata a) => a.GetType().GetProperty("SourceTypeMask")?.GetValue(a) as int?;
-}
-
-/// <summary>The SDK twins of <see cref="RollupColumnRules"/> (S.2b2; removed with the SDK view, S.2i).</summary>
-public static partial class RollupColumnRules
-{
-    /// <summary>The SDK twin of <see cref="Dependents(string, string, IEnumerable{TableDefinition}, IRollupColumns, Func{string, OneToManyRelationship?}, string?)"/>.</summary>
-    public static IReadOnlyList<string> Dependents(string entity, string attribute, IEnumerable<EntityMetadata> all, IRollupColumns rollups,
-        Func<string, OneToManyRelationshipMetadata?> relationships, string? replaced = null)
-    {
-        ArgumentNullException.ThrowIfNull(all);
-        ArgumentNullException.ThrowIfNull(relationships);
-        return Dependents(entity, attribute, SdkTwin.Model(all).ToList(), rollups, SdkTwin.Model(relationships), replaced);
-    }
-
-    /// <summary>The SDK twin of <see cref="DependentsOfRelationship(string, IEnumerable{TableDefinition}, IRollupColumns, Func{string, OneToManyRelationship?})"/>.</summary>
-    public static IReadOnlyList<string> DependentsOfRelationship(string schemaName, IEnumerable<EntityMetadata> all, IRollupColumns rollups,
-        Func<string, OneToManyRelationshipMetadata?> relationships)
-    {
-        ArgumentNullException.ThrowIfNull(all);
-        ArgumentNullException.ThrowIfNull(relationships);
-        return DependentsOfRelationship(schemaName, SdkTwin.Model(all).ToList(), rollups, SdkTwin.Model(relationships));
-    }
-
-    /// <summary>The SDK twin of <see cref="DependentsOfTable(string, IEnumerable{TableDefinition}, IRollupColumns, Func{string, OneToManyRelationship?})"/>.</summary>
-    public static IReadOnlyList<string> DependentsOfTable(string entity, IEnumerable<EntityMetadata> all, IRollupColumns rollups,
-        Func<string, OneToManyRelationshipMetadata?> relationships)
-    {
-        ArgumentNullException.ThrowIfNull(all);
-        ArgumentNullException.ThrowIfNull(relationships);
-        return DependentsOfTable(entity, SdkTwin.Model(all).ToList(), rollups, SdkTwin.Model(relationships));
-    }
-}
-
-/// <summary>The SDK twins of <see cref="RollupColumns"/> (S.2b2; removed with the SDK view, S.2i).</summary>
-public static partial class RollupColumns
-{
-    /// <summary>The SDK twin of <see cref="Companions(ColumnDefinition)"/>: fresh SDK companions the caller owns.</summary>
-    public static IReadOnlyList<AttributeMetadata> Companions(AttributeMetadata rollup)
-    {
-        ArgumentNullException.ThrowIfNull(rollup);
-        return SdkTwin.Sdk<AttributeMetadata>(Companions(SdkTwin.Model(rollup)));
-    }
-
-    /// <summary>The SDK twin of <see cref="InitialValue(ColumnDefinition, RollupDefinition)"/>.</summary>
-    public static object? InitialValue(AttributeMetadata rollup, RollupDefinition definition)
-    {
-        ArgumentNullException.ThrowIfNull(rollup);
-        return InitialValue(SdkTwin.Model(rollup), definition);
-    }
-
-    /// <summary>
-    /// The SDK twin of <see cref="EmptySetValue(ColumnDefinition, RollupDefinition)"/>: a <see cref="Microsoft.Xrm.Sdk.Money"/> for a
-    /// Currency rollup.
-    /// </summary>
-    public static object? EmptySetValue(AttributeMetadata rollup, RollupDefinition definition)
-    {
-        ArgumentNullException.ThrowIfNull(rollup);
-        var value = EmptySetValue(SdkTwin.Model(rollup), definition);
-        return value is Xrmd.Model.Records.MoneyValue m ? new Microsoft.Xrm.Sdk.Money(m.Value) : value;
-    }
-
-    /// <summary>The SDK twin of <see cref="IsRollup(ColumnDefinition)"/>.</summary>
-    public static bool IsRollup(AttributeMetadata a) =>
-        a is not null && a.SourceType == Rollup && a is not MoneyAttributeMetadata { IsBaseCurrency: true };
-
-    /// <summary>The SDK twin of <see cref="IsCompanion(ColumnDefinition)"/>.</summary>
-    public static bool IsCompanion(AttributeMetadata a) =>
-        a is not null && a.AttributeOf is { } main && a.LinkedAttributeId is not null
-        && ((a is DateTimeAttributeMetadata && a.LogicalName == main + DateSuffix)
-            || (a is IntegerAttributeMetadata && a.LogicalName == main + StateSuffix));
-}
-
-/// <summary>The SDK twins of <see cref="ComputedOrder"/> (S.2b2; removed with the SDK view, S.2i).</summary>
-public static partial class ComputedOrder
-{
-    /// <summary>The SDK twin of <see cref="IsComputed(ColumnDefinition)"/>.</summary>
-    public static bool IsComputed(AttributeMetadata a) =>
-        a is not null && (ComputedColumnRules.IsComputed(a) || RollupColumns.IsRollup(a));
-
-    /// <summary>The SDK twin of <see cref="Order(IReadOnlyList{ValueTuple{string, string}}, Func{string, TableDefinition?}, Func{string, OneToManyRelationship?}, IComputedColumns?, IRollupColumns?, bool)"/>.</summary>
-    public static IReadOnlyList<(string Entity, string Attribute)> Order(IReadOnlyList<(string Entity, string Attribute)> columns,
-        Func<string, EntityMetadata?> entities, Func<string, OneToManyRelationshipMetadata?> relationships, IComputedColumns? computed,
-        IRollupColumns? rollups, bool readersLast)
-    {
-        ArgumentNullException.ThrowIfNull(entities);
-        ArgumentNullException.ThrowIfNull(relationships);
-        return Order(columns, SdkTwin.Memo(entities), SdkTwin.Model(relationships), computed, rollups, readersLast);
-    }
 }

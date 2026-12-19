@@ -218,8 +218,8 @@ public sealed class SecuritySeedTests(XrmdFixture fx)
             AccessRights.CreateAccess, AccessRights.ReadAccess, AccessRights.WriteAccess, AccessRights.DeleteAccess,
             AccessRights.AppendAccess, AccessRights.AppendToAccess, AccessRights.AssignAccess, AccessRights.ShareAccess,
         };
-        var customizer = CustomApiTables.All.SelectMany(t => rights.Select(r => PrivilegeNames.For(r, Store.GetEntity(t)!))).ToList();
-        var basicRead = CustomApiTables.All.Select(t => PrivilegeNames.For(AccessRights.ReadAccess, Store.GetEntity(t)!)).ToList();
+        var customizer = CustomApiTables.All.SelectMany(t => rights.Select(r => SdkPrivilegeNames.For(r, Store.GetEntity(t)!))).ToList();
+        var basicRead = CustomApiTables.All.Select(t => SdkPrivilegeNames.For(AccessRights.ReadAccess, Store.GetEntity(t)!)).ToList();
         string Ids(IEnumerable<string> names) => string.Join(", ", names.Select(n => $"'{PrivilegeNames.IdOf(n)}'"));
         var grants = $"""
             FROM data.roleprivileges WHERE (roleid = '{StandardRoles.SystemCustomizer}' AND privilegeid IN ({Ids(customizer)}))
