@@ -84,9 +84,29 @@ public static class SdkFreeMessages
     public const string PluginAssembly =
         "Plug-in assemblies built on the Microsoft SDK cannot be registered in an organization that uses the xrmverse SDK; use webhooks or service endpoints instead. See " + DocsLink;
 
-    /// <summary>Migration from Dataverse is refused.</summary>
-    public const string Migration =
-        "Migration from Dataverse is not available yet in an organization that uses the xrmverse SDK. See " + DocsLink;
+    /// <summary>The most names <see cref="MigrationContent"/> lists; the others are counted (S.2h2b2, Decision 7).</summary>
+    public const int MigrationContentMaxNames = 20;
+
+    /// <summary>
+    /// A migration package of format 1 or 2 (<paramref name="version"/>) is refused: an organization on the xrmverse SDK takes its
+    /// structure from the diff solutions of a format 3 package only (S.2h2b2, Decision 7).
+    /// </summary>
+    public static string MigrationFormat(int version) =>
+        $"A migration package of format {version} cannot be imported into an organization that uses the xrmverse SDK: " +
+        $"export the environment again with this xrmd, which writes format 3. See {DocsLink}";
+
+    /// <summary>
+    /// A migration that would bring Microsoft SDK plug-in assemblies or custom workflow activities is refused, naming them: at most
+    /// <see cref="MigrationContentMaxNames"/>, then "and N more" (S.2h2b2, Decision 7).
+    /// </summary>
+    public static string MigrationContent(IReadOnlyList<string> names)
+    {
+        ArgumentNullException.ThrowIfNull(names);
+        var listed = string.Join(", ", names.Take(MigrationContentMaxNames));
+        if (names.Count > MigrationContentMaxNames) listed += $" and {names.Count - MigrationContentMaxNames} more";
+        return "The migration would bring Microsoft SDK plug-in assemblies or custom workflow activities, which an organization that uses " +
+            $"the xrmverse SDK does not run: {listed}. See {DocsLink}";
+    }
 
     /// <summary>The text of a setting or status that does not apply to an organization on the xrmverse SDK.</summary>
     public const string NotUsed = "Not used (this organization uses the xrmverse SDK).";

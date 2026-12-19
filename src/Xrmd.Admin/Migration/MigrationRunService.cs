@@ -37,7 +37,6 @@ public static class MigrationRunService
     /// </summary>
     public static async Task<MigrationResult> StartAsync(IServiceProvider services, Caller caller, JsonObject body, CancellationToken ct)
     {
-        DemandNotSdkFree(services);
         var packageId = body["packageId"] is JsonValue p && p.TryGetValue<string>(out var pText)
             ? Guid.TryParse(pText, out var pid) ? pid : throw BadRequest("'packageId' is not a GUID.") : (Guid?)null;
         var serverPath = body["serverPath"] is JsonValue s && s.TryGetValue<string>(out var sText) && sText.Length > 0 ? sText : null;
@@ -292,6 +291,10 @@ public static class MigrationRunService
         string passphrase, MapSet? maps, CancellationToken ct) =>
         ReadPackageAsync(services, database, packageId, serverPath, passphrase, async package =>
         {
+            // (S.2h2b2, Decision 7) An organization on the xrmverse SDK takes format 3 packages without plug-in registrations only:
+            // refused right after the package is opened, before anything is queued (a real run and a dry run, the Admin API and MCP).
+            SdkFreeMigrationCheck.DemandFormat(services, package.RawManifest.FormatVersion);
+            await SdkFreeMigrationCheck.DemandContentAsync(services, package, ct);
             var tables = package.RawManifest.Tables.Select(t => t.LogicalName).ToList();
             if (maps is not null)
             {
@@ -360,7 +363,6 @@ public static class MigrationRunService
     public static async Task<JsonObject> DiffSolutionAsync(IServiceProvider services, Guid id, JsonObject body, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(body);
-        DemandNotSdkFree(services);
         var row = await PackageAsync(services, id, ct);
         if (row.State != MigrationPackageStates.Complete) throw Conflict($"The migration package {id} is not complete.");
         var passphrase = Passphrase(body);
@@ -387,6 +389,8 @@ public static class MigrationRunService
             IReadOnlyList<Import.DiffSolution> solutions;
             try { solutions = Import.DiffSolutionBuilder.Build(schema, plan, mapSet, services.GetRequiredService<IMetadataStore>(), catalog); }
             catch (Import.DiffSolutionException ex) { throw BadRequest(ex.Message); }
+            // (S.2h2b2, Decision 7) Each diff solution read back as the import reads it: none brings a plug-in registration.
+            SdkFreeMigrationCheck.DemandSolutions(services, solutions.Select(s => s.Zip));
             return new JsonObject
             {
                 ["solutions"] = new JsonArray([.. solutions.Select(s => (JsonNode)new JsonObject

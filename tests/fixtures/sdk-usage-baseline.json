@@ -1,7 +1,7 @@
 {
   "files": {
     "Xrmd.Abstractions": 6,
-    "Xrmd.Admin": 3,
+    "Xrmd.Admin": 2,
     "Xrmd.Cli": 3,
     "Xrmd.Core": 12,
     "Xrmd.Host": 4,

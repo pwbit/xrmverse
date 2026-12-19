@@ -68,7 +68,8 @@ public class SdkModeTests
         const string link = "https://xrmverse.com/docs/microsoft-sdk#organizations-on-the-xrmverse-sdk";
         SdkFreeMessages.DocsLink.Should().Be(link);
         SdkFreeMessages.PluginAssembly.Should().Contain(link);
-        SdkFreeMessages.Migration.Should().Contain(link);
+        SdkFreeMessages.MigrationFormat(1).Should().Contain(link);
+        SdkFreeMessages.MigrationContent(["plug-in assembly 'A'"]).Should().Contain(link);
     }
 
     [Fact]
@@ -79,11 +80,27 @@ public class SdkModeTests
         SdkFreeMessages.PluginAssembly.Should().Be(
             "Plug-in assemblies built on the Microsoft SDK cannot be registered in an organization that uses the xrmverse SDK; " +
             "use webhooks or service endpoints instead. See " + link);
-        SdkFreeMessages.Migration.Should().Be(
-            "Migration from Dataverse is not available yet in an organization that uses the xrmverse SDK. See " + link);
+        SdkFreeMessages.MigrationFormat(2).Should().Be(
+            "A migration package of format 2 cannot be imported into an organization that uses the xrmverse SDK: " +
+            "export the environment again with this xrmd, which writes format 3. See " + link);
+        SdkFreeMessages.MigrationContent(["plug-in assembly 'A'", "custom workflow activity 'B'"]).Should().Be(
+            "The migration would bring Microsoft SDK plug-in assemblies or custom workflow activities, which an organization that uses " +
+            "the xrmverse SDK does not run: plug-in assembly 'A', custom workflow activity 'B'. See " + link);
         SdkFreeMessages.NotUsed.Should().Be("Not used (this organization uses the xrmverse SDK).");
-        foreach (var text in new[] { SdkFreeMessages.DocsLink, SdkFreeMessages.PluginAssembly, SdkFreeMessages.Migration, SdkFreeMessages.NotUsed })
+        foreach (var text in new[] { SdkFreeMessages.DocsLink, SdkFreeMessages.PluginAssembly, SdkFreeMessages.MigrationFormat(1),
+                     SdkFreeMessages.MigrationContent(["x"]), SdkFreeMessages.NotUsed })
             text.Should().NotContain("SDK-free");
+    }
+
+    [Fact]
+    public void Migration_content_lists_twenty_names_then_counts_the_others()
+    {
+        // (S.2h2b2, Decision 7): at most 20 names, then "and N more".
+        var names = Enumerable.Range(1, 23).Select(i => $"plug-in type 'T{i}'").ToList();
+        var text = SdkFreeMessages.MigrationContent(names);
+        text.Should().Contain("plug-in type 'T20' and 3 more. See ");
+        text.Should().NotContain("'T21'");
+        SdkFreeMessages.MigrationContent(names.Take(20).ToList()).Should().Contain("plug-in type 'T20'. See ").And.NotContain("more");
     }
 
     [Fact]

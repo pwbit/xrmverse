@@ -37,9 +37,6 @@ public static class MigrationRunEndpoints
 
     private static async Task<IResult> StartAsync(HttpContext context)
     {
-        // An organization on the xrmverse SDK refuses the run before its body is read (plan S.2a; S.2m1, Decision 8);
-        // MigrationRunService.StartAsync checks it again for MCP.
-        DemandNotSdkFree(context.RequestServices);
         var body = await ReadBodyAsync(context);
         return Json(await MigrationRunService.StartAsync(context.RequestServices, await CallerAsync(context), body, context.RequestAborted));
     }

@@ -189,7 +189,7 @@ endpoints and workflows, and they do not bring Microsoft SDK plug-ins or custom 
 | Microsoft SDK assemblies | Loaded from the SDK folder | Never loaded |
 | Microsoft SDK plug-ins | Registered and run | Refused; use webhooks, service endpoints and workflows |
 | Custom workflow activities | Registered and run | Refused |
-| Migration from Dataverse | Available, see [Migrating from Dataverse](migration.md) | Not available yet |
+| Migration from Dataverse | Available, see [Migrating from Dataverse](migration.md) | Available for packages of format 3 (every export of this xrmd); packages of format 1 and 2 are refused, see [Migrating from Dataverse](migration.md#organizations-on-the-xrmverse-sdk) |
 | The `./sdk` mount of its compose service | Yes: `server up`, `server upgrade` and `server org add` require the SDK folder | No: nothing looks for the SDK folder |
 | `Sdk:Mode` of its process | `standard` | `none` |
 
@@ -315,7 +315,8 @@ What an organization on the xrmverse SDK refuses, always with the error code `0x
 |---|---|
 | SOAP organization service (`/XRMServices/2011/Organization.svc/web`) | HTTP 501 with a SOAP fault, as in every organization: see [SOAP organization service](#soap-organization-service) |
 | Creating or updating a `pluginassembly`, creating a `plugintype` (Web API, CLI), which covers custom workflow activities | HTTP 400: `Plug-in assemblies built on the Microsoft SDK cannot be registered in an organization that uses the xrmverse SDK; use webhooks or service endpoints instead. See https://xrmverse.com/docs/microsoft-sdk#organizations-on-the-xrmverse-sdk` |
-| `POST /admin/migrate/packages` and `/admin/migrate/runs`, and the MCP tool that starts a migration | HTTP 400: `Migration from Dataverse is not available yet in an organization that uses the xrmverse SDK. See https://xrmverse.com/docs/microsoft-sdk#organizations-on-the-xrmverse-sdk` (the MCP tool answers with a tool error carrying the same message, not an HTTP status) |
+| Starting a migration run (`POST /admin/migrate/runs`, `xrmd migrate import` and `xrmd migrate run`, the MCP tool that starts a migration), real or dry run, on a package of format 1 or 2 | HTTP 400: `A migration package of format <version> cannot be imported into an organization that uses the xrmverse SDK: export the environment again with this xrmd, which writes format 3. See https://xrmverse.com/docs/microsoft-sdk#organizations-on-the-xrmverse-sdk` (the MCP tool answers with a tool error carrying the same message, not an HTTP status). Nothing is queued and no run is recorded |
+| A migration run, or a diff solution (`POST /admin/migrate/packages/{id}/diff-solution`, `xrmd migrate diff-solution`), that would bring Microsoft SDK plug-in assemblies or custom workflow activities | HTTP 400: `The migration would bring Microsoft SDK plug-in assemblies or custom workflow activities, which an organization that uses the xrmverse SDK does not run: <names>. See https://xrmverse.com/docs/microsoft-sdk#organizations-on-the-xrmverse-sdk` (the MCP tool answers with a tool error carrying the same message, not an HTTP status). `<names>` lists each one as `plug-in assembly '<name>'`, `plug-in package '<name>'`, `plug-in type '<type name>'` or `custom workflow activity '<type name>'`, at most 20, then `and <n> more` |
 | Importing a solution that carries plug-in assemblies | `ImportSolution` and `StageAndUpgrade`: HTTP 400 with the plug-in assembly text above. The queued forms `ImportSolutionAsync` and `StageAndUpgradeAsync` answer 200 with their `AsyncOperationId` and `ImportJobKey`, and the refusal is reported on the job: the system job (`asyncoperation`) ends failed with the same code and text, and no plug-in assembly is registered |
 
 The check on solutions is on content, not origin: a solution exported by an organization on the Microsoft SDK can be
@@ -340,7 +341,8 @@ version and its usual checks.
   Microsoft SDK) and `tests/fixtures/sdk-free-assemblies.json`. The lists only shrink: see
   [Development](../developer/development.md#sdk-free-probe).
 - Microsoft SDK plug-ins and custom workflow activities are not available in an organization on the xrmverse SDK; use
-  webhooks, service endpoints and workflows. Migration from Dataverse into it is not available yet.
+  webhooks, service endpoints and workflows. Migration from Dataverse into it takes packages of format 3 only, whose
+  structure comes from the diff solution.
 
 ### See also
 

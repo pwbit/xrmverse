@@ -251,7 +251,8 @@ from the UPN. Other actions: `entra-remap` (`objectid:`), `existing` (`target:`)
 
 A run uploads the package, verifies it, imports its solutions and schema delta, writes its security tables, records,
 N:N rows, shares and files into the organization, then checks what it wrote against the package. `xrmd migrate import` does all of it from the command line (below);
-every step is also a route of the [Admin API](../developer/admin-api.md) (System Administrator only).
+every step is also a route of the [Admin API](../developer/admin-api.md) (System Administrator only). An organization on the
+xrmverse SDK takes packages of format 3 only: see [Organizations on the xrmverse SDK](#organizations-on-the-xrmverse-sdk).
 
 ### `xrmd migrate import`
 
@@ -340,7 +341,7 @@ queued or running run must be cancelled first.
 | # | Phase | What it does |
 |---|---|---|
 | 1 | `verify` | checks every entry of the package against the manifest's checksums |
-| 2 | `schema` | format 3: the plan check (below), nothing is installed. Formats 1 and 2: imports the package's solutions in manifest order, then the schema delta; the business logic they bring stays off |
+| 2 | `schema` | format 3: the plan check (below), nothing is installed. Formats 1 and 2, in an organization on the Microsoft SDK: imports the package's solutions in manifest order, then the schema delta; the business logic they bring stays off |
 | 3 | `security` | maps the organization's own rows (below), then writes business units (parent first), users, teams, team members, role and field security profile assignments |
 | 4 | `records` | writes the data tables in dependency order, at most 1000 rows per transaction |
 | 5 | `nn` | associates the N:N rows |
@@ -365,7 +366,8 @@ fully has runs as it is. The run creates no metadata and installs no solution.
 
 #### Solutions and schema delta (packages of format 1 and 2)
 
-Each solution is imported in its own transaction, overwriting unmanaged customizations
+This applies in an organization on the Microsoft SDK; an organization on the xrmverse SDK refuses these packages (see
+[Organizations on the xrmverse SDK](#organizations-on-the-xrmverse-sdk)). Each solution is imported in its own transaction, overwriting unmanaged customizations
 and without publishing processes; a solution that fails to import fails the run with its name and the importer's error
 (the data depends on the schema). That includes a solution with a [formula column](../developer/formula-columns.md) whose formula xrmverse
 refuses (a Choice formula column, `IfError`, a date part of a Time zone independent date, …): change or remove the column in
@@ -823,6 +825,34 @@ These are also in [Known issues and limitations](../../known-issues.md).
 - [Report](#report)
 - [MCP tools](#mcp-tools)
 
+## Organizations on the xrmverse SDK
+
+An [organization on the xrmverse SDK](microsoft-sdk.md#organizations-on-the-xrmverse-sdk) loads no Microsoft SDK assembly.
+Migration into it goes through solutions only: its structure comes only from the diff solution.
+
+- **Format 3 only.** A run (real or dry, by `packageId` or `serverPath`, from the Admin API, `xrmd migrate import`,
+  `xrmd migrate run` or the `migrate_start_import` MCP tool) of a package of format 1 or 2 is refused at the start with
+  `0x80090900` (FeatureNotAvailable), HTTP 400: `A migration package of format <version> cannot be imported into an
+  organization that uses the xrmverse SDK: export the environment again with this xrmd, which writes format 3. See …`.
+  Nothing is queued and no run is recorded. Export the environment again with this xrmd (`xrmd migrate export` writes
+  format 3). A package of any format can still be uploaded: its format is known once it is complete and opened.
+- **The structure through the diff solution.** The package's solutions and schema delta are never applied there. Run the
+  dry run with `--plan-out`, decide the plan, write the diff solutions with `xrmd migrate diff-solution` and import them
+  with `xrmd solution import` before the data, as [The plan and the diff solution](#the-plan-and-the-diff-solution)
+  describes.
+- **The content check.** A package that holds Microsoft SDK plug-in assemblies, plug-in packages or plug-in types (custom
+  workflow activities included), or a diff solution that would bring them, is refused with `0x80090900`, HTTP 400, naming
+  each one: `The migration would bring Microsoft SDK plug-in assemblies or custom workflow activities, which an organization
+  that uses the xrmverse SDK does not run: <names>. See …`. A package exported by this xrmd holds none (the exporter leaves
+  the components that come with solutions out). A real run checks its package again, format and content, before its first
+  phase, a resumed run included: a server-path package replaced in between fails the run with an error issue `sdk-content`
+  (phase 2) and the refusal's text, before any row is written.
+- The MCP tools answer with a tool error carrying the same text.
+
+An organization on the Microsoft SDK takes packages of format 1, 2 and 3 and runs no content check. An organization on the
+xrmverse SDK does not start yet (see [Known limits](microsoft-sdk.md#known-limits)): these rules make the migration ready
+for it.
+
 ## The package (`.xrmpkg`, format versions 1 to 3)
 
 This chapter is the reference of the package format, for those who need to audit it.
@@ -832,7 +862,7 @@ gzip-compressed before encryption), or the folder the export writes before packi
 
 | File | Content |
 |---|---|
-| `header.json` | The only clear file: `format` (`xrmpkg`), `formatVersion` (3 for every export of this xrmd; 1 and 2 for older exports, which still import with the solutions they carry), `kdf` (`PBKDF2-HMAC-SHA256+HKDF-SHA256`), `iterations` (600000), `salt` (16 bytes, base64), `cipher` (`AES-256-GCM`), `segmentSize` (1048576), `keyCheck` (base64) |
+| `header.json` | The only clear file: `format` (`xrmpkg`), `formatVersion` (3 for every export of this xrmd; 1 and 2 for older exports, which still import with the solutions they carry in an organization on the Microsoft SDK), `kdf` (`PBKDF2-HMAC-SHA256+HKDF-SHA256`), `iterations` (600000), `salt` (16 bytes, base64), `cipher` (`AES-256-GCM`), `segmentSize` (1048576), `keyCheck` (base64) |
 | `manifest` | The encrypted manifest: source environment, solutions, tables with record counts and chunks, relationships, and every entry with the SHA-256 and size of its plaintext |
 | `e/<32 hex>` | Every other entry, encrypted, under an opaque name, so that not even table names show |
 

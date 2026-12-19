@@ -1,0 +1,173 @@
+=== phase 2 schema ===
+completed
+issues:
+  [2] warning unsupported account null new_sdtotal: The column account.new_sdtotal is not imported: rollup column outside the exported solutions.
+  [2] warning schema-item-failed new_sdnometa null null: The table new_sdnometa could not be created (0x80040203): Value cannot be null. (Parameter 'json')
+  [2] info schema-exists account null null: The table account already exists in the organization: it is kept as it is.
+  [2] info schema-exists new_sdone null new_name: The column new_sdone.new_name already exists in the organization: it is kept as it is.
+  [2] warning schema-item-failed new_sdone null new_customerid: The column new_sdone.new_customerid could not be created (0x80040203): a Customer column is created with its two relationships: create it in a solution, the delta has only one
+  [2] warning schema-item-failed new_sdone null new_contactid: The column new_sdone.new_contactid could not be created (0x80040203): the lookup has no relationship in the package
+  [2] info schema-exists account null name: The column account.name already exists in the organization: it is kept as it is.
+  [2] warning schema-item-failed account null new_sdbadlength: The column account.new_sdbadlength could not be created (0x80040203): The JSON value could not be converted to System.Nullable`1[System.Int32]. Path: $.MaxLength | LineNumber: 0 | BytePositionInLine: 90.
+  [2] warning schema-item-failed account null new_sdbadlevel: The column account.new_sdbadlevel could not be created (0x80040203): The JSON value could not be converted to Microsoft.Xrm.Sdk.Metadata.AttributeRequiredLevelManagedProperty. Path: $.RequiredLevel | LineNumber: 0 | BytePositionInLine: 86.
+  [2] warning schema-item-failed account null new_sdbadformat: The column account.new_sdbadformat could not be created (0x80040203): The JSON value could not be converted to System.Nullable`1[Microsoft.Xrm.Sdk.Metadata.StringFormat]. Path: $.Format | LineNumber: 0 | BytePositionInLine: 80.
+  [2] warning schema-item-failed account null new_sdbadtype: The column account.new_sdbadtype could not be created (0x80040203): Read unrecognized type discriminator id 'Microsoft.Dynamics.CRM.NoSuchAttributeMetadata'. Path: $ | LineNumber: 0 | BytePositionInLine: 78.
+  [2] warning schema-item-failed new_sdone null new_sdcastid: The column new_sdone.new_sdcastid could not be created (0x80040203): Unable to cast object of type 'Microsoft.Xrm.Sdk.Metadata.StringAttributeMetadata' to type 'Microsoft.Xrm.Sdk.Metadata.LookupAttributeMetadata'.
+  [2] warning schema-item-failed new_sdone null new_sdkindid: The column new_sdone.new_sdkindid could not be created (0x80040203): Unable to cast object of type 'Microsoft.Xrm.Sdk.Metadata.ManyToManyRelationshipMetadata' to type 'Microsoft.Xrm.Sdk.Metadata.OneToManyRelationshipMetadata'.
+  [2] warning schema-item-failed account null sdnoprefix: The column account.sdnoprefix could not be created (0x80040203): The column name 'sdnoprefix' does not start with the prefix of an existing publisher: a custom name is '<prefix>_<name>' (lowercase prefix, then '_' and a name). The existing prefixes are 'new', 'xv'. Create a publisher with 'xrmd publisher create' first.
+  [2] warning schema-item-failed new_sdmissingtable null new_code: The column new_sdmissingtable.new_code could not be created (0x80040217): Could not find an entity with name new_sdmissingtable.
+  [2] warning schema-item-failed null null null: The relationship new_sdone_cast could not be created (0x80040203): Unable to cast object of type 'Microsoft.Xrm.Sdk.Metadata.OneToManyRelationshipMetadata' to type 'Microsoft.Xrm.Sdk.Metadata.ManyToManyRelationshipMetadata'.
+  [2] info schema-exists new_sdone null new_kind: The option new_sdone.new_kind:100000000 already exists in the organization: it is kept as it is.
+  [2] warning unsupported new_sdone null statuscode: The status value new_sdone.statuscode:100000001 (state 0) is not imported: xrmverse cannot add a status value outside a solution.
+chunks:
+  chunk schema/delta/column/account.name phase 2 rows 1 failed 0
+  chunk schema/delta/column/account.new_sdbadformat phase 2 rows 1 failed 0
+  chunk schema/delta/column/account.new_sdbadlength phase 2 rows 1 failed 0
+  chunk schema/delta/column/account.new_sdbadlevel phase 2 rows 1 failed 0
+  chunk schema/delta/column/account.new_sdbadtype phase 2 rows 1 failed 0
+  chunk schema/delta/column/account.sdnoprefix phase 2 rows 1 failed 0
+  chunk schema/delta/column/new_sdmissingtable.new_code phase 2 rows 1 failed 0
+  chunk schema/delta/column/new_sdone.new_accountid phase 2 rows 1 failed 0
+  chunk schema/delta/column/new_sdone.new_amount phase 2 rows 1 failed 0
+  chunk schema/delta/column/new_sdone.new_big phase 2 rows 1 failed 0
+  chunk schema/delta/column/new_sdone.new_contactid phase 2 rows 1 failed 0
+  chunk schema/delta/column/new_sdone.new_count phase 2 rows 1 failed 0
+  chunk schema/delta/column/new_sdone.new_customerid phase 2 rows 1 failed 0
+  chunk schema/delta/column/new_sdone.new_due phase 2 rows 1 failed 0
+  chunk schema/delta/column/new_sdone.new_extid phase 2 rows 1 failed 0
+  chunk schema/delta/column/new_sdone.new_flag phase 2 rows 1 failed 0
+  chunk schema/delta/column/new_sdone.new_kind phase 2 rows 1 failed 0
+  chunk schema/delta/column/new_sdone.new_memo phase 2 rows 1 failed 0
+  chunk schema/delta/column/new_sdone.new_name phase 2 rows 1 failed 0
+  chunk schema/delta/column/new_sdone.new_price phase 2 rows 1 failed 0
+  chunk schema/delta/column/new_sdone.new_ratio phase 2 rows 1 failed 0
+  chunk schema/delta/column/new_sdone.new_sdcastid phase 2 rows 1 failed 0
+  chunk schema/delta/column/new_sdone.new_sdkindid phase 2 rows 1 failed 0
+  chunk schema/delta/column/new_sdone.new_state phase 2 rows 1 failed 0
+  chunk schema/delta/column/new_sdone.new_status phase 2 rows 1 failed 0
+  chunk schema/delta/column/new_sdone.new_tags phase 2 rows 1 failed 0
+  chunk schema/delta/column/new_sdone.new_text phase 2 rows 1 failed 0
+  chunk schema/delta/option/new_sdlevels:100000005 phase 2 rows 1 failed 0
+  chunk schema/delta/option/new_sdone.new_kind:100000000 phase 2 rows 1 failed 0
+  chunk schema/delta/option/new_sdone.new_kind:100000007 phase 2 rows 1 failed 0
+  chunk schema/delta/option/new_sdone_new_kind:100000008 phase 2 rows 1 failed 0
+  chunk schema/delta/relationship/new_sdone_cast phase 2 rows 1 failed 0
+  chunk schema/delta/relationship/new_sdone_contact phase 2 rows 1 failed 0
+  chunk schema/delta/table/account phase 2 rows 1 failed 0
+  chunk schema/delta/table/new_sdnometa phase 2 rows 1 failed 0
+  chunk schema/delta/table/new_sdone phase 2 rows 1 failed 0
+  chunk schema/delta/table/new_sdtwo phase 2 rows 1 failed 0
+metadata:
+table new_sdone: TableDefinition {"DisplayCollectionName":{"LocalizedLabels":[{"Label":"Ones","LanguageCode":1033}]},"DisplayName":{"LocalizedLabels":[{"Label":"One","LanguageCode":1033},{"Label":"Uno","LanguageCode":1040}],"UserLocalizedLabel":{"Label":"One","LanguageCode":1033}},"IsActivity":false,"IsAuditEnabled":{"Value":false,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidForQueue":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyqueuesettings"},"LogicalName":"new_sdone","ObjectTypeCode":{otc},"OwnershipType":"UserOwned","PrimaryNameAttribute":"new_name","PrimaryIdAttribute":"new_sdoneid","SchemaName":"new_SdOne","EntitySetName":"new_sdones","HasNotes":true,"HasActivities":true,"MetadataId":"{new}"}
+table new_sdtwo: TableDefinition {"DisplayName":{"LocalizedLabels":[{"Label":"Two","LanguageCode":1033}]},"IsAuditEnabled":{"Value":false,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"LogicalName":"new_sdtwo","ObjectTypeCode":{otc},"OwnershipType":"OrganizationOwned","PrimaryNameAttribute":"new_title","PrimaryIdAttribute":"new_sdtwoid","SchemaName":"new_SdTwo","EntitySetName":"new_sdtwos","HasNotes":false,"MetadataId":"{new}"}
+table new_sdnometa: none
+table new_sdmissingtable: none
+column new_sdone.new_name: TextColumn {"@odata.type":"Microsoft.Dynamics.CRM.StringAttributeMetadata","MaxLength":200,"SourceTypeMask":0,"AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"DisplayName":{"LocalizedLabels":[{"Label":"new_name","LanguageCode":1033}]},"EntityLogicalName":"new_sdone","IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidODataAttribute":false,"IsPrimaryName":true,"IsSecured":false,"LogicalName":"new_name","RequiredLevel":{"IsValueModified":true,"IsCanBeChangedPropertyModified":true,"Value":"ApplicationRequired","CanBeChanged":true},"SchemaName":"new_name","MetadataId":"{new}"}
+column new_sdone.new_text: TextColumn {"@odata.type":"Microsoft.Dynamics.CRM.StringAttributeMetadata","Format":"Email","MaxLength":120,"SourceTypeMask":0,"AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"DisplayName":{"LocalizedLabels":[{"Label":"new_text","LanguageCode":1033}]},"EntityLogicalName":"new_sdone","IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidODataAttribute":false,"IsSecured":false,"LogicalName":"new_text","SchemaName":"new_text","MetadataId":"{new}"}
+column new_sdone.new_memo: MemoColumn {"@odata.type":"Microsoft.Dynamics.CRM.MemoAttributeMetadata","MaxLength":4000,"AttributeType":"Memo","AttributeTypeName":{"Value":"MemoType"},"DisplayName":{"LocalizedLabels":[{"Label":"new_memo","LanguageCode":1033}]},"EntityLogicalName":"new_sdone","IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidODataAttribute":false,"IsSecured":false,"LogicalName":"new_memo","SchemaName":"new_memo","MetadataId":"{new}"}
+column new_sdone.new_count: IntegerColumn {"@odata.type":"Microsoft.Dynamics.CRM.IntegerAttributeMetadata","MaxValue":100,"MinValue":0,"SourceTypeMask":0,"AttributeType":"Integer","AttributeTypeName":{"Value":"IntegerType"},"DisplayName":{"LocalizedLabels":[{"Label":"new_count","LanguageCode":1033}]},"EntityLogicalName":"new_sdone","IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidODataAttribute":false,"IsSecured":false,"LogicalName":"new_count","SchemaName":"new_count","MetadataId":"{new}"}
+column new_sdone.new_big: BigIntColumn {"@odata.type":"Microsoft.Dynamics.CRM.BigIntAttributeMetadata","AttributeType":"BigInt","AttributeTypeName":{"Value":"BigIntType"},"DisplayName":{"LocalizedLabels":[{"Label":"new_big","LanguageCode":1033}]},"EntityLogicalName":"new_sdone","IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidODataAttribute":false,"IsSecured":false,"LogicalName":"new_big","SchemaName":"new_big","MetadataId":"{new}"}
+column new_sdone.new_amount: DecimalColumn {"@odata.type":"Microsoft.Dynamics.CRM.DecimalAttributeMetadata","MaxValue":1000,"MinValue":0,"Precision":2,"SourceTypeMask":0,"AttributeType":"Decimal","AttributeTypeName":{"Value":"DecimalType"},"DisplayName":{"LocalizedLabels":[{"Label":"new_amount","LanguageCode":1033}]},"EntityLogicalName":"new_sdone","IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidODataAttribute":false,"IsSecured":false,"LogicalName":"new_amount","SchemaName":"new_amount","MetadataId":"{new}"}
+column new_sdone.new_ratio: DoubleColumn {"@odata.type":"Microsoft.Dynamics.CRM.DoubleAttributeMetadata","Precision":3,"SourceTypeMask":0,"AttributeType":"Double","AttributeTypeName":{"Value":"DoubleType"},"DisplayName":{"LocalizedLabels":[{"Label":"new_ratio","LanguageCode":1033}]},"EntityLogicalName":"new_sdone","IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidODataAttribute":false,"IsSecured":false,"LogicalName":"new_ratio","SchemaName":"new_ratio","MetadataId":"{new}"}
+column new_sdone.new_price: MoneyColumn {"@odata.type":"Microsoft.Dynamics.CRM.MoneyAttributeMetadata","Precision":2,"PrecisionSource":0,"SourceTypeMask":0,"AttributeType":"Money","AttributeTypeName":{"Value":"MoneyType"},"DisplayName":{"LocalizedLabels":[{"Label":"new_price","LanguageCode":1033}]},"EntityLogicalName":"new_sdone","IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidODataAttribute":false,"IsSecured":false,"LogicalName":"new_price","SchemaName":"new_price","MetadataId":"{new}"}
+column new_sdone.new_flag: BooleanColumn {"@odata.type":"Microsoft.Dynamics.CRM.BooleanAttributeMetadata","SourceTypeMask":0,"OptionSet":{"TrueOption":{"Value":1,"Label":{"LocalizedLabels":[{"Label":"Yes","LanguageCode":1033}]},"ExternalValue":"","IsHidden":false},"FalseOption":{"Value":0,"Label":{"LocalizedLabels":[{"Label":"No","LanguageCode":1033}]},"ExternalValue":"","IsHidden":false},"IsGlobal":false,"OptionSetType":"Boolean"},"AttributeType":"Boolean","AttributeTypeName":{"Value":"BooleanType"},"DisplayName":{"LocalizedLabels":[{"Label":"new_flag","LanguageCode":1033}]},"EntityLogicalName":"new_sdone","IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidODataAttribute":false,"IsSecured":false,"LogicalName":"new_flag","SchemaName":"new_flag","MetadataId":"{new}"}
+column new_sdone.new_due: DateTimeColumn {"@odata.type":"Microsoft.Dynamics.CRM.DateTimeAttributeMetadata","Format":"DateOnly","SourceTypeMask":0,"DateTimeBehavior":{"Value":"DateOnly"},"AttributeType":"DateTime","AttributeTypeName":{"Value":"DateTimeType"},"DisplayName":{"LocalizedLabels":[{"Label":"new_due","LanguageCode":1033}]},"EntityLogicalName":"new_sdone","IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidODataAttribute":false,"IsSecured":false,"LogicalName":"new_due","SchemaName":"new_due","MetadataId":"{new}"}
+column new_sdone.new_kind: ChoiceColumn {"@odata.type":"Microsoft.Dynamics.CRM.PicklistAttributeMetadata","SourceTypeMask":0,"OptionSet":{"Options":[{"Value":100000000,"Label":{"LocalizedLabels":[{"Label":"Low","LanguageCode":1033}]},"ExternalValue":"","IsHidden":false},{"Value":100000001,"Label":{"LocalizedLabels":[{"Label":"High","LanguageCode":1033}]},"ExternalValue":"","IsHidden":false},{"Value":100000007,"Label":{"LocalizedLabels":[{"Label":"Urgent","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Urgent","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000008,"Label":{"LocalizedLabels":[{"Label":"100000008","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"100000008","LanguageCode":1033}},"ExternalValue":"","IsHidden":false}],"IsGlobal":false,"OptionSetType":"Picklist"},"AttributeType":"Picklist","AttributeTypeName":{"Value":"PicklistType"},"DisplayName":{"LocalizedLabels":[{"Label":"new_kind","LanguageCode":1033}]},"EntityLogicalName":"new_sdone","IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidODataAttribute":false,"IsSecured":false,"LogicalName":"new_kind","SchemaName":"new_kind","MetadataId":"{new}"}
+column new_sdone.new_tags: MultiChoiceColumn {"@odata.type":"Microsoft.Dynamics.CRM.MultiSelectPicklistAttributeMetadata","SourceTypeMask":0,"OptionSet":{"Options":[{"Value":1,"Label":{"LocalizedLabels":[{"Label":"Red","LanguageCode":1033}]},"ExternalValue":"","IsHidden":false},{"Value":2,"Label":{"LocalizedLabels":[{"Label":"Green","LanguageCode":1033}]},"ExternalValue":"","IsHidden":false}],"IsGlobal":false,"OptionSetType":"Picklist"},"AttributeType":"Virtual","AttributeTypeName":{"Value":"MultiSelectPicklistType"},"DisplayName":{"LocalizedLabels":[{"Label":"new_tags","LanguageCode":1033}]},"EntityLogicalName":"new_sdone","IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidODataAttribute":false,"IsSecured":false,"LogicalName":"new_tags","SchemaName":"new_tags","MetadataId":"{new}"}
+column new_sdone.new_accountid: LookupColumn {"@odata.type":"Microsoft.Dynamics.CRM.LookupAttributeMetadata","Targets":["account"],"AttributeType":"Lookup","AttributeTypeName":{"Value":"LookupType"},"DisplayName":{"LocalizedLabels":[{"Label":"new_accountid","LanguageCode":1033}]},"EntityLogicalName":"new_sdone","IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidODataAttribute":false,"IsSecured":false,"LogicalName":"new_accountid","SchemaName":"new_accountid","MetadataId":"{new}"}
+column new_sdone.new_customerid: none
+column new_sdone.new_status: StatusColumn {"@odata.type":"Microsoft.Dynamics.CRM.StatusAttributeMetadata","OptionSet":{"Options":[{"@odata.type":"Microsoft.Dynamics.CRM.StatusOptionMetadata","State":0,"Value":1,"Label":{"LocalizedLabels":[{"Label":"Active","LanguageCode":1033}]},"ExternalValue":"","IsHidden":false}],"IsGlobal":false,"OptionSetType":"Status"},"AttributeType":"Status","AttributeTypeName":{"Value":"StatusType"},"DisplayName":{"LocalizedLabels":[{"Label":"new_status","LanguageCode":1033}]},"EntityLogicalName":"new_sdone","IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidODataAttribute":false,"IsSecured":false,"LogicalName":"new_status","SchemaName":"new_status","MetadataId":"{new}"}
+column new_sdone.new_state: StateColumn {"@odata.type":"Microsoft.Dynamics.CRM.StateAttributeMetadata","OptionSet":{"Options":[{"@odata.type":"Microsoft.Dynamics.CRM.StateOptionMetadata","DefaultStatus":1,"Value":0,"Label":{"LocalizedLabels":[{"Label":"Active","LanguageCode":1033}]},"ExternalValue":"","IsHidden":false}],"IsGlobal":false,"OptionSetType":"State"},"AttributeType":"State","AttributeTypeName":{"Value":"StateType"},"DisplayName":{"LocalizedLabels":[{"Label":"new_state","LanguageCode":1033}]},"EntityLogicalName":"new_sdone","IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidODataAttribute":false,"IsSecured":false,"LogicalName":"new_state","SchemaName":"new_state","MetadataId":"{new}"}
+column new_sdone.new_extid: UniqueIdentifierColumn {"@odata.type":"Microsoft.Dynamics.CRM.UniqueIdentifierAttributeMetadata","AttributeType":"Uniqueidentifier","AttributeTypeName":{"Value":"UniqueidentifierType"},"DisplayName":{"LocalizedLabels":[{"Label":"new_extid","LanguageCode":1033}]},"EntityLogicalName":"new_sdone","IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidODataAttribute":false,"IsSecured":false,"LogicalName":"new_extid","SchemaName":"new_extid","MetadataId":"{new}"}
+column new_sdone.new_contactid: none
+column new_sdone.new_sdcastid: none
+column new_sdone.new_sdkindid: none
+column new_sdtwo.new_title: TextColumn {"@odata.type":"Microsoft.Dynamics.CRM.StringAttributeMetadata","MaxLength":100,"SourceTypeMask":0,"AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"EntityLogicalName":"new_sdtwo","IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidODataAttribute":false,"IsPrimaryName":true,"IsSecured":false,"LogicalName":"new_title","RequiredLevel":{"IsValueModified":true,"IsCanBeChangedPropertyModified":true,"Value":"ApplicationRequired","CanBeChanged":true},"SchemaName":"new_title","MetadataId":"{new}"}
+column account.name: TextColumn {"@odata.type":"Microsoft.Dynamics.CRM.StringAttributeMetadata","Format":"Text","MaxLength":160,"SourceTypeMask":0,"AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"DisplayName":{"LocalizedLabels":[{"Label":"Account Name","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Account Name","LanguageCode":1033}},"EntityLogicalName":"account","IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidODataAttribute":false,"IsPrimaryName":true,"IsSecured":false,"LogicalName":"name","SchemaName":"Name","MetadataId":"{new}"}
+column account.new_sdbadlength: none
+column account.new_sdbadlevel: none
+column account.new_sdbadformat: none
+column account.new_sdbadtype: none
+column account.sdnoprefix: none
+column new_sdmissingtable.new_code: none
+relationship new_account_new_sdone: OneToManyRelationship {"@odata.type":"Microsoft.Dynamics.CRM.OneToManyRelationshipMetadata","ReferencedAttribute":"accountid","ReferencedEntity":"account","ReferencingAttribute":"new_accountid","ReferencingEntity":"new_sdone","ReferencedEntityNavigationPropertyName":"new_account_new_sdone","ReferencingEntityNavigationPropertyName":"new_accountid","IsCustomRelationship":true,"SchemaName":"new_account_new_sdone","RelationshipType":"OneToManyRelationship","MetadataId":"{new}"}
+relationship new_account_new_sdone_cast: none
+relationship new_sdone_kind: none
+relationship new_sdone_contact: ManyToManyRelationship {"@odata.type":"Microsoft.Dynamics.CRM.ManyToManyRelationshipMetadata","Entity1LogicalName":"new_sdone","Entity2LogicalName":"contact","IntersectEntityName":"new_sdone_contact","Entity1IntersectAttribute":"new_sdoneid","Entity2IntersectAttribute":"contactid","Entity1NavigationPropertyName":"new_sdone_contact","Entity2NavigationPropertyName":"new_sdone_contact","IsCustomRelationship":true,"SchemaName":"new_sdone_contact","RelationshipType":"ManyToManyRelationship","MetadataId":"{new}"}
+relationship new_sdone_cast: none
+choice new_sdlevels: ChoiceSet {"@odata.type":"Microsoft.Dynamics.CRM.OptionSetMetadata","Options":[{"Value":100000000,"Label":{"LocalizedLabels":[{"Label":"One","LanguageCode":1033}]},"ExternalValue":"","IsHidden":false},{"Value":100000005,"Label":{"LocalizedLabels":[{"Label":"Five","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Five","LanguageCode":1033}},"ExternalValue":"","IsHidden":false}],"DisplayName":{"LocalizedLabels":[{"Label":"Levels","LanguageCode":1033}]},"IsGlobal":true,"Name":"new_sdlevels","OptionSetType":"Picklist","MetadataId":"{new}"}
+choice new_sdone_new_kind: none
+##### the first package again (a resume) #####
+=== phase 2 schema ===
+throws a database error (DbException)
+issues: none
+chunks: none
+##### the mapped package #####
+=== phase 2 schema ===
+completed
+issues:
+  [2] warning unsupported xv_lead null new_total: The column lead.new_total is not imported: rollup column of a mapped table.
+  [2] info schema-exists xv_lead null new_grade: The column xv_lead.new_grade already exists in the organization: it is kept as it is.
+  [2] info column-dropped xv_dealclose null new_score: The custom column xs_deal.new_score is not created on xv_dealclose (customColumns: drop).
+  [2] warning schema-item-failed account null new_sdghostid: The column account.new_sdghostid could not be created (0x80040203): The target table 'xv_ghost' of 'xs_ghost' does not exist.
+chunks:
+  chunk schema/delta/column/account.new_sdghostid phase 2 rows 1 failed 0
+  chunk schema/delta/column/account.new_sdleadid phase 2 rows 1 failed 0
+  chunk schema/delta/column/xv_dealclose.new_score phase 2 rows 1 failed 0
+  chunk schema/delta/column/xv_lead.new_grade phase 2 rows 1 failed 0
+  chunk schema/delta/column/xv_lead.new_rating phase 2 rows 1 failed 0
+  chunk schema/delta/column/xv_lead.new_rivalid phase 2 rows 1 failed 0
+  chunk schema/delta/option/lead.new_rating:100000009 phase 2 rows 1 failed 0
+  chunk schema/delta/option/xv_lead.new_grade:100000001 phase 2 rows 1 failed 0
+  chunk schema/delta/option/xv_lead.new_grade:100000002 phase 2 rows 1 failed 0
+  chunk schema/delta/relationship/new_sdlead_contact phase 2 rows 1 failed 0
+metadata:
+table lead: none
+table xs_rival: none
+table xs_deal: none
+column xv_lead.new_rating: ChoiceColumn {"@odata.type":"Microsoft.Dynamics.CRM.PicklistAttributeMetadata","SourceTypeMask":0,"OptionSet":{"Options":[{"Value":100000000,"Label":{"LocalizedLabels":[{"Label":"Cold","LanguageCode":1033}]},"ExternalValue":"","IsHidden":false},{"Value":100000001,"Label":{"LocalizedLabels":[{"Label":"Hot","LanguageCode":1033}]},"ExternalValue":"","IsHidden":false},{"Value":100000009,"Label":{"LocalizedLabels":[{"Label":"Frozen","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Frozen","LanguageCode":1033}},"ExternalValue":"","IsHidden":false}],"IsGlobal":false,"OptionSetType":"Picklist"},"AttributeType":"Picklist","AttributeTypeName":{"Value":"PicklistType"},"DisplayName":{"LocalizedLabels":[{"Label":"new_rating","LanguageCode":1033}]},"EntityLogicalName":"xv_lead","IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidODataAttribute":false,"IsSecured":false,"LogicalName":"new_rating","SchemaName":"new_rating","MetadataId":"{new}"}
+column xv_lead.new_grade: ChoiceColumn {"@odata.type":"Microsoft.Dynamics.CRM.PicklistAttributeMetadata","SourceTypeMask":0,"OptionSet":{"Options":[{"Value":100000000,"Label":{"LocalizedLabels":[{"Label":"Low","LanguageCode":1033}]},"ExternalValue":"","IsHidden":false},{"Value":100000001,"Label":{"LocalizedLabels":[{"Label":"High","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"High","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000002,"Label":{"LocalizedLabels":[{"Label":"Top","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Top","LanguageCode":1033}},"ExternalValue":"","IsHidden":false}],"IsGlobal":false,"OptionSetType":"Picklist"},"AttributeType":"Picklist","AttributeTypeName":{"Value":"PicklistType"},"DisplayName":{"LocalizedLabels":[{"Label":"Grade","LanguageCode":1033}]},"EntityLogicalName":"xv_lead","IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidODataAttribute":false,"IsSecured":false,"LogicalName":"new_grade","RequiredLevel":{"IsValueModified":true,"IsCanBeChangedPropertyModified":true,"Value":"None","CanBeChanged":true},"SchemaName":"new_grade","MetadataId":"{new}"}
+column xv_lead.new_listed: none
+column xv_lead.xv_source: ChoiceColumn {"@odata.type":"Microsoft.Dynamics.CRM.PicklistAttributeMetadata","SourceTypeMask":0,"OptionSet":{"Options":[{"Value":100000000,"Label":{"LocalizedLabels":[{"Label":"Web","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Web","LanguageCode":1033}},"Description":{"LocalizedLabels":[]},"ExternalValue":"","IsHidden":false},{"Value":100000001,"Label":{"LocalizedLabels":[{"Label":"Referral","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Referral","LanguageCode":1033}},"Description":{"LocalizedLabels":[]},"ExternalValue":"","IsHidden":false},{"Value":100000006,"Label":{"LocalizedLabels":[{"Label":"Other","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Other","LanguageCode":1033}},"Description":{"LocalizedLabels":[]},"ExternalValue":"","IsHidden":false}],"Description":{"LocalizedLabels":[]},"DisplayName":{"LocalizedLabels":[{"Label":"Source","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Source","LanguageCode":1033}},"IsGlobal":false,"Name":"xv_lead_xv_source","OptionSetType":"Picklist"},"AttributeType":"Picklist","AttributeTypeName":{"Value":"PicklistType"},"Description":{"LocalizedLabels":[]},"DisplayName":{"LocalizedLabels":[{"Label":"Source","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Source","LanguageCode":1033}},"EntityLogicalName":"xv_lead","IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidODataAttribute":false,"IsValidForCreate":true,"IsValidForUpdate":true,"IsSecured":false,"LogicalName":"xv_source","RequiredLevel":{"IsValueModified":true,"IsCanBeChangedPropertyModified":true,"Value":"None","CanBeChanged":true},"SchemaName":"xv_source","MetadataId":"{new}"}
+column xv_lead.new_rivalid: LookupColumn {"@odata.type":"Microsoft.Dynamics.CRM.LookupAttributeMetadata","Targets":["xv_rival"],"AttributeType":"Lookup","AttributeTypeName":{"Value":"LookupType"},"DisplayName":{"LocalizedLabels":[{"Label":"new_rivalid","LanguageCode":1033}]},"EntityLogicalName":"xv_lead","IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidODataAttribute":false,"IsSecured":false,"LogicalName":"new_rivalid","SchemaName":"new_rivalid","MetadataId":"{new}"}
+column account.new_sdleadid: LookupColumn {"@odata.type":"Microsoft.Dynamics.CRM.LookupAttributeMetadata","Targets":["xv_lead"],"AttributeType":"Lookup","AttributeTypeName":{"Value":"LookupType"},"DisplayName":{"LocalizedLabels":[{"Label":"new_sdleadid","LanguageCode":1033}]},"EntityLogicalName":"account","IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidODataAttribute":false,"IsSecured":false,"LogicalName":"new_sdleadid","SchemaName":"new_sdleadid","MetadataId":"{new}"}
+column xv_dealclose.new_score: none
+column xv_lead.leadsourcecode: none
+column account.new_sdghostid: none
+relationship new_xs_rival_lead_rivalid: OneToManyRelationship {"@odata.type":"Microsoft.Dynamics.CRM.OneToManyRelationshipMetadata","ReferencedAttribute":"xv_rivalid","ReferencedEntity":"xv_rival","ReferencingAttribute":"new_rivalid","ReferencingEntity":"xv_lead","ReferencedEntityNavigationPropertyName":"new_xs_rival_lead_rivalid","ReferencingEntityNavigationPropertyName":"new_rivalid","IsCustomRelationship":true,"SchemaName":"new_xs_rival_lead_rivalid","RelationshipType":"OneToManyRelationship","MetadataId":"{new}"}
+relationship new_lead_account_sdleadid: OneToManyRelationship {"@odata.type":"Microsoft.Dynamics.CRM.OneToManyRelationshipMetadata","ReferencedAttribute":"xv_leadid","ReferencedEntity":"xv_lead","ReferencingAttribute":"new_sdleadid","ReferencingEntity":"account","ReferencedEntityNavigationPropertyName":"new_lead_account_sdleadid","ReferencingEntityNavigationPropertyName":"new_sdleadid","IsCustomRelationship":true,"SchemaName":"new_lead_account_sdleadid","RelationshipType":"OneToManyRelationship","MetadataId":"{new}"}
+relationship new_xs_ghost_account: none
+relationship new_sdlead_contact: ManyToManyRelationship {"@odata.type":"Microsoft.Dynamics.CRM.ManyToManyRelationshipMetadata","Entity1LogicalName":"xv_lead","Entity2LogicalName":"contact","IntersectEntityName":"new_sdlead_contact","Entity1IntersectAttribute":"xv_leadid","Entity2IntersectAttribute":"contactid","Entity1NavigationPropertyName":"new_sdlead_contact","Entity2NavigationPropertyName":"new_sdlead_contact","IsCustomRelationship":true,"SchemaName":"new_sdlead_contact","RelationshipType":"ManyToManyRelationship","MetadataId":"{new}"}
+relationship leadcompetitors: none
+relationship xv_lead_xv_rival: ManyToManyRelationship {"@odata.type":"Microsoft.Dynamics.CRM.ManyToManyRelationshipMetadata","Entity1LogicalName":"xv_lead","Entity2LogicalName":"xv_rival","IntersectEntityName":"xv_lead_xv_rival","Entity1IntersectAttribute":"xv_leadid","Entity2IntersectAttribute":"xv_rivalid","Entity1NavigationPropertyName":"xv_lead_xv_rival","Entity2NavigationPropertyName":"xv_lead_xv_rival","IsCustomRelationship":true,"SchemaName":"xv_lead_xv_rival","RelationshipType":"ManyToManyRelationship","MetadataId":"{new}"}
+##### the mapped package again (a resume) #####
+=== phase 2 schema ===
+completed
+issues: none
+chunks: none
+##### strict, with an unsupported item #####
+=== phase 2 schema ===
+throws MigrationPhaseException: The package has items xrmverse cannot import (option strict): account.new_sdtotal.
+issues:
+  [2] warning unsupported account null new_sdtotal: The column account.new_sdtotal is not imported: rollup column outside the exported solutions.
+chunks: none
+metadata:
+table new_sdthree: none
+##### strict, with an item that fails after one that is created #####
+=== phase 2 schema ===
+throws MigrationPhaseException: The column new_sdfour.new_bad could not be created (0x80040203, option strict): The JSON value could not be converted to System.Nullable`1[System.Int32]. Path: $.MaxLength | LineNumber: 0 | BytePositionInLine: 90.
+issues:
+  [2] warning schema-item-failed new_sdfour null new_bad: The column new_sdfour.new_bad could not be created (0x80040203): The JSON value could not be converted to System.Nullable`1[System.Int32]. Path: $.MaxLength | LineNumber: 0 | BytePositionInLine: 90.
+chunks:
+  chunk schema/delta/table/new_sdfour phase 2 rows 1 failed 0
+metadata:
+table new_sdfour: TableDefinition {"DisplayName":{"LocalizedLabels":[{"Label":"Four","LanguageCode":1033}]},"IsAuditEnabled":{"Value":false,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"LogicalName":"new_sdfour","ObjectTypeCode":{otc},"OwnershipType":"UserOwned","PrimaryNameAttribute":"new_name","PrimaryIdAttribute":"new_sdfourid","SchemaName":"new_SdFour","EntitySetName":"new_sdfours","MetadataId":"{new}"}
+column new_sdfour.new_bad: none
+column new_sdfour.new_after: none
+relationship new_sdfour_contact: none
+##### strict, with a status value #####
+=== phase 2 schema ===
+throws MigrationPhaseException: The status value account.statuscode:100000003 cannot be imported (option strict).
+issues:
+  [2] warning unsupported account null statuscode: The status value account.statuscode:100000003 (state 1) is not imported: xrmverse cannot add a status value outside a solution.
+chunks: none

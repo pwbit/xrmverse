@@ -662,8 +662,8 @@ public sealed class MigrationImportTwinTests(XrmdFixture fx) : IDisposable
     /// The phases on the model: the members of each type of <see cref="ModelPhases"/> and of its nested types (compiler-generated ones,
     /// closures and state machines included; base types, interfaces, fields, properties, constructor parameters, method returns and
     /// parameters, generic arguments included) name no type of an SDK namespace, and its source file uses no SDK namespace and no <c>Xrmd.Metadata.Sdk</c>,
-    /// outside comments and string literals (the rule of <c>SdkUsageTests</c>). The only source file of the import that still uses an
-    /// SDK namespace is <c>SchemaDeltaApplier.cs</c>.
+    /// outside comments and string literals (the rule of <c>SdkUsageTests</c>). No source file of the import other than
+    /// <c>SchemaDeltaApplier.cs</c> uses an SDK namespace.
     /// </summary>
     [Fact]
     public void Phases_name_no_sdk_type()
@@ -682,21 +682,21 @@ public sealed class MigrationImportTwinTests(XrmdFixture fx) : IDisposable
         var counted = Directory.GetFiles(root, "*.cs")
             .Where(f => WithoutComments(System.IO.File.ReadAllText(f)) is var code && (SdkUsing.IsMatch(code) || SdkQualifiedName.IsMatch(code)))
             .Select(Path.GetFileName).Order(StringComparer.Ordinal).ToList();
-        counted.Should().Equal("SchemaDeltaApplier.cs");
+        counted.Should().BeSubsetOf(["SchemaDeltaApplier.cs"]);
     }
 
     // The SDK views of the metadata (Xrmd.Metadata.Sdk), by a using or a qualified name.
-    private static readonly Regex MetadataSdk = new(@"\bXrmd\.Metadata\.Sdk\b", RegexOptions.CultureInvariant);
+    internal static readonly Regex MetadataSdk = new(@"\bXrmd\.Metadata\.Sdk\b", RegexOptions.CultureInvariant);
 
     private const string SdkNamespace = @"(?:Microsoft\.(?:Xrm|Crm)\.Sdk|Microsoft\.PowerPlatform\.Dataverse)";
 
     // using X; global using X; using A = X...; using static X...; each optionally with global:: (the rule of SdkUsageTests).
-    private static readonly Regex SdkUsing = new(
+    internal static readonly Regex SdkUsing = new(
         @"^\s*(?:global\s+)?using\s+(?:static\s+)?(?:@?\w+\s*=\s*)?(?:global::)?" + SdkNamespace + @"\b",
         RegexOptions.Multiline | RegexOptions.CultureInvariant);
 
     // A fully qualified member of an SDK namespace anywhere in the code (the rule of SdkUsageTests).
-    private static readonly Regex SdkQualifiedName = new(@"\b" + SdkNamespace + @"\.[A-Z]", RegexOptions.CultureInvariant);
+    internal static readonly Regex SdkQualifiedName = new(@"\b" + SdkNamespace + @"\.[A-Z]", RegexOptions.CultureInvariant);
 
     /// <summary>The members of <paramref name="type"/> and of its nested types (compiler-generated included) that name an SDK type.</summary>
     private static List<string> SdkTypesNamedBy(Type type)
@@ -733,7 +733,7 @@ public sealed class MigrationImportTwinTests(XrmdFixture fx) : IDisposable
     /// <paramref name="text"/> with every <c>//</c> (also <c>///</c>) and <c>/* */</c> comment and every string and character literal
     /// blanked out, line breaks kept (the rule of <c>SdkUsageTests</c>).
     /// </summary>
-    private static string WithoutComments(string text)
+    internal static string WithoutComments(string text)
     {
         var result = new StringBuilder(text.Length);
         var i = 0;

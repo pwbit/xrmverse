@@ -2,7 +2,6 @@ using System.Data.Common;
 using Xrmd.Abstractions;
 using Xrmd.Abstractions.Storage;
 using Xrmd.Metadata;
-using Xrmd.Metadata.Sdk;
 
 namespace Xrmd.Admin.Migration;
 
@@ -38,7 +37,8 @@ public static class MigrationPreconditions
         var found = new List<string>();
         foreach (var table in tables.Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal))
         {
-            if (SeededTables.Contains(table) || store.GetEntity(table) is not { } m) continue;
+            // The model table, not its SDK view (S.2h2b2, Decisions 1 and 7).
+            if (SeededTables.Contains(table) || store.GetTable(table) is not { } m) continue;
             var pk = SystemAttributes.PrimaryIdName(m);
             // The base currency is created with the organization (plan 2.10): any other currency is business data. So are the queues
             // and queue members beyond the default queue every user and owner team gets when it is created (plan 4.1a).
@@ -54,7 +54,7 @@ public static class MigrationPreconditions
                 // Plan 2.7b, Task 10: recoverable, so that the failure below leaves a PostgreSQL transaction usable.
                 if (await s.RecoverableAsync(async () =>
                     {
-                        await using var cmd = s.Command($"SELECT CASE WHEN EXISTS (SELECT 1 FROM {s.DataTable(m.LogicalName)}{where}) THEN 1 ELSE 0 END");
+                        await using var cmd = s.Command($"SELECT CASE WHEN EXISTS (SELECT 1 FROM {s.DataTable(m.LogicalName!)}{where}) THEN 1 ELSE 0 END");
                         return await cmd.ExecuteScalarAsync(ct);
                     }, ct) is 1)
                     found.Add(table);

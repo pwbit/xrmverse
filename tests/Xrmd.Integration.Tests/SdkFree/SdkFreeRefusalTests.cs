@@ -8,6 +8,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Xrm.Sdk;
 using Xrmd.Abstractions;
 using Xrmd.Abstractions.Storage;
+using Xrmd.Admin.Migration;
 using Xrmd.Core;
 using Xrmd.Abstractions.Sdk;
 using Xrmd.TestSupport;
@@ -15,9 +16,9 @@ using Xrmd.TestSupport;
 namespace Xrmd.Integration.Tests.SdkFree;
 
 /// <summary>
-/// Plan S.2a, Task 4: an organization on the xrmverse SDK refuses SDK plug-in registration and migration from Dataverse, where an
-/// organization on the Microsoft SDK accepts them; both answer the SOAP route with the same refusal (S.2r1, Decision 1; S.2m1,
-/// Decision 8).
+/// Plan S.2a, Task 4: an organization on the xrmverse SDK refuses SDK plug-in registration and migration packages of format 1 and 2
+/// (S.2h2b2, Decision 9), where an organization on the Microsoft SDK accepts them; both answer the SOAP route with the same refusal
+/// (S.2r1, Decision 1; S.2m1, Decision 8).
 /// </summary>
 [Collection("xrmd")]
 public sealed class SdkFreeRefusalTests(XrmdFixture fx)
@@ -102,26 +103,47 @@ public sealed class SdkFreeRefusalTests(XrmdFixture fx)
     }
 
     [Fact]
-    public async Task Migration_package_and_run_are_refused_and_write_nothing()
+    public async Task Migration_of_a_package_of_format_1_or_2_is_refused_and_writes_nothing()
     {
         await using var app = NewSdkFreeApp();
         using var client = app.CreateClient();
-
-        await ShouldBeRefusedAsync(await SendAsync(client, HttpMethod.Post, "admin/migrate/packages"), SdkFreeMessages.Migration);
-        await ShouldBeRefusedAsync(await SendAsync(client, HttpMethod.Post, "admin/migrate/runs", new JsonObject
+        var token = Token(client);
+        var root = Directory.CreateTempSubdirectory("xrmd-sdkfree-refusal-").FullName;
+        try
         {
-            ["packageId"] = Guid.NewGuid().ToString(),
-            ["passphrase"] = "a long enough passphrase",
-        }), SdkFreeMessages.Migration);
+            var packages = new[]
+            {
+                (Version: 1, File: MigrationTestPackage.Build(root)),
+                (Version: 2, File: MigrationTestPackage.Build(root, p => p.Table("account", "accountid", []),
+                    new MigrationTestPackage.PackageMapsPart([], MigrationArchiveTests.Catalog()))),
+            };
+            foreach (var (version, file) in packages)
+            {
+                var packageId = await MigrationTestPackage.UploadAsync(client, token, file);
+                await ShouldBeRefusedAsync(await SendAsync(client, HttpMethod.Post, "admin/migrate/runs", new JsonObject
+                {
+                    ["packageId"] = packageId.ToString(),
+                    ["passphrase"] = MigrationTestPackage.Passphrase,
+                }), SdkFreeMessages.MigrationFormat(version));
+            }
+        }
+        finally
+        {
+            try { Directory.Delete(root, recursive: true); } catch (IOException) { }
+        }
 
         var runs = await SendAsync(client, HttpMethod.Get, "admin/migrate/runs");
         var runsText = await runs.Content.ReadAsStringAsync();
         runs.StatusCode.Should().Be(HttpStatusCode.OK, runsText);
         JsonNode.Parse(runsText)!["value"]!.AsArray().Should().BeEmpty();
+        app.Services.GetRequiredService<MigrationLock>().ActiveRunId.Should().BeNull();
         await using var conn = await app.Services.GetRequiredService<IDbConnectionFactory>().OpenAsync();
-        await using var cmd = conn.CreateCommand();
-        cmd.CommandText = "SELECT COUNT(*) FROM meta.migration_package";
-        Convert.ToInt32(await cmd.ExecuteScalarAsync()).Should().Be(0);
+        foreach (var table in new[] { "meta.migration_run", "meta.migration_issue", "meta.migration_chunk" })
+        {
+            await using var cmd = conn.CreateCommand();
+            cmd.CommandText = $"SELECT COUNT(*) FROM {table}";
+            Convert.ToInt32(await cmd.ExecuteScalarAsync()).Should().Be(0, table);
+        }
     }
 
     [Fact]

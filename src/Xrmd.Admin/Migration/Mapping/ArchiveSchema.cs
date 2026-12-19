@@ -34,7 +34,9 @@ namespace Xrmd.Admin.Migration.Mapping;
 /// InsertStatusValue, so the archive table keeps its own status model beside the source's (a table's rows active; an activity's rows
 /// open, completed or canceled as in the source, with that state's default status reason).</item>
 /// </list>
-/// This class holds no Microsoft SDK type (S.2): the requests themselves are spelled by <see cref="ArchiveSchemaRequests"/>.
+/// This class holds no Microsoft SDK type (S.2): the requests themselves are spelled by <see cref="ArchiveSchemaRequests"/> as model
+/// requests, run by the model door of <see cref="MetadataOperations"/> and by the core's <see cref="IPipelineCore.ExecuteCoreAsync"/>
+/// with a <see cref="CoreCall"/> of the caller and the session, as the SDK boundary ran them after reading them in (S.2h2b2, Decision 4).
 /// </summary>
 public static class ArchiveSchema
 {
@@ -291,13 +293,13 @@ public static class ArchiveSchema
             if (publisher is null)
             {
                 publisher = Guid.NewGuid();
-                await CoreSdkBoundary.ExecuteCoreAsync(core,
+                await core.ExecuteCoreAsync(
                     ArchiveSchemaRequests.CreatePublisher(publisher.Value, PublisherUniqueName, PublisherFriendlyName, PublisherPrefix, OptionValuePrefix),
-                    caller, s, ct: ct);
+                    new CoreCall(caller, s), ct);
             }
             if (await IdAsync(s, "solution", SolutionName, ct) is null)
-                await CoreSdkBoundary.ExecuteCoreAsync(core, ArchiveSchemaRequests.CreateSolution(SolutionName, "xrmverse migration archive", "1.0.0.0", publisher.Value,
-                    "The archive tables an import created for source tables this organization does not have."), caller, s, ct: ct);
+                await core.ExecuteCoreAsync(ArchiveSchemaRequests.CreateSolution(SolutionName, "xrmverse migration archive", "1.0.0.0", publisher.Value,
+                    "The archive tables an import created for source tables this organization does not have."), new CoreCall(caller, s), ct);
             await tx.CommitAsync(ct);
         }
         catch
@@ -340,8 +342,8 @@ public static class ArchiveSchema
         var table = build.Entry.Target;
         var fields = Fields(build);
         var formId = Guid.NewGuid();
-        await CoreSdkBoundary.ExecuteCoreAsync(core, ArchiveSchemaRequests.CreateMainForm(formId, build.DisplayName, table, FormXml(formId, build.DisplayName, fields)),
-            caller, s, ct: ct);
+        await core.ExecuteCoreAsync(ArchiveSchemaRequests.CreateMainForm(formId, build.DisplayName, table, FormXml(formId, build.DisplayName, fields)),
+            new CoreCall(caller, s), ct);
 
         var columns = fields.Where(f => f.ClassId != PartyListControl && !later.Contains(f.Column)).Take(6).Select(f => f.Column).ToList();
         var code = metadata.GetTable(s, table)?.ObjectTypeCode ?? 0;
@@ -352,7 +354,7 @@ public static class ArchiveSchema
         var layoutXml = $"<grid name=\"resultset\" object=\"{code}\" jump=\"{build.PrimaryName}\" select=\"1\" icon=\"1\" preview=\"1\">" +
                 $"<row name=\"result\" id=\"{build.PrimaryKey}\">" + string.Concat(columns.Select(c => $"<cell name=\"{c}\" width=\"{(c == build.PrimaryName ? 200 : 150)}\" />")) +
                 "</row></grid>";
-        await CoreSdkBoundary.ExecuteCoreAsync(core, ArchiveSchemaRequests.CreateView("Active " + build.DisplayName, table, fetchXml, layoutXml), caller, s, ct: ct);
+        await core.ExecuteCoreAsync(ArchiveSchemaRequests.CreateView("Active " + build.DisplayName, table, fetchXml, layoutXml), new CoreCall(caller, s), ct);
     }
 
     /// <summary>Writes the main form of the archive table again from <paramref name="build"/>'s columns (same form id, same layout).</summary>
@@ -366,7 +368,7 @@ public static class ArchiveSchema
             if (await cmd.ExecuteScalarAsync(ct) is not Guid id) return;
             formId = id;
         }
-        await CoreSdkBoundary.ExecuteCoreAsync(core, ArchiveSchemaRequests.UpdateFormXml(formId, FormXml(formId, build.DisplayName, Fields(build))), caller, s, ct: ct);
+        await core.ExecuteCoreAsync(ArchiveSchemaRequests.UpdateFormXml(formId, FormXml(formId, build.DisplayName, Fields(build))), new CoreCall(caller, s), ct);
     }
 
     /// <summary>The columns of the form: the primary name, the archive's own columns in the source's order, then the owner.</summary>

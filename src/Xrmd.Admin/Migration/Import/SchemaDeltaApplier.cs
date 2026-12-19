@@ -3,19 +3,18 @@ using System.Text.Json.Nodes;
 using System.Text.Json;
 using System.Xml.Linq;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Xrm.Sdk.Messages;
-using Microsoft.Xrm.Sdk.Metadata;
-using Microsoft.Xrm.Sdk;
 using Xrmd.Abstractions;
 using Xrmd.Admin.Migration.Mapping;
 using Xrmd.Admin.Migration.Planning;
 using Xrmd.Core.Errors;
 using Xrmd.Core;
-using Xrmd.Metadata.Sdk;
 using Xrmd.Metadata;
 using Xrmd.Migration.Mapping;
 using Xrmd.Migration.Packaging;
 using Xrmd.Migration.Planning;
+using Xrmd.Model.Messages;
+using Xrmd.Model.Metadata;
+using Xrmd.Model.Records;
 using Xrmd.Solution;
 namespace Xrmd.Admin.Migration.Import;
 
@@ -111,17 +110,14 @@ public sealed class SchemaDeltaApplier(MigrationPhaseContext context, IServicePr
             if (maps.TargetOf(table) is not null) continue;
             await ApplyAsync("table", table, table, null, () =>
             {
-                var entity = JsonSerializer.Deserialize<EntityMetadata>(Clean(item["metadata"], null)!, MetadataSerializer.Options)!;
+                var entity = SourceMetadataConverter.Table(item["metadata"]!);
                 var primaryName = entity.PrimaryNameAttribute ?? "";
                 var primary = columns.FirstOrDefault(c => (string?)c["table"] == table && (string?)c["column"] == primaryName) is { } p
-                    ? Attribute(p) as StringAttributeMetadata : null;
-                primary ??= new StringAttributeMetadata { LogicalName = primaryName, SchemaName = primaryName, MaxLength = 100,
-                    RequiredLevel = new AttributeRequiredLevelManagedProperty(AttributeRequiredLevel.ApplicationRequired) };
+                    ? Column(p) as TextColumn : null;
+                primary ??= new TextColumn { LogicalName = primaryName, SchemaName = primaryName, MaxLength = 100,
+                    RequiredLevel = new RequiredLevelSetting { Value = RequirementLevel.ApplicationRequired } };
                 // The table settings of the source (IsValidForQueue too, plan 4.1a) travel on the entity; the store applies their rules.
-                return new CreateEntityRequest
-                {
-                    Entity = entity, PrimaryAttribute = primary, HasActivities = entity.HasActivities ?? false, HasNotes = entity.HasNotes ?? false,
-                };
+                return CreateEntity(entity, primary, entity.HasActivities ?? false, entity.HasNotes ?? false);
             }, ct);
         }
 
@@ -157,9 +153,8 @@ public sealed class SchemaDeltaApplier(MigrationPhaseContext context, IServicePr
                 }
                 await ApplyAsync("column", $"{table}.{column}", table, column, () =>
                 {
-                    var lookup = (LookupAttributeMetadata)Attribute(item, table);
-                    var oneToMany = (OneToManyRelationshipMetadata)JsonSerializer.Deserialize<RelationshipMetadataBase>(
-                        Clean(relationship, "OneToManyRelationshipMetadata")!, MetadataSerializer.Options)!;
+                    var lookup = LookupOf(Column(item, table));
+                    var oneToMany = SourceMetadataConverter.OneToManyOf(relationship);
                     // R5: both ends under their target names; a referenced table that is mapped is referenced by its own key.
                     oneToMany.ReferencingEntity = table;
                     if (oneToMany.ReferencedEntity is { } referenced && maps.TargetOf(referenced) is { } target)
@@ -169,10 +164,10 @@ public sealed class SchemaDeltaApplier(MigrationPhaseContext context, IServicePr
                             ?? throw new InvalidOperationException($"The target table '{target}' of '{referenced}' does not exist.");
                     }
                     if (lookup.Targets is { } targets) lookup.Targets = [.. targets.Select(TableOf)];
-                    return new CreateOneToManyRequest { Lookup = lookup, OneToManyRelationship = oneToMany };
+                    return CreateOneToMany(lookup, oneToMany);
                 }, ct);
             }
-            else await ApplyAsync("column", $"{table}.{column}", table, column, () => new CreateAttributeRequest { EntityName = table, Attribute = Attribute(item, table) }, ct);
+            else await ApplyAsync("column", $"{table}.{column}", table, column, () => CreateAttribute(table, Column(item, table)), ct);
 
             // R7 "with its options": a carried choice the target already had gets the source's options it lacks.
             if (carried.Contains((source, column)) && type is "Picklist" or "MultiSelectPicklist") await AddMissingOptionsAsync(item, table, column, ct);
@@ -186,12 +181,11 @@ public sealed class SchemaDeltaApplier(MigrationPhaseContext context, IServicePr
             var first = (string?)item["metadata"]?["Entity1LogicalName"];
             await ApplyAsync("relationship", name, first is null ? null : TableOf(first), null, () =>
             {
-                var relationship = (ManyToManyRelationshipMetadata)JsonSerializer.Deserialize<RelationshipMetadataBase>(
-                    Clean(item["metadata"], "ManyToManyRelationshipMetadata")!, MetadataSerializer.Options)!;
+                var relationship = SourceMetadataConverter.ManyToManyOf(item["metadata"]!);
                 // R5: an end that is mapped is the target table (the intersect columns are the server's).
                 if (relationship.Entity1LogicalName is { } one) relationship.Entity1LogicalName = TableOf(one);
                 if (relationship.Entity2LogicalName is { } two) relationship.Entity2LogicalName = TableOf(two);
-                return new CreateManyToManyRequest { ManyToManyRelationship = relationship, IntersectEntitySchemaName = relationship.IntersectEntityName ?? name };
+                return CreateManyToMany(relationship, relationship.IntersectEntityName ?? name);
             }, ct);
         }
 
@@ -205,24 +199,18 @@ public sealed class SchemaDeltaApplier(MigrationPhaseContext context, IServicePr
             // on the target. A carried column's value goes to the target's column; a global option set's value is the set's.
             var isCarried = table is not null && column is not null && carried.Contains((table, column));
             if (table is not null && maps.TargetOf(table) is not null && !isCarried
-                && (set is null || services.GetRequiredService<IMetadataStore>().GetOptionSet(set) is null)) continue;
+                && (set is null || services.GetRequiredService<IMetadataStore>().GetChoiceSet(set) is null)) continue;
             var option = item["metadata"] as JsonObject;
             await ApplyAsync("option", $"{set ?? $"{table}.{column}"}:{value}", table is null ? null : TableOf(table), column, () =>
             {
-                var request = new InsertOptionValueRequest
-                {
-                    Value = value,
-                    Label = option?["Label"] is JsonObject label ? JsonSerializer.Deserialize<Label>(label.ToJsonString(), MetadataSerializer.Options)! : new Label(value.ToString(), 1033),
-                };
+                // The label as given, not cleaned (S.2h2b2, Decision 5).
+                var label = option?["Label"] is JsonObject given
+                    ? SourceMetadataConverter.Read<LabelSet>(given.ToJsonString())
+                    : SourceMetadataConverter.LabelOf(null, value.ToString(CultureInfo.CurrentCulture));
                 // The Web API can name a local option set too (M6 run): only a global set the organization has is one.
-                if (set is not null && (table is null || column is null || services.GetRequiredService<IMetadataStore>().GetOptionSet(set) is not null))
-                    request.OptionSetName = set;
-                else
-                {
-                    request.EntityLogicalName = table is null ? null : TableOf(table);
-                    request.AttributeLogicalName = column;
-                }
-                return request;
+                return set is not null && (table is null || column is null || services.GetRequiredService<IMetadataStore>().GetChoiceSet(set) is not null)
+                    ? InsertOptionValue(value, label, set)
+                    : InsertOptionValue(value, label, table is null ? null : TableOf(table), column);
             }, ct);
         }
 
@@ -241,7 +229,7 @@ public sealed class SchemaDeltaApplier(MigrationPhaseContext context, IServicePr
     }
 
     /// <summary>Builds the item's request with <paramref name="build"/> and runs it; a request that cannot be built fails the item, not the run.</summary>
-    private async Task ApplyAsync(string kind, string name, string? table, string? column, Func<OrganizationRequest> build, CancellationToken ct)
+    private async Task ApplyAsync(string kind, string name, string? table, string? column, Func<Request> build, CancellationToken ct)
     {
         var key = $"schema/delta/{kind}/{name}";
         if (await context.Store.IsChunkDoneAsync(context.RunId, key, ct)) return;
@@ -250,6 +238,7 @@ public sealed class SchemaDeltaApplier(MigrationPhaseContext context, IServicePr
             var request = build();
             // Checked first: the create's own checks (a custom name's publisher prefix) would fail an item that exists.
             if (Exists(request)) throw new XrmdFaultException(ErrorCodes.DuplicateRecord, "exists", 412);
+            // The model door of the metadata messages, in a transaction of its own (S.2h2b2, Decision 5).
             await _metadata.ExecuteAsync(request, context.Caller, null, ct);
         }
         catch (XrmdFaultException ex) when (ex.ErrorCode == ErrorCodes.DuplicateRecord)
@@ -266,27 +255,37 @@ public sealed class SchemaDeltaApplier(MigrationPhaseContext context, IServicePr
         await MarkAsync(key, ct);
     }
 
-    /// <summary>Whether the published metadata already has what <paramref name="request"/> creates.</summary>
-    private bool Exists(OrganizationRequest request)
+    /// <summary>
+    /// Whether the published metadata already has what <paramref name="request"/> creates, read on the model instances the SDK views
+    /// were conversions of (S.2h2b2, Decision 5).
+    /// </summary>
+    private bool Exists(Request request)
     {
         var store = services.GetRequiredService<IMetadataStore>();
         static bool Same(string? a, string? b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
-        switch (request)
+        T Get<T>(string name) => (T)request.Parameters[name]!;
+        string? Text(string name) => request.Parameters.GetValueOrDefault(name) as string;
+        switch (request.Name)
         {
-            case CreateEntityRequest r:
-                return store.GetEntity(r.Entity.LogicalName ?? r.Entity.SchemaName?.ToLowerInvariant() ?? "") is not null;
-            case CreateAttributeRequest r:
-                return store.GetEntity(r.EntityName)?.Attributes?.Any(a => Same(a.LogicalName, r.Attribute.LogicalName ?? r.Attribute.SchemaName)) == true;
-            case CreateOneToManyRequest r:
-                return store.GetRelationship(r.OneToManyRelationship.SchemaName) is not null
-                    || store.GetEntity(r.OneToManyRelationship.ReferencingEntity)?.Attributes?.Any(a => Same(a.LogicalName, r.Lookup.LogicalName ?? r.Lookup.SchemaName)) == true;
-            case CreateManyToManyRequest r:
-                return store.GetRelationship(r.ManyToManyRelationship.SchemaName) is not null;
-            case InsertOptionValueRequest r when r.OptionSetName is null:
-                return store.GetEntity(r.EntityLogicalName)?.Attributes?.FirstOrDefault(a => Same(a.LogicalName, r.AttributeLogicalName)) is EnumAttributeMetadata e
-                    && e.OptionSet?.Options.Any(o => o.Value == r.Value) == true;
-            case InsertOptionValueRequest r:
-                return store.GetOptionSet(r.OptionSetName) is OptionSetMetadata set && set.Options.Any(o => o.Value == r.Value);
+            case "CreateEntity":
+                var entity = Get<TableDefinition>("Entity");
+                return store.GetTable(entity.LogicalName ?? entity.SchemaName?.ToLowerInvariant() ?? "") is not null;
+            case "CreateAttribute":
+                var attribute = Get<ColumnDefinition>("Attribute");
+                return store.GetTable(Text("EntityName")!)?.Attributes?.Any(a => Same(a.LogicalName, attribute.LogicalName ?? attribute.SchemaName)) == true;
+            case "CreateOneToMany":
+                var oneToMany = Get<OneToManyRelationship>("OneToManyRelationship");
+                var lookup = Get<LookupColumn>("Lookup");
+                return store.GetRelationshipDefinition(oneToMany.SchemaName!) is not null
+                    || store.GetTable(oneToMany.ReferencingEntity!)?.Attributes?.Any(a => Same(a.LogicalName, lookup.LogicalName ?? lookup.SchemaName)) == true;
+            case "CreateManyToMany":
+                return store.GetRelationshipDefinition(Get<ManyToManyRelationship>("ManyToManyRelationship").SchemaName!) is not null;
+            case "InsertOptionValue":
+                var value = (int?)request.Parameters["Value"];
+                return Text("OptionSetName") is null
+                    ? store.GetTable(Text("EntityLogicalName")!)?.Attributes?.FirstOrDefault(a => Same(a.LogicalName, Text("AttributeLogicalName"))) is ChoiceColumnBase e
+                        && e.OptionSet?.Options?.Any(o => o.Value == value) == true
+                    : store.GetChoiceSet(Text("OptionSetName")!) is ChoiceSet set && set.Options?.Any(o => o.Value == value) == true;
             default:
                 return false;
         }
@@ -299,21 +298,17 @@ public sealed class SchemaDeltaApplier(MigrationPhaseContext context, IServicePr
     private async Task AddMissingOptionsAsync(JsonObject item, string table, string column, CancellationToken ct)
     {
         var store = services.GetRequiredService<IMetadataStore>();
-        if (store.GetEntity(table)?.Attributes?.FirstOrDefault(a => a.LogicalName == column) is not EnumAttributeMetadata existing) return;
-        var have = existing.OptionSet?.Options.Select(o => o.Value).ToHashSet() ?? [];
+        // The model column (S.2h2b2, Decision 5).
+        if (store.GetTable(table)?.Attributes?.FirstOrDefault(a => a.LogicalName == column) is not ChoiceColumnBase existing) return;
+        var have = existing.OptionSet?.Options?.Select(o => o.Value).ToHashSet() ?? [];
         var global = existing.OptionSet is { IsGlobal: true, Name: { } name } ? name : null;
         var options = (item["metadata"]?["OptionSet"] as JsonObject ?? item["metadata"]?["GlobalOptionSet"] as JsonObject)?["Options"] as JsonArray;
         foreach (var option in options?.OfType<JsonObject>() ?? [])
         {
             if ((int?)option["Value"] is not int value || have.Contains(value)) continue;
-            await ApplyAsync("option", $"{table}.{column}:{value}", table, column, () => new InsertOptionValueRequest
-            {
-                Value = value,
-                Label = option["Label"] is JsonObject label ? JsonSerializer.Deserialize<Label>(Clean(label, null)!, MetadataSerializer.Options)! : new Label(value.ToString(), 1033),
-                OptionSetName = global,
-                EntityLogicalName = global is null ? table : null,
-                AttributeLogicalName = global is null ? column : null,
-            }, ct);
+            await ApplyAsync("option", $"{table}.{column}:{value}", table, column, () => InsertOptionValue(value,
+                SourceMetadataConverter.LabelOf(option, value.ToString(CultureInfo.CurrentCulture)), global, global is null ? table : null,
+                global is null ? column : null), ct);
         }
     }
 
@@ -344,7 +339,69 @@ public sealed class SchemaDeltaApplier(MigrationPhaseContext context, IServicePr
         await tx.CommitAsync(ct);
     }
 
-    private static AttributeMetadata Attribute(JsonObject item, string? table = null) => SourceMetadataConverter.Attribute(item, table);
+    // The requests of the delta, with the parameters, in the order, that the metadata door made of the SDK requests built here before
+    // (S.2h2b2, Decision 5).
+
+    /// <remarks><c>HasFeedback</c> is false, as the SDK request carried it.</remarks>
+    private static Request CreateEntity(TableDefinition entity, TextColumn primary, bool hasActivities, bool hasNotes) => new()
+    {
+        Name = "CreateEntity",
+        Parameters =
+        {
+            ["Entity"] = entity, ["HasActivities"] = hasActivities, ["HasNotes"] = hasNotes, ["HasFeedback"] = false, ["PrimaryAttribute"] = primary,
+        },
+    };
+
+    private static Request CreateAttribute(string table, ColumnDefinition attribute) => new()
+    {
+        Name = "CreateAttribute",
+        Parameters = { ["Attribute"] = attribute, ["EntityName"] = table },
+    };
+
+    private static Request CreateOneToMany(LookupColumn lookup, OneToManyRelationship relationship) => new()
+    {
+        Name = "CreateOneToMany",
+        Parameters = { ["Lookup"] = lookup, ["OneToManyRelationship"] = relationship },
+    };
+
+    private static Request CreateManyToMany(ManyToManyRelationship relationship, string intersect) => new()
+    {
+        Name = "CreateManyToMany",
+        Parameters = { ["IntersectEntitySchemaName"] = intersect, ["ManyToManyRelationship"] = relationship },
+    };
+
+    /// <summary>The InsertOptionValue of a value of the global choice <paramref name="optionSet"/>.</summary>
+    private static Request InsertOptionValue(int value, LabelSet label, string optionSet) => new()
+    {
+        Name = "InsertOptionValue",
+        Parameters = { ["Label"] = label, ["Value"] = value, ["OptionSetName"] = optionSet },
+    };
+
+    /// <summary>The InsertOptionValue of a value of the local choice <paramref name="table"/>.<paramref name="column"/>.</summary>
+    private static Request InsertOptionValue(int value, LabelSet label, string? table, string? column) => new()
+    {
+        Name = "InsertOptionValue",
+        Parameters = { ["Label"] = label, ["Value"] = value, ["EntityLogicalName"] = table, ["AttributeLogicalName"] = column },
+    };
+
+    /// <summary>The InsertOptionValue of a carried choice's option: every name given, the unused ones null.</summary>
+    private static Request InsertOptionValue(int value, LabelSet label, string? optionSet, string? table, string? column) => new()
+    {
+        Name = "InsertOptionValue",
+        Parameters =
+        {
+            ["Label"] = label, ["Value"] = value, ["OptionSetName"] = optionSet, ["EntityLogicalName"] = table, ["AttributeLogicalName"] = column,
+        },
+    };
+
+    /// <summary>
+    /// <paramref name="column"/> as a lookup, or today's <see cref="InvalidCastException"/> with the SDK type names today's cast printed
+    /// (S.2h2b2, Decision 6).
+    /// </summary>
+    private static LookupColumn LookupOf(ColumnDefinition column) => column as LookupColumn ?? throw new InvalidCastException(
+        $"Unable to cast object of type '{SourceMetadataConverter.SdkText(column.GetType().ToString())}' to type 'Microsoft.Xrm.Sdk.Metadata.LookupAttributeMetadata'.");
+
+    private static ColumnDefinition Column(JsonObject item, string? table = null) => SourceMetadataConverter.Column(item, table);
 
     internal static string? Clean(JsonNode? metadata, string? defaultType) => SourceMetadataConverter.Clean(metadata, defaultType);
 
@@ -358,10 +415,10 @@ public sealed class SchemaDeltaApplier(MigrationPhaseContext context, IServicePr
 }
 
 /// <summary>
-/// The SDK requests of the archive tables (<see cref="Mapping.ArchiveSchema"/>, GAP-27): their metadata (CreateEntity, CreateAttribute,
-/// CreateOneToMany, CreateCustomerRelationships) and their publisher, solution, form and view rows. They live beside the schema delta's
-/// metadata requests so that the archive's own code stays free of the Microsoft SDK (S.2); the archive decides what to create, this
-/// class only spells it as requests.
+/// The requests of the archive tables (<see cref="Mapping.ArchiveSchema"/>, GAP-27): their metadata (CreateEntity, CreateAttribute,
+/// CreateOneToMany, CreateCustomerRelationships) and their publisher, solution, form and view rows, as model requests
+/// (<see cref="Request"/>) with the names, parameters and values, in the same order, that the metadata door made of the SDK requests
+/// built here before (S.2h2b2, Decision 4). The archive decides what to create, this class only spells it as requests.
 /// </summary>
 internal static class ArchiveSchemaRequests
 {
@@ -372,167 +429,214 @@ internal static class ArchiveSchemaRequests
 
     /// <summary>The archive table, with its primary name column: <paramref name="primary"/> (a copied text column of the source) when
     /// given, <c>subject</c> for an activity, else a text column <paramref name="primaryName"/> of its own.</summary>
-    public static OrganizationRequest CreateEntity(string table, string displayName, SourceCatalogTable source, ArchiveColumn? primary,
+    /// <remarks><c>HasFeedback</c> is false, as the SDK request carried it (S.2h2b2, Decision 4).</remarks>
+    public static Request CreateEntity(string table, string displayName, SourceCatalogTable source, ArchiveColumn? primary,
         string primaryName, SourceCatalog catalog)
     {
         var activity = source.IsActivity;
-        var entity = new EntityMetadata
+        var entity = new TableDefinition
         {
             LogicalName = table,
             SchemaName = table,
             DisplayName = Label(displayName),
             DisplayCollectionName = Label(displayName),
-            OwnershipType = source.Ownership == "organization" ? OwnershipTypes.OrganizationOwned : OwnershipTypes.UserOwned,
+            OwnershipType = source.Ownership == "organization" ? TableOwnership.OrganizationOwned : TableOwnership.UserOwned,
         };
         if (activity) entity.IsActivity = true;
-        StringAttributeMetadata primaryAttribute;
+        TextColumn primaryAttribute;
         if (activity)
         {
             var subject = source.Columns.FirstOrDefault(c => c.LogicalName == "subject");
-            primaryAttribute = new StringAttributeMetadata
+            primaryAttribute = new TextColumn
             {
                 LogicalName = "subject", SchemaName = "Subject", MaxLength = Length(subject?.MaxLength, 200, 4000), DisplayName = Label(subject?.DisplayName ?? "subject"),
             };
         }
-        else if (primary is { } column) primaryAttribute = (StringAttributeMetadata)Attribute(source, column, catalog);
-        else primaryAttribute = new StringAttributeMetadata { LogicalName = primaryName, SchemaName = primaryName, MaxLength = 100, DisplayName = Label("Name") };
-        primaryAttribute.RequiredLevel = new AttributeRequiredLevelManagedProperty(AttributeRequiredLevel.None);
+        else if (primary is { } column) primaryAttribute = (TextColumn)Attribute(source, column, catalog);
+        else primaryAttribute = new TextColumn { LogicalName = primaryName, SchemaName = primaryName, MaxLength = 100, DisplayName = Label("Name") };
+        primaryAttribute.RequiredLevel = NotRequired();
         // Notes and activities of other tables can then regard an archived row (R5 points them here).
-        return new CreateEntityRequest
+        return new Request
         {
-            Entity = entity, PrimaryAttribute = primaryAttribute, HasNotes = true, HasActivities = !activity, SolutionUniqueName = SolutionName,
+            Name = "CreateEntity",
+            Parameters =
+            {
+                ["Entity"] = entity, ["HasActivities"] = !activity, ["HasNotes"] = true, ["HasFeedback"] = false,
+                ["PrimaryAttribute"] = primaryAttribute, ["SolutionUniqueName"] = SolutionName,
+            },
         };
     }
 
     /// <summary>The archive column of a copied source column, or the text column of a lookup the archive does not keep.</summary>
-    public static OrganizationRequest CreateAttribute(string table, SourceCatalogTable source, ArchiveColumn column, SourceCatalog catalog) =>
-        new CreateAttributeRequest { EntityName = table, Attribute = Attribute(source, column, catalog), SolutionUniqueName = SolutionName };
+    public static Request CreateAttribute(string table, SourceCatalogTable source, ArchiveColumn column, SourceCatalog catalog) => new()
+    {
+        Name = "CreateAttribute",
+        Parameters = { ["Attribute"] = Attribute(source, column, catalog), ["EntityName"] = table, ["SolutionUniqueName"] = SolutionName },
+    };
 
     /// <summary>A lookup the archive keeps: to <paramref name="referenced"/> of each of its source's targets, by that table's key.</summary>
-    public static OrganizationRequest Lookup(string table, SourceCatalogTable source, ArchiveColumn column, Func<string, string> referenced,
+    public static Request Lookup(string table, SourceCatalogTable source, ArchiveColumn column, Func<string, string> referenced,
         Func<string, string> keyOf)
     {
         var c = column.Source;
-        var lookup = Named(new LookupAttributeMetadata(), column.Target!, c.DisplayName ?? c.LogicalName);
-        OneToManyRelationshipMetadata Relationship(string target, string name) => new()
+        var lookup = Named(new LookupColumn(), column.Target!, c.DisplayName ?? c.LogicalName);
+        OneToManyRelationship Relationship(string target, string name) => new()
         {
             SchemaName = name, ReferencedEntity = referenced(target), ReferencedAttribute = keyOf(target), ReferencingEntity = table,
         };
         if (c.AttributeType == "Customer")
-            return new CreateCustomerRelationshipsRequest
+            return new Request
             {
-                Lookup = lookup,
-                OneToManyRelationships = [.. ArchiveColumns.CustomerTargets.Select(t => Relationship(t, ArchiveNames.Relationship(source.LogicalName, c.LogicalName + "_" + t)))],
-                SolutionUniqueName = SolutionName,
+                Name = "CreateCustomerRelationships",
+                Parameters =
+                {
+                    ["Lookup"] = lookup,
+                    ["OneToManyRelationships"] = ArchiveColumns.CustomerTargets
+                        .Select(t => Relationship(t, ArchiveNames.Relationship(source.LogicalName, c.LogicalName + "_" + t))).ToArray(),
+                    ["SolutionUniqueName"] = SolutionName,
+                },
             };
-        return new CreateOneToManyRequest
+        return new Request
         {
-            Lookup = lookup,
-            OneToManyRelationship = Relationship(c.Targets[0], ArchiveNames.Relationship(source.LogicalName, c.LogicalName)),
-            SolutionUniqueName = SolutionName,
+            Name = "CreateOneToMany",
+            Parameters =
+            {
+                ["Lookup"] = lookup,
+                ["OneToManyRelationship"] = Relationship(c.Targets[0], ArchiveNames.Relationship(source.LogicalName, c.LogicalName)),
+                ["SolutionUniqueName"] = SolutionName,
+            },
         };
     }
 
-    public static OrganizationRequest CreatePublisher(Guid id, string uniqueName, string friendlyName, string prefix, int optionValuePrefix) =>
-        new CreateRequest
+    public static Request CreatePublisher(Guid id, string uniqueName, string friendlyName, string prefix, int optionValuePrefix) => new()
+    {
+        Name = "Create",
+        Parameters =
         {
-            Target = new Entity("publisher", id)
+            ["Target"] = new Record("publisher", id)
             {
                 ["uniquename"] = uniqueName, ["friendlyname"] = friendlyName, ["customizationprefix"] = prefix,
                 ["customizationoptionvalueprefix"] = optionValuePrefix,
             },
-        };
+        },
+    };
 
-    public static OrganizationRequest CreateSolution(string uniqueName, string friendlyName, string version, Guid publisherId, string description) =>
-        new CreateRequest
+    public static Request CreateSolution(string uniqueName, string friendlyName, string version, Guid publisherId, string description) => new()
+    {
+        Name = "Create",
+        Parameters =
         {
-            Target = new Entity("solution")
+            ["Target"] = new Record("solution")
             {
                 ["uniquename"] = uniqueName, ["friendlyname"] = friendlyName, ["version"] = version,
-                ["publisherid"] = new EntityReference("publisher", publisherId),
+                ["publisherid"] = new RecordReference { LogicalName = "publisher", Id = publisherId },
                 ["description"] = description,
             },
-        };
+        },
+    };
 
     /// <summary>The default main form (type 2, active) of <paramref name="table"/>, in the archive solution.</summary>
-    public static OrganizationRequest CreateMainForm(Guid formId, string name, string table, string formXml) =>
-        new CreateRequest
+    public static Request CreateMainForm(Guid formId, string name, string table, string formXml) => new()
+    {
+        Name = "Create",
+        Parameters =
         {
-            Target = new Entity("systemform", formId)
+            ["Target"] = new Record("systemform", formId)
             {
-                ["name"] = name, ["objecttypecode"] = table, ["type"] = new OptionSetValue(2), ["isdefault"] = true,
-                ["formactivationstate"] = new OptionSetValue(1), ["formxml"] = formXml,
+                ["name"] = name, ["objecttypecode"] = table, ["type"] = new ChoiceValue(2), ["isdefault"] = true,
+                ["formactivationstate"] = new ChoiceValue(1), ["formxml"] = formXml,
             },
             ["SolutionUniqueName"] = SolutionName,
-        };
+        },
+    };
 
-    /// <summary>The default public view (query type 0) of <paramref name="table"/>, in the archive solution.</summary>
-    public static OrganizationRequest CreateView(string name, string table, string fetchXml, string layoutXml) =>
-        new CreateRequest
+    /// <summary>The default public view (query type 0, a whole number as the SDK request held it) of <paramref name="table"/>, in the
+    /// archive solution (S.2h2b2, Decision 4).</summary>
+    public static Request CreateView(string name, string table, string fetchXml, string layoutXml) => new()
+    {
+        Name = "Create",
+        Parameters =
         {
-            Target = new Entity("savedquery")
+            ["Target"] = new Record("savedquery")
             {
                 ["name"] = name, ["returnedtypecode"] = table, ["querytype"] = 0, ["isdefault"] = true,
                 ["fetchxml"] = fetchXml, ["layoutxml"] = layoutXml,
             },
             ["SolutionUniqueName"] = SolutionName,
-        };
+        },
+    };
 
-    public static OrganizationRequest UpdateFormXml(Guid formId, string formXml) =>
-        new UpdateRequest { Target = new Entity("systemform", formId) { ["formxml"] = formXml } };
+    public static Request UpdateFormXml(Guid formId, string formXml) => new()
+    {
+        Name = "Update",
+        Parameters = { ["Target"] = new Record("systemform", formId) { ["formxml"] = formXml } },
+    };
 
-    private static AttributeMetadata Attribute(SourceCatalogTable source, ArchiveColumn column, SourceCatalog catalog)
+    private static ColumnDefinition Attribute(SourceCatalogTable source, ArchiveColumn column, SourceCatalog catalog)
     {
         var c = column.Source;
         if (column.Kind == ArchiveColumnKind.LookupAsText)
-            return Named(new StringAttributeMetadata { MaxLength = 4000 }, column.TextTarget!, (c.DisplayName ?? c.LogicalName) + " (name)");
-        AttributeMetadata attribute = c.AttributeType switch
+            return Named(new TextColumn { MaxLength = 4000 }, column.TextTarget!, (c.DisplayName ?? c.LogicalName) + " (name)");
+        ColumnDefinition attribute = c.AttributeType switch
         {
-            "String" => new StringAttributeMetadata { MaxLength = Length(c.MaxLength, 100, 4000), Format = Enum<StringFormat>(c.Format, StringFormats) },
-            "Memo" => new MemoAttributeMetadata { MaxLength = Length(c.MaxLength, 2000, 1_048_576) },
-            "Integer" => new IntegerAttributeMetadata
+            "String" => new TextColumn { MaxLength = Length(c.MaxLength, 100, 4000), Format = Enum<TextDisplayFormat>(c.Format, StringFormats) },
+            "Memo" => new MemoColumn { MaxLength = Length(c.MaxLength, 2000, 1_048_576) },
+            "Integer" => new IntegerColumn
             {
-                MinValue = Whole(c.MinValue), MaxValue = Whole(c.MaxValue), Format = Enum<IntegerFormat>(c.Format, IntegerFormats),
+                MinValue = Whole(c.MinValue), MaxValue = Whole(c.MaxValue), Format = Enum<IntegerDisplayFormat>(c.Format, IntegerFormats),
             },
-            "BigInt" => new BigIntAttributeMetadata(),
-            "Decimal" => new DecimalAttributeMetadata
+            "BigInt" => new BigIntColumn(),
+            "Decimal" => new DecimalColumn
             {
                 Precision = c.Precision, MinValue = c.MinValue is double min ? (decimal)min : null, MaxValue = c.MaxValue is double max ? (decimal)max : null,
             },
-            "Double" => new DoubleAttributeMetadata { Precision = c.Precision, MinValue = c.MinValue, MaxValue = c.MaxValue },
-            "Money" => new MoneyAttributeMetadata { Precision = c.Precision, MinValue = c.MinValue, MaxValue = c.MaxValue },
-            "Boolean" => new BooleanAttributeMetadata(new BooleanOptionSetMetadata(
-                new OptionMetadata(Label(OptionLabel(catalog, source, c, 1) ?? "Yes"), 1), new OptionMetadata(Label(OptionLabel(catalog, source, c, 0) ?? "No"), 0))),
-            "DateTime" => new DateTimeAttributeMetadata
+            "Double" => new DoubleColumn { Precision = c.Precision, MinValue = c.MinValue, MaxValue = c.MaxValue },
+            "Money" => new MoneyColumn { Precision = c.Precision, MinValue = c.MinValue, MaxValue = c.MaxValue },
+            "Boolean" => new BooleanColumn
             {
-                Format = c.Format == "DateOnly" || c.DateBehavior == "DateOnly" ? DateTimeFormat.DateOnly : DateTimeFormat.DateAndTime,
-                DateTimeBehavior = c.DateBehavior switch
+                OptionSet = new BooleanChoiceSet
                 {
-                    "DateOnly" => DateTimeBehavior.DateOnly,
-                    "TimeZoneIndependent" => DateTimeBehavior.TimeZoneIndependent,
-                    _ => DateTimeBehavior.UserLocal,
+                    TrueOption = Option(Label(OptionLabel(catalog, source, c, 1) ?? "Yes"), 1),
+                    FalseOption = Option(Label(OptionLabel(catalog, source, c, 0) ?? "No"), 0),
                 },
             },
-            "Picklist" or "State" or "Status" => new PicklistAttributeMetadata { OptionSet = Options(catalog, source, c) },
-            "Virtual" when column.IsMultiSelect => new MultiSelectPicklistAttributeMetadata { OptionSet = Options(catalog, source, c) },
+            "DateTime" => new DateTimeColumn
+            {
+                Format = c.Format == "DateOnly" || c.DateBehavior == "DateOnly" ? DateTimeDisplayFormat.DateOnly : DateTimeDisplayFormat.DateAndTime,
+                DateTimeBehavior = new DateTimeBehaviorName
+                {
+                    Value = c.DateBehavior switch
+                    {
+                        "DateOnly" => "DateOnly",
+                        "TimeZoneIndependent" => "TimeZoneIndependent",
+                        _ => "UserLocal",
+                    },
+                },
+            },
+            "Picklist" or "State" or "Status" => new ChoiceColumn { OptionSet = Options(catalog, source, c) },
+            "Virtual" when column.IsMultiSelect => new MultiChoiceColumn { OptionSet = Options(catalog, source, c) },
             _ => throw new NotSupportedException($"The column '{source.LogicalName}.{c.LogicalName}' of type {c.AttributeType} has no archive column."),
         };
         return Named(attribute, column.Target!, c.DisplayName ?? c.LogicalName);
     }
 
-    private static T Named<T>(T attribute, string name, string label) where T : AttributeMetadata
+    private static T Named<T>(T attribute, string name, string label) where T : ColumnDefinition
     {
         attribute.LogicalName = name;
         attribute.SchemaName = name;
         attribute.DisplayName = Label(label);
-        attribute.RequiredLevel = new AttributeRequiredLevelManagedProperty(AttributeRequiredLevel.None);
+        attribute.RequiredLevel = NotRequired();
         return attribute;
     }
+
+    /// <summary>The required level <c>None</c>, changeable, as the SDK managed property of that value read (S.2h2b2, Decision 4).</summary>
+    private static RequiredLevelSetting NotRequired() => new() { Value = RequirementLevel.None };
 
     private static readonly string[] StringFormats = ["Text", "TextArea", "Email", "Url", "Phone", "TickerSymbol"];
     private static readonly string[] IntegerFormats = ["None", "Duration", "TimeZone", "Language", "Locale"];
 
-    /// <summary>A format the archive can take (the source's name of it); null (the default) for another or none.</summary>
+    /// <summary>A format the archive can take (the source's name of it, the model enum's name, which is the SDK enum's); null (the
+    /// default) for another or none (S.2h2b2, Decision 4).</summary>
     private static T? Enum<T>(string? name, string[] allowed) where T : struct, Enum =>
         name is not null && allowed.Contains(name, StringComparer.OrdinalIgnoreCase) && System.Enum.TryParse<T>(name, true, out var value) ? value : null;
 
@@ -540,25 +644,31 @@ internal static class ArchiveSchemaRequests
 
     private static int? Whole(double? value) => value is double v ? (int)Math.Clamp(v, int.MinValue, int.MaxValue) : null;
 
-    private static OptionSetMetadata Options(SourceCatalog catalog, SourceCatalogTable table, SourceCatalogColumn column) =>
-        new(new OptionMetadataCollection([.. catalog.Options
+    private static ChoiceSet Options(SourceCatalog catalog, SourceCatalogTable table, SourceCatalogColumn column) => new()
+    {
+        Options = [.. catalog.Options
             .Where(o => o.Table == table.LogicalName && o.Column == column.LogicalName)
             .DistinctBy(o => o.Value).OrderBy(o => o.Value)
-            .Select(o => new OptionMetadata(Label(string.IsNullOrWhiteSpace(o.Label) ? o.Value.ToString(System.Globalization.CultureInfo.InvariantCulture) : o.Label!), o.Value))]))
-        {
-            IsGlobal = false, OptionSetType = OptionSetType.Picklist,
-        };
+            .Select(o => Option(Label(string.IsNullOrWhiteSpace(o.Label) ? o.Value.ToString(CultureInfo.InvariantCulture) : o.Label!), o.Value))],
+        IsGlobal = false,
+        OptionSetType = ChoiceSetKind.Picklist,
+    };
 
     private static string? OptionLabel(SourceCatalog catalog, SourceCatalogTable table, SourceCatalogColumn column, int value) =>
         catalog.Options.FirstOrDefault(o => o.Table == table.LogicalName && o.Column == column.LogicalName && o.Value == value)?.Label is { Length: > 0 } label
             ? label : null;
 
-    private static Label Label(string text) => new(text, Language);
+    /// <summary>An option of <paramref name="value"/> with <paramref name="label"/>, as an SDK <c>new OptionMetadata(label, value)</c>.</summary>
+    private static ChoiceOption Option(LabelSet label, int value) => new() { Label = label, Value = value };
+
+    /// <summary>A label in <see cref="Language"/> with no user label, as an SDK <c>new Label(text, language)</c> (S.2h2b2, Decision 4).</summary>
+    private static LabelSet Label(string text) => new() { LocalizedLabels = [new LocalizedText { Label = text, LanguageCode = Language }] };
 }
 
 /// <summary>
 /// Turns the Web API metadata of a source Dataverse environment (as <c>schema/source.json</c> and <c>schema/delta.json</c> hold it) into
-/// SDK metadata: OData annotations and the source server's own properties left out, <c>@odata.type</c> first.
+/// model definitions (S.2h2b2, Decision 2): OData annotations and the source server's own properties left out, <c>@odata.type</c>
+/// first.
 /// </summary>
 public static class SourceMetadataConverter
 {
@@ -579,19 +689,6 @@ public static class SourceMetadataConverter
         ["State"] = "StateAttributeMetadata", ["Uniqueidentifier"] = "UniqueIdentifierAttributeMetadata",
     };
 
-    /// <summary>The column of <paramref name="item"/>, on <paramref name="table"/> (the target table of a mapped one).</summary>
-    public static AttributeMetadata Attribute(JsonObject item, string? table = null)
-    {
-        var type = (string?)item["type"];
-        var json = Clean(item["metadata"], type is not null ? AttributeTypes.GetValueOrDefault(type) : null)!;
-        if (table is not null && JsonNode.Parse(json) is JsonObject metadata && metadata.ContainsKey("EntityLogicalName"))
-        {
-            metadata["EntityLogicalName"] = table;
-            json = metadata.ToJsonString();
-        }
-        return JsonSerializer.Deserialize<AttributeMetadata>(json, MetadataSerializer.Options)!;
-    }
-
     /// <summary>
     /// The metadata JSON without its OData annotations and the source server's own properties (at every depth), with
     /// <c>@odata.type</c> first (as the serializer requires), taken from the JSON or else from <paramref name="defaultType"/>.
@@ -599,11 +696,11 @@ public static class SourceMetadataConverter
     public static string? Clean(JsonNode? metadata, string? defaultType)
     {
         if (metadata is not JsonObject source) return null;
-        var type = ((string?)source[MetadataSerializer.ODataTypeProperty])?.TrimStart('#');
-        if (type is not null && type.StartsWith(MetadataSerializer.ODataTypePrefix, StringComparison.Ordinal)) type = type[MetadataSerializer.ODataTypePrefix.Length..];
+        var type = ((string?)source[MetadataJson.ODataTypeProperty])?.TrimStart('#');
+        if (type is not null && type.StartsWith(MetadataJson.ODataTypePrefix, StringComparison.Ordinal)) type = type[MetadataJson.ODataTypePrefix.Length..];
         type ??= defaultType;
         var clean = new JsonObject();
-        if (type is not null) clean[MetadataSerializer.ODataTypeProperty] = MetadataSerializer.ODataTypePrefix + type;
+        if (type is not null) clean[MetadataJson.ODataTypeProperty] = MetadataJson.ODataTypePrefix + type;
         foreach (var (key, value) in source)
             if (!key.Contains("@odata.", StringComparison.Ordinal) && !key.StartsWith('@') && !ServerOwned.Contains(key))
                 clean[key] = Strip(value);
@@ -612,26 +709,204 @@ public static class SourceMetadataConverter
 
     private static JsonNode? Strip(JsonNode? node) => node switch
     {
-        JsonObject o when o[MetadataSerializer.ODataTypeProperty] is not null => JsonNode.Parse(Clean(o, null)!),
+        JsonObject o when o[MetadataJson.ODataTypeProperty] is not null => JsonNode.Parse(Clean(o, null)!),
         JsonObject o => new JsonObject(o.Where(p => !p.Key.Contains("@odata.", StringComparison.Ordinal) && !ServerOwned.Contains(p.Key))
             .Select(p => KeyValuePair.Create(p.Key, Strip(p.Value)))),
         JsonArray a => new JsonArray([.. a.Select(Strip)]),
         _ => node?.DeepClone(),
     };
 
+    // The model members (S.2h2b2, Decision 2): the cleaned JSON read with the model reader (MetadataJson), which writes for it what
+    // the SDK reader wrote; the SDK members are gone with their last caller (S.2h2b2, Decision 10). Each failure keeps today's
+    // exception and text (S.2h2b2, Decision 6): a JsonException names the types today's reader named (SdkTypeTexts), and a
+    // relationship of the other kind is today's InvalidCastException.
 
-    public static EntityMetadata Entity(JsonNode metadata) =>
-        JsonSerializer.Deserialize<EntityMetadata>(Clean(metadata, null)!, MetadataSerializer.Options)!;
+    /// <summary>The column of <paramref name="item"/>, on <paramref name="table"/> (the target table of a mapped one).</summary>
+    public static ColumnDefinition Column(JsonObject item, string? table = null)
+    {
+        var type = (string?)item["type"];
+        var json = Clean(item["metadata"], type is not null ? AttributeTypes.GetValueOrDefault(type) : null)!;
+        if (table is not null && JsonNode.Parse(json) is JsonObject metadata && metadata.ContainsKey("EntityLogicalName"))
+        {
+            metadata["EntityLogicalName"] = table;
+            json = metadata.ToJsonString();
+        }
+        return Read<ColumnDefinition>(json);
+    }
 
-    public static OneToManyRelationshipMetadata OneToMany(JsonNode metadata) =>
-        (OneToManyRelationshipMetadata)JsonSerializer.Deserialize<RelationshipMetadataBase>(Clean(metadata, "OneToManyRelationshipMetadata")!, MetadataSerializer.Options)!;
+    /// <summary>The table of the Web API metadata <paramref name="metadata"/>.</summary>
+    public static TableDefinition Table(JsonNode metadata) => Read<TableDefinition>(Clean(metadata, null)!);
 
-    public static ManyToManyRelationshipMetadata ManyToMany(JsonNode metadata) =>
-        (ManyToManyRelationshipMetadata)JsonSerializer.Deserialize<RelationshipMetadataBase>(Clean(metadata, "ManyToManyRelationshipMetadata")!, MetadataSerializer.Options)!;
+    /// <summary>The one-to-many relationship of the Web API metadata <paramref name="metadata"/>.</summary>
+    /// <exception cref="InvalidCastException">The metadata is of a many-to-many relationship (today's text).</exception>
+    public static OneToManyRelationship OneToManyOf(JsonNode metadata) =>
+        Read<RelationshipDefinition>(Clean(metadata, "OneToManyRelationshipMetadata")!) switch
+        {
+            null => null!,
+            OneToManyRelationship oneToMany => oneToMany,
+            var other => throw new InvalidCastException(CastText(other, "Microsoft.Xrm.Sdk.Metadata.OneToManyRelationshipMetadata")),
+        };
 
-    /// <summary>The <c>Label</c> of an option's Web API metadata; <paramref name="fallback"/> in English when it has none.</summary>
-    public static Label Label(JsonObject? option, string fallback) =>
-        option?["Label"] is JsonObject label ? JsonSerializer.Deserialize<Label>(Clean(label, null)!, MetadataSerializer.Options)! : new Label(fallback, 1033);
+    /// <summary>The many-to-many relationship of the Web API metadata <paramref name="metadata"/>.</summary>
+    /// <exception cref="InvalidCastException">The metadata is of a one-to-many relationship (today's text).</exception>
+    public static ManyToManyRelationship ManyToManyOf(JsonNode metadata) =>
+        Read<RelationshipDefinition>(Clean(metadata, "ManyToManyRelationshipMetadata")!) switch
+        {
+            null => null!,
+            ManyToManyRelationship manyToMany => manyToMany,
+            var other => throw new InvalidCastException(CastText(other, "Microsoft.Xrm.Sdk.Metadata.ManyToManyRelationshipMetadata")),
+        };
+
+    /// <summary>
+    /// The label of an option's Web API metadata; <paramref name="fallback"/> in English when it has none (one localized label and no
+    /// user label, as today's <c>new Label(fallback, 1033)</c> reads through its JSON).
+    /// </summary>
+    public static LabelSet LabelOf(JsonObject? option, string fallback) =>
+        option?["Label"] is JsonObject label
+            ? Read<LabelSet>(Clean(label, null)!)
+            : new LabelSet { LocalizedLabels = [new LocalizedText { Label = fallback, LanguageCode = 1033 }] };
+
+    /// <summary>
+    /// <paramref name="json"/> read as <typeparamref name="T"/> with the model reader, from the string as today (a null string is
+    /// today's <see cref="ArgumentNullException"/>); a <see cref="JsonException"/> is thrown again with the SDK type texts.
+    /// </summary>
+    internal static T Read<T>(string json) where T : class
+    {
+        try
+        {
+            return JsonSerializer.Deserialize<T>(json, MetadataJson.Options)!;
+        }
+        catch (JsonException ex)
+        {
+            throw new JsonException(SdkText(ex.Message), ex.Path, ex.LineNumber, ex.BytePositionInLine, ex);
+        }
+        catch (NotSupportedException ex)
+        {
+            throw new NotSupportedException(SdkText(ex.Message), ex);
+        }
+    }
+
+    /// <summary>The text of the cast of a relationship of the other kind, with the SDK type names today's cast printed.</summary>
+    private static string CastText(RelationshipDefinition relationship, string to)
+    {
+        var from = relationship is OneToManyRelationship
+            ? "Microsoft.Xrm.Sdk.Metadata.OneToManyRelationshipMetadata"
+            : "Microsoft.Xrm.Sdk.Metadata.ManyToManyRelationshipMetadata";
+        return $"Unable to cast object of type '{from}' to type '{to}'.";
+    }
+
+    /// <summary><paramref name="message"/> with each model type text replaced by the SDK type text today's reader printed, longest key first.</summary>
+    internal static string SdkText(string message)
+    {
+        foreach (var model in ModelTypeTexts)
+            if (message.Contains(model, StringComparison.Ordinal)) message = message.Replace(model, SdkTypeTexts[model], StringComparison.Ordinal);
+        return message;
+    }
+
+    /// <summary>
+    /// The <see cref="Type.ToString"/> of each model type the reader can name in a fault, where it differs from the SDK type at the same
+    /// place, mapped to the SDK type's text: the type names today's reader printed (S.2h2b2, Decision 6). Our own string literals, the
+    /// same table as the Web API's metadata reader (S.2f6d2): every model type reachable from a column, a table, a relationship, a
+    /// choice and a label, nullable and list forms included.
+    /// (S.2h2b2, Decision 6) A copy of MetadataBodies' table; SdkTypeTextTablesTests.TheTwoTablesHoldTheSameEntries keeps them equal.
+    /// </summary>
+    internal static readonly IReadOnlyDictionary<string, string> SdkTypeTexts = new Dictionary<string, string>(StringComparer.Ordinal)
+    {
+        ["System.Collections.Generic.Dictionary`2[System.String,System.Text.Json.JsonElement]"] = "Microsoft.Xrm.Sdk.KeyAttributeCollection",
+        ["System.Collections.Generic.KeyValuePair`2[System.String,System.Text.Json.JsonElement]"] = "System.Collections.Generic.KeyValuePair`2[System.String,System.Object]",
+        ["System.Collections.Generic.List`1[System.Int32]"] = "System.Int32[]",
+        ["System.Collections.Generic.List`1[System.String]"] = "System.String[]",
+        ["System.Collections.Generic.List`1[Xrmd.Model.Metadata.ChoiceOption]"] = "Microsoft.Xrm.Sdk.Metadata.OptionMetadataCollection",
+        ["System.Collections.Generic.List`1[Xrmd.Model.Metadata.ColumnDefinition]"] = "Microsoft.Xrm.Sdk.Metadata.AttributeMetadata[]",
+        ["System.Collections.Generic.List`1[Xrmd.Model.Metadata.LocalizedText]"] = "Microsoft.Xrm.Sdk.LocalizedLabelCollection",
+        ["System.Collections.Generic.List`1[Xrmd.Model.Metadata.ManyToManyRelationship]"] = "Microsoft.Xrm.Sdk.Metadata.ManyToManyRelationshipMetadata[]",
+        ["System.Collections.Generic.List`1[Xrmd.Model.Metadata.OneToManyRelationship]"] = "Microsoft.Xrm.Sdk.Metadata.OneToManyRelationshipMetadata[]",
+        ["System.Collections.Generic.List`1[Xrmd.Model.Metadata.RelationshipColumnPair]"] = "System.Collections.ObjectModel.Collection`1[Microsoft.Xrm.Sdk.Metadata.RelationshipAttribute]",
+        ["System.Collections.Generic.List`1[Xrmd.Model.Metadata.TableKey]"] = "Microsoft.Xrm.Sdk.Metadata.EntityKeyMetadata[]",
+        ["System.Collections.Generic.List`1[Xrmd.Model.Metadata.TablePrivilege]"] = "Microsoft.Xrm.Sdk.Metadata.SecurityPrivilegeMetadata[]",
+        ["System.Collections.Generic.List`1[Xrmd.Model.Metadata.TableSetting]"] = "Microsoft.Xrm.Sdk.EntitySetting[]",
+        ["System.Nullable`1[System.Text.Json.JsonElement]"] = "Microsoft.Xrm.Sdk.Entity",
+        ["System.Nullable`1[Xrmd.Model.Metadata.CascadeAction]"] = "System.Nullable`1[Microsoft.Xrm.Sdk.Metadata.CascadeType]",
+        ["System.Nullable`1[Xrmd.Model.Metadata.ChoiceSetKind]"] = "System.Nullable`1[Microsoft.Xrm.Sdk.Metadata.OptionSetType]",
+        ["System.Nullable`1[Xrmd.Model.Metadata.ColumnTypeCode]"] = "System.Nullable`1[Microsoft.Xrm.Sdk.Metadata.AttributeTypeCode]",
+        ["System.Nullable`1[Xrmd.Model.Metadata.DateTimeDisplayFormat]"] = "System.Nullable`1[Microsoft.Xrm.Sdk.Metadata.DateTimeFormat]",
+        ["System.Nullable`1[Xrmd.Model.Metadata.InputMethodMode]"] = "System.Nullable`1[Microsoft.Xrm.Sdk.Metadata.ImeMode]",
+        ["System.Nullable`1[Xrmd.Model.Metadata.IntegerDisplayFormat]"] = "System.Nullable`1[Microsoft.Xrm.Sdk.Metadata.IntegerFormat]",
+        ["System.Nullable`1[Xrmd.Model.Metadata.LookupDisplayFormat]"] = "System.Nullable`1[Microsoft.Xrm.Sdk.Metadata.LookupFormat]",
+        ["System.Nullable`1[Xrmd.Model.Metadata.MenuBehavior]"] = "System.Nullable`1[Microsoft.Xrm.Sdk.Metadata.AssociatedMenuBehavior]",
+        ["System.Nullable`1[Xrmd.Model.Metadata.MenuGroup]"] = "System.Nullable`1[Microsoft.Xrm.Sdk.Metadata.AssociatedMenuGroup]",
+        ["System.Nullable`1[Xrmd.Model.Metadata.SecurityBehaviors]"] = "System.Nullable`1[Microsoft.Xrm.Sdk.Metadata.SecurityTypes]",
+        ["System.Nullable`1[Xrmd.Model.Metadata.TableClusterMode]"] = "System.Nullable`1[Microsoft.Xrm.Sdk.Metadata.EntityClusterMode]",
+        ["System.Nullable`1[Xrmd.Model.Metadata.TableOwnership]"] = "System.Nullable`1[Microsoft.Xrm.Sdk.Metadata.OwnershipTypes]",
+        ["System.Nullable`1[Xrmd.Model.Metadata.TextDisplayFormat]"] = "System.Nullable`1[Microsoft.Xrm.Sdk.Metadata.StringFormat]",
+        ["System.Text.Json.JsonElement"] = "Microsoft.Xrm.Sdk.Entity",
+        ["Xrmd.Model.Metadata.BigIntColumn"] = "Microsoft.Xrm.Sdk.Metadata.BigIntAttributeMetadata",
+        ["Xrmd.Model.Metadata.BooleanChoiceSet"] = "Microsoft.Xrm.Sdk.Metadata.BooleanOptionSetMetadata",
+        ["Xrmd.Model.Metadata.BooleanColumn"] = "Microsoft.Xrm.Sdk.Metadata.BooleanAttributeMetadata",
+        ["Xrmd.Model.Metadata.CascadeAction"] = "Microsoft.Xrm.Sdk.Metadata.CascadeType",
+        ["Xrmd.Model.Metadata.CascadeSettings"] = "Microsoft.Xrm.Sdk.Metadata.CascadeConfiguration",
+        ["Xrmd.Model.Metadata.ChoiceColumn"] = "Microsoft.Xrm.Sdk.Metadata.PicklistAttributeMetadata",
+        ["Xrmd.Model.Metadata.ChoiceColumnBase"] = "Microsoft.Xrm.Sdk.Metadata.EnumAttributeMetadata",
+        ["Xrmd.Model.Metadata.ChoiceOption"] = "Microsoft.Xrm.Sdk.Metadata.OptionMetadata",
+        ["Xrmd.Model.Metadata.ChoiceSet"] = "Microsoft.Xrm.Sdk.Metadata.OptionSetMetadata",
+        ["Xrmd.Model.Metadata.ChoiceSetBase"] = "Microsoft.Xrm.Sdk.Metadata.OptionSetMetadataBase",
+        ["Xrmd.Model.Metadata.ChoiceSetKind"] = "Microsoft.Xrm.Sdk.Metadata.OptionSetType",
+        ["Xrmd.Model.Metadata.ColumnDefinition"] = "Microsoft.Xrm.Sdk.Metadata.AttributeMetadata",
+        ["Xrmd.Model.Metadata.ColumnTypeCode"] = "Microsoft.Xrm.Sdk.Metadata.AttributeTypeCode",
+        ["Xrmd.Model.Metadata.ColumnTypeName"] = "Microsoft.Xrm.Sdk.Metadata.AttributeTypeDisplayName",
+        ["Xrmd.Model.Metadata.DateTimeBehaviorName"] = "Microsoft.Xrm.Sdk.Metadata.DateTimeBehavior",
+        ["Xrmd.Model.Metadata.DateTimeColumn"] = "Microsoft.Xrm.Sdk.Metadata.DateTimeAttributeMetadata",
+        ["Xrmd.Model.Metadata.DateTimeDisplayFormat"] = "Microsoft.Xrm.Sdk.Metadata.DateTimeFormat",
+        ["Xrmd.Model.Metadata.DecimalColumn"] = "Microsoft.Xrm.Sdk.Metadata.DecimalAttributeMetadata",
+        ["Xrmd.Model.Metadata.DoubleColumn"] = "Microsoft.Xrm.Sdk.Metadata.DoubleAttributeMetadata",
+        ["Xrmd.Model.Metadata.EntityNameColumn"] = "Microsoft.Xrm.Sdk.Metadata.EntityNameAttributeMetadata",
+        ["Xrmd.Model.Metadata.FileColumn"] = "Microsoft.Xrm.Sdk.Metadata.FileAttributeMetadata",
+        ["Xrmd.Model.Metadata.ImageColumn"] = "Microsoft.Xrm.Sdk.Metadata.ImageAttributeMetadata",
+        ["Xrmd.Model.Metadata.InputMethodMode"] = "Microsoft.Xrm.Sdk.Metadata.ImeMode",
+        ["Xrmd.Model.Metadata.IntegerColumn"] = "Microsoft.Xrm.Sdk.Metadata.IntegerAttributeMetadata",
+        ["Xrmd.Model.Metadata.IntegerDisplayFormat"] = "Microsoft.Xrm.Sdk.Metadata.IntegerFormat",
+        ["Xrmd.Model.Metadata.KeyIndexState"] = "Microsoft.Xrm.Sdk.EntityKeyIndexStatus",
+        ["Xrmd.Model.Metadata.LabelSet"] = "Microsoft.Xrm.Sdk.Label",
+        ["Xrmd.Model.Metadata.LocalizedText"] = "Microsoft.Xrm.Sdk.LocalizedLabel",
+        ["Xrmd.Model.Metadata.LookupColumn"] = "Microsoft.Xrm.Sdk.Metadata.LookupAttributeMetadata",
+        ["Xrmd.Model.Metadata.LookupDisplayFormat"] = "Microsoft.Xrm.Sdk.Metadata.LookupFormat",
+        ["Xrmd.Model.Metadata.ManagedFlag"] = "Microsoft.Xrm.Sdk.BooleanManagedProperty",
+        ["Xrmd.Model.Metadata.ManagedPropertyColumn"] = "Microsoft.Xrm.Sdk.Metadata.ManagedPropertyAttributeMetadata",
+        ["Xrmd.Model.Metadata.ManyToManyRelationship"] = "Microsoft.Xrm.Sdk.Metadata.ManyToManyRelationshipMetadata",
+        ["Xrmd.Model.Metadata.MemoColumn"] = "Microsoft.Xrm.Sdk.Metadata.MemoAttributeMetadata",
+        ["Xrmd.Model.Metadata.MemoFormatId"] = "Microsoft.Xrm.Sdk.Metadata.MemoFormatName",
+        ["Xrmd.Model.Metadata.MenuBehavior"] = "Microsoft.Xrm.Sdk.Metadata.AssociatedMenuBehavior",
+        ["Xrmd.Model.Metadata.MenuGroup"] = "Microsoft.Xrm.Sdk.Metadata.AssociatedMenuGroup",
+        ["Xrmd.Model.Metadata.MenuSettings"] = "Microsoft.Xrm.Sdk.Metadata.AssociatedMenuConfiguration",
+        ["Xrmd.Model.Metadata.MoneyColumn"] = "Microsoft.Xrm.Sdk.Metadata.MoneyAttributeMetadata",
+        ["Xrmd.Model.Metadata.MultiChoiceColumn"] = "Microsoft.Xrm.Sdk.Metadata.MultiSelectPicklistAttributeMetadata",
+        ["Xrmd.Model.Metadata.OneToManyRelationship"] = "Microsoft.Xrm.Sdk.Metadata.OneToManyRelationshipMetadata",
+        ["Xrmd.Model.Metadata.PrivilegeKind"] = "Microsoft.Xrm.Sdk.Metadata.PrivilegeType",
+        ["Xrmd.Model.Metadata.RecordPointer"] = "Microsoft.Xrm.Sdk.EntityReference",
+        ["Xrmd.Model.Metadata.RelationshipColumnPair"] = "Microsoft.Xrm.Sdk.Metadata.RelationshipAttribute",
+        ["Xrmd.Model.Metadata.RelationshipDefinition"] = "Microsoft.Xrm.Sdk.Metadata.RelationshipMetadataBase",
+        ["Xrmd.Model.Metadata.RelationshipKind"] = "Microsoft.Xrm.Sdk.Metadata.RelationshipType",
+        ["Xrmd.Model.Metadata.RequiredLevelSetting"] = "Microsoft.Xrm.Sdk.Metadata.AttributeRequiredLevelManagedProperty",
+        ["Xrmd.Model.Metadata.RequirementLevel"] = "Microsoft.Xrm.Sdk.Metadata.AttributeRequiredLevel",
+        ["Xrmd.Model.Metadata.SecurityBehaviors"] = "Microsoft.Xrm.Sdk.Metadata.SecurityTypes",
+        ["Xrmd.Model.Metadata.StateColumn"] = "Microsoft.Xrm.Sdk.Metadata.StateAttributeMetadata",
+        ["Xrmd.Model.Metadata.StateOption"] = "Microsoft.Xrm.Sdk.Metadata.StateOptionMetadata",
+        ["Xrmd.Model.Metadata.StatusColumn"] = "Microsoft.Xrm.Sdk.Metadata.StatusAttributeMetadata",
+        ["Xrmd.Model.Metadata.StatusOption"] = "Microsoft.Xrm.Sdk.Metadata.StatusOptionMetadata",
+        ["Xrmd.Model.Metadata.TableClusterMode"] = "Microsoft.Xrm.Sdk.Metadata.EntityClusterMode",
+        ["Xrmd.Model.Metadata.TableDefinition"] = "Microsoft.Xrm.Sdk.Metadata.EntityMetadata",
+        ["Xrmd.Model.Metadata.TableKey"] = "Microsoft.Xrm.Sdk.Metadata.EntityKeyMetadata",
+        ["Xrmd.Model.Metadata.TableOwnership"] = "Microsoft.Xrm.Sdk.Metadata.OwnershipTypes",
+        ["Xrmd.Model.Metadata.TablePrivilege"] = "Microsoft.Xrm.Sdk.Metadata.SecurityPrivilegeMetadata",
+        ["Xrmd.Model.Metadata.TableSetting"] = "Microsoft.Xrm.Sdk.EntitySetting",
+        ["Xrmd.Model.Metadata.TextColumn"] = "Microsoft.Xrm.Sdk.Metadata.StringAttributeMetadata",
+        ["Xrmd.Model.Metadata.TextDisplayFormat"] = "Microsoft.Xrm.Sdk.Metadata.StringFormat",
+        ["Xrmd.Model.Metadata.TextFormatId"] = "Microsoft.Xrm.Sdk.Metadata.StringFormatName",
+        ["Xrmd.Model.Metadata.UniqueIdentifierColumn"] = "Microsoft.Xrm.Sdk.Metadata.UniqueIdentifierAttributeMetadata",
+    };
+
+    private static readonly string[] ModelTypeTexts =
+        [.. SdkTypeTexts.Keys.OrderByDescending(k => k.Length).ThenBy(k => k, StringComparer.Ordinal)];
 }
 
 /// <summary>A plan the diff solutions cannot be built from as it stands (a component whose table is neither present nor decided yes).</summary>
@@ -707,53 +982,54 @@ public static class DiffSolutionBuilder
         return string.Create(CultureInfo.InvariantCulture, $"1.{utc:yyyyMMdd}.{utc:HHmm}.0");
     }
 
+    // The components are built as model definitions (S.2h2b2, Decision 3), in the order and with the values the SDK objects of earlier
+    // versions had: their model twins, which the package was handed. A property the SDK set by reflection is the model's own setter.
     private static SolutionPackage Package(SourceSchema schema, MapSet maps, IMetadataStore target, List<PlanComponent> components,
         Xrmd.Migration.Source.SourcePublisher publisher, string uniqueName, string version)
     {
-        var entities = new Dictionary<string, EntityMetadata>(StringComparer.Ordinal);
+        var entities = new Dictionary<string, TableDefinition>(StringComparer.Ordinal);
         var newTables = new HashSet<string>(StringComparer.Ordinal);
-        var lookups = new List<LookupAttributeMetadata>();
-        var optionSets = new Dictionary<string, OptionSetMetadataBase>(StringComparer.OrdinalIgnoreCase);
+        var lookups = new List<LookupColumn>();
+        var optionSets = new Dictionary<string, ChoiceSetBase>(StringComparer.OrdinalIgnoreCase);
 
         // A column bound to a global choice the organization lacks brings the choice; the file names it from the column.
-        void AddGlobal(AttributeMetadata attribute)
+        void AddGlobal(ColumnDefinition attribute)
         {
-            if (attribute is not EnumAttributeMetadata { OptionSet: { IsGlobal: true, Name: { } name } set } || optionSets.ContainsKey(name)
-                || target.GetOptionSet(name) is not null) return;
-            optionSets[name] = MetadataSerializer.Clone<OptionSetMetadataBase>(set);
+            if (attribute is not ChoiceColumnBase { OptionSet: { IsGlobal: true, Name: { } name } set } || optionSets.ContainsKey(name)
+                || target.GetChoiceSet(name) is not null) return;
+            optionSets[name] = MetadataJson.Clone<ChoiceSetBase>(set);
         }
-        var relationships = new List<RelationshipMetadataBase>();
+        var relationships = new List<RelationshipDefinition>();
         var roots = new List<(int Type, string SchemaNameOrId, int Behavior)>();
 
-        EntityMetadata EntityOf(string table)
+        TableDefinition EntityOf(string table)
         {
             if (entities.TryGetValue(table, out var e)) return e;
-            EntityMetadata shell;
-            if (target.GetEntity(table) is { } existing) shell = MetadataSerializer.Clone(existing);
+            TableDefinition shell;
+            if (target.GetTable(table) is { } existing) shell = MetadataJson.Clone(existing);
             // A table another diff solution of the plan creates (imported first): its source metadata as the shell.
-            else if (schema.Tables.FirstOrDefault(x => x.Table == table) is { } planned) shell = SourceMetadataConverter.Entity(planned.Metadata);
+            else if (schema.Tables.FirstOrDefault(x => x.Table == table) is { } planned) shell = SourceMetadataConverter.Table(planned.Metadata);
             else throw new DiffSolutionException($"The table '{table}' is neither in the organization nor in the package's source schema.");
-            Set(shell, nameof(EntityMetadata.Attributes), Array.Empty<AttributeMetadata>());
+            shell.Attributes = [];
             roots.Add((ComponentType.Entity, table, 2));
             return entities[table] = shell;
         }
 
-        void AddAttribute(string table, AttributeMetadata attribute)
+        void AddAttribute(string table, ColumnDefinition attribute)
         {
             var entity = EntityOf(table);
-            var attributes = (entity.Attributes ?? []).Where(a => a.LogicalName != attribute.LogicalName).Append(attribute).ToArray();
-            Set(entity, nameof(EntityMetadata.Attributes), attributes);
+            entity.Attributes = [.. (entity.Attributes ?? []).Where(a => a.LogicalName != attribute.LogicalName).Append(attribute)];
         }
 
         foreach (var t in components.Where(c => c.Kind == PlanKind.Table))
         {
             var source = schema.Tables.First(x => x.Table == t.Name);
-            var entity = SourceMetadataConverter.Entity(source.Metadata);
+            var entity = SourceMetadataConverter.Table(source.Metadata);
             var primaryId = (string?)source.Metadata["PrimaryIdAttribute"] ?? t.Name + "id";
             var primaryName = (string?)source.Metadata["PrimaryNameAttribute"];
-            var attributes = new List<AttributeMetadata>
+            var attributes = new List<ColumnDefinition>
             {
-                SourceMetadataConverter.Attribute(new JsonObject
+                SourceMetadataConverter.Column(new JsonObject
                 {
                     ["type"] = "Uniqueidentifier",
                     ["metadata"] = new JsonObject { ["LogicalName"] = primaryId, ["SchemaName"] = primaryId, ["AttributeType"] = "Uniqueidentifier", ["IsPrimaryId"] = true },
@@ -763,10 +1039,10 @@ public static class DiffSolutionBuilder
             if (primaryName is not null && schema.Columns.FirstOrDefault(c => c.Table == t.Name && c.Column == primaryName) is { } name)
             {
                 var attribute = Attribute(name, t.Name);
-                Set(attribute, nameof(AttributeMetadata.IsPrimaryName), true);
+                attribute.IsPrimaryName = true;
                 attributes.Add(attribute);
             }
-            Set(entity, nameof(EntityMetadata.Attributes), attributes.ToArray());
+            entity.Attributes = attributes;
             entities[t.Name] = entity;
             newTables.Add(t.Name);
             roots.Add((ComponentType.Entity, t.Name, 0));
@@ -777,13 +1053,13 @@ public static class DiffSolutionBuilder
             var source = SourceColumn(schema, maps, c);
             if (newTables.Contains(c.Table!) && entities[c.Table!].Attributes!.Any(a => a.LogicalName == c.Name)) continue;
             var attribute = Attribute(source, c.Table!, c.Name);
-            if (attribute is LookupAttributeMetadata lookup)
+            if (attribute is LookupColumn lookup)
             {
                 EntityOf(c.Table!);
                 lookups.Add(lookup);
                 if (source.Relationship is { } r)
                 {
-                    var oneToMany = SourceMetadataConverter.OneToMany(r);
+                    var oneToMany = SourceMetadataConverter.OneToManyOf(r);
                     oneToMany.ReferencingEntity = c.Table;
                     oneToMany.ReferencingAttribute = c.Name;
                     if (oneToMany.ReferencedEntity is { } referenced && maps.TargetOf(referenced) is { } mapped)
@@ -793,7 +1069,7 @@ public static class DiffSolutionBuilder
                     }
                     oneToMany.IsCustomRelationship = true;
                     relationships.Add(oneToMany);
-                    roots.Add((ComponentType.EntityRelationship, oneToMany.SchemaName, 0));
+                    roots.Add((ComponentType.EntityRelationship, oneToMany.SchemaName!, 0));
                 }
             }
             else
@@ -806,28 +1082,28 @@ public static class DiffSolutionBuilder
         foreach (var group in components.Where(c => c.Kind == PlanKind.OptionValue).GroupBy(c => (c.Table!, c.Column!)))
         {
             var (table, column) = group.Key;
-            var existing = target.GetEntity(table)?.Attributes?.FirstOrDefault(a => a.LogicalName == column) as EnumAttributeMetadata
+            var existing = target.GetTable(table)?.Attributes?.FirstOrDefault(a => a.LogicalName == column) as ChoiceColumnBase
                 ?? throw new InvalidOperationException($"The choice column '{table}.{column}' is not in the organization.");
             if (existing.OptionSet is { IsGlobal: true, Name: { } globalName })
             {
                 // A global choice gains its values as the choice itself (the column only names it).
-                var global = optionSets.TryGetValue(globalName, out var known) ? (OptionSetMetadata)known
-                    : (OptionSetMetadata)MetadataSerializer.Clone<OptionSetMetadataBase>(target.GetOptionSet(globalName) ?? existing.OptionSet);
-                foreach (var v in group.Where(v => global.Options.All(o => o.Value != v.Value)))
+                var global = optionSets.TryGetValue(globalName, out var known) ? (ChoiceSet)known
+                    : (ChoiceSet)MetadataJson.Clone<ChoiceSetBase>(target.GetChoiceSet(globalName) ?? existing.OptionSet);
+                foreach (var v in group.Where(v => global.Options!.All(o => o.Value != v.Value)))
                 {
                     var source = schema.OptionValues.FirstOrDefault(o => o.Value == v.Value && o.Column == column);
-                    global.Options.Add(new OptionMetadata(SourceMetadataConverter.Label(source?.Metadata, v.Label ?? v.Value!.Value.ToString(CultureInfo.InvariantCulture)), v.Value));
+                    global.Options!.Add(Option(SourceMetadataConverter.LabelOf(source?.Metadata, v.Label ?? v.Value!.Value.ToString(CultureInfo.InvariantCulture)), v.Value));
                 }
                 optionSets[globalName] = global;
                 continue;
             }
-            var choice = (EnumAttributeMetadata)MetadataSerializer.Clone<AttributeMetadata>(existing);
-            // The organization's metadata view may leave the flag unset: a customer's column is custom, or the import leaves it as it is.
-            if (PlanBuilder.PrefixOf(column) is not null) Set(choice, nameof(AttributeMetadata.IsCustomAttribute), true);
+            var choice = (ChoiceColumnBase)MetadataJson.Clone<ColumnDefinition>(existing);
+            // The organization's metadata may leave the flag unset: a customer's column is custom, or the import leaves it as it is.
+            if (PlanBuilder.PrefixOf(column) is not null) choice.IsCustomAttribute = true;
             foreach (var v in group)
             {
                 var source = schema.OptionValues.FirstOrDefault(o => o.Value == v.Value && (maps.TargetOf(o.Table) ?? o.Table) == table && o.Column == column);
-                choice.OptionSet.Options.Add(new OptionMetadata(SourceMetadataConverter.Label(source?.Metadata, v.Label ?? v.Value!.Value.ToString(CultureInfo.InvariantCulture)), v.Value));
+                choice.OptionSet!.Options!.Add(Option(SourceMetadataConverter.LabelOf(source?.Metadata, v.Label ?? v.Value!.Value.ToString(CultureInfo.InvariantCulture)), v.Value));
             }
             AddAttribute(table, choice);
         }
@@ -835,14 +1111,15 @@ public static class DiffSolutionBuilder
         foreach (var group in components.Where(c => c.Kind == PlanKind.StatusReason).GroupBy(c => c.Table!))
         {
             var table = group.Key;
-            var existing = target.GetEntity(table)?.Attributes?.FirstOrDefault(a => a.LogicalName == "statuscode") as StatusAttributeMetadata;
-            var status = existing is not null ? MetadataSerializer.Clone(existing) : NewStatus();
+            var existing = target.GetTable(table)?.Attributes?.FirstOrDefault(a => a.LogicalName == "statuscode") as StatusColumn;
+            var status = existing is not null ? (StatusColumn)MetadataJson.Clone<ColumnDefinition>(existing) : NewStatus();
             foreach (var v in group)
             {
                 var source = schema.StatusValues.FirstOrDefault(o => o.Table == table && o.Value == v.Value);
-                status.OptionSet.Options.Add(new StatusOptionMetadata(v.Value!.Value, v.State)
+                status.OptionSet!.Options!.Add(new StatusOption
                 {
-                    Label = SourceMetadataConverter.Label(source?.Metadata, v.Label ?? v.Value.Value.ToString(CultureInfo.InvariantCulture)),
+                    Value = v.Value!.Value, State = v.State,
+                    Label = SourceMetadataConverter.LabelOf(source?.Metadata, v.Label ?? v.Value.Value.ToString(CultureInfo.InvariantCulture)),
                 });
             }
             AddAttribute(table, status);
@@ -851,7 +1128,7 @@ public static class DiffSolutionBuilder
         foreach (var r in components.Where(c => c.Kind == PlanKind.Relationship))
         {
             var source = schema.Relationships.First(x => (maps.RelationshipTargetOf(x.SchemaName) ?? x.SchemaName) == r.Name);
-            var nn = SourceMetadataConverter.ManyToMany(source.Metadata);
+            var nn = SourceMetadataConverter.ManyToManyOf(source.Metadata);
             nn.SchemaName = r.Name;
             nn.Entity1LogicalName = r.From;
             nn.Entity2LogicalName = r.To;
@@ -862,34 +1139,30 @@ public static class DiffSolutionBuilder
         }
 
         foreach (var name in optionSets.Keys) roots.Add((ComponentType.OptionSet, name, 0));
-        var friendly = new Label(publisher.FriendlyName.Length > 0 ? publisher.FriendlyName : publisher.UniqueName, 1033);
-        // The SDK objects built here, handed to the package as their model twins, in list order (S.2g2b, Decision 3).
+        var friendly = Label(publisher.FriendlyName.Length > 0 ? publisher.FriendlyName : publisher.UniqueName);
+        // The model definitions built here, handed to the package as they are, in list order (S.2h2b2, Decision 3).
         return new SolutionPackage(
-            new PackagePublisher(publisher.UniqueName, publisher.Prefix, publisher.OptionValuePrefix, ModelTwin.Of(friendly)),
+            new PackagePublisher(publisher.UniqueName, publisher.Prefix, publisher.OptionValuePrefix, friendly),
             new Xrmd.Solution.PackageSolution(uniqueName, version, false,
-                ModelTwin.Of(new Label($"{friendly.UserLocalizedLabel?.Label ?? publisher.UniqueName} migration diff", 1033)), 1033),
-            ModelTwin.Of(entities.Values), ModelTwin.Of(lookups), ModelTwin.Of(relationships), ModelTwin.Of(optionSets.Values),
+                Label($"{publisher.UniqueName} migration diff"), 1033),
+            [.. entities.Values], lookups, relationships, [.. optionSets.Values],
             [], [], [], [], [], [], [], [], roots, new Dictionary<string, XElement>());
     }
 
-    /// <summary>Sets an SDK metadata property whose setter is not public (the server owns it; a solution file carries it).</summary>
-    private static void Set(object target, string property, object? value)
-    {
-        var info = target.GetType().GetProperty(property, System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance)
-                   ?? throw new InvalidOperationException($"{target.GetType().Name} has no property {property}.");
-        var setter = info.GetSetMethod(nonPublic: true) ?? info.DeclaringType?.GetProperty(property)?.GetSetMethod(nonPublic: true)
-                     ?? throw new InvalidOperationException($"{target.GetType().Name}.{property} has no setter.");
-        setter.Invoke(target, [value]);
-    }
+    /// <summary>A label in English: one localized label and no user label, as an SDK <c>new Label(text, 1033)</c> reads through its JSON.</summary>
+    internal static LabelSet Label(string text) => new() { LocalizedLabels = [new LocalizedText { Label = text, LanguageCode = 1033 }] };
+
+    /// <summary>An option of <paramref name="value"/> with <paramref name="label"/>, as an SDK <c>new OptionMetadata(label, value)</c>.</summary>
+    private static ChoiceOption Option(LabelSet label, int? value) => new() { Label = label, Value = value };
 
     /// <summary>The status column of a new table: the two default reasons (1 active, 2 inactive) the planned ones are added to.</summary>
-    private static StatusAttributeMetadata NewStatus() => new()
+    private static StatusColumn NewStatus() => new()
     {
         LogicalName = "statuscode", SchemaName = "statuscode",
-        OptionSet = new OptionSetMetadata
+        OptionSet = new ChoiceSet
         {
-            IsGlobal = false, OptionSetType = OptionSetType.Status,
-            Options = { new StatusOptionMetadata(1, 0) { Label = new Label("Active", 1033) }, new StatusOptionMetadata(2, 1) { Label = new Label("Inactive", 1033) } },
+            IsGlobal = false, OptionSetType = ChoiceSetKind.Status,
+            Options = [new StatusOption { Value = 1, State = 0, Label = Label("Active") }, new StatusOption { Value = 2, State = 1, Label = Label("Inactive") }],
         },
     };
 
@@ -898,17 +1171,17 @@ public static class DiffSolutionBuilder
                                            && (maps.BySource(s.Table)?.Columns.TryGetValue(s.Column, out var m) == true ? m.Target : s.Column) == c.Name)
         ?? throw new InvalidOperationException($"The column '{c.Table}.{c.Name}' is not in the package's source schema.");
 
-    private static AttributeMetadata Attribute(SourceSchemaColumn source, string table, string? name = null)
+    private static ColumnDefinition Attribute(SourceSchemaColumn source, string table, string? name = null)
     {
         var item = new JsonObject { ["type"] = source.Type, ["metadata"] = source.Metadata.DeepClone() };
-        var attribute = SourceMetadataConverter.Attribute(item, table);
+        var attribute = SourceMetadataConverter.Column(item, table);
         if (name is not null && name != attribute.LogicalName)
         {
             attribute.LogicalName = name;
             attribute.SchemaName = name;
         }
-        Set(attribute, nameof(AttributeMetadata.EntityLogicalName), table);
-        Set(attribute, nameof(AttributeMetadata.IsCustomAttribute), true);
+        attribute.EntityLogicalName = table;
+        attribute.IsCustomAttribute = true;
         return attribute;
     }
 
@@ -947,6 +1220,7 @@ public static class DiffSolutionBuilder
 /// The archive tables of a plan as a solution (migration scenarios spec §5.3, table mapping spec §8.7): the tables, columns and lookups
 /// <see cref="ArchiveSchema"/> would create, in the unmanaged solution <see cref="ArchiveSchema.SolutionName"/> of the publisher
 /// <see cref="ArchiveSchema.PublisherUniqueName"/>, spelled with the same requests and written as a solution file instead of applied.
+/// The definitions are taken from the model requests as they are and handed to the package in list order (S.2h2b2, Decision 4).
 /// </summary>
 internal static class ArchiveDiff
 {
@@ -962,110 +1236,82 @@ internal static class ArchiveDiff
             ? (sources.GetValueOrDefault(source)?.IsActivity == true ? "activityid" : b.Entry.Target + "id")
             : metadata.GetTable(Referenced(source))?.PrimaryIdAttribute ?? Referenced(source) + "id";
 
-        var entities = new List<EntityMetadata>();
-        var lookups = new List<LookupAttributeMetadata>();
-        var relationships = new List<RelationshipMetadataBase>();
+        var entities = new List<TableDefinition>();
+        var lookups = new List<LookupColumn>();
+        var relationships = new List<RelationshipDefinition>();
         var roots = new List<(int Type, string SchemaNameOrId, int Behavior)>();
         foreach (var build in builds)
         {
-            var create = (CreateEntityRequest)ArchiveSchemaRequests.CreateEntity(build.Entry.Target, build.DisplayName, build.Source, build.Primary, build.PrimaryName, catalog);
-            var entity = create.Entity;
-            entity.HasNotes = create.HasNotes;
-            entity.HasActivities = create.HasActivities;
-            Set(create.PrimaryAttribute, nameof(AttributeMetadata.IsPrimaryName), true);
-            var attributes = new List<AttributeMetadata> { PrimaryKey(build), create.PrimaryAttribute };
+            var create = ArchiveSchemaRequests.CreateEntity(build.Entry.Target, build.DisplayName, build.Source, build.Primary, build.PrimaryName, catalog);
+            var entity = (TableDefinition)create["Entity"]!;
+            entity.HasNotes = (bool)create["HasNotes"]!;
+            entity.HasActivities = (bool)create["HasActivities"]!;
+            var primary = (ColumnDefinition)create["PrimaryAttribute"]!;
+            primary.IsPrimaryName = true;
+            var attributes = new List<ColumnDefinition> { PrimaryKey(build), primary };
             foreach (var column in build.Columns.Where(c => c.Kind is ArchiveColumnKind.Copied or ArchiveColumnKind.LookupAsText && c != build.Primary))
-                attributes.Add(((CreateAttributeRequest)ArchiveSchemaRequests.CreateAttribute(build.Entry.Target, build.Source, column, catalog)).Attribute);
+                attributes.Add((ColumnDefinition)ArchiveSchemaRequests.CreateAttribute(build.Entry.Target, build.Source, column, catalog)["Attribute"]!);
             foreach (var a in attributes) Custom(a, build.Entry.Target);
-            Set(entity, nameof(EntityMetadata.Attributes), attributes.ToArray());
+            entity.Attributes = attributes;
             entities.Add(entity);
             roots.Add((ComponentType.Entity, build.Entry.Target, 0));
             foreach (var column in build.Columns.Where(c => c.Kind == ArchiveColumnKind.Lookup && ArchiveColumns.KeepsLookup(c.Source, Kept)))
             {
-                switch (ArchiveSchemaRequests.Lookup(build.Entry.Target, build.Source, column, Referenced, KeyOf))
+                var request = ArchiveSchemaRequests.Lookup(build.Entry.Target, build.Source, column, Referenced, KeyOf);
+                var lookup = (LookupColumn)request["Lookup"]!;
+                Custom(lookup, build.Entry.Target);
+                switch (request.Name)
                 {
-                    case CreateOneToManyRequest one:
-                        Custom(one.Lookup, build.Entry.Target);
-                        lookups.Add(one.Lookup);
-                        Add(one.OneToManyRelationship, one.Lookup.LogicalName);
+                    case "CreateOneToMany":
+                        lookups.Add(lookup);
+                        Add((OneToManyRelationship)request["OneToManyRelationship"]!, lookup.LogicalName!);
                         break;
-                    case CreateCustomerRelationshipsRequest customer:
-                        Custom(customer.Lookup, build.Entry.Target);
+                    case "CreateCustomerRelationships":
+                        var customer = (OneToManyRelationship[])request["OneToManyRelationships"]!;
                         // A solution file spells the request's Customer column by its type and targets.
-                        Set(customer.Lookup, nameof(AttributeMetadata.AttributeType), (AttributeTypeCode?)AttributeTypeCode.Customer);
-                        customer.Lookup.Targets = [.. customer.OneToManyRelationships.Select(r => r.ReferencedEntity)];
-                        lookups.Add(customer.Lookup);
-                        foreach (var r in customer.OneToManyRelationships)
+                        lookup.AttributeType = ColumnTypeCode.Customer;
+                        lookup.Targets = [.. customer.Select(r => r.ReferencedEntity!)];
+                        lookups.Add(lookup);
+                        foreach (var r in customer)
                         {
                             // What CreateCustomerRelationships applies itself: a Customer relationship removes its link when the row goes.
-                            r.CascadeConfiguration ??= new CascadeConfiguration();
-                            if (r.CascadeConfiguration.Delete is null or CascadeType.NoCascade) r.CascadeConfiguration.Delete = CascadeType.RemoveLink;
-                            Add(r, customer.Lookup.LogicalName);
+                            r.CascadeConfiguration ??= new CascadeSettings();
+                            if (r.CascadeConfiguration.Delete is null or CascadeAction.NoCascade) r.CascadeConfiguration.Delete = CascadeAction.RemoveLink;
+                            Add(r, lookup.LogicalName!);
                         }
                         break;
                 }
             }
         }
 
-        void Add(OneToManyRelationshipMetadata r, string lookup)
+        void Add(OneToManyRelationship r, string lookup)
         {
             r.ReferencingAttribute ??= lookup;
             r.IsCustomRelationship = true;
             relationships.Add(r);
-            roots.Add((ComponentType.EntityRelationship, r.SchemaName, 0));
+            roots.Add((ComponentType.EntityRelationship, r.SchemaName!, 0));
         }
 
-        var friendly = new Label(ArchiveSchema.PublisherFriendlyName, 1033);
-        // The SDK objects built here, handed to the package as their model twins, in list order (S.2g2b, Decision 3).
         return new SolutionPackage(
-            new PackagePublisher(ArchiveSchema.PublisherUniqueName, ArchiveSchema.PublisherPrefix, ArchiveSchema.OptionValuePrefix, ModelTwin.Of(friendly)),
-            new Xrmd.Solution.PackageSolution(ArchiveSchema.SolutionName, version, false, ModelTwin.Of(new Label("xrmverse migration archive", 1033)), 1033),
-            ModelTwin.Of(entities), ModelTwin.Of(lookups), ModelTwin.Of(relationships), [], [], [], [], [], [], [], [], [], roots,
+            new PackagePublisher(ArchiveSchema.PublisherUniqueName, ArchiveSchema.PublisherPrefix, ArchiveSchema.OptionValuePrefix,
+                DiffSolutionBuilder.Label(ArchiveSchema.PublisherFriendlyName)),
+            new Xrmd.Solution.PackageSolution(ArchiveSchema.SolutionName, version, false, DiffSolutionBuilder.Label("xrmverse migration archive"), 1033),
+            entities, lookups, relationships, [], [], [], [], [], [], [], [], [], roots,
             new Dictionary<string, XElement>());
     }
 
-    private static AttributeMetadata PrimaryKey(ArchiveSchema.Build build) => SourceMetadataConverter.Attribute(new System.Text.Json.Nodes.JsonObject
+    private static ColumnDefinition PrimaryKey(ArchiveSchema.Build build) => SourceMetadataConverter.Column(new JsonObject
     {
         ["type"] = "Uniqueidentifier",
-        ["metadata"] = new System.Text.Json.Nodes.JsonObject
+        ["metadata"] = new JsonObject
         {
             ["LogicalName"] = build.PrimaryKey, ["SchemaName"] = build.PrimaryKey, ["AttributeType"] = "Uniqueidentifier", ["IsPrimaryId"] = true,
         },
     }, build.Entry.Target);
 
-    private static void Custom(AttributeMetadata attribute, string table)
+    private static void Custom(ColumnDefinition attribute, string table)
     {
-        Set(attribute, nameof(AttributeMetadata.EntityLogicalName), table);
-        if (attribute.IsPrimaryId != true) Set(attribute, nameof(AttributeMetadata.IsCustomAttribute), true);
+        attribute.EntityLogicalName = table;
+        if (attribute.IsPrimaryId != true) attribute.IsCustomAttribute = true;
     }
-
-    private static void Set(object target, string property, object? value)
-    {
-        var info = target.GetType().GetProperty(property, System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance)!;
-        (info.GetSetMethod(nonPublic: true) ?? info.DeclaringType!.GetProperty(property)!.GetSetMethod(nonPublic: true)!).Invoke(target, [value]);
-    }
-}
-
-/// <summary>
-/// The model twins of the SDK metadata the diff solutions build (S.2g2b, Decision 3): what <c>SdkTwin.Model</c> gives for an object
-/// that is not a view of the store, through the same converters (<see cref="SdkMetadataBridge"/>; a label through the JSON of
-/// <see cref="MetadataSerializer"/> and <see cref="Xrmd.Model.Metadata.MetadataJson"/>), item by item, in list order.
-/// </summary>
-internal static class ModelTwin
-{
-    public static Xrmd.Model.Metadata.LabelSet Of(Label label) =>
-        JsonSerializer.Deserialize<Xrmd.Model.Metadata.LabelSet>(JsonSerializer.Serialize(label, MetadataSerializer.Options),
-            Xrmd.Model.Metadata.MetadataJson.Options)!;
-
-    public static List<Xrmd.Model.Metadata.TableDefinition> Of(IEnumerable<EntityMetadata> entities) =>
-        [.. entities.Select(SdkMetadataBridge.ToModel)];
-
-    public static List<Xrmd.Model.Metadata.LookupColumn> Of(IEnumerable<LookupAttributeMetadata> lookups) =>
-        [.. lookups.Select(l => (Xrmd.Model.Metadata.LookupColumn)SdkMetadataBridge.ToModel(l))];
-
-    public static List<Xrmd.Model.Metadata.RelationshipDefinition> Of(IEnumerable<RelationshipMetadataBase> relationships) =>
-        [.. relationships.Select(SdkMetadataBridge.ToModel)];
-
-    public static List<Xrmd.Model.Metadata.ChoiceSetBase> Of(IEnumerable<OptionSetMetadataBase> optionSets) =>
-        [.. optionSets.Select(SdkMetadataBridge.ToModel)];
 }

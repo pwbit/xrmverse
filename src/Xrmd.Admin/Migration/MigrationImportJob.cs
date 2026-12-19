@@ -68,10 +68,16 @@ public sealed class MigrationImportJob(MigrationRunStore store, MigrationPassphr
             await using (var conn = await factory.OpenAsync(cancel.Token)) database = conn.Database;
             using var package = await MigrationPackages.OpenAsync(files, database, row.PackageId, row.ServerPath, passphrase, cancel.Token);
             var options = Options(row.Options);
-            // The run's maps (its own, else the package's): every phase, the ledger and a resume see the target names.
-            await MigrationMaps.AttachAsync(package, options, services, cancel.Token);
             var progress = new Progress<string>(m => logger.LogInformation("Migration run {RunId}: {Message}", runId, m));
             var ledger = new Import.MigrationLedger(factory, runId);
+            // (S.2h2b2, Decision 7) In an organization on the xrmverse SDK, a real run repeats the start's checks on the package it
+            // opened, before any phase: a server-path file can be replaced between a start and a resume, whatever phase the resume
+            // starts from. A dry run is not resumed, so the start's checks cover it.
+            if (!row.IsDryRun)
+                await SdkFreeMigrationCheck.DemandRunAsync(
+                    new MigrationPhaseContext(runId, package, run.Owner, store, options, progress, ledger, services), cancel.Token);
+            // The run's maps (its own, else the package's): every phase, the ledger and a resume see the target names.
+            await MigrationMaps.AttachAsync(package, options, services, cancel.Token);
             await ledger.TablesAsync(package.Manifest.Tables.Select(t => (t.LogicalName, t.Records)), cancel.Token);
             if (row.IsDryRun)
             {
