@@ -1,23 +1,24 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using Microsoft.Xrm.Sdk.Metadata;
 using Xrmd.Abstractions.Sdk;
 using Xrmd.Cli.Http;
 using Xrmd.Metadata;
+using Xrmd.Model.Metadata;
 
 namespace Xrmd.Cli.Commands;
 
 /// <summary>
 /// What <c>data import/export</c> and <c>dev seed</c> need to know about one table, read from the Web API metadata
 /// endpoints as the signed-in user: entity set, primary id, the typed columns, and the navigation property of each lookup
-/// (<c>ReferencingEntityNavigationPropertyName</c> of its relationship, never guessed from the column name).
+/// (<c>ReferencingEntityNavigationPropertyName</c> of its relationship, never guessed from the column name). The columns are
+/// xrmverse's own metadata model, so no command that reads them needs the Microsoft SDK (S.2h3b, Decision 2).
 /// </summary>
 internal sealed class DataTable
 {
     private readonly Dictionary<string, string> _navigation;
     private readonly Dictionary<(string Column, string Target), string> _targetNavigation;
 
-    private DataTable(string name, string entitySet, string primaryId, string? primaryName, IReadOnlyList<AttributeMetadata> columns,
+    private DataTable(string name, string entitySet, string primaryId, string? primaryName, IReadOnlyList<ColumnDefinition> columns,
         Dictionary<string, string> navigation, Dictionary<(string, string), string> targetNavigation, IReadOnlyDictionary<string, string> unsupported,
         string? partyNavigation)
     {
@@ -47,7 +48,7 @@ internal sealed class DataTable
     /// party list it says that its parties (the recipients, attendees, ...) are left out, and where they live.
     /// </summary>
     public string SkipMessage(string column, string type, string command, string participle) =>
-        type == nameof(AttributeTypeCode.PartyList)
+        type == nameof(ColumnTypeCode.PartyList)
             ? $"Skipped column '{column}' (type PartyList): its parties (recipients, attendees, ...) are rows of " +
               $"'{PartyNavigation ?? ActivitySchema.Party}' and are {participle} by {command}."
             : $"Skipped column '{column}' (type {type}): {command} does not support it.";
@@ -58,15 +59,15 @@ internal sealed class DataTable
     public string? PrimaryName { get; }
 
     /// <summary>The columns the server describes, in logical-name order; columns xrmverse cannot read as typed metadata are left out.</summary>
-    public IReadOnlyList<AttributeMetadata> Columns { get; }
+    public IReadOnlyList<ColumnDefinition> Columns { get; }
 
-    public AttributeMetadata? Find(string logicalName) => Columns.FirstOrDefault(c => c.LogicalName == logicalName);
+    public ColumnDefinition? Find(string logicalName) => Columns.FirstOrDefault(c => c.LogicalName == logicalName);
 
     /// <summary>
     /// A column that data can be written to on create: not stored by another column (money base, formatted names) and not
     /// read-only for create. The primary id counts: a row can be created with its id.
     /// </summary>
-    public bool IsWritable(AttributeMetadata column) =>
+    public bool IsWritable(ColumnDefinition column) =>
         column.LogicalName == PrimaryId || (column.AttributeOf is null && column.IsValidForCreate != false && IsDataType(column));
 
     /// <summary>
@@ -74,33 +75,33 @@ internal sealed class DataTable
     /// not: it is not a property of the Web API entity type (its rows are the <c>{activity}_activity_parties</c> navigation), so
     /// it is named as unsupported rather than selected or bound.
     /// </summary>
-    public static bool IsDataType(AttributeMetadata column) =>
-        !ActivitySchema.IsPartyList(column) && column is StringAttributeMetadata or MemoAttributeMetadata or IntegerAttributeMetadata or BigIntAttributeMetadata
-            or DecimalAttributeMetadata or DoubleAttributeMetadata or MoneyAttributeMetadata or BooleanAttributeMetadata
-            or DateTimeAttributeMetadata or PicklistAttributeMetadata or MultiSelectPicklistAttributeMetadata
-            or StateAttributeMetadata or StatusAttributeMetadata or LookupAttributeMetadata or UniqueIdentifierAttributeMetadata;
+    public static bool IsDataType(ColumnDefinition column) =>
+        !ActivitySchema.IsPartyList(column) && column is TextColumn or MemoColumn or IntegerColumn or BigIntColumn
+            or DecimalColumn or DoubleColumn or MoneyColumn or BooleanColumn
+            or DateTimeColumn or ChoiceColumn or MultiChoiceColumn
+            or StateColumn or StatusColumn or LookupColumn or UniqueIdentifierColumn;
 
     /// <summary>The navigation property that <c>@odata.bind</c> uses for the lookup <paramref name="column"/>.</summary>
     /// <exception cref="InvalidOperationException">A Customer column, which has one navigation property per target: use
-    /// <see cref="Navigation(LookupAttributeMetadata, string)"/>.</exception>
-    public string Navigation(LookupAttributeMetadata column) =>
-        column.AttributeType == AttributeTypeCode.Customer
+    /// <see cref="Navigation(LookupColumn, string)"/>.</exception>
+    public string Navigation(LookupColumn column) =>
+        column.AttributeType == ColumnTypeCode.Customer
             ? throw new InvalidOperationException(
                 $"The Customer column '{column.LogicalName}' has one navigation property per target table: name the target.")
-        : _navigation.TryGetValue(column.LogicalName, out var name) ? name
+        : _navigation.TryGetValue(column.LogicalName!, out var name) ? name
         // No relationship row: the default of Dataverse and of the server (SchemaName of a custom lookup, else the logical name).
-        : column.IsCustomAttribute == true && column.SchemaName is { Length: > 0 } schema ? schema : column.LogicalName;
+        : column.IsCustomAttribute == true && column.SchemaName is { Length: > 0 } schema ? schema : column.LogicalName!;
 
     /// <summary>
     /// The navigation property that <c>@odata.bind</c> uses for the lookup <paramref name="column"/> and a record of
     /// <paramref name="target"/>: a Customer column has one per target (<c>&lt;column&gt;_account</c>, <c>&lt;column&gt;_contact</c>), and so
     /// does any other lookup with a relationship per target (an activity's <c>regardingobjectid</c>:
-    /// <c>regardingobjectid_account_email</c>, …); a lookup without one, the one of <see cref="Navigation(LookupAttributeMetadata)"/>.
+    /// <c>regardingobjectid_account_email</c>, …); a lookup without one, the one of <see cref="Navigation(LookupColumn)"/>.
     /// </summary>
-    public string Navigation(LookupAttributeMetadata column, string target) =>
-        column.AttributeType == AttributeTypeCode.Customer
-            ? _targetNavigation.TryGetValue((column.LogicalName, target), out var name) ? name : CustomerColumns.DefaultNavigation(column.LogicalName, target)
-            : _targetNavigation.TryGetValue((column.LogicalName, target), out var perTarget) ? perTarget
+    public string Navigation(LookupColumn column, string target) =>
+        column.AttributeType == ColumnTypeCode.Customer
+            ? _targetNavigation.TryGetValue((column.LogicalName!, target), out var name) ? name : CustomerColumns.DefaultNavigation(column.LogicalName!, target)
+            : _targetNavigation.TryGetValue((column.LogicalName!, target), out var perTarget) ? perTarget
             : Navigation(column);
 
     public static async Task<DataTable> LoadAsync(XrmdClient client, string table, CancellationToken ct)
@@ -113,7 +114,7 @@ internal sealed class DataTable
         var primaryId = UserRoleLookup.Str(entity, "PrimaryIdAttribute")
                         ?? throw new CliException(ExitCodes.Unexpected, $"The server did not report the primary id column of '{table}'.");
 
-        var columns = new List<AttributeMetadata>();
+        var columns = new List<ColumnDefinition>();
         var unsupported = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var raw in await client.GetAllPagesAsync($"{path}/Attributes", ct))
         {
@@ -157,8 +158,12 @@ internal sealed class DataTable
                ?? throw new CliException(ExitCodes.Usage, $"The table '{table}' has no entity set: it cannot be queried.");
     }
 
-    /// <summary>Typed metadata from a Web API attribute (the deserializer needs <c>@odata.type</c> first and without the leading '#'); null for a type it cannot read.</summary>
-    private static AttributeMetadata? Parse(JsonElement attribute)
+    /// <summary>
+    /// Typed metadata from a Web API attribute, read with xrmverse's own model (S.2h3b, Decision 3); null for a type it cannot
+    /// read. <c>@odata.type</c> is moved first and its leading '#' removed, as the SDK deserializer needed; the model reader takes
+    /// it anywhere, so the reordering is kept as before and changes nothing it reads.
+    /// </summary>
+    private static ColumnDefinition? Parse(JsonElement attribute)
     {
         try
         {
@@ -170,9 +175,10 @@ internal sealed class DataTable
                 node.Remove(key);
                 typed[key] = value;
             }
-            return MetadataSerializer.DeserializeAttribute(typed.ToJsonString());
+            return MetadataJson.DeserializeColumn(typed.ToJsonString());
         }
-        // A missing Microsoft SDK is not "an unreadable column": it reaches CliApp, which prints the missing-SDK message (exit 1).
+        // The filter is kept as before (S.2h3b, Decision 3): the model reader loads no Microsoft SDK, so no exception it throws is a
+        // missing assembly; CliApp's missing-SDK guard behind it stays until S.2i.
         catch (Exception ex) when (SdkAssemblyResolver.MissingAssembly(ex) is null)
         {
             return null;

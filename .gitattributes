@@ -50,3 +50,4 @@ tests/fixtures/mcp-admin-twin/** -text
 tests/fixtures/migration-import-twin/** -text
 tests/fixtures/migration-schema-twin/** -text
 tests/fixtures/schema-twin/** -text
+tests/fixtures/cli-data-twin/** -text

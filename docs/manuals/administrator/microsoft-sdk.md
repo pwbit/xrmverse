@@ -11,7 +11,7 @@ your acceptance.
 
 | Package | Assemblies taken | Needed for |
 |---|---|---|
-| `Microsoft.PowerPlatform.Dataverse.Client` **1.2.27** (the only version supported) | `Microsoft.Xrm.Sdk`, `Microsoft.Crm.Sdk.Proxy`, `Microsoft.PowerPlatform.Dataverse.Client`, from `lib/net10.0/` | The server and most CLI commands: **required** |
+| `Microsoft.PowerPlatform.Dataverse.Client` **1.2.27** (the only version supported) | `Microsoft.Xrm.Sdk`, `Microsoft.Crm.Sdk.Proxy`, `Microsoft.PowerPlatform.Dataverse.Client`, from `lib/net10.0/` | The server of an organization on the Microsoft SDK: **required**; the CLI: not needed |
 | `Microsoft.CrmSdk.Workflow` **9.0.2.60** | `lib/net462/Microsoft.Xrm.Sdk.Workflow.dll` | Only [custom workflow activities](../developer/workflows.md#custom-workflow-activities): optional |
 
 The .NET runtime and the MIT/Apache-licensed packages that xrmverse does ship are not affected.
@@ -97,8 +97,11 @@ The default `~/.xrmd/sdk` (`%USERPROFILE%\.xrmd\sdk` on Windows) is the same for
 
 | Commands | Need the SDK |
 |---|---|
-| `data`, `dev` | Yes; without it they print the same message and exit 1 |
-| `server`, `auth`, `sdk`, `plugin`, `solution`, `publisher`, `user`/`role`, `logs`, `mcp`, `table`, `apply` | No |
+| `server`, `auth`, `sdk`, `plugin`, `solution`, `publisher`, `user`/`role`, `logs`, `mcp`, `table`, `apply`, `data`, `dev` | No |
+
+`xrmd` itself references no SDK assembly, so it runs with no SDK on the operator's machine; the `server` commands still check
+the SDK folder for organizations on the Microsoft SDK. `xrmd sdk install`
+installs the SDK for the organizations on the Microsoft SDK, and `xrmd sdk status` reports it, or reports it missing.
 
 `plugin register` reads the plug-in's `IPlugin` types with the SDK folder's `Microsoft.Xrm.Sdk`, or from metadata alone
 when there is none.

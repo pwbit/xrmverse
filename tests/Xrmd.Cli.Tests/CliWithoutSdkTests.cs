@@ -1,4 +1,6 @@
 using System.Diagnostics;
+using System.Reflection.Metadata;
+using System.Reflection.PortableExecutable;
 using FluentAssertions;
 using Xrmd.Abstractions.Sdk;
 using Xrmd.Cli.Plugins;
@@ -8,8 +10,8 @@ using Xrmd.TestSupport;
 namespace Xrmd.Cli.Tests;
 
 /// <summary>
-/// Plan 12, B5: the published single-file <c>xrmd</c> (no Microsoft SDK in it) runs the commands that do not use the SDK
-/// without it, answers the others with the missing-SDK message, and loads the SDK from the SDK folder once it is installed.
+/// Plan 12, B5, and S.2h3b: the published single-file <c>xrmd</c> (no Microsoft SDK in it) runs the commands it covers
+/// (among them <c>table</c>, <c>apply</c>, <c>data</c> and <c>dev seed</c>) without the SDK; <c>sdk status</c> reports it missing, and <c>plugin register</c> finds it in the SDK folder once it is installed.
 /// </summary>
 public sealed class CliWithoutSdkTests : IDisposable
 {
@@ -43,17 +45,6 @@ public sealed class CliWithoutSdkTests : IDisposable
         // sdk status: reports the missing SDK by itself.
         var sdkStatus = await RunAsync(sdk, "sdk", "status");
         sdkStatus.Output.Should().Contain(missing).And.NotContain("   at ");
-
-        // data import uses the SDK's metadata types: the missing-SDK message and exit 1, not a crash.
-        var import = await RunAsync(sdk, "data", "import", "pb_pipe", "--file", Rows(), "--format", "csv");
-        import.Code.Should().Be(ExitCodes.Unexpected, import.Output);
-        import.Output.Trim().Should().Be(missing);
-
-        // Once installed in the SDK folder, the same command gets past the SDK (to the unreachable server).
-        var installed = await PublishedApps.InstalledSdkAsync();
-        var withSdk = await RunAsync(installed, "data", "import", "pb_pipe", "--file", Rows(), "--format", "csv");
-        withSdk.Output.Should().NotContain("The Microsoft SDK is not installed");
-        withSdk.Code.Should().Be(ExitCodes.Unreachable, withSdk.Output);
     }
 
     [Fact]
@@ -131,18 +122,71 @@ public sealed class CliWithoutSdkTests : IDisposable
     }
 
     [Fact]
-    public async Task Data_export_without_sdk_prints_the_missing_message()
+    public async Task Data_commands_run_without_sdk()
     {
+        // The data and dev commands read the column types with xrmverse's own metadata model (S.2h3b, Decision 6): without the
+        // Microsoft SDK they work, and they send exactly the requests and write exactly the files they do with the SDK installed.
         var sdk = Path.Combine(_root, "no-sdk");
         var missing = SdkPackage.MissingMessage(sdk);
-        using var server = new MetadataServer();
 
-        var login = await RunAsync(sdk, "auth", "login", "--url", server.Url, "--mode", "dev", "--object-id", Guid.NewGuid().ToString());
+        using var withoutSdk = new MetadataServer();
+        var filesWithoutSdk = await DataCommandsAsync(sdk, withoutSdk, "no-sdk", (name, run) =>
+        {
+            run.Code.Should().Be(0, $"{name}: {run.Output}");
+            run.Output.Should().NotContain(missing, name);
+        });
+
+        var installed = await PublishedApps.InstalledSdkAsync();
+        using var withSdk = new MetadataServer();
+        var filesWithSdk = await DataCommandsAsync(installed, withSdk, "sdk", (name, run) =>
+        {
+            run.Code.Should().Be(0, $"{name}: {run.Output}");
+            run.Output.Should().NotContain(missing, name);
+        });
+
+        filesWithoutSdk.Should().Equal(filesWithSdk);
+        filesWithoutSdk[0].Should().Contain("pb_name");
+        var (readsWithout, createsWithout) = Split(withoutSdk);
+        var (readsWith, createsWith) = Split(withSdk);
+        createsWithout.Should().NotBeEmpty();
+        // Creates are sent in parallel: compared as a sorted list; every other request in the order received.
+        readsWithout.Should().Equal(readsWith);
+        createsWithout.Should().Equal(createsWith);
+
+        static (List<(string Method, string Path, string Body)> Reads, List<(string Method, string Path, string Body)> Creates) Split(MetadataServer server)
+        {
+            var requests = server.Requests.ToList();
+            return (requests.Where(r => r.Method == "GET").ToList(),
+                requests.Where(r => r.Method != "GET")
+                    .OrderBy(r => r.Path, StringComparer.Ordinal).ThenBy(r => r.Body, StringComparer.Ordinal).ToList());
+        }
+    }
+
+    /// <summary>
+    /// Runs, against <paramref name="server"/>, <c>data query --odata</c>, <c>data export</c> as CSV and as JSON, <c>data import</c>
+    /// of the exported CSV and of <see cref="Rows"/>, and <c>dev seed</c>; checks each with <paramref name="check"/> and returns the
+    /// contents of the two exported files.
+    /// </summary>
+    private async Task<string[]> DataCommandsAsync(string sdkFolder, MetadataServer server, string run,
+        Action<string, (int Code, string Output)> check)
+    {
+        var login = await RunAsync(sdkFolder, "auth", "login", "--url", server.Url, "--mode", "dev", "--object-id", Guid.NewGuid().ToString());
         login.Code.Should().Be(0, login.Output);
 
-        var export = await RunAsync(sdk, "data", "export", "pb_pipe", "--format", "csv", "--out", Path.Combine(_root, "out.csv"));
-        export.Output.Trim().Should().Be(missing);
-        export.Code.Should().Be(ExitCodes.Unexpected, export.Output);
+        var csv = Path.Combine(_root, run + "-out.csv");
+        var json = Path.Combine(_root, run + "-out.json");
+        var commands = new List<string[]>
+        {
+            new[] { "data", "query", "--odata", "pb_pipes" },
+            new[] { "data", "export", "pb_pipe", "--format", "csv", "--out", csv },
+            new[] { "data", "export", "pb_pipe", "--format", "json", "--out", json },
+            new[] { "data", "import", "pb_pipe", "--file", csv, "--format", "csv" },
+            new[] { "data", "import", "pb_pipe", "--file", Rows(), "--format", "csv" },
+            new[] { "dev", "seed", "pb_pipe", "--count", "3", "--seed", "7" },
+        };
+        foreach (var args in commands)
+            check(string.Join(' ', args), await RunAsync(sdkFolder, args));
+        return [File.ReadAllText(csv), File.ReadAllText(json)];
     }
 
     [Fact]
@@ -158,6 +202,19 @@ public sealed class CliWithoutSdkTests : IDisposable
         var info = AssemblyInspector.Inspect(plugin, withSdk: true, app, sdk);
         info.PluginTypes.Should().Contain(["Xrmd.TestPlugins.DerivedPlugin", "Xrmd.TestPlugins.SetAttributePlugin"]);
         info.PluginTypes.Should().NotContain(["Xrmd.TestPlugins.PluginBase", "Xrmd.TestPlugins.NotAPlugin"]);
+    }
+
+    [Fact]
+    public void Cli_references_no_sdk_assembly()
+    {
+        // No CLI command loads a Microsoft SDK assembly (S.2h3b, Decision 6): xrmd.dll references none of them.
+        using var stream = File.OpenRead(typeof(CliApp).Assembly.Location);
+        using var pe = new PEReader(stream);
+        var reader = pe.GetMetadataReader();
+        var references = reader.AssemblyReferences.Select(h => reader.GetString(reader.GetAssemblyReference(h).Name)).ToList();
+
+        references.Should().Contain("Xrmd.Model");
+        references.Should().NotContain(SdkModes.AssemblyNames);
     }
 
     [Fact]
@@ -180,9 +237,9 @@ public sealed class CliWithoutSdkTests : IDisposable
     // ---- helpers ----------------------------------------------------------------------------------------------------
 
     /// <summary>
-    /// A Web API that knows one table, <c>pb_pipe</c>, with one text column; any other GET is an empty collection. A Web API
-    /// write is answered 204 with an <c>OData-EntityId</c>, the schema apply of the Admin API with one applied change; every
-    /// request is recorded.
+    /// A Web API that knows one table, <c>pb_pipe</c>, with one text column and a page of two records, and no relationship; any
+    /// other GET is an empty collection. A Web API write is answered 204 with an <c>OData-EntityId</c>, the schema apply of the
+    /// Admin API with one applied change; every request is recorded.
     /// </summary>
     private sealed class MetadataServer : IDisposable
     {
@@ -225,6 +282,10 @@ public sealed class CliWithoutSdkTests : IDisposable
                     ? """{"changes":["create table 'xv_s'"],"extras":[],"rejections":[],"applied":true}"""
                     : path.EndsWith("/Attributes", StringComparison.Ordinal)
                     ? """{"value":[{"@odata.type":"#Microsoft.Dynamics.CRM.StringAttributeMetadata","LogicalName":"pb_name","AttributeType":"String","MaxLength":100,"IsValidForCreate":true},{"@odata.type":"#Microsoft.Dynamics.CRM.StateAttributeMetadata","LogicalName":"statecode","AttributeType":"State","IsValidForCreate":true}]}"""
+                    : path.EndsWith("/pb_pipes", StringComparison.Ordinal)
+                    ? """{"value":[{"pb_pipeid":"00000000-0000-0000-0000-00000000000a","pb_name":"first"},{"pb_pipeid":"00000000-0000-0000-0000-00000000000b","pb_name":"second, with a comma"}]}"""
+                    : path.EndsWith("/RelationshipDefinitions", StringComparison.Ordinal)
+                    ? """{"value":[]}"""
                     : path.Contains("EntityDefinitions(", StringComparison.Ordinal)
                         ? """{"LogicalName":"pb_pipe","EntitySetName":"pb_pipes","PrimaryIdAttribute":"pb_pipeid","PrimaryNameAttribute":"pb_name","OwnershipType":"UserOwned"}"""
                         : """{"value":[]}""";

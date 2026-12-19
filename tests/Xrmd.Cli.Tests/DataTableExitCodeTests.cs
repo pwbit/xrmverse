@@ -1,8 +1,8 @@
 using System.Net;
 using FluentAssertions;
-using Microsoft.Xrm.Sdk.Metadata;
 using Xrmd.Cli.Commands;
 using Xrmd.Cli.Http;
+using Xrmd.Model.Metadata;
 
 namespace Xrmd.Cli.Tests;
 
@@ -72,7 +72,7 @@ public sealed class DataTableExitCodeTests
         });
         var client = new XrmdClient(new HttpClient(handler), new Uri(Url), _ => Task.FromResult("tok"));
         var table = await DataTable.LoadAsync(client, "t", CancellationToken.None);
-        var lookup = table.Find("pb_customerid").Should().BeOfType<LookupAttributeMetadata>().Subject;
+        var lookup = table.Find("pb_customerid").Should().BeOfType<LookupColumn>().Subject;
 
         table.Invoking(t => t.Navigation(lookup)).Should().Throw<InvalidOperationException>().WithMessage("*pb_customerid*target*");
         table.Navigation(lookup, "account").Should().Be("pb_customerid_account");
@@ -99,7 +99,7 @@ public sealed class DataTableExitCodeTests
         });
         var client = new XrmdClient(new HttpClient(handler), new Uri(Url), _ => Task.FromResult("tok"));
         var table = await DataTable.LoadAsync(client, "t", CancellationToken.None);
-        var lookup = table.Find("regardingobjectid").Should().BeOfType<LookupAttributeMetadata>().Subject;
+        var lookup = table.Find("regardingobjectid").Should().BeOfType<LookupColumn>().Subject;
 
         table.Navigation(lookup, "account").Should().Be("regardingobjectid_account_t");
         table.Navigation(lookup, "contact").Should().Be("regardingobjectid_contact_t");

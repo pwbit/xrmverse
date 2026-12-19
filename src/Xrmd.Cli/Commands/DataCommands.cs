@@ -5,8 +5,8 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Xml.Linq;
-using Microsoft.Xrm.Sdk.Metadata;
 using Xrmd.Cli.Http;
+using Xrmd.Model.Metadata;
 
 namespace Xrmd.Cli.Commands;
 
@@ -194,7 +194,7 @@ public static class DataCommands
             foreach (var (skipped, type) in info.Unsupported)
                 await ctx.Env.Err.WriteLineAsync(info.SkipMessage(skipped, type, "data export", "not exported"));
 
-            var select = string.Join(',', columns.Select(c => c is LookupAttributeMetadata ? $"_{c.LogicalName}_value" : c.LogicalName));
+            var select = string.Join(',', columns.Select(c => c is LookupColumn ? $"_{c.LogicalName}_value" : c.LogicalName));
             var query = $"{info.EntitySet}?$select={select}&$orderby={info.PrimaryId}";
             if (parse.GetValue(filter) is { Length: > 0 } f) query += "&$filter=" + Uri.EscapeDataString(f);
             var records = await client.GetAllPagesAsync(query, "odata.include-annotations=\"*\"", ct);
@@ -206,12 +206,12 @@ public static class DataCommands
                 await using var stream = new StreamWriter(file, false, new UTF8Encoding(false));
                 if (csv)
                 {
-                    Csv.WriteRecord(stream, columns.Select(c => c.LogicalName));
+                    Csv.WriteRecord(stream, columns.Select(c => c.LogicalName!));
                     foreach (var record in records) Csv.WriteRecord(stream, columns.Select(c => Cell(ExportValue(c, record))));
                 }
                 else
                 {
-                    var rows = records.Select(r => new JsonObject(columns.Select(c => KeyValuePair.Create(c.LogicalName, ExportValue(c, r)))));
+                    var rows = records.Select(r => new JsonObject(columns.Select(c => KeyValuePair.Create(c.LogicalName!, ExportValue(c, r)))));
                     await stream.WriteAsync(new JsonArray(rows.ToArray<JsonNode?>()).ToJsonString(new JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }));
                 }
             }
@@ -232,18 +232,18 @@ public static class DataCommands
     }
 
     /// <summary>The exported value of a column of a Web API record: <c>table:guid</c> for a lookup, the JSON value otherwise.</summary>
-    private static JsonNode? ExportValue(AttributeMetadata column, JsonElement record)
+    private static JsonNode? ExportValue(ColumnDefinition column, JsonElement record)
     {
-        if (column is LookupAttributeMetadata lookup)
+        if (column is LookupColumn lookup)
         {
             var key = $"_{column.LogicalName}_value";
             if (!record.TryGetProperty(key, out var id) || id.ValueKind != JsonValueKind.String) return null;
             var target = record.TryGetProperty(key + LookupLogicalName, out var t) && t.ValueKind == JsonValueKind.String ? t.GetString()
-                : lookup.Targets is { Length: 1 } single ? single[0]
+                : lookup.Targets is { Count: 1 } single ? single[0]
                 : throw new CliException(ExitCodes.Unexpected, $"The server did not report the table of the lookup '{column.LogicalName}'.");
             return JsonValue.Create($"{target}:{id.GetString()}");
         }
-        return record.TryGetProperty(column.LogicalName, out var value) && value.ValueKind != JsonValueKind.Null
+        return record.TryGetProperty(column.LogicalName!, out var value) && value.ValueKind != JsonValueKind.Null
             ? JsonNode.Parse(value.GetRawText())
             : null;
     }
@@ -502,7 +502,7 @@ internal sealed class RowMapper
             if (!table.IsWritable(column))
                 throw new CliException(ExitCodes.Usage, $"The column '{name}' of '{table.Name}' cannot be set on create (read-only or not a data column).");
             if (!seen.Add(name)) throw new CliException(ExitCodes.Usage, $"The column '{name}' appears twice.");
-            if (column is LookupAttributeMetadata lookup)
+            if (column is LookupColumn lookup)
                 foreach (var target in lookup.Targets ?? [])
                     if (!sets.ContainsKey(target))
                         sets[target] = await DataTable.EntitySetAsync(client, target, ct);
@@ -520,7 +520,7 @@ internal sealed class RowMapper
             var column = _table.Find(name)!;
             try
             {
-                if (column is LookupAttributeMetadata lookup)
+                if (column is LookupColumn lookup)
                 {
                     var (target, reference) = Bind(lookup, value);
                     body[_table.Navigation(lookup, target) + "@odata.bind"] = reference;
@@ -535,7 +535,7 @@ internal sealed class RowMapper
         return body;
     }
 
-    private (string Target, JsonNode Reference) Bind(LookupAttributeMetadata lookup, JsonElement value)
+    private (string Target, JsonNode Reference) Bind(LookupColumn lookup, JsonElement value)
     {
         var text = value.ValueKind == JsonValueKind.String ? value.GetString()! : "";
         var colon = text.IndexOf(':');
@@ -547,7 +547,7 @@ internal sealed class RowMapper
             : throw new FormatException($"'{target}' is not a target of this lookup (targets: {string.Join(", ", lookup.Targets ?? [])}).");
     }
 
-    private static JsonNode? Convert(AttributeMetadata column, JsonElement v)
+    private static JsonNode? Convert(ColumnDefinition column, JsonElement v)
     {
         string Text() => v.ValueKind == JsonValueKind.String ? v.GetString()!
             : throw new FormatException($"expected text, got {v.ValueKind.ToString().ToLowerInvariant()}.");
@@ -555,37 +555,38 @@ internal sealed class RowMapper
 
         switch (column)
         {
-            case StringAttributeMetadata or MemoAttributeMetadata:
+            case TextColumn or MemoColumn:
                 return JsonValue.Create(Text());
-            case IntegerAttributeMetadata or BigIntAttributeMetadata or PicklistAttributeMetadata or StateAttributeMetadata or StatusAttributeMetadata:
+            case IntegerColumn or BigIntColumn or ChoiceColumn or StateColumn or StatusColumn:
                 if (v.ValueKind == JsonValueKind.Number && v.TryGetInt64(out var whole)) return JsonValue.Create(whole);
                 return long.TryParse(v.ValueKind == JsonValueKind.String ? v.GetString() : "", NumberStyles.AllowLeadingSign, invariant, out var parsed)
                     ? JsonValue.Create(parsed)
                     : throw new FormatException($"'{v}' is not a whole number.");
-            case DecimalAttributeMetadata or MoneyAttributeMetadata:
+            case DecimalColumn or MoneyColumn:
                 if (v.ValueKind == JsonValueKind.Number && v.TryGetDecimal(out var number)) return JsonValue.Create(number);
                 return decimal.TryParse(v.ValueKind == JsonValueKind.String ? v.GetString() : "", NumberStyles.Float, invariant, out var money)
                     ? JsonValue.Create(money)
                     : throw new FormatException($"'{v}' is not a number.");
-            case DoubleAttributeMetadata:
+            case DoubleColumn:
                 if (v.ValueKind == JsonValueKind.Number) return JsonNode.Parse(v.GetRawText());
                 return double.TryParse(v.ValueKind == JsonValueKind.String ? v.GetString() : "", NumberStyles.Float, invariant, out var real) && double.IsFinite(real)
                     ? JsonValue.Create(real)
                     : throw new FormatException($"'{v}' is not a number.");
-            case BooleanAttributeMetadata:
+            case BooleanColumn:
                 if (v.ValueKind is JsonValueKind.True or JsonValueKind.False) return JsonValue.Create(v.GetBoolean());
                 return v.ValueKind == JsonValueKind.String && bool.TryParse(v.GetString(), out var flag)
                     ? JsonValue.Create(flag)
                     : throw new FormatException($"'{v}' is not true or false.");
-            case DateTimeAttributeMetadata:
+            case DateTimeColumn:
                 return DateTimeOffset.TryParse(Text(), invariant, DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out var when)
                     ? JsonValue.Create(when.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss.FFFFFFF'Z'", invariant))
                     : throw new FormatException($"'{v}' is not a date (use ISO 8601, e.g. 2024-03-01T08:30:00Z).");
-            case MultiSelectPicklistAttributeMetadata:
+            case MultiChoiceColumn:
                 return JsonValue.Create(v.ValueKind == JsonValueKind.Number ? v.GetRawText() : Text());
-            case UniqueIdentifierAttributeMetadata:
+            case UniqueIdentifierColumn:
                 return Guid.TryParse(Text(), out var guid) ? JsonValue.Create(guid.ToString("D")) : throw new FormatException($"'{v}' is not a GUID.");
             default:
+                // A ColumnTypeCode member name, the same as the SDK's AttributeTypeCode one (S.2h3b, Decision 4).
                 throw new FormatException($"the type {column.AttributeType} cannot be imported.");
         }
     }

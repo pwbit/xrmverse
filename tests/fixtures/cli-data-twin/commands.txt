@@ -1,0 +1,742 @@
+=== xrmd data export t --out {dir}/t.csv --format csv ===
+exit 0
+out:
+Exported 2 rows of 't' to {dir}/t.csv.
+err:
+Skipped column 'statecode' (type State): data export does not support it.
+Skipped column 'statuscode' (type Status): data export does not support it.
+Skipped column 'pic' (type Virtual): data export does not support it.
+Skipped column 'doc' (type Virtual): data export does not support it.
+Skipped column 'typecode' (type EntityName): data export does not support it.
+Skipped column 'managed' (type ManagedProperty): data export does not support it.
+Skipped column 'calendar' (type CalendarRules): data export does not support it.
+Skipped column 'mystery' (type Virtual): data export does not support it.
+Skipped column 'mystery_noat' (type unknown): data export does not support it.
+file:
+tid,name,acct,big_narrow,big_wide,color,currency,cust,cust_norel,dbl_p,dbl_wide,dec_p,dec_wide,flag,gcolor,gnone,int_narrow,int_neg,int_none,int_wide,late,memo_len,memo_nolen,money_huge,money_none,money_p,noat,nohash,noopts,notargets,opt_contact,ownerid,regarding,req_empty,s_nolen,s_short,s_tiny,st,su,sys_lookup,tags,when
+70000000-0000-0000-0000-000000000001,Alpha,account:a0000000-0000-0000-0000-000000000001,7,9007199254740993,2,transactioncurrency:e0000000-0000-0000-0000-000000000001,account:a0000000-0000-0000-0000-000000000002,contact:c0000000-0000-0000-0000-000000000002,0.25,1E+300,1.5,-0.125,true,100,,15,-45,,-7,3,"line one
+line two",,-1234567.8912,,12.34,n,h,,,contact:c0000000-0000-0000-0000-000000000001,systemuser:b0000000-0000-0000-0000-000000000001,contact:c0000000-0000-0000-0000-000000000001,,free text,abc,,0,1,account:a0000000-0000-0000-0000-000000000003,"10,20",2024-03-01T08:30:00Z
+70000000-0000-0000-0000-000000000002,"Beta, ""quoted""",account:a0000000-0000-0000-0000-000000000002,,,,,,,,,,,false,,,,,,,,,,,,,,,,,,team:b0000000-0000-0000-0000-000000000002,,,,,,,,,30,2025-12-31T23:59:59Z
+
+requests:
+  GET /api/data/v9.2/EntityDefinitions(LogicalName=%27t%27)?$select=LogicalName,EntitySetName,PrimaryIdAttribute,PrimaryNameAttribute
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/EntityDefinitions(LogicalName=%27t%27)/Attributes
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/RelationshipDefinitions
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/RelationshipDefinitions?$skiptoken=2
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/ts?$select=tid,name,_acct_value,big_narrow,big_wide,color,_currency_value,_cust_value,_cust_norel_value,dbl_p,dbl_wide,dec_p,dec_wide,flag,gcolor,gnone,int_narrow,int_neg,int_none,int_wide,late,memo_len,memo_nolen,money_huge,money_none,money_p,noat,nohash,noopts,_notargets_value,_opt_contact_value,_ownerid_value,_regarding_value,_req_empty_value,s_nolen,s_short,s_tiny,st,su,_sys_lookup_value,tags,when&$orderby=tid
+    Prefer: odata.maxpagesize=5000,odata.include-annotations="*"
+  GET /api/data/v9.2/ts?$skiptoken=2
+    Prefer: odata.maxpagesize=5000,odata.include-annotations="*"
+=== xrmd data export t --out {dir}/t.json --format json ===
+exit 0
+out:
+Exported 2 rows of 't' to {dir}/t.json.
+err:
+Skipped column 'statecode' (type State): data export does not support it.
+Skipped column 'statuscode' (type Status): data export does not support it.
+Skipped column 'pic' (type Virtual): data export does not support it.
+Skipped column 'doc' (type Virtual): data export does not support it.
+Skipped column 'typecode' (type EntityName): data export does not support it.
+Skipped column 'managed' (type ManagedProperty): data export does not support it.
+Skipped column 'calendar' (type CalendarRules): data export does not support it.
+Skipped column 'mystery' (type Virtual): data export does not support it.
+Skipped column 'mystery_noat' (type unknown): data export does not support it.
+file:
+[
+  {
+    "tid": "70000000-0000-0000-0000-000000000001",
+    "name": "Alpha",
+    "acct": "account:a0000000-0000-0000-0000-000000000001",
+    "big_narrow": 7,
+    "big_wide": 9007199254740993,
+    "color": 2,
+    "currency": "transactioncurrency:e0000000-0000-0000-0000-000000000001",
+    "cust": "account:a0000000-0000-0000-0000-000000000002",
+    "cust_norel": "contact:c0000000-0000-0000-0000-000000000002",
+    "dbl_p": 0.25,
+    "dbl_wide": 1E+300,
+    "dec_p": 1.5,
+    "dec_wide": -0.125,
+    "flag": true,
+    "gcolor": 100,
+    "gnone": null,
+    "int_narrow": 15,
+    "int_neg": -45,
+    "int_none": null,
+    "int_wide": -7,
+    "late": 3,
+    "memo_len": "line one\nline two",
+    "memo_nolen": null,
+    "money_huge": -1234567.8912,
+    "money_none": null,
+    "money_p": 12.34,
+    "noat": "n",
+    "nohash": "h",
+    "noopts": null,
+    "notargets": null,
+    "opt_contact": "contact:c0000000-0000-0000-0000-000000000001",
+    "ownerid": "systemuser:b0000000-0000-0000-0000-000000000001",
+    "regarding": "contact:c0000000-0000-0000-0000-000000000001",
+    "req_empty": null,
+    "s_nolen": "free text",
+    "s_short": "abc",
+    "s_tiny": null,
+    "st": 0,
+    "su": 1,
+    "sys_lookup": "account:a0000000-0000-0000-0000-000000000003",
+    "tags": "10,20",
+    "when": "2024-03-01T08:30:00Z"
+  },
+  {
+    "tid": "70000000-0000-0000-0000-000000000002",
+    "name": "Beta, \"quoted\"",
+    "acct": "account:a0000000-0000-0000-0000-000000000002",
+    "big_narrow": null,
+    "big_wide": null,
+    "color": null,
+    "currency": null,
+    "cust": null,
+    "cust_norel": null,
+    "dbl_p": null,
+    "dbl_wide": null,
+    "dec_p": null,
+    "dec_wide": null,
+    "flag": false,
+    "gcolor": null,
+    "gnone": null,
+    "int_narrow": null,
+    "int_neg": null,
+    "int_none": null,
+    "int_wide": null,
+    "late": null,
+    "memo_len": null,
+    "memo_nolen": null,
+    "money_huge": null,
+    "money_none": null,
+    "money_p": null,
+    "noat": null,
+    "nohash": null,
+    "noopts": null,
+    "notargets": null,
+    "opt_contact": null,
+    "ownerid": "team:b0000000-0000-0000-0000-000000000002",
+    "regarding": null,
+    "req_empty": null,
+    "s_nolen": null,
+    "s_short": null,
+    "s_tiny": null,
+    "st": null,
+    "su": null,
+    "sys_lookup": null,
+    "tags": "30",
+    "when": "2025-12-31T23:59:59Z"
+  }
+]
+requests:
+  GET /api/data/v9.2/EntityDefinitions(LogicalName=%27t%27)?$select=LogicalName,EntitySetName,PrimaryIdAttribute,PrimaryNameAttribute
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/EntityDefinitions(LogicalName=%27t%27)/Attributes
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/RelationshipDefinitions
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/RelationshipDefinitions?$skiptoken=2
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/ts?$select=tid,name,_acct_value,big_narrow,big_wide,color,_currency_value,_cust_value,_cust_norel_value,dbl_p,dbl_wide,dec_p,dec_wide,flag,gcolor,gnone,int_narrow,int_neg,int_none,int_wide,late,memo_len,memo_nolen,money_huge,money_none,money_p,noat,nohash,noopts,_notargets_value,_opt_contact_value,_ownerid_value,_regarding_value,_req_empty_value,s_nolen,s_short,s_tiny,st,su,_sys_lookup_value,tags,when&$orderby=tid
+    Prefer: odata.maxpagesize=5000,odata.include-annotations="*"
+  GET /api/data/v9.2/ts?$skiptoken=2
+    Prefer: odata.maxpagesize=5000,odata.include-annotations="*"
+=== xrmd data export t --out {dir}/unannotated.csv --format csv --filter name eq 'Gamma' ===
+exit 1
+out:
+err:
+Skipped column 'statecode' (type State): data export does not support it.
+Skipped column 'statuscode' (type Status): data export does not support it.
+Skipped column 'pic' (type Virtual): data export does not support it.
+Skipped column 'doc' (type Virtual): data export does not support it.
+Skipped column 'typecode' (type EntityName): data export does not support it.
+Skipped column 'managed' (type ManagedProperty): data export does not support it.
+Skipped column 'calendar' (type CalendarRules): data export does not support it.
+Skipped column 'mystery' (type Virtual): data export does not support it.
+Skipped column 'mystery_noat' (type unknown): data export does not support it.
+The server did not report the table of the lookup 'regarding'.
+file:
+tid,name,acct,big_narrow,big_wide,color,currency,cust,cust_norel,dbl_p,dbl_wide,dec_p,dec_wide,flag,gcolor,gnone,int_narrow,int_neg,int_none,int_wide,late,memo_len,memo_nolen,money_huge,money_none,money_p,noat,nohash,noopts,notargets,opt_contact,ownerid,regarding,req_empty,s_nolen,s_short,s_tiny,st,su,sys_lookup,tags,when
+
+requests:
+  GET /api/data/v9.2/EntityDefinitions(LogicalName=%27t%27)?$select=LogicalName,EntitySetName,PrimaryIdAttribute,PrimaryNameAttribute
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/EntityDefinitions(LogicalName=%27t%27)/Attributes
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/RelationshipDefinitions
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/RelationshipDefinitions?$skiptoken=2
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/ts?$select=tid,name,_acct_value,big_narrow,big_wide,color,_currency_value,_cust_value,_cust_norel_value,dbl_p,dbl_wide,dec_p,dec_wide,flag,gcolor,gnone,int_narrow,int_neg,int_none,int_wide,late,memo_len,memo_nolen,money_huge,money_none,money_p,noat,nohash,noopts,_notargets_value,_opt_contact_value,_ownerid_value,_regarding_value,_req_empty_value,s_nolen,s_short,s_tiny,st,su,_sys_lookup_value,tags,when&$orderby=tid&$filter=name%20eq%20%27Gamma%27
+    Prefer: odata.maxpagesize=5000,odata.include-annotations="*"
+=== xrmd data export a --out {dir}/a.json --format json ===
+exit 0
+out:
+Exported 1 rows of 'a' to {dir}/a.json.
+err:
+Skipped column 'to' (type PartyList): its parties (recipients, attendees, ...) are rows of 'a_activity_parties' and are not exported by data export.
+Skipped column 'statecode' (type State): data export does not support it.
+file:
+[
+  {
+    "activityid": "70000000-0000-0000-0000-000000000001",
+    "subject": "Call",
+    "regardingobjectid": "account:a0000000-0000-0000-0000-000000000001"
+  }
+]
+requests:
+  GET /api/data/v9.2/EntityDefinitions(LogicalName=%27a%27)?$select=LogicalName,EntitySetName,PrimaryIdAttribute,PrimaryNameAttribute
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/EntityDefinitions(LogicalName=%27a%27)/Attributes
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/RelationshipDefinitions
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/RelationshipDefinitions?$skiptoken=2
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/acts?$select=activityid,subject,_regardingobjectid_value&$orderby=activityid
+    Prefer: odata.maxpagesize=5000,odata.include-annotations="*"
+=== file import.csv ===
+tid,name,s_nolen,memo_len,int_narrow,int_wide,big_narrow,dec_p,dbl_p,money_p,flag,when,color,tags,st,su,acct,regarding,cust,cust_norel,opt_contact,sys_lookup,ownerid,currency,notargets,secret,late,noat,nohash
+70000000-0000-0000-0000-000000000001,"Alpha, A",free,"two
+lines",15,-7,+8,1.5,-2.5E-1,1e1,True,2024-03-01T10:30:00+02:00,2,"10,20",0,1,account:a0000000-0000-0000-0000-000000000001,contact:c0000000-0000-0000-0000-000000000001,account:a0000000-0000-0000-0000-000000000002,contact:c0000000-0000-0000-0000-000000000002,contact:c0000000-0000-0000-0000-000000000001,account:a0000000-0000-0000-0000-000000000003,team:b0000000-0000-0000-0000-000000000002,transactioncurrency:e0000000-0000-0000-0000-000000000001,,s,4,n,h
+,Sparse,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,Bad int,,,abc,,,,,,,,,,,,,,,,,,,,,,,,
+,Bad big,,,,,12345678901234567890,,,,,,,,,,,,,,,,,,,,,,
+,Bad dec,,,,,,x,,,,,,,,,,,,,,,,,,,,,
+,Bad dbl,,,,,,,1e999,,,,,,,,,,,,,,,,,,,,
+,Bad money,,,,,,,,ten,,,,,,,,,,,,,,,,,,,
+,Bad flag,,,,,,,,,maybe,,,,,,,,,,,,,,,,,,
+,Bad when,,,,,,,,,,notadate,,,,,,,,,,,,,,,,,
+nope,Bad id,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,Bad state,,,,,,,,,,,,,open,,,,,,,,,,,,,,
+,No colon,,,,,,,,,,,,,,,nocolon,,,,,,,,,,,,
+,Wrong target,,,,,,,,,,,,,,,contact:c0000000-0000-0000-0000-000000000001,,,,,,,,,,,,
+,Bad lookup id,,,,,,,,,,,,,,,account:notaguid,,,,,,,,,,,,
+,Empty table,,,,,,,,,,,,,,,:a0000000-0000-0000-0000-000000000001,,,,,,,,,,,,
+,No targets,,,,,,,,,,,,,,,,,,,,,,,account:a0000000-0000-0000-0000-000000000001,,,,
+short,row
+,refused,,,,,,,,,,,,,,,,,,,,,,,,,,,
+=== xrmd data import t --file {dir}/import.csv --format csv ===
+exit 5
+out:
+Imported 2 of 18 rows into 't'.
+err:
+Row 5: column 'int_narrow': 'abc' is not a whole number.
+Row 6: column 'big_narrow': '12345678901234567890' is not a whole number.
+Row 7: column 'dec_p': 'x' is not a number.
+Row 8: column 'dbl_p': '1e999' is not a number.
+Row 9: column 'money_p': 'ten' is not a number.
+Row 10: column 'flag': 'maybe' is not true or false.
+Row 11: column 'when': 'notadate' is not a date (use ISO 8601, e.g. 2024-03-01T08:30:00Z).
+Row 12: column 'tid': 'nope' is not a GUID.
+Row 13: column 'st': 'open' is not a whole number.
+Row 14: column 'acct': 'nocolon' is not a lookup value: write table:guid, e.g. account:00000000-0000-0000-0000-000000000000.
+Row 15: column 'acct': 'contact' is not a target of this lookup (targets: account).
+Row 16: column 'acct': 'account:notaguid' is not a lookup value: write table:guid, e.g. account:00000000-0000-0000-0000-000000000000.
+Row 17: column 'acct': ':a0000000-0000-0000-0000-000000000001' is not a lookup value: write table:guid, e.g. account:00000000-0000-0000-0000-000000000000.
+Row 18: column 'notargets': 'account' is not a target of this lookup (targets: ).
+Row 19: it has 2 fields, the header has 29.
+Row 20: The row was refused.
+16 of 18 rows failed.
+requests:
+  GET /api/data/v9.2/EntityDefinitions(LogicalName=%27t%27)?$select=LogicalName,EntitySetName,PrimaryIdAttribute,PrimaryNameAttribute
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/EntityDefinitions(LogicalName=%27t%27)/Attributes
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/RelationshipDefinitions
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/RelationshipDefinitions?$skiptoken=2
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/EntityDefinitions(LogicalName=%27account%27)?$select=EntitySetName
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/EntityDefinitions(LogicalName=%27contact%27)?$select=EntitySetName
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/EntityDefinitions(LogicalName=%27systemuser%27)?$select=EntitySetName
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/EntityDefinitions(LogicalName=%27team%27)?$select=EntitySetName
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/EntityDefinitions(LogicalName=%27transactioncurrency%27)?$select=EntitySetName
+    Prefer: odata.maxpagesize=5000
+  POST /api/data/v9.2/ts
+    body: {"name":"Sparse"}
+  POST /api/data/v9.2/ts
+    body: {"name":"refused"}
+  POST /api/data/v9.2/ts
+    body: {"tid":"70000000-0000-0000-0000-000000000001","name":"Alpha, A","s_nolen":"free","memo_len":"two\nlines","int_narrow":15,"int_wide":-7,"big_narrow":8,"dec_p":1.5,"dbl_p":-0.25,"money_p":10,"flag":true,"when":"2024-03-01T08:30:00Z","color":2,"tags":"10,20","st":0,"su":1,"acct_account@odata.bind":"/accounts(a0000000-0000-0000-0000-000000000001)","regarding_contact_t@odata.bind":"/contacts(c0000000-0000-0000-0000-000000000001)","cust_account_t@odata.bind":"/accounts(a0000000-0000-0000-0000-000000000002)","cust_norel_contact@odata.bind":"/contacts(c0000000-0000-0000-0000-000000000002)","Opt_Contact@odata.bind":"/contacts(c0000000-0000-0000-0000-000000000001)","sys_lookup@odata.bind":"/accounts(a0000000-0000-0000-0000-000000000003)","ownerid@odata.bind":"/teams(b0000000-0000-0000-0000-000000000002)","currency@odata.bind":"/transactioncurrencies(e0000000-0000-0000-0000-000000000001)","secret":"s","late":4,"noat":"n","nohash":"h"}
+=== file import.json ===
+[
+  {"tid":"70000000-0000-0000-0000-000000000002","name":"Json","s_nolen":null,"memo_len":"memo","int_narrow":12,"int_wide":"-3","big_narrow":8,"dec_p":1.25,
+   "dbl_p":5E-1,"money_p":3.5,"flag":false,"when":"2024-05-01T00:00:00Z","color":3,"tags":10,"st":1,"su":2,
+   "acct":"account:a0000000-0000-0000-0000-000000000001","regarding":"contact:c0000000-0000-0000-0000-000000000001","cust":"contact:c0000000-0000-0000-0000-000000000002","cust_norel":"account:a0000000-0000-0000-0000-000000000002",
+   "opt_contact":"contact:c0000000-0000-0000-0000-000000000001","sys_lookup":"account:a0000000-0000-0000-0000-000000000003","ownerid":"systemuser:b0000000-0000-0000-0000-000000000001",
+   "currency":"transactioncurrency:e0000000-0000-0000-0000-000000000001","secret":"s","late":4,"noat":"n","nohash":"h"},
+  {"name":"Strings","int_narrow":"13","dec_p":"1.75","dbl_p":"0.75","money_p":"2","flag":"true","tags":"10,30","color":"1"},
+  {"name":5},
+  {"name":"Memo flag","memo_len":true},
+  {"name":"Fraction","int_narrow":1.5},
+  {"name":"Bad dec","dec_p":"abc"},
+  {"name":"Not finite","dbl_p":"NaN"},
+  {"name":"Number date","when":20240101},
+  {"name":"Number id","tid":12},
+  {"name":"Number lookup","acct":5},
+  {"name":"Bad flag","flag":1},
+  {"name":"Bad choice","color":"two"},
+  {"name":"Flag tags","tags":true},
+  5,
+  {"name":"refused"}
+]
+=== xrmd data import t --file {dir}/import.json --format json -o json ===
+exit 5
+out:
+{
+  "table": "t",
+  "file": "{dir}/import.json",
+  "rows": 15,
+  "imported": 2,
+  "failed": 13,
+  "failures": [
+    {
+      "row": 3,
+      "error": "column 'name': expected text, got number."
+    },
+    {
+      "row": 4,
+      "error": "column 'memo_len': expected text, got true."
+    },
+    {
+      "row": 5,
+      "error": "column 'int_narrow': '1.5' is not a whole number."
+    },
+    {
+      "row": 6,
+      "error": "column 'dec_p': 'abc' is not a number."
+    },
+    {
+      "row": 7,
+      "error": "column 'dbl_p': 'NaN' is not a number."
+    },
+    {
+      "row": 8,
+      "error": "column 'when': expected text, got number."
+    },
+    {
+      "row": 9,
+      "error": "column 'tid': expected text, got number."
+    },
+    {
+      "row": 10,
+      "error": "column 'acct': '' is not a lookup value: write table:guid, e.g. account:00000000-0000-0000-0000-000000000000."
+    },
+    {
+      "row": 11,
+      "error": "column 'flag': '1' is not true or false."
+    },
+    {
+      "row": 12,
+      "error": "column 'color': 'two' is not a whole number."
+    },
+    {
+      "row": 13,
+      "error": "column 'tags': expected text, got true."
+    },
+    {
+      "row": 14,
+      "error": "it is not a JSON object."
+    },
+    {
+      "row": 15,
+      "error": "The row was refused."
+    }
+  ]
+}
+err:
+Row 3: column 'name': expected text, got number.
+Row 4: column 'memo_len': expected text, got true.
+Row 5: column 'int_narrow': '1.5' is not a whole number.
+Row 6: column 'dec_p': 'abc' is not a number.
+Row 7: column 'dbl_p': 'NaN' is not a number.
+Row 8: column 'when': expected text, got number.
+Row 9: column 'tid': expected text, got number.
+Row 10: column 'acct': '' is not a lookup value: write table:guid, e.g. account:00000000-0000-0000-0000-000000000000.
+Row 11: column 'flag': '1' is not true or false.
+Row 12: column 'color': 'two' is not a whole number.
+Row 13: column 'tags': expected text, got true.
+Row 14: it is not a JSON object.
+Row 15: The row was refused.
+13 of 15 rows failed.
+requests:
+  GET /api/data/v9.2/EntityDefinitions(LogicalName=%27t%27)?$select=LogicalName,EntitySetName,PrimaryIdAttribute,PrimaryNameAttribute
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/EntityDefinitions(LogicalName=%27t%27)/Attributes
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/RelationshipDefinitions
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/RelationshipDefinitions?$skiptoken=2
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/EntityDefinitions(LogicalName=%27account%27)?$select=EntitySetName
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/EntityDefinitions(LogicalName=%27contact%27)?$select=EntitySetName
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/EntityDefinitions(LogicalName=%27systemuser%27)?$select=EntitySetName
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/EntityDefinitions(LogicalName=%27team%27)?$select=EntitySetName
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/EntityDefinitions(LogicalName=%27transactioncurrency%27)?$select=EntitySetName
+    Prefer: odata.maxpagesize=5000
+  POST /api/data/v9.2/ts
+    body: {"name":"Strings","int_narrow":13,"dec_p":1.75,"dbl_p":0.75,"money_p":2,"flag":true,"tags":"10,30","color":1}
+  POST /api/data/v9.2/ts
+    body: {"name":"refused"}
+  POST /api/data/v9.2/ts
+    body: {"tid":"70000000-0000-0000-0000-000000000002","name":"Json","memo_len":"memo","int_narrow":12,"int_wide":-3,"big_narrow":8,"dec_p":1.25,"dbl_p":5E-1,"money_p":3.5,"flag":false,"when":"2024-05-01T00:00:00Z","color":3,"tags":"10","st":1,"su":2,"acct_account@odata.bind":"/accounts(a0000000-0000-0000-0000-000000000001)","regarding_contact_t@odata.bind":"/contacts(c0000000-0000-0000-0000-000000000001)","cust_contact_t@odata.bind":"/contacts(c0000000-0000-0000-0000-000000000002)","cust_norel_account@odata.bind":"/accounts(a0000000-0000-0000-0000-000000000002)","Opt_Contact@odata.bind":"/contacts(c0000000-0000-0000-0000-000000000001)","sys_lookup@odata.bind":"/accounts(a0000000-0000-0000-0000-000000000003)","ownerid@odata.bind":"/systemusers(b0000000-0000-0000-0000-000000000001)","currency@odata.bind":"/transactioncurrencies(e0000000-0000-0000-0000-000000000001)","secret":"s","late":4,"noat":"n","nohash":"h"}
+=== file unsupported.csv ===
+name,pic
+x,y
+=== xrmd data import t --file {dir}/unsupported.csv --format csv ===
+exit 2
+out:
+err:
+The column 'pic' of 't' has the type Virtual, which data import does not support.
+requests:
+  GET /api/data/v9.2/EntityDefinitions(LogicalName=%27t%27)?$select=LogicalName,EntitySetName,PrimaryIdAttribute,PrimaryNameAttribute
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/EntityDefinitions(LogicalName=%27t%27)/Attributes
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/RelationshipDefinitions
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/RelationshipDefinitions?$skiptoken=2
+    Prefer: odata.maxpagesize=5000
+=== file missing.csv ===
+name,nosuch
+x,y
+=== xrmd data import t --file {dir}/missing.csv --format csv ===
+exit 2
+out:
+err:
+'t' has no column 'nosuch'.
+requests:
+  GET /api/data/v9.2/EntityDefinitions(LogicalName=%27t%27)?$select=LogicalName,EntitySetName,PrimaryIdAttribute,PrimaryNameAttribute
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/EntityDefinitions(LogicalName=%27t%27)/Attributes
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/RelationshipDefinitions
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/RelationshipDefinitions?$skiptoken=2
+    Prefer: odata.maxpagesize=5000
+=== file notcreate.csv ===
+name,created
+x,y
+=== xrmd data import t --file {dir}/notcreate.csv --format csv ===
+exit 2
+out:
+err:
+The column 'created' of 't' cannot be set on create (read-only or not a data column).
+requests:
+  GET /api/data/v9.2/EntityDefinitions(LogicalName=%27t%27)?$select=LogicalName,EntitySetName,PrimaryIdAttribute,PrimaryNameAttribute
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/EntityDefinitions(LogicalName=%27t%27)/Attributes
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/RelationshipDefinitions
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/RelationshipDefinitions?$skiptoken=2
+    Prefer: odata.maxpagesize=5000
+=== file storedelsewhere.csv ===
+name,acctname
+x,y
+=== xrmd data import t --file {dir}/storedelsewhere.csv --format csv ===
+exit 2
+out:
+err:
+The column 'acctname' of 't' cannot be set on create (read-only or not a data column).
+requests:
+  GET /api/data/v9.2/EntityDefinitions(LogicalName=%27t%27)?$select=LogicalName,EntitySetName,PrimaryIdAttribute,PrimaryNameAttribute
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/EntityDefinitions(LogicalName=%27t%27)/Attributes
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/RelationshipDefinitions
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/RelationshipDefinitions?$skiptoken=2
+    Prefer: odata.maxpagesize=5000
+=== file twice.csv ===
+acct,name,name
+x,y,z
+=== xrmd data import t --file {dir}/twice.csv --format csv ===
+exit 2
+out:
+err:
+The column 'name' appears twice.
+requests:
+  GET /api/data/v9.2/EntityDefinitions(LogicalName=%27t%27)?$select=LogicalName,EntitySetName,PrimaryIdAttribute,PrimaryNameAttribute
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/EntityDefinitions(LogicalName=%27t%27)/Attributes
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/RelationshipDefinitions
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/RelationshipDefinitions?$skiptoken=2
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/EntityDefinitions(LogicalName=%27account%27)?$select=EntitySetName
+    Prefer: odata.maxpagesize=5000
+=== file k.csv ===
+kid,kname
+value,Key
+=== xrmd data import k --file {dir}/k.csv --format csv ===
+exit 5
+out:
+Imported 0 of 1 rows into 'k'.
+err:
+Row 2: column 'kid': the type EntityName cannot be imported.
+1 of 1 rows failed.
+requests:
+  GET /api/data/v9.2/EntityDefinitions(LogicalName=%27k%27)?$select=LogicalName,EntitySetName,PrimaryIdAttribute,PrimaryNameAttribute
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/EntityDefinitions(LogicalName=%27k%27)/Attributes
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/RelationshipDefinitions
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/RelationshipDefinitions?$skiptoken=2
+    Prefer: odata.maxpagesize=5000
+=== xrmd dev seed t --count 5 --seed 7 ===
+exit 0
+out:
+Created 5 of 5 rows in 't'.
+err:
+Skipped column 'statecode' (type State): dev seed does not support it.
+Skipped column 'statuscode' (type Status): dev seed does not support it.
+Skipped column 'pic' (type Virtual): dev seed does not support it.
+Skipped column 'doc' (type Virtual): dev seed does not support it.
+Skipped column 'typecode' (type EntityName): dev seed does not support it.
+Skipped column 'managed' (type ManagedProperty): dev seed does not support it.
+Skipped column 'calendar' (type CalendarRules): dev seed does not support it.
+Skipped column 'mystery' (type Virtual): dev seed does not support it.
+Skipped column 'mystery_noat' (type unknown): dev seed does not support it.
+Skipped column 'gnone': it has no options to choose from.
+Skipped column 'noopts': it has no options to choose from.
+requests:
+  GET /api/data/v9.2/EntityDefinitions(LogicalName=%27t%27)?$select=LogicalName,EntitySetName,PrimaryIdAttribute,PrimaryNameAttribute
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/EntityDefinitions(LogicalName=%27t%27)/Attributes
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/RelationshipDefinitions
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/RelationshipDefinitions?$skiptoken=2
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/EntityDefinitions(LogicalName=%27account%27)?$select=EntitySetName
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/EntityDefinitions(LogicalName=%27account%27)?$select=PrimaryIdAttribute
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/accounts?$select=accountid&$filter=statecode%20eq%200&$orderby=accountid&$top=100
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/EntityDefinitions(LogicalName=%27transactioncurrency%27)?$select=EntitySetName
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/EntityDefinitions(LogicalName=%27transactioncurrency%27)?$select=PrimaryIdAttribute
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/transactioncurrencies?$select=transactioncurrencyid&$filter=statecode%20eq%200%20and%20exchangerate%20ge%200.0000000001%20and%20exchangerate%20le%20100000000000&$orderby=transactioncurrencyid&$top=100
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/EntityDefinitions(LogicalName=%27account%27)?$select=PrimaryIdAttribute
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/accounts?$select=accountid&$filter=statecode%20eq%200&$orderby=accountid&$top=100
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/EntityDefinitions(LogicalName=%27contact%27)?$select=EntitySetName
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/EntityDefinitions(LogicalName=%27contact%27)?$select=PrimaryIdAttribute
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/contacts?$select=contactid&$filter=statecode%20eq%200&$orderby=contactid&$top=100
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/EntityDefinitions(LogicalName=%27account%27)?$select=PrimaryIdAttribute
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/accounts?$select=accountid&$filter=statecode%20eq%200&$orderby=accountid&$top=100
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/EntityDefinitions(LogicalName=%27contact%27)?$select=PrimaryIdAttribute
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/contacts?$select=contactid&$filter=statecode%20eq%200&$orderby=contactid&$top=100
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/GlobalOptionSetDefinitions(Name=%27sd_color%27)
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/GlobalOptionSetDefinitions(Name=%27sd_none%27)
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/EntityDefinitions(LogicalName=%27contact%27)?$select=PrimaryIdAttribute
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/contacts?$select=contactid&$filter=statecode%20eq%200&$orderby=contactid&$top=100
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/EntityDefinitions(LogicalName=%27account%27)?$select=PrimaryIdAttribute
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/accounts?$select=accountid&$filter=statecode%20eq%200&$orderby=accountid&$top=100
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/EntityDefinitions(LogicalName=%27contact%27)?$select=PrimaryIdAttribute
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/contacts?$select=contactid&$filter=statecode%20eq%200&$orderby=contactid&$top=100
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/EntityDefinitions(LogicalName=%27emptytable%27)?$select=EntitySetName
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/EntityDefinitions(LogicalName=%27emptytable%27)?$select=PrimaryIdAttribute
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/emptytables?$select=emptytableid&$filter=statecode%20eq%200&$orderby=emptytableid&$top=100
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/EntityDefinitions(LogicalName=%27account%27)?$select=PrimaryIdAttribute
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/accounts?$select=accountid&$filter=statecode%20eq%200&$orderby=accountid&$top=100
+    Prefer: odata.maxpagesize=5000
+  POST /api/data/v9.2/ts
+    body: {"acct_account@odata.bind":"/accounts(a0000000-0000-0000-0000-000000000001)","big_narrow":6,"big_wide":9,"color":2,"cust_norel_account@odata.bind":"/accounts(a0000000-0000-0000-0000-000000000002)","dbl_p":0.2098,"dbl_wide":903.73,"dec_p":1.339,"dec_wide":108.73,"flag":true,"gcolor":200,"int_narrow":12,"int_neg":-44,"int_none":133,"int_wide":45,"late":3,"memo_len":"Notes 5","memo_nolen":"memo_nolen 5","money_huge":157.2338,"money_none":113.22,"money_p":1.11,"name":"Name 5","noat":"No type 5","nohash":"noh 5","Opt_Contact@odata.bind":"/contacts(c0000000-0000-0000-0000-000000000001)","regarding_account_t@odata.bind":"/accounts(a0000000-0000-0000-0000-000000000002)","s_nolen":"s_nolen 5","s_short":"L 5","s_tiny":"5","secret":"secret 5","sys_lookup@odata.bind":"/accounts(a0000000-0000-0000-0000-000000000001)","tags":"20,30","when":"2026-11-10T20:24:58Z"}
+  POST /api/data/v9.2/ts
+    body: {"acct_account@odata.bind":"/accounts(a0000000-0000-0000-0000-000000000001)","big_narrow":7,"big_wide":485,"color":1,"cust_account_t@odata.bind":"/accounts(a0000000-0000-0000-0000-000000000002)","dbl_p":0.5732,"dbl_wide":653.39,"dec_p":1.793,"dec_wide":934.60,"flag":false,"gcolor":200,"int_narrow":16,"int_neg":-43,"int_none":202,"int_wide":378,"late":3,"memo_len":"Notes 2","memo_nolen":"memo_nolen 2","money_huge":208.2807,"money_none":861.45,"money_p":18.71,"name":"Name 2","noat":"No type 2","nohash":"noh 2","Opt_Contact@odata.bind":"/contacts(c0000000-0000-0000-0000-000000000001)","s_nolen":"s_nolen 2","s_short":"L 2","s_tiny":"2","secret":"secret 2","sys_lookup@odata.bind":"/accounts(a0000000-0000-0000-0000-000000000001)","tags":"10,30","when":"2026-04-25T18:25:57Z"}
+  POST /api/data/v9.2/ts
+    body: {"acct_account@odata.bind":"/accounts(a0000000-0000-0000-0000-000000000002)","big_narrow":5,"big_wide":43,"color":3,"currency@odata.bind":"/transactioncurrencies(e0000000-0000-0000-0000-000000000001)","cust_contact_t@odata.bind":"/contacts(c0000000-0000-0000-0000-000000000002)","cust_norel_account@odata.bind":"/accounts(a0000000-0000-0000-0000-000000000001)","dbl_p":0.882,"dbl_wide":402.01,"dec_p":1.805,"dec_wide":335.34,"flag":true,"gcolor":200,"int_narrow":12,"int_neg":-50,"int_none":491,"int_wide":304,"late":1,"memo_len":"Notes 1","memo_nolen":"memo_nolen 1","money_huge":66.3297,"money_none":828.84,"money_p":15.15,"name":"Name 1","noat":"No type 1","nohash":"noh 1","Opt_Contact@odata.bind":"/contacts(c0000000-0000-0000-0000-000000000002)","regarding_account_t@odata.bind":"/accounts(a0000000-0000-0000-0000-000000000001)","s_nolen":"s_nolen 1","s_short":"L 1","s_tiny":"1","secret":"secret 1","sys_lookup@odata.bind":"/accounts(a0000000-0000-0000-0000-000000000002)","tags":"10,20,30","when":"2026-06-28T03:30:57Z"}
+  POST /api/data/v9.2/ts
+    body: {"acct_account@odata.bind":"/accounts(a0000000-0000-0000-0000-000000000002)","big_narrow":5,"big_wide":956,"color":2,"currency@odata.bind":"/transactioncurrencies(e0000000-0000-0000-0000-000000000001)","cust_norel_account@odata.bind":"/accounts(a0000000-0000-0000-0000-000000000002)","dbl_p":0.7043,"dbl_wide":368.31,"dec_p":1.744,"dec_wide":192.34,"flag":true,"gcolor":100,"int_narrow":13,"int_neg":-45,"int_none":150,"int_wide":117,"late":4,"memo_len":"Notes 4","memo_nolen":"memo_nolen 4","money_huge":19.9361,"money_none":374.68,"money_p":39.39,"name":"Name 4","noat":"No type 4","nohash":"noh 4","Opt_Contact@odata.bind":"/contacts(c0000000-0000-0000-0000-000000000001)","s_nolen":"s_nolen 4","s_short":"L 4","s_tiny":"4","secret":"secret 4","sys_lookup@odata.bind":"/accounts(a0000000-0000-0000-0000-000000000003)","tags":"30","when":"2024-03-25T04:33:26Z"}
+  POST /api/data/v9.2/ts
+    body: {"acct_account@odata.bind":"/accounts(a0000000-0000-0000-0000-000000000002)","big_narrow":7,"big_wide":346,"color":3,"cust_norel_contact@odata.bind":"/contacts(c0000000-0000-0000-0000-000000000001)","dbl_p":0.7552,"dbl_wide":445.61,"dec_p":1.927,"dec_wide":168.17,"flag":true,"gcolor":100,"int_narrow":17,"int_neg":-46,"int_none":183,"int_wide":837,"late":0,"memo_len":"Notes 3","memo_nolen":"memo_nolen 3","money_huge":892.7483,"money_none":783.03,"money_p":34.34,"name":"Name 3","noat":"No type 3","nohash":"noh 3","s_nolen":"s_nolen 3","s_short":"L 3","s_tiny":"3","secret":"secret 3","sys_lookup@odata.bind":"/accounts(a0000000-0000-0000-0000-000000000003)","tags":"10,20,30","when":"2026-05-12T13:39:59Z"}
+=== xrmd dev seed t --count 5 --seed 7 ===
+exit 0
+out:
+Created 5 of 5 rows in 't'.
+err:
+Skipped column 'statecode' (type State): dev seed does not support it.
+Skipped column 'statuscode' (type Status): dev seed does not support it.
+Skipped column 'pic' (type Virtual): dev seed does not support it.
+Skipped column 'doc' (type Virtual): dev seed does not support it.
+Skipped column 'typecode' (type EntityName): dev seed does not support it.
+Skipped column 'managed' (type ManagedProperty): dev seed does not support it.
+Skipped column 'calendar' (type CalendarRules): dev seed does not support it.
+Skipped column 'mystery' (type Virtual): dev seed does not support it.
+Skipped column 'mystery_noat' (type unknown): dev seed does not support it.
+Skipped column 'gnone': it has no options to choose from.
+Skipped column 'noopts': it has no options to choose from.
+requests:
+  GET /api/data/v9.2/EntityDefinitions(LogicalName=%27t%27)?$select=LogicalName,EntitySetName,PrimaryIdAttribute,PrimaryNameAttribute
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/EntityDefinitions(LogicalName=%27t%27)/Attributes
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/RelationshipDefinitions
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/RelationshipDefinitions?$skiptoken=2
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/EntityDefinitions(LogicalName=%27account%27)?$select=EntitySetName
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/EntityDefinitions(LogicalName=%27account%27)?$select=PrimaryIdAttribute
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/accounts?$select=accountid&$filter=statecode%20eq%200&$orderby=accountid&$top=100
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/EntityDefinitions(LogicalName=%27transactioncurrency%27)?$select=EntitySetName
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/EntityDefinitions(LogicalName=%27transactioncurrency%27)?$select=PrimaryIdAttribute
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/transactioncurrencies?$select=transactioncurrencyid&$filter=statecode%20eq%200%20and%20exchangerate%20ge%200.0000000001%20and%20exchangerate%20le%20100000000000&$orderby=transactioncurrencyid&$top=100
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/EntityDefinitions(LogicalName=%27account%27)?$select=PrimaryIdAttribute
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/accounts?$select=accountid&$filter=statecode%20eq%200&$orderby=accountid&$top=100
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/EntityDefinitions(LogicalName=%27contact%27)?$select=EntitySetName
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/EntityDefinitions(LogicalName=%27contact%27)?$select=PrimaryIdAttribute
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/contacts?$select=contactid&$filter=statecode%20eq%200&$orderby=contactid&$top=100
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/EntityDefinitions(LogicalName=%27account%27)?$select=PrimaryIdAttribute
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/accounts?$select=accountid&$filter=statecode%20eq%200&$orderby=accountid&$top=100
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/EntityDefinitions(LogicalName=%27contact%27)?$select=PrimaryIdAttribute
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/contacts?$select=contactid&$filter=statecode%20eq%200&$orderby=contactid&$top=100
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/GlobalOptionSetDefinitions(Name=%27sd_color%27)
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/GlobalOptionSetDefinitions(Name=%27sd_none%27)
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/EntityDefinitions(LogicalName=%27contact%27)?$select=PrimaryIdAttribute
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/contacts?$select=contactid&$filter=statecode%20eq%200&$orderby=contactid&$top=100
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/EntityDefinitions(LogicalName=%27account%27)?$select=PrimaryIdAttribute
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/accounts?$select=accountid&$filter=statecode%20eq%200&$orderby=accountid&$top=100
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/EntityDefinitions(LogicalName=%27contact%27)?$select=PrimaryIdAttribute
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/contacts?$select=contactid&$filter=statecode%20eq%200&$orderby=contactid&$top=100
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/EntityDefinitions(LogicalName=%27emptytable%27)?$select=EntitySetName
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/EntityDefinitions(LogicalName=%27emptytable%27)?$select=PrimaryIdAttribute
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/emptytables?$select=emptytableid&$filter=statecode%20eq%200&$orderby=emptytableid&$top=100
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/EntityDefinitions(LogicalName=%27account%27)?$select=PrimaryIdAttribute
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/accounts?$select=accountid&$filter=statecode%20eq%200&$orderby=accountid&$top=100
+    Prefer: odata.maxpagesize=5000
+  POST /api/data/v9.2/ts
+    body: {"acct_account@odata.bind":"/accounts(a0000000-0000-0000-0000-000000000001)","big_narrow":6,"big_wide":9,"color":2,"cust_norel_account@odata.bind":"/accounts(a0000000-0000-0000-0000-000000000002)","dbl_p":0.2098,"dbl_wide":903.73,"dec_p":1.339,"dec_wide":108.73,"flag":true,"gcolor":200,"int_narrow":12,"int_neg":-44,"int_none":133,"int_wide":45,"late":3,"memo_len":"Notes 5","memo_nolen":"memo_nolen 5","money_huge":157.2338,"money_none":113.22,"money_p":1.11,"name":"Name 5","noat":"No type 5","nohash":"noh 5","Opt_Contact@odata.bind":"/contacts(c0000000-0000-0000-0000-000000000001)","regarding_account_t@odata.bind":"/accounts(a0000000-0000-0000-0000-000000000002)","s_nolen":"s_nolen 5","s_short":"L 5","s_tiny":"5","secret":"secret 5","sys_lookup@odata.bind":"/accounts(a0000000-0000-0000-0000-000000000001)","tags":"20,30","when":"2026-11-10T20:24:58Z"}
+  POST /api/data/v9.2/ts
+    body: {"acct_account@odata.bind":"/accounts(a0000000-0000-0000-0000-000000000001)","big_narrow":7,"big_wide":485,"color":1,"cust_account_t@odata.bind":"/accounts(a0000000-0000-0000-0000-000000000002)","dbl_p":0.5732,"dbl_wide":653.39,"dec_p":1.793,"dec_wide":934.60,"flag":false,"gcolor":200,"int_narrow":16,"int_neg":-43,"int_none":202,"int_wide":378,"late":3,"memo_len":"Notes 2","memo_nolen":"memo_nolen 2","money_huge":208.2807,"money_none":861.45,"money_p":18.71,"name":"Name 2","noat":"No type 2","nohash":"noh 2","Opt_Contact@odata.bind":"/contacts(c0000000-0000-0000-0000-000000000001)","s_nolen":"s_nolen 2","s_short":"L 2","s_tiny":"2","secret":"secret 2","sys_lookup@odata.bind":"/accounts(a0000000-0000-0000-0000-000000000001)","tags":"10,30","when":"2026-04-25T18:25:57Z"}
+  POST /api/data/v9.2/ts
+    body: {"acct_account@odata.bind":"/accounts(a0000000-0000-0000-0000-000000000002)","big_narrow":5,"big_wide":43,"color":3,"currency@odata.bind":"/transactioncurrencies(e0000000-0000-0000-0000-000000000001)","cust_contact_t@odata.bind":"/contacts(c0000000-0000-0000-0000-000000000002)","cust_norel_account@odata.bind":"/accounts(a0000000-0000-0000-0000-000000000001)","dbl_p":0.882,"dbl_wide":402.01,"dec_p":1.805,"dec_wide":335.34,"flag":true,"gcolor":200,"int_narrow":12,"int_neg":-50,"int_none":491,"int_wide":304,"late":1,"memo_len":"Notes 1","memo_nolen":"memo_nolen 1","money_huge":66.3297,"money_none":828.84,"money_p":15.15,"name":"Name 1","noat":"No type 1","nohash":"noh 1","Opt_Contact@odata.bind":"/contacts(c0000000-0000-0000-0000-000000000002)","regarding_account_t@odata.bind":"/accounts(a0000000-0000-0000-0000-000000000001)","s_nolen":"s_nolen 1","s_short":"L 1","s_tiny":"1","secret":"secret 1","sys_lookup@odata.bind":"/accounts(a0000000-0000-0000-0000-000000000002)","tags":"10,20,30","when":"2026-06-28T03:30:57Z"}
+  POST /api/data/v9.2/ts
+    body: {"acct_account@odata.bind":"/accounts(a0000000-0000-0000-0000-000000000002)","big_narrow":5,"big_wide":956,"color":2,"currency@odata.bind":"/transactioncurrencies(e0000000-0000-0000-0000-000000000001)","cust_norel_account@odata.bind":"/accounts(a0000000-0000-0000-0000-000000000002)","dbl_p":0.7043,"dbl_wide":368.31,"dec_p":1.744,"dec_wide":192.34,"flag":true,"gcolor":100,"int_narrow":13,"int_neg":-45,"int_none":150,"int_wide":117,"late":4,"memo_len":"Notes 4","memo_nolen":"memo_nolen 4","money_huge":19.9361,"money_none":374.68,"money_p":39.39,"name":"Name 4","noat":"No type 4","nohash":"noh 4","Opt_Contact@odata.bind":"/contacts(c0000000-0000-0000-0000-000000000001)","s_nolen":"s_nolen 4","s_short":"L 4","s_tiny":"4","secret":"secret 4","sys_lookup@odata.bind":"/accounts(a0000000-0000-0000-0000-000000000003)","tags":"30","when":"2024-03-25T04:33:26Z"}
+  POST /api/data/v9.2/ts
+    body: {"acct_account@odata.bind":"/accounts(a0000000-0000-0000-0000-000000000002)","big_narrow":7,"big_wide":346,"color":3,"cust_norel_contact@odata.bind":"/contacts(c0000000-0000-0000-0000-000000000001)","dbl_p":0.7552,"dbl_wide":445.61,"dec_p":1.927,"dec_wide":168.17,"flag":true,"gcolor":100,"int_narrow":17,"int_neg":-46,"int_none":183,"int_wide":837,"late":0,"memo_len":"Notes 3","memo_nolen":"memo_nolen 3","money_huge":892.7483,"money_none":783.03,"money_p":34.34,"name":"Name 3","noat":"No type 3","nohash":"noh 3","s_nolen":"s_nolen 3","s_short":"L 3","s_tiny":"3","secret":"secret 3","sys_lookup@odata.bind":"/accounts(a0000000-0000-0000-0000-000000000003)","tags":"10,20,30","when":"2026-05-12T13:39:59Z"}
+=== xrmd dev seed a --count 2 --seed 7 ===
+exit 0
+out:
+Created 2 of 2 rows in 'a'.
+err:
+Skipped column 'to' (type PartyList): its parties (recipients, attendees, ...) are rows of 'a_activity_parties' and are not seeded by dev seed.
+Skipped column 'statecode' (type State): dev seed does not support it.
+requests:
+  GET /api/data/v9.2/EntityDefinitions(LogicalName=%27a%27)?$select=LogicalName,EntitySetName,PrimaryIdAttribute,PrimaryNameAttribute
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/EntityDefinitions(LogicalName=%27a%27)/Attributes
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/RelationshipDefinitions
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/RelationshipDefinitions?$skiptoken=2
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/EntityDefinitions(LogicalName=%27account%27)?$select=EntitySetName
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/EntityDefinitions(LogicalName=%27account%27)?$select=PrimaryIdAttribute
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/accounts?$select=accountid&$filter=statecode%20eq%200&$orderby=accountid&$top=100
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/EntityDefinitions(LogicalName=%27contact%27)?$select=EntitySetName
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/EntityDefinitions(LogicalName=%27contact%27)?$select=PrimaryIdAttribute
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/contacts?$select=contactid&$filter=statecode%20eq%200&$orderby=contactid&$top=100
+    Prefer: odata.maxpagesize=5000
+  POST /api/data/v9.2/acts
+    body: {"regardingobjectid_account_a@odata.bind":"/accounts(a0000000-0000-0000-0000-000000000001)","subject":"Subject 2"}
+  POST /api/data/v9.2/acts
+    body: {"regardingobjectid_contact_a@odata.bind":"/contacts(c0000000-0000-0000-0000-000000000002)","subject":"Subject 1"}
+=== xrmd data query --odata ts?$select=name ===
+exit 0
+out:
+tid                                   name
+70000000-0000-0000-0000-000000000001  Alpha
+70000000-0000-0000-0000-000000000002  Beta
+err:
+More records available; use --all.
+requests:
+  GET /api/data/v9.2/ts?$select=name
+    Prefer: odata.maxpagesize=5000
+=== xrmd data query --fetch <fetch><entity name='t'><attribute name='name'/></entity></fetch> ===
+exit 0
+out:
+tid                                   name
+70000000-0000-0000-0000-000000000001  Alpha
+70000000-0000-0000-0000-000000000002  Beta
+err:
+requests:
+  GET /api/data/v9.2/EntityDefinitions(LogicalName=%27t%27)?$select=EntitySetName
+    Prefer: odata.maxpagesize=5000
+  GET /api/data/v9.2/ts?fetchXml=%3Cfetch%3E%3Centity%20name%3D%22t%22%3E%3Cattribute%20name%3D%22name%22%20%2F%3E%3C%2Fentity%3E%3C%2Ffetch%3E
+    Prefer: odata.maxpagesize=5000
