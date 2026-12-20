@@ -18,7 +18,7 @@ namespace Xrmd.Integration.Tests;
 
 /// <summary>
 /// The model entry <see cref="MetadataOperations.ExecuteAsync(ModelRequest, Caller, DataSession?, CancellationToken)"/> and the SDK member
-/// <see cref="MetadataOperations.ExecuteAsync(OrganizationRequest, Caller, DataSession?, CancellationToken)"/> answer, refuse, hand the store
+/// <see cref="MetadataOperationsSdk.ExecuteAsync(MetadataOperations, OrganizationRequest, Caller, DataSession?, CancellationToken)"/> answer, refuse, hand the store
 /// and leave the option sets, columns and <c>solutioncomponent</c> rows alike for InsertOptionValue and UpdateOptionValue, on the components
 /// of <see cref="WebApiOptionValueProbeTests"/> (its table kept, its choices made per test and set back before each run) (S.2f6c5b2,
 /// Decisions 3 to 5). The model entry is given the request the SDK member reads in (<see cref="ShimRequest"/>). The test's own ids are
@@ -35,9 +35,9 @@ public sealed class OptionValueTwinTests(XrmdFixture fx)
 
     /// <summary>
     /// The model request the SDK member hands the model entry: the SDK member's own shim
-    /// (<see cref="MetadataOperations.ModelRequestOf(OrganizationRequest)"/>), so the twins cannot drift from it (S.2f6c5b2, Decision 4).
+    /// (<see cref="MetadataOperationsSdk.ModelRequestOf(OrganizationRequest)"/>), so the twins cannot drift from it (S.2f6c5b2, Decision 4).
     /// </summary>
-    internal static ModelRequest ShimRequest(OrganizationRequest request) => MetadataOperations.ModelRequestOf(request);
+    internal static ModelRequest ShimRequest(OrganizationRequest request) => MetadataOperationsSdk.ModelRequestOf(request);
 
     /// <summary>
     /// The probe's choice-bearing components set back, before each run, to what they were when arranged: the stored definitions of the

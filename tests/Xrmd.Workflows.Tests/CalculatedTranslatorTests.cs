@@ -33,7 +33,7 @@ public class CalculatedTranslatorTests
     internal static T Calculated<T>(T attribute, string xaml) where T : AttributeMetadata
     {
         attribute.SourceType = 1;
-        ComputedColumnRules.SetFormula(attribute, xaml);
+        ComputedColumnRulesSdk.SetFormula(attribute, xaml);
         return attribute;
     }
 
@@ -264,7 +264,7 @@ public class CalculatedTranslatorTests
     internal static T Formula<T>(T attribute, string formula) where T : AttributeMetadata
     {
         attribute.SourceType = ComputedColumnRules.Formula;
-        ComputedColumnRules.SetFormula(attribute, formula);
+        ComputedColumnRulesSdk.SetFormula(attribute, formula);
         return attribute;
     }
 

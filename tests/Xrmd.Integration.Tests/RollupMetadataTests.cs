@@ -82,7 +82,7 @@ public sealed class RollupMetadataTests(XrmdFixture fx) : IAsyncLifetime
     {
         Labelled(a, name);
         a.SourceType = RollupColumns.Rollup;
-        ComputedColumnRules.SetFormula(a, "<rollup/>");
+        ComputedColumnRulesSdk.SetFormula(a, "<rollup/>");
         return a;
     }
 
@@ -149,7 +149,7 @@ public sealed class RollupMetadataTests(XrmdFixture fx) : IAsyncLifetime
             rollup.IsValidForCreate.Should().BeFalse();
             rollup.IsValidForUpdate.Should().BeFalse();
             SdkComputedColumnRules.FormulaOf(rollup).Should().Be("<rollup/>");
-            ComputedColumnRules.MaskOf(rollup).Should().Be(0);
+            ComputedColumnRulesSdk.MaskOf(rollup).Should().Be(0);
             var date = source.Attributes.Single(a => a.LogicalName == "xrmv_ordertotal_date").Should().BeOfType<DateTimeAttributeMetadata>().Which;
             var state = source.Attributes.Single(a => a.LogicalName == "xrmv_ordertotal_state").Should().BeOfType<IntegerAttributeMetadata>().Which;
             foreach (var companion in new AttributeMetadata[] { date, state })
@@ -330,10 +330,10 @@ public sealed class RollupMetadataTests(XrmdFixture fx) : IAsyncLifetime
         var store = await OrderTotalAsync();
         var calculated = Labelled(new IntegerAttributeMetadata(), "xrmv_calc");
         calculated.SourceType = 1;
-        ComputedColumnRules.SetFormula(calculated, "<xaml/>");
+        ComputedColumnRulesSdk.SetFormula(calculated, "<xaml/>");
         _computed.With(Account, "xrmv_calc", new ComputedExpr.Column(null, "xrmv_ordertotal_state"));
         await store.AddAttributeAsync(Account, calculated);
-        ComputedColumnRules.MaskOf(store.GetEntity(Account)!.Attributes.Single(a => a.LogicalName == "xrmv_calc")).Should().Be(16);
+        ComputedColumnRulesSdk.MaskOf(store.GetEntity(Account)!.Attributes.Single(a => a.LogicalName == "xrmv_calc")).Should().Be(16);
 
         var fault = await FaultAsync(() => InSessionAsync(s => store.DeleteAttributeAsync(s, Account, "xrmv_ordertotal", default)),
             ErrorCodes.InvalidArgument);
@@ -353,7 +353,7 @@ public sealed class RollupMetadataTests(XrmdFixture fx) : IAsyncLifetime
         var store = await TablesAsync();
         var basic = Labelled(new DecimalAttributeMetadata { Precision = 2 }, "xrmv_basic");
         basic.SourceType = 1;
-        ComputedColumnRules.SetFormula(basic, "<own/>");
+        ComputedColumnRulesSdk.SetFormula(basic, "<own/>");
         _computed.With(Order, "xrmv_basic", new ComputedExpr.Column(null, "xrmv_amount"));
         await store.AddAttributeAsync(Order, basic);
         _rollups.Related(Account, "xrmv_basictotal", RollupAggregate.Sum, Order, "xrmv_accountid", Relationship, "xrmv_basic");
@@ -362,7 +362,7 @@ public sealed class RollupMetadataTests(XrmdFixture fx) : IAsyncLifetime
         // The new formula reads a column of the parent row: the calculated column is no longer basic (mask 2).
         _computed.With(Order, "xrmv_basic", new ComputedExpr.Column("xrmv_accountid", "name"));
         var change = new DecimalAttributeMetadata { LogicalName = "xrmv_basic" };
-        ComputedColumnRules.SetFormula(change, "<parent/>");
+        ComputedColumnRulesSdk.SetFormula(change, "<parent/>");
         var fault = await FaultAsync(() => InSessionAsync(s => store.UpdateAttributeAsync(s, Order, change, default)), unchecked((int)0x8006053c));
         fault.Message.Should().Contain("account.xrmv_basictotal").And.Contain("xrmv_calcorder.xrmv_basic");
         SdkComputedColumnRules.FormulaOf(store.GetEntity(Order)!.Attributes.Single(a => a.LogicalName == "xrmv_basic")).Should().Be("<own/>");

@@ -35,10 +35,10 @@ public sealed partial class MetadataOperations
     /// <summary>
     /// A value the SDK member was given for <c>Label</c> or <c>Description</c> that it refuses but the model body would take (a model
     /// <see cref="LabelSet"/>): the shim hands it on as this mark, which the body refuses naming the type it was given, as the SDK member did
-    /// (S.2f6c5b2, Decision 4).
+    /// (S.2f6c5b2, Decision 4). Internal for its SDK half (S.2i3a, Decision 3).
     /// </summary>
     /// <param name="TypeName">The CLR type name of the value the SDK member was given.</param>
-    private sealed record NotAnSdkLabel(string TypeName);
+    internal sealed record NotAnSdkLabel(string TypeName);
 
     /// <summary>One option value message on a session (S.2f6c5b2, Decision 3), beside the <c>Write</c> record of <c>MetadataOperations.Writes.cs</c> (S.2f6d1, Decision 4).</summary>
     /// <param name="Checked">Check existence against the published metadata first (404/412); false in a caller's session.</param>

@@ -14,6 +14,7 @@ using Xrmd.Pipeline;
 using Xrmd.Pipeline.Registration;
 using Xrmd.Pipeline.Sandbox;
 using Xrmd.Pipeline.Tracing;
+using Xrmd.Workflows.Authoring;
 using Xrmd.Workflows.Engine;
 using Xrmd.Workflows.Xaml;
 
@@ -45,7 +46,8 @@ namespace Xrmd.Workflows.Custom;
 /// <para>The engine's <see cref="ICustomActivityHost"/> (S.2h1d, Decision 9), and its SDK edge: the engine gives model values, each
 /// input is converted to its SDK value before the checks above (so their texts name the SDK types), the view of the run's parent
 /// context is lent for the activity's duration (<see cref="PipelineExecutor.LendViewAsync"/>; a background run has none), and each
-/// output is converted back to its model value.</para>
+/// output is converted back to its model value. It also reads the arguments of a registered activity for workflow authoring
+/// (<see cref="ArgumentsAsync"/>, S.2i3a, Decision 6).</para>
 /// </remarks>
 public sealed class CustomActivityRunner(PluginAssemblyLoader loader, StepRegistry registry, IDbConnectionFactory factory, IPipelineCore core,
     IOptions<PipelineOptions> options, PluginTraceWriter traces, ILogger<CustomActivityRunner> logger) : ICustomActivityHost
@@ -225,6 +227,26 @@ public sealed class CustomActivityRunner(PluginAssemblyLoader loader, StepRegist
                 $"A custom workflow activity stopped the workflow with the status '{status}' (StopWorkflowException), which xrmverse does not support: " +
                 "only Succeeded, Canceled and Failed are."), false, ex.ToString()),
         };
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<CalleeArgument>?> ArgumentsAsync(Guid assemblyId, long version, string typeName, CancellationToken ct)
+    {
+        try
+        {
+            var type = loader.TryResolveWorkflowActivityType(assemblyId, version, null, typeName)
+                       ?? loader.TryResolveWorkflowActivityType(assemblyId, version, await registry.GetAssemblyContentAsync(assemblyId, ct), typeName);
+            if (type is null) return null;
+            return Arguments(type).Values
+                .Where(a => a.IsInput || a.IsOutput)
+                .OrderBy(a => a.Name, StringComparer.Ordinal)
+                .Select(a => new CalleeArgument(a.Name, a.ValueType.FullName ?? a.ValueType.Name, a.IsInput))
+                .ToList();
+        }
+        catch (XrmdFaultException)
+        {
+            return null;
+        }
     }
 
     private static Exception Unwrap(Exception ex)

@@ -583,7 +583,7 @@ public sealed class WorkflowStoreTwinTests(XrmdFixture fx)
         {
             Named(a, name);
             a.SourceType = RollupColumns.Rollup;
-            ComputedColumnRules.SetFormula(a, System.IO.File.ReadAllText(Path.Combine(System.AppContext.BaseDirectory, "fixtures", "rollup", "real", $"account-{name}.xaml")));
+            ComputedColumnRulesSdk.SetFormula(a, System.IO.File.ReadAllText(Path.Combine(System.AppContext.BaseDirectory, "fixtures", "rollup", "real", $"account-{name}.xaml")));
             return a;
         }
         static OptionSetMetadata Options(params int[] values) =>
@@ -616,7 +616,7 @@ public sealed class WorkflowStoreTwinTests(XrmdFixture fx)
         }, Named(new LookupAttributeMetadata(), "xrmv_contactid"), CancellationToken.None));
         var contactTotal = Named(new DecimalAttributeMetadata { Precision = 2 }, "xrmv_contacttotal");
         contactTotal.SourceType = RollupColumns.Rollup;
-        ComputedColumnRules.SetFormula(contactTotal, System.IO.File.ReadAllText(Path.Combine(System.AppContext.BaseDirectory, "fixtures", "rollup", "real",
+        ComputedColumnRulesSdk.SetFormula(contactTotal, System.IO.File.ReadAllText(Path.Combine(System.AppContext.BaseDirectory, "fixtures", "rollup", "real",
             "account-xrmv_ordertotal.xaml")).Replace("xrmv_calcorder_AccountId_account", "xrmv_calcorder_ContactId_contact").Replace("xrmv_accountid", "xrmv_contactid"));
         await store.AddAttributeAsync("contact", contactTotal);
         await store.RollupJobNotifications;

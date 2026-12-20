@@ -137,7 +137,7 @@ internal static class SdkComputedOrder
 {
     /// <summary>The SDK twin of <see cref="ComputedOrder.IsComputed(ColumnDefinition)"/>.</summary>
     public static bool IsComputed(AttributeMetadata a) =>
-        a is not null && (ComputedColumnRules.IsComputed(a) || SdkRollupColumns.IsRollup(a));
+        a is not null && (ComputedColumnRulesSdk.IsComputed(a) || SdkRollupColumns.IsRollup(a));
 
     /// <summary>The SDK twin of <see cref="ComputedOrder.Order(IReadOnlyList{ValueTuple{string, string}}, Func{string, TableDefinition?}, Func{string, OneToManyRelationship?}, IComputedColumns?, IRollupColumns?, bool)"/>.</summary>
     /// <remarks>Each SDK table <paramref name="entities"/> finds is read in once for the life of the call, as the twin did.</remarks>

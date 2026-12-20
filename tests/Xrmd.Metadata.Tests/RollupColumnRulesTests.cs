@@ -21,7 +21,7 @@ public class RollupColumnRulesTests
     private static T Rollup<T>(T attribute) where T : AttributeMetadata
     {
         attribute.SourceType = RollupColumns.Rollup;
-        ComputedColumnRules.SetFormula(attribute, "<xaml/>");
+        ComputedColumnRulesSdk.SetFormula(attribute, "<xaml/>");
         return attribute;
     }
 
@@ -49,7 +49,7 @@ public class RollupColumnRulesTests
         AttributeMetadata? current = null, int onTable = 0, int inOrg = 0)
     {
         orders ??= Orders();
-        ComputedColumnRules.ValidateDefinition(table, a, current, n => n == table.LogicalName ? table : n == orders.LogicalName ? orders : null,
+        ComputedColumnRulesSdk.ValidateDefinition(table, a, current, n => n == table.LogicalName ? table : n == orders.LogicalName ? orders : null,
             new FakeComputedColumns(), rollups, _ => null, onTable, inOrg);
     }
 
@@ -199,7 +199,7 @@ public class RollupColumnRulesTests
     public void Without_a_translator_rollup_is_refused()
     {
         var a = Rollup(new DecimalAttributeMetadata { LogicalName = "xrmv_r" });
-        var act = () => ComputedColumnRules.ValidateDefinition(Table("xrmv_t"), a, null, _ => null, new FakeComputedColumns());
+        var act = () => ComputedColumnRulesSdk.ValidateDefinition(Table("xrmv_t"), a, null, _ => null, new FakeComputedColumns());
         act.Should().Throw<Xrmd.Abstractions.XrmdValidationException>().WithMessage("Rollup columns are not available on this server.");
     }
 
@@ -247,10 +247,10 @@ public class RollupColumnRulesTests
     {
         var a = Rollup(new DecimalAttributeMetadata { LogicalName = "xrmv_r" });
         Validate(Table("xrmv_t"), a, Sum("xrmv_r", "xrmv_amount"));
-        ComputedColumnRules.MaskOf(a).Should().Be(0);
+        ComputedColumnRulesSdk.MaskOf(a).Should().Be(0);
         var read = Rollup(new DecimalAttributeMetadata { LogicalName = "xrmv_r" });
-        ComputedColumnRules.ApplyMask(Table("xrmv_t"), read, _ => null, new FakeComputedColumns());
-        ComputedColumnRules.MaskOf(read).Should().Be(0);
+        ComputedColumnRulesSdk.ApplyMask(Table("xrmv_t"), read, _ => null, new FakeComputedColumns());
+        ComputedColumnRulesSdk.MaskOf(read).Should().Be(0);
     }
 
     [Fact]

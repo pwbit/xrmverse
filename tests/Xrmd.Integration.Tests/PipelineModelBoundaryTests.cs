@@ -704,7 +704,7 @@ public sealed class PipelineModelBoundaryTests(XrmdFixture fx) : IAsyncLifetime
             && ((Xrmd.Model.Records.RecordReference)r.Parameters["Target"]!).LogicalName == Attachment).Subject;
         CascadeHint.IsMarked(child).Should().BeTrue("the core's cascade reaches its handler as the instance it marked");
         SdkMirror.For(child)!.TryGetSdk(child, out var twin).Should().BeTrue();
-        CascadeHint.IsMarked(twin.Should().BeOfType<DeleteRequest>().Subject).Should().BeTrue("the guard and the plug-ins see today's DeleteRequest");
+        CascadeHintSdk.IsMarked(twin.Should().BeOfType<DeleteRequest>().Subject).Should().BeTrue("the guard and the plug-ins see today's DeleteRequest");
         (await ColumnAsync($"SELECT pb_data FROM data.{DumpLog}")).Should().ContainSingle()
             .Which.Should().Contain("\nparent=Delete\n");
         (await ColumnAsync($"SELECT pb_name FROM data.{PipeLog}")).Should().Equal("Delete|40|1|v");

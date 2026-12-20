@@ -3,8 +3,11 @@ using Microsoft.Xrm.Sdk;
 
 namespace Xrmd.Abstractions;
 
-/// <summary>The SDK overloads of <see cref="CascadeHint"/>: the same mark, keyed on an <see cref="OrganizationRequest"/>.</summary>
-public static partial class CascadeHint
+/// <summary>
+/// The SDK half of <see cref="CascadeHint"/> (S.2i3a, Decision 2): the same mark, keyed on an <see cref="OrganizationRequest"/>. It
+/// moves to the adapters in S.2i3c.
+/// </summary>
+public static class CascadeHintSdk
 {
     private static readonly ConditionalWeakTable<OrganizationRequest, object> Marks = new();
 
@@ -23,8 +26,11 @@ public static partial class CascadeHint
     }
 }
 
-/// <summary>The SDK overloads of <see cref="AuditActionHint"/>: the same mark, keyed on an <see cref="OrganizationRequest"/>.</summary>
-public static partial class AuditActionHint
+/// <summary>
+/// The SDK half of <see cref="AuditActionHint"/> (S.2i3a, Decision 2): the same mark, keyed on an <see cref="OrganizationRequest"/>.
+/// It moves to the adapters in S.2i3c.
+/// </summary>
+public static class AuditActionHintSdk
 {
     private static readonly ConditionalWeakTable<OrganizationRequest, StrongBox<int>> Hints = new();
 

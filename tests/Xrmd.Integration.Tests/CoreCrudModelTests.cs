@@ -1057,7 +1057,7 @@ public sealed class CoreCrudModelTests(XrmdFixture fx)
                 LogicalName = "new_total", SchemaName = "new_total", DisplayName = Label("Total"), PrecisionSource = 0, Precision = 2,
                 SourceType = ComputedColumnRules.Calculated,
             };
-            ComputedColumnRules.SetFormula(total, File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "fixtures", "calculated", "arithmetic-money.xaml"))
+            ComputedColumnRulesSdk.SetFormula(total, File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "fixtures", "calculated", "arithmetic-money.xaml"))
                 .Replace("xrmv_calcorder", table).Replace("xrmv_", "new_"));
             await admin.ExecuteAsync(new CreateAttributeRequest { EntityName = table, Attribute = total });
             return table;

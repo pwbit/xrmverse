@@ -22,13 +22,13 @@ public class ComputedColumnRulesTests
     private static T Calculated<T>(T attribute) where T : AttributeMetadata
     {
         attribute.SourceType = 1;
-        ComputedColumnRules.SetFormula(attribute, "<xaml/>");
+        ComputedColumnRulesSdk.SetFormula(attribute, "<xaml/>");
         return attribute;
     }
 
     private static void Validate(EntityMetadata table, AttributeMetadata a, AttributeMetadata? current = null, IComputedColumns? computed = null,
         params EntityMetadata[] others) =>
-        ComputedColumnRules.ValidateDefinition(table, a, current,
+        ComputedColumnRulesSdk.ValidateDefinition(table, a, current,
             name => name == table.LogicalName ? table : others.FirstOrDefault(o => o.LogicalName == name), computed ?? new FakeComputedColumns());
 
     [Fact]
@@ -135,7 +135,7 @@ public class ComputedColumnRulesTests
     public void Without_a_translator_calculated_is_refused()
     {
         var a = Calculated(new StringAttributeMetadata { LogicalName = "xrmv_c" });
-        var act = () => ComputedColumnRules.ValidateDefinition(Table("xrmv_t"), a, null, _ => null, computed: null);
+        var act = () => ComputedColumnRulesSdk.ValidateDefinition(Table("xrmv_t"), a, null, _ => null, computed: null);
         act.Should().Throw<XrmdValidationException>().WithMessage("Calculated columns are not available on this server.");
     }
 
@@ -143,7 +143,7 @@ public class ComputedColumnRulesTests
     public void Simple_column_is_not_touched()
     {
         var a = new StringAttributeMetadata { LogicalName = "xrmv_s", IsValidForCreate = true };
-        ComputedColumnRules.ValidateDefinition(Table("xrmv_t"), a, null, _ => null, computed: null);
+        ComputedColumnRulesSdk.ValidateDefinition(Table("xrmv_t"), a, null, _ => null, computed: null);
         a.IsValidForCreate.Should().BeTrue();
     }
 
@@ -156,23 +156,23 @@ public class ComputedColumnRulesTests
         var table = Table("xrmv_t", simple, lookup, calc);
         var fake = new FakeComputedColumns().With("xrmv_t", "xrmv_c", new ComputedExpr.Column(null, "xrmv_s"));
         foreach (var a in new AttributeMetadata[] { simple, lookup, calc })
-            ComputedColumnRules.ApplyMask(table, a, n => n == "xrmv_t" ? table : null, fake);
-        ComputedColumnRules.MaskOf(simple).Should().Be(0);
-        ComputedColumnRules.MaskOf(lookup).Should().BeNull();
-        ComputedColumnRules.MaskOf(calc).Should().Be(1);
+            ComputedColumnRulesSdk.ApplyMask(table, a, n => n == "xrmv_t" ? table : null, fake);
+        ComputedColumnRulesSdk.MaskOf(simple).Should().Be(0);
+        ComputedColumnRulesSdk.MaskOf(lookup).Should().BeNull();
+        ComputedColumnRulesSdk.MaskOf(calc).Should().Be(1);
 
         // A definition that cannot be translated, or no translator: no mask.
-        ComputedColumnRules.ApplyMask(table, calc, _ => null, new FakeComputedColumns().Throwing("xrmv_t", "xrmv_c", "broken"));
-        ComputedColumnRules.MaskOf(calc).Should().BeNull();
-        ComputedColumnRules.ApplyMask(table, calc, _ => null, null);
-        ComputedColumnRules.MaskOf(calc).Should().BeNull();
+        ComputedColumnRulesSdk.ApplyMask(table, calc, _ => null, new FakeComputedColumns().Throwing("xrmv_t", "xrmv_c", "broken"));
+        ComputedColumnRulesSdk.MaskOf(calc).Should().BeNull();
+        ComputedColumnRulesSdk.ApplyMask(table, calc, _ => null, null);
+        ComputedColumnRulesSdk.MaskOf(calc).Should().BeNull();
 
-        ComputedColumnRules.SetFormula(calc, "<x/>");
-        ComputedColumnRules.ApplyMask(table, calc, n => table, fake);
-        var stored = ComputedColumnRules.WithoutMask(calc);
-        ComputedColumnRules.MaskOf(stored).Should().BeNull();
+        ComputedColumnRulesSdk.SetFormula(calc, "<x/>");
+        ComputedColumnRulesSdk.ApplyMask(table, calc, n => table, fake);
+        var stored = ComputedColumnRulesSdk.WithoutMask(calc);
+        ComputedColumnRulesSdk.MaskOf(stored).Should().BeNull();
         SdkComputedColumnRules.FormulaOf(stored).Should().Be("<x/>");
-        ComputedColumnRules.MaskOf(calc).Should().Be(1); // the original is untouched
+        ComputedColumnRulesSdk.MaskOf(calc).Should().Be(1); // the original is untouched
     }
 
     [Fact]
@@ -288,8 +288,8 @@ public class ComputedColumnRulesTests
         SdkComputedColumnRules.DependentsOfTable(child, all, fake).Should().BeEmpty();
 
         var added = Calculated(new IntegerAttributeMetadata { LogicalName = "xrmv_new" });
-        ComputedColumnRules.ValidateDefinition(child, added, null, n => all.FirstOrDefault(t => t.LogicalName == n),
+        ComputedColumnRulesSdk.ValidateDefinition(child, added, null, n => all.FirstOrDefault(t => t.LogicalName == n),
             new FakeComputedColumns().With("xrmv_c", "xrmv_new", new ComputedExpr.Column("xrmv_parentid", "xrmv_pn")));
-        ComputedColumnRules.MaskOf(added).Should().Be(2);
+        ComputedColumnRulesSdk.MaskOf(added).Should().Be(2);
     }
 }

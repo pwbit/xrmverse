@@ -297,7 +297,7 @@ public sealed class SolutionRemovalTwinTests(XrmdFixture fx, Xunit.Abstractions.
             .ToList();
         components.Should().Contain([(ComponentType.Entity, model.TableId(Item)!.Value)]);
         foreach (var (type, id) in components)
-            SameRequest(MetadataRequest(type, id), MetadataOperations.ModelRequestOf(SolutionRemovalAsBefore.MetadataRequest(sdk, type, id)),
+            SameRequest(MetadataRequest(type, id), MetadataOperationsSdk.ModelRequestOf(SolutionRemovalAsBefore.MetadataRequest(sdk, type, id)),
                 $"{type} {id}");
         components.Select(c => MetadataRequest(c.Type, c.Id).Name).Distinct().Should()
             .BeEquivalentTo(["DeleteEntity", "DeleteAttribute", "DeleteRelationship", "DeleteOptionSet"]);
@@ -329,6 +329,6 @@ public sealed class SolutionRemovalTwinTests(XrmdFixture fx, Xunit.Abstractions.
         // The authoring's AddSolutionComponent.
         foreach (var solution in new[] { "s2g1unmanaged", "s2g1managed", "s2g1nosuch" })
             SameRequest(WorkflowSolutionComponents.AddWorkflowRequest(solution, row),
-                MetadataOperations.ModelRequestOf(SolutionRemovalAsBefore.AddWorkflowRequest(solution, row)), solution);
+                MetadataOperationsSdk.ModelRequestOf(SolutionRemovalAsBefore.AddWorkflowRequest(solution, row)), solution);
     }
 }

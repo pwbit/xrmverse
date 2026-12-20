@@ -1,0 +1,6 @@
+{
+  "types": [
+    "Xrmd.Core.OrganizationService",
+    "Xrmd.Pipeline.PipelineExecutor"
+  ]
+}

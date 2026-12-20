@@ -20,14 +20,14 @@ public class RequestHintsTests
 
         Assert.True(CascadeHint.IsMarked(model));
         Assert.Equal(7, AuditActionHint.Of(model));
-        Assert.False(CascadeHint.IsMarked(sdk), "a model mark is not an SDK mark");
-        Assert.Null(AuditActionHint.Of(sdk));
+        Assert.False(CascadeHintSdk.IsMarked(sdk), "a model mark is not an SDK mark");
+        Assert.Null(AuditActionHintSdk.Of(sdk));
 
         var other = new Request { Name = "Delete" };
-        CascadeHint.Mark(sdk);
-        AuditActionHint.Mark(sdk, 9);
+        CascadeHintSdk.Mark(sdk);
+        AuditActionHintSdk.Mark(sdk, 9);
         Assert.False(CascadeHint.IsMarked(other));
         Assert.Equal(7, AuditActionHint.Of(model));
-        Assert.Equal(9, AuditActionHint.Of(sdk));
+        Assert.Equal(9, AuditActionHintSdk.Of(sdk));
     }
 }

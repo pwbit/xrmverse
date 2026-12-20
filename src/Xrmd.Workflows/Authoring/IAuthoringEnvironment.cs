@@ -42,7 +42,7 @@ public interface IAuthoringEnvironment
     /// The arguments of the custom workflow activity <paramref name="typeName"/> of <paramref name="assemblyName"/> (ruling R6): its
     /// public <c>InArgument&lt;T&gt;</c> properties marked <c>[Input]</c> (inputs) and <c>OutArgument&lt;T&gt;</c> properties marked
     /// <c>[Output]</c> (outputs), each with the full name of its <c>T</c>, as the 2.14 runner reads them
-    /// (<c>CustomActivityRunner.Arguments</c>). Null when they cannot be read: the workflow SDK is not installed or no registered
+    /// (<see cref="Engine.ICustomActivityHost.ArgumentsAsync"/>). Null when they cannot be read: the workflow SDK is not installed or no registered
     /// plug-in assembly holds the activity.
     /// </summary>
     IReadOnlyList<CalleeArgument>? WorkflowActivityArguments(string typeName, string assemblyName);

@@ -378,7 +378,7 @@ public sealed class CalculatedParityTests(XrmdFixture fx) : IAsyncLifetime
             attribute.IsValidForCreate.Should().BeFalse(column);
             attribute.IsValidForUpdate.Should().BeFalse(column);
             SdkComputedColumnRules.FormulaOf(attribute).Should().Be(formula, column);
-            ComputedColumnRules.MaskOf(attribute).Should().Be(1, "{0} reads columns of its own record", column);
+            ComputedColumnRulesSdk.MaskOf(attribute).Should().Be(1, "{0} reads columns of its own record", column);
         }
 
 
@@ -441,8 +441,8 @@ public sealed class CalculatedParityTests(XrmdFixture fx) : IAsyncLifetime
         }
         order.Attributes.OfType<Microsoft.Xrm.Sdk.Metadata.MoneyAttributeMetadata>().Single(a => a.LogicalName == "xrmv_total_base")
             .IsBaseCurrency.Should().BeTrue("the _base of a calculated Currency column is its base-currency companion");
-        ComputedColumnRules.MaskOf(order.Attributes.Single(a => a.LogicalName == "xrmv_label")).Should().Be(3);
-        ComputedColumnRules.MaskOf(order.Attributes.Single(a => a.LogicalName == "xrmv_net2")).Should().Be(8);
+        ComputedColumnRulesSdk.MaskOf(order.Attributes.Single(a => a.LogicalName == "xrmv_label")).Should().Be(3);
+        ComputedColumnRulesSdk.MaskOf(order.Attributes.Single(a => a.LogicalName == "xrmv_net2")).Should().Be(8);
 
         await ExportRoundTripsAsync(files);
     }

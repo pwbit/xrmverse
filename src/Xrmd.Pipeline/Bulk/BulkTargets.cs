@@ -16,11 +16,11 @@ namespace Xrmd.Pipeline.Bulk;
 /// It lives in the pipeline project so the pipeline's bulk stage and the organization service can both use it.
 /// </summary>
 /// <remarks>
-/// This file is the model half (S.2e3c3a Decision 3) and names no SDK type; the SDK half, for the callers still on the SDK, is in
-/// <c>Sdk/MergeStages.Sdk.cs</c> (Decision 4). Both halves raise their faults through the private text helpers below, so a fault
-/// has the same code, status and text whichever half raises it.
+/// This class is the model half (S.2e3c3a Decision 3) and names no SDK type; the SDK half, for the callers still on the SDK, is
+/// <c>BulkTargetsSdk</c> in <c>Sdk/MergeStages.Sdk.cs</c> (Decision 4; a class of its own since S.2i3a, Decision 2). Both raise
+/// their faults through the text helpers below, so a fault has the same code, status and text whichever half raises it.
 /// </remarks>
-public static partial class BulkTargets
+public static class BulkTargets
 {
     /// <summary>The bulk message names.</summary>
     public const string CreateMultiple = "CreateMultiple";
@@ -224,25 +224,30 @@ public static partial class BulkTargets
 
     // The texts both halves share (Decision 3).
 
-    private static string NotBulk(string? name) => $"'{name}' is not a bulk message.";
+    /// <summary>Internal for its SDK half (S.2i3a, Decision 3).</summary>
+    internal static string NotBulk(string? name) => $"'{name}' is not a bulk message.";
 
-    private static XrmdFaultException MissingTargets(string message) =>
+    /// <summary>Internal for its SDK half (S.2i3a, Decision 3).</summary>
+    internal static XrmdFaultException MissingTargets(string message) =>
         XrmdFaultException.InvalidArgument($"Required parameter 'Targets' of request '{message}' is missing.");
 
-    private static void DemandAny(string message, int count)
+    /// <summary>Internal for its SDK half (S.2i3a, Decision 3).</summary>
+    internal static void DemandAny(string message, int count)
     {
         if (count == 0) throw XrmdFaultException.InvalidArgument($"Request '{message}' needs at least one target.");
     }
 
     // Exact Dataverse text, as CoreOperations.TableOf: client code matches on it to detect an unknown table.
-    private static XrmdFaultException UnknownTable(string? name) =>
+    /// <summary>Internal for its SDK half (S.2i3a, Decision 3).</summary>
+    internal static XrmdFaultException UnknownTable(string? name) =>
         XrmdFaultException.InvalidArgument($"The entity with a name = '{name}' with namemapping = 'Logical' was not found in the MetadataCache.");
 
     private static XrmdFaultException RepeatedId(string? table, Guid id) =>
         XrmdFaultException.InvalidArgument(
             $"UpsertMultiple names the '{table}' record {id} more than once: each target must be a different record.");
 
-    private static void DemandDistinctIds(string? table, IEnumerable<Guid> ids)
+    /// <summary>Internal for its SDK half (S.2i3a, Decision 3).</summary>
+    internal static void DemandDistinctIds(string? table, IEnumerable<Guid> ids)
     {
         ArgumentNullException.ThrowIfNull(ids);
         var seen = new HashSet<Guid>();
@@ -251,7 +256,8 @@ public static partial class BulkTargets
                 throw RepeatedId(table, id);
     }
 
-    private static void DemandOneTable(string message, string?[] names, string? table)
+    /// <summary>Internal for its SDK half (S.2i3a, Decision 3).</summary>
+    internal static void DemandOneTable(string message, string?[] names, string? table)
     {
         for (var i = 0; i < names.Length; i++)
             if (!string.Equals(names[i], table, StringComparison.Ordinal))
@@ -259,6 +265,7 @@ public static partial class BulkTargets
                     $"Target {i} of request '{message}' is a '{names[i] ?? "(none)"}' record: every target must be a record of '{table}'.");
     }
 
-    private static Guid KeyId(object? key) =>
+    /// <summary>Internal for its SDK half (S.2i3a, Decision 3).</summary>
+    internal static Guid KeyId(object? key) =>
         key switch { Guid g => g, string text when Guid.TryParse(text, out var parsed) => parsed, _ => Guid.Empty };
 }

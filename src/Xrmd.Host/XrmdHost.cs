@@ -219,8 +219,8 @@ public static class XrmdHost
         services.AddSingleton<Xrmd.WebApi.Connector.FlowCallbackSender>();
         services.AddScoped<IAsyncOperationHandler, Xrmd.WebApi.Connector.FlowNotificationHandler>();
         services.AddSingleton<PluginAssemblyLoader>();
-        // (S.2g1, Decision 2) The registration's plug-in type check: the loader in an organization on the Microsoft SDK, a refusal in one
-        // on the xrmverse SDK.
+        // (S.2g1, Decision 2; S.2i3a, Decision 6) The registration's plug-in type check and the doctor's assembly check: the loader in an
+        // organization on the Microsoft SDK, a refusal in one on the xrmverse SDK.
         services.AddSingleton<Xrmd.Pipeline.Registration.IPluginAssemblyInspector>(sp =>
             sp.GetRequiredService<Xrmd.Abstractions.Sdk.SdkModeInfo>().IsSdkFree
                 ? new Xrmd.Pipeline.Registration.SdkFreePluginAssemblyInspector()

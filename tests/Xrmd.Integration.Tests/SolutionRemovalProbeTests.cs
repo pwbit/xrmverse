@@ -218,19 +218,19 @@ public sealed class SolutionRemovalProbeTests(XrmdFixture fx, Xunit.Abstractions
         // The rollup: the Sum of new_s2g1other.new_s2g1amount over new_s2g1item_new_s2g1other (the shape of rollup/real/account-xrmv_wonprice.xaml).
         var total = Named(new MoneyAttributeMetadata { PrecisionSource = 2 }, "new_s2g1total");
         total.SourceType = RollupColumns.Rollup;
-        ComputedColumnRules.SetFormula(total, Fixture("rollup/real/account-xrmv_wonprice.xaml")
+        ComputedColumnRulesSdk.SetFormula(total, Fixture("rollup/real/account-xrmv_wonprice.xaml")
             .Replace("xrmv_calcorder_AccountId_account", ToItem, StringComparison.Ordinal).Replace("xrmv_accountid", "new_s2g1itemid", StringComparison.Ordinal)
             .Replace("xrmv_calcorder", OtherTable, StringComparison.Ordinal).Replace("xrmv_price", "new_s2g1amount", StringComparison.Ordinal));
         await Column(Item, total);
         // The calculated column: new_s2g1total / 2 (calculated/chained.xaml).
         var calc = Named(new DecimalAttributeMetadata { Precision = 2 }, "new_s2g1calc");
         calc.SourceType = ComputedColumnRules.Calculated;
-        ComputedColumnRules.SetFormula(calc, Fixture("calculated/chained.xaml").Replace("xrmv_calcorder", Item, StringComparison.Ordinal)
+        ComputedColumnRulesSdk.SetFormula(calc, Fixture("calculated/chained.xaml").Replace("xrmv_calcorder", Item, StringComparison.Ordinal)
             .Replace("xrmv_double", "new_s2g1calc", StringComparison.Ordinal).Replace("\"xrmv_total\"", "\"new_s2g1total\"", StringComparison.Ordinal));
         await Column(Item, calc);
         var formula = Named(new StringAttributeMetadata { MaxLength = 100 }, "new_s2g1formula");
         formula.SourceType = ComputedColumnRules.Formula;
-        ComputedColumnRules.SetFormula(formula, "Upper(new_name)");
+        ComputedColumnRulesSdk.SetFormula(formula, "Upper(new_name)");
         await Column(Item, formula);
         await Column(Item, Named(new ImageAttributeMetadata(), "new_s2g1image"));
         await Column(Item, Named(new MultiSelectPicklistAttributeMetadata { OptionSet = new OptionSetMetadata { IsGlobal = true, Name = Choice } }, "new_s2g1multi"));

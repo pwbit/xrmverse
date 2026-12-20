@@ -13,34 +13,42 @@ using Xrmd.Model.Records;
 
 namespace Xrmd.Pipeline.Webhooks
 {
-    public static partial class ServiceEndpointRules
+    /// <summary>
+    /// The SDK half of <see cref="ServiceEndpointRules"/> (S.2i3a, Decision 2): the SDK twin of its endpoint check, for the tests still
+    /// on the SDK. It moves to the adapters in S.2i3c.
+    /// </summary>
+    public static class ServiceEndpointRulesSdk
     {
         /// <summary>
-        /// The SDK twin of <see cref="EndpointProblem(Record, bool)"/> (<c>ServiceEndpointRulesTests</c>): <paramref name="record"/> read in,
+        /// The SDK twin of <see cref="ServiceEndpointRules.EndpointProblem(Record, bool)"/> (<c>ServiceEndpointRulesTests</c>): <paramref name="record"/> read in,
         /// the model member's answer.
         /// </summary>
         public static string? EndpointProblem(Entity record, bool allowAnyPort)
         {
             ArgumentNullException.ThrowIfNull(record);
-            return EndpointProblem((Record)new SdkMirror().In(record)!, allowAnyPort);
+            return ServiceEndpointRules.EndpointProblem((Record)new SdkMirror().In(record)!, allowAnyPort);
         }
     }
 
-    public sealed partial class WebhookSecrets
+    /// <summary>
+    /// The SDK half of <see cref="WebhookSecrets"/>, an extension class (S.2i3a, Decision 2): the SDK twin of taking the
+    /// <c>authvalue</c> out of a target, for the tests still on the SDK. It moves to the adapters in S.2i3c.
+    /// </summary>
+    public static class WebhookSecretsSdk
     {
         /// <summary>
-        /// The SDK twin of <see cref="TakeAsync(Record, DataSession, CancellationToken)"/>
+        /// The SDK twin of <see cref="WebhookSecrets.TakeAsync(Record, DataSession, CancellationToken)"/>
         /// (<c>UpsertInterleavingTests</c>). When the model member took the value (a non-null answer, ruling P6), its changes (no
         /// <c>authvalue</c>, the id, <c>isauthvalueset</c>) are written into <paramref name="target"/>; a refusal changes nothing in it.
         /// </summary>
         /// <exception cref="Core.Errors.XrmdFaultException">As the model member.</exception>
-        public async Task<Guid?> TakeAsync(Entity target, DataSession s, CancellationToken ct)
+        public static async Task<Guid?> TakeAsync(this WebhookSecrets secrets, Entity target, DataSession s, CancellationToken ct)
         {
             ArgumentNullException.ThrowIfNull(target);
             if (!target.Attributes.ContainsKey(ServiceEndpointSchema.AuthValue)) return null;
             var mirror = new SdkMirror();
             var record = (Record)mirror.In(target)!;
-            var id = await TakeAsync(record, s, ct);
+            var id = await secrets.TakeAsync(record, s, ct);
             if (id is not null) mirror.Out(record);
             return id;
         }

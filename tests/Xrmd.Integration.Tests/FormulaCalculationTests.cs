@@ -40,7 +40,7 @@ public sealed class FormulaCalculationTests(XrmdFixture fx) : IAsyncLifetime
         attribute.SourceType = ComputedColumnRules.Formula;
         attribute.SchemaName ??= attribute.LogicalName;
         attribute.DisplayName ??= Label(attribute.LogicalName);
-        ComputedColumnRules.SetFormula(attribute, formula);
+        ComputedColumnRulesSdk.SetFormula(attribute, formula);
         return attribute;
     }
 
@@ -272,7 +272,7 @@ public sealed class FormulaCalculationTests(XrmdFixture fx) : IAsyncLifetime
         foreach (var name in definitions.Keys)
         {
             var read = (RetrieveAttributeResponse)await Admin.ExecuteAsync(new RetrieveAttributeRequest { EntityLogicalName = table, LogicalName = name });
-            ComputedColumnRules.MaskOf(read.AttributeMetadata).Should().Be(name == "new_fxacc" ? 2 : 1, name);
+            ComputedColumnRulesSdk.MaskOf(read.AttributeMetadata).Should().Be(name == "new_fxacc" ? 2 : 1, name);
             SdkComputedColumnRules.FormulaOf(read.AttributeMetadata).Should().Be(definitions[name]);
         }
 

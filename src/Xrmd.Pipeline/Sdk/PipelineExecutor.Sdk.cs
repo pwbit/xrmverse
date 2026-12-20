@@ -317,7 +317,7 @@ public sealed partial class PipelineExecutor
         if (status.Value != -1) target["statuscode"] = status;
         var update = new UpdateRequest { RequestId = request.RequestId, Target = target };
         // Audited as Set State, not Update; the mark lives beside the request, so plug-ins see the same InputParameters (ruling A6).
-        AuditActionHint.Mark(update, AuditActions.SetState);
+        AuditActionHintSdk.Mark(update, AuditActions.SetState);
         return update;
     }
 
@@ -348,7 +348,7 @@ public sealed partial class PipelineExecutor
         // S.2e3c3b2a (Decision 3): a request that crossed already (the model entry) is the model request, not read in again.
         var model = crossed ?? mirror.In(request)!;
         // S.2e3b (Decision 6): the audit action is a mark on the SDK request; the core on the model reads it on the model request.
-        if (AuditActionHint.Of(request) is { } auditAction) AuditActionHint.Mark(model, auditAction);
+        if (AuditActionHintSdk.Of(request) is { } auditAction) AuditActionHint.Mark(model, auditAction);
         // S.2e3c2b (Decision 7): so is the inner kind. The create-only mark of an Upsert is on the model request only (S.2e3c3b2a,
         // Decision 5): the organization service marks the request it crosses and hands to the model entry (`crossed`).
         if (inner is not null) InnerExecution.Mark(model, inner.Kind);
@@ -766,7 +766,7 @@ public sealed partial class PipelineExecutor
     /// <summary>
     /// Stage 30 of a bulk message on a standard table (S.2e3c3a, Decisions 3 and 5), on the model request: <see cref="BulkStage.ExecuteAsync"/>
     /// runs each target as an inner execution (<see cref="RunInnerAsync"/>), in order. The response is today's typed bulk response
-    /// (<see cref="BulkTargets.Response"/>), built from the SDK twins of the inner responses (an <c>UpsertMultipleResponse</c> holds the
+    /// (<see cref="BulkTargetsSdk.Response"/>), built from the SDK twins of the inner responses (an <c>UpsertMultipleResponse</c> holds the
     /// inner runs' own <see cref="UpsertResponse"/> instances), and never converted unless something observes it.
     /// </summary>
     private async Task<OrganizationResponse> BulkAsync(Run run, TableDefinition table, CancellationToken ct)
@@ -775,7 +775,7 @@ public sealed partial class PipelineExecutor
         var mirror = run.Mirror;
         // Each inner run answers with its own response (RunInnerAsync: the paired model response or a shell, which pairs), so the bulk
         // response holds the inner runs' own instances; a response without its SDK twin is a server bug, never a silent copy.
-        return BulkTargets.Response(run.Message, [.. singles.Select(single => single is null ? null
+        return BulkTargetsSdk.Response(run.Message, [.. singles.Select(single => single is null ? null
             : mirror.TryGetSdk(single, out var twin) && twin is OrganizationResponse response ? response
             : throw new InvalidOperationException(
                 "A bulk inner execution has no SDK response of its own: each inner run must answer with its own response (a server bug)."))]);
@@ -1115,7 +1115,7 @@ public sealed partial class PipelineExecutor
     {
         var parameters = request.Parameters;
         // A bulk message (#76): the table of Targets, no id.
-        if (BulkTargets.MessageOf(request.RequestName) is not null) return (BulkTargets.TableNameOf(request), Guid.Empty);
+        if (BulkTargets.MessageOf(request.RequestName) is not null) return (BulkTargetsSdk.TableNameOf(request), Guid.Empty);
         // Plan 4.1a: RouteTo and RemoveFromQueue act on a queue item (RouteTo's Target is where it goes), AddPrincipalToQueue on a queue.
         if (string.Equals(request.RequestName, QueueSchema.RouteTo, StringComparison.OrdinalIgnoreCase)
             || string.Equals(request.RequestName, QueueSchema.RemoveFromQueue, StringComparison.OrdinalIgnoreCase)

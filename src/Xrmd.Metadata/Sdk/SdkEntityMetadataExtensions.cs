@@ -5,18 +5,22 @@ using Xrmd.Model.Metadata;
 namespace Xrmd.Metadata;
 
 /// <summary>
-/// The server-side setters for <see cref="EntityMetadata"/> members the SDK exposes read-only (S.2b2; removed with the SDK view, S.2i).
-/// The setters change their argument in place and keep their SDK body (ruling R3); on the model the properties are plain setters. The
-/// SDK twins of the navigation names, with test callers only, are copies in the tests (S.2i1, Decision 5).
+/// The SDK half of <see cref="EntityMetadataExtensions"/>, a class of its own (S.2i3a, Decision 2): the server-side setters for
+/// <see cref="EntityMetadata"/> members the SDK exposes read-only (S.2b2; removed with the SDK view, S.2i).
 /// </summary>
-public static partial class EntityMetadataExtensions
+/// <remarks>
+/// The setters change their argument in place and keep their SDK body (ruling R3); on the model the properties are plain setters. The
+/// SDK twins of the navigation names, with test callers only, are copies in the tests (S.2i1, Decision 5). The class moves to the
+/// adapters in S.2i3c.
+/// </remarks>
+public static class EntityMetadataExtensionsSdk
 {
     public static void SetAttributes(this EntityMetadata entity, IEnumerable<AttributeMetadata> attributes) =>
         SdkProperty.Set(entity, nameof(EntityMetadata.Attributes), attributes.ToArray());
 
     /// <summary>
     /// Sets the relationships of <paramref name="entity"/>: copies of the one-to-many relationships of
-    /// <paramref name="oneToMany"/> (every one, as <see cref="OneToManyRelationships"/> gives them) it is the referencing
+    /// <paramref name="oneToMany"/> (every one, as <see cref="EntityMetadataExtensions.OneToManyRelationships"/> gives them) it is the referencing
     /// entity of (<c>ManyToOneRelationships</c>) or the referenced entity of (<c>OneToManyRelationships</c>), and of the
     /// saved many-to-many relationships of <paramref name="manyToMany"/> it is a side of.
     /// </summary>

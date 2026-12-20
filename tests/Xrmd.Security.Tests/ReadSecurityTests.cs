@@ -116,7 +116,7 @@ public sealed class ReadSecurityTests
     private static EntityMetadata PartyTable()
     {
         var party = Entity("activityparty", "ActivityParty", OwnershipTypes.None, 135);
-        Xrmd.Metadata.EntityMetadataExtensions.SetAttributes(party, [new LookupAttributeMetadata { LogicalName = "activityid", Targets = ["activitypointer", "email"] }]);
+        Xrmd.Metadata.EntityMetadataExtensionsSdk.SetAttributes(party, [new LookupAttributeMetadata { LogicalName = "activityid", Targets = ["activitypointer", "email"] }]);
         return party;
     }
 

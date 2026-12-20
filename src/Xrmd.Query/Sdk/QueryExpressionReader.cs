@@ -4,20 +4,23 @@ using Xrmd.Query.Model;
 
 namespace Xrmd.Query;
 
-/// <summary>The SDK twins of the reader: they check the nesting, then convert to the model.</summary>
-public static partial class QueryExpressionReader
+/// <summary>
+/// The SDK half of <see cref="QueryExpressionReader"/> (S.2i3a, Decision 2): the SDK twins of the reader check the nesting, then
+/// convert to the model. It moves to the adapters in S.2i3c.
+/// </summary>
+public static class QueryExpressionReaderSdk
 {
     public static QueryModel Read(QueryExpression query)
     {
         ArgumentNullException.ThrowIfNull(query);
         SdkNestingGuard.Check(query);
-        return Read(query.ToModel());
+        return QueryExpressionReader.Read(query.ToModel());
     }
 
     public static QueryModel Read(QueryByAttribute query)
     {
         ArgumentNullException.ThrowIfNull(query);
-        return Read(query.ToModel());
+        return QueryExpressionReader.Read(query.ToModel());
     }
 }
 

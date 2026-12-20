@@ -1323,7 +1323,6 @@ public sealed class SdkBridgeProbeTests(XrmdFixture fx)
         // The bridge type is gone: its last member moved to the serializer (S.2i2b, Decision 3).
         var bridges = typeof(Xrmd.Core.CoreOperations).Assembly.GetType("Xrmd.Core.CoreSdkBridges");
         bridges.Should().BeNull("the bridges went with S.2i2b");
-        (bridges?.GetMember("Paging", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.Instance) ?? []).Should().BeEmpty();
         var root = ElasticEdgeProbeTests.RepositoryRoot();
         Directory.EnumerateFiles(Path.Combine(root, "src"), "*.cs", SearchOption.AllDirectories)
             .Where(f => File.ReadAllText(f).Contains("CoreSdkBridges.Paging", StringComparison.Ordinal))
@@ -1469,7 +1468,6 @@ public sealed class SdkBridgeProbeTests(XrmdFixture fx)
         // The bridge type is gone: its last member moved to the serializer (S.2i2b, Decision 3).
         var bridges = typeof(Xrmd.Core.CoreOperations).Assembly.GetType("Xrmd.Core.CoreSdkBridges");
         bridges.Should().BeNull("the bridges went with S.2i2b");
-        (bridges?.GetMember("EntityChanges", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.Instance) ?? []).Should().BeEmpty();
         var root = ElasticEdgeProbeTests.RepositoryRoot();
         Directory.EnumerateFiles(Path.Combine(root, "src"), "*.cs", SearchOption.AllDirectories)
             .Where(f => File.ReadAllText(f).Contains("CoreSdkBridges.EntityChanges", StringComparison.Ordinal))
@@ -1544,7 +1542,6 @@ public sealed class SdkBridgeProbeTests(XrmdFixture fx)
         // The bridge type is gone: its last member moved to the serializer (S.2i2b, Decision 3).
         var bridges = typeof(Xrmd.Core.CoreOperations).Assembly.GetType("Xrmd.Core.CoreSdkBridges");
         bridges.Should().BeNull("the bridges went with S.2i2b");
-        (bridges?.GetMember("NestedResponse", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.Instance) ?? []).Should().BeEmpty();
 
         await using var kit = await CoreScenarioKit.StartAsync(fx, ownDatabase: false);
         Xrmd.Core.CoreOperations.MessageRequest.Value = null;
@@ -1585,7 +1582,6 @@ public sealed class SdkBridgeProbeTests(XrmdFixture fx)
         // The bridge type is gone: its last member moved to the serializer (S.2i2b, Decision 3).
         var bridges = typeof(Xrmd.Core.CoreOperations).Assembly.GetType("Xrmd.Core.CoreSdkBridges");
         bridges.Should().BeNull("the bridges went with S.2i2b");
-        (bridges?.GetMember("ReadQuery", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.Instance) ?? []).Should().BeEmpty();
 
         await using var kit = await CoreScenarioKit.StartAsync(fx, ownDatabase: false);
         static ModelRequest Request() => new() { Name = "RetrieveMultiple", Parameters = { ["Query"] = new QueryExpression("account") } };
@@ -1627,7 +1623,7 @@ public sealed class SdkBridgeProbeTests(XrmdFixture fx)
     /// file names a member of it, and <c>Duplicates/BulkDetectDuplicatesJob.cs</c> calls the serializer.
     /// </summary>
     [Fact]
-    public void Bridges_left_are_job_data_only()
+    public void Core_sdk_bridges_are_gone()
     {
         // The bridge type is gone: its last member moved to the serializer (S.2i2b, Decision 3).
         var bridges = typeof(Xrmd.Core.CoreOperations).Assembly.GetType("Xrmd.Core.CoreSdkBridges");

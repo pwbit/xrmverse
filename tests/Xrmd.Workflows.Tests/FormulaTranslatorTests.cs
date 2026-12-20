@@ -26,7 +26,7 @@ public class FormulaTranslatorTests
     internal static T Formula<T>(T attribute, string formula) where T : AttributeMetadata
     {
         attribute.SourceType = 3;
-        ComputedColumnRules.SetFormula(attribute, formula);
+        ComputedColumnRulesSdk.SetFormula(attribute, formula);
         return attribute;
     }
 

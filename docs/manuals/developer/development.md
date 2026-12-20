@@ -183,7 +183,7 @@ type the converters do not know passes through unchanged, and a typed SDK reques
 `OrganizationRequest`, so that conversion keeps the name and parameters but not the request's CLR type. The golden files under `tests/fixtures/remote-context-golden` capture the remote execution context as
 today's code writes it; they are the contract that the own writer of S.2e2 must meet byte for byte. The work is split in four:
 S.2e1 is the model and the converters, S.2e2 the pipeline, the SDK plug-in adapter and the own serializer, S.2e3 the Core
-operations, and S.2e4 Mail, Elastic, Duplicates and Rollups. S.2e4 is itself split in four, S.2e4a Rollups and the S.2d carry-overs (done), S.2e4b Duplicates (done), S.2e4c Mail, itself split in S.2e4c1 and S.2e4c2 (both done, so S.2e4c is done), and S.2e4d Elastic, itself split in S.2e4d1 and S.2e4d2 (both done, so S.2e4d and S.2e4 are done; see [The elastic row rules on the model](#the-elastic-row-rules-on-the-model-s2e4d1) and [The elastic messages and the bulk fan-out on the model](#the-elastic-messages-and-the-bulk-fan-out-on-the-model-s2e4d2)); Solutions moved to S.2g (see [Rollups and the S.2d carry-overs on the model](#rollups-and-the-s2d-carry-overs-on-the-model-s2e4a), [Duplicates on the model](#duplicates-on-the-model-s2e4b), [Mail row rules on the model](#mail-row-rules-on-the-model-s2e4c1) and [The mail messages, the send job and incoming email on the model](#the-mail-messages-the-send-job-and-incoming-email-on-the-model-s2e4c2)). S.2f is split by subsystem: the audit writes S.2f1 (done; see [Audit writes on the model](#audit-writes-on-the-model-s2f1)), the audit reads S.2f2 (done; see [Audit reads on the model](#audit-reads-on-the-model-s2f2)), the file rows S.2f3 (done; see [File rows on the model](#file-rows-on-the-model-s2f3)), the file messages S.2f4 (done; see [File messages on the model](#file-messages-on-the-model-s2f4)) and S.2f5, itself split in S.2f5a (done; see [The seams that see nothing, one predicate and the test-only twins](#the-seams-that-see-nothing-one-predicate-and-the-test-only-twins-s2f5a)), S.2f5b (done; see [The organization service's elastic edge on the model](#the-organization-services-elastic-edge-on-the-model-s2f5b)) and S.2f5c (done; see [The `CoreSdkBridges` members on the model](#the-coresdkbridges-members-on-the-model-s2f5c)), so S.2f5 is done, then S.2f6, the Web API, itself split by kind of use: S.2f6a (done; see [The Web API's metadata reads on the model](#the-web-apis-metadata-reads-on-the-model-s2f6a)), S.2f6b, itself split in S.2f6b1 (done; see [The organization service's model door and the record JSON on the model](#the-organization-services-model-door-and-the-record-json-on-the-model-s2f6b1)) and S.2f6b2, itself split in S.2f6b2a (done; see [Relations and change pages on the organization service's model door](#relations-and-change-pages-on-the-organization-services-model-door-s2f6b2a)) and S.2f6b2b (done; see [The bulk actions on the organization service's model door](#the-bulk-actions-on-the-organization-services-model-door-s2f6b2b)), so S.2f6b2 and S.2f6b are done, then S.2f6c, itself split in S.2f6c1 (done; see [The record team, role privilege, queue, email and workflow operations on the organization service's model door](#the-record-team-role-privilege-queue-email-and-workflow-operations-on-the-organization-services-model-door-s2f6c1)) to S.2f6c5, all done, so S.2f6c is done (the last part: see [The solution actions of `ActionController` on the organization service's model door, and the file SDK-free](#the-solution-actions-of-actioncontroller-on-the-organization-services-model-door-and-the-file-sdk-free-s2f6c5c)), and S.2f6d, itself split in S.2f6d1 (done; see [the section](#the-metadata-writes-of-metadataoperations-on-the-model-s2f6d1)) and S.2f6d2 (done; see [the section](#metadatacontroller-on-the-model-s2f6d2)), so S.2f6d, S.2f6 and S.2f are done. S.2f7, the TDS endpoint, was dropped: S.2r2 removed the endpoint instead (see [The SQL (TDS) endpoint removed](#the-sql-tds-endpoint-removed-s2r2)). S.2g, solutions, is split in S.2g1 (done; see [the section](#solution-removal-on-the-model-s2g1)) and S.2g2, import and export on the model, itself split in S.2g2a (done; see [the section](#solution-import-and-export-on-the-model-part-one-s2g2a)), S.2g2b (done; see [the section](#solution-import-and-export-on-the-model-part-two-s2g2b)) and S.2g2c (done; see [the section](#solution-import-and-export-on-the-model-part-three-s2g2c)), so S.2g2 and S.2g are done. S.2h1, workflows on the model, is split in S.2h1a (done; see [the section](#calculated-formula-and-rollup-columns-on-the-model-s2h1a)), S.2h1b (done; see [the section](#workflow-authoring-on-the-model-s2h1b)), S.2h1c (done; see [the section](#workflow-rows-store-and-activation-on-the-model-s2h1c)) and S.2h1d (done; see [the section](#the-workflow-engine-hooks-and-background-jobs-on-the-model-s2h1d)), so S.2h1 is done. S.2h2, MCP, Admin and the migration import on the model, is split in S.2h2a (done; see [the section](#mcp-the-web-apis-last-sdk-shims-and-the-hierarchy-security-settings-on-the-model-s2h2a)) and S.2h2b (the migration import, and migration from Dataverse into an organization on the xrmverse SDK), itself split in S.2h2b1 (the record phases, done; see [the section](#the-migration-imports-record-phases-on-the-model-s2h2b1)) and S.2h2b2 (the schema delta, the diff solutions and migration into an organization on the xrmverse SDK, done; see [the section](#the-schema-delta-the-diff-solutions-and-migration-into-an-organization-on-the-xrmverse-sdk-s2h2b2)), so S.2h2b and S.2h2 are done. S.2h3, the CLI and `Xrmd.Schema` on the model, is split in S.2h3a (done; see [the section](#xrmdschema-the-schema-apply-and-the-clis-table-commands-on-the-model-s2h3a)) and S.2h3b, the CLI's `data` and `dev` commands (done; see [the section](#the-clis-data-and-dev-commands-on-the-model-s2h3b)), so S.2h3 and S.2h are done. S.2i, the adapters and zero, is split in S.2i1 (done; see [the section](#metadata-query-and-security-without-the-microsoft-sdk-s2i1)), S.2i2, itself split in S.2i2a and S.2i2b (both done, so S.2i2 is done; see [the section](#core-down-to-the-organization-services-sdk-edge-s2i2b)), S.2i3 and S.2i4.
+operations, and S.2e4 Mail, Elastic, Duplicates and Rollups. S.2e4 is itself split in four, S.2e4a Rollups and the S.2d carry-overs (done), S.2e4b Duplicates (done), S.2e4c Mail, itself split in S.2e4c1 and S.2e4c2 (both done, so S.2e4c is done), and S.2e4d Elastic, itself split in S.2e4d1 and S.2e4d2 (both done, so S.2e4d and S.2e4 are done; see [The elastic row rules on the model](#the-elastic-row-rules-on-the-model-s2e4d1) and [The elastic messages and the bulk fan-out on the model](#the-elastic-messages-and-the-bulk-fan-out-on-the-model-s2e4d2)); Solutions moved to S.2g (see [Rollups and the S.2d carry-overs on the model](#rollups-and-the-s2d-carry-overs-on-the-model-s2e4a), [Duplicates on the model](#duplicates-on-the-model-s2e4b), [Mail row rules on the model](#mail-row-rules-on-the-model-s2e4c1) and [The mail messages, the send job and incoming email on the model](#the-mail-messages-the-send-job-and-incoming-email-on-the-model-s2e4c2)). S.2f is split by subsystem: the audit writes S.2f1 (done; see [Audit writes on the model](#audit-writes-on-the-model-s2f1)), the audit reads S.2f2 (done; see [Audit reads on the model](#audit-reads-on-the-model-s2f2)), the file rows S.2f3 (done; see [File rows on the model](#file-rows-on-the-model-s2f3)), the file messages S.2f4 (done; see [File messages on the model](#file-messages-on-the-model-s2f4)) and S.2f5, itself split in S.2f5a (done; see [The seams that see nothing, one predicate and the test-only twins](#the-seams-that-see-nothing-one-predicate-and-the-test-only-twins-s2f5a)), S.2f5b (done; see [The organization service's elastic edge on the model](#the-organization-services-elastic-edge-on-the-model-s2f5b)) and S.2f5c (done; see [The `CoreSdkBridges` members on the model](#the-coresdkbridges-members-on-the-model-s2f5c)), so S.2f5 is done, then S.2f6, the Web API, itself split by kind of use: S.2f6a (done; see [The Web API's metadata reads on the model](#the-web-apis-metadata-reads-on-the-model-s2f6a)), S.2f6b, itself split in S.2f6b1 (done; see [The organization service's model door and the record JSON on the model](#the-organization-services-model-door-and-the-record-json-on-the-model-s2f6b1)) and S.2f6b2, itself split in S.2f6b2a (done; see [Relations and change pages on the organization service's model door](#relations-and-change-pages-on-the-organization-services-model-door-s2f6b2a)) and S.2f6b2b (done; see [The bulk actions on the organization service's model door](#the-bulk-actions-on-the-organization-services-model-door-s2f6b2b)), so S.2f6b2 and S.2f6b are done, then S.2f6c, itself split in S.2f6c1 (done; see [The record team, role privilege, queue, email and workflow operations on the organization service's model door](#the-record-team-role-privilege-queue-email-and-workflow-operations-on-the-organization-services-model-door-s2f6c1)) to S.2f6c5, all done, so S.2f6c is done (the last part: see [The solution actions of `ActionController` on the organization service's model door, and the file SDK-free](#the-solution-actions-of-actioncontroller-on-the-organization-services-model-door-and-the-file-sdk-free-s2f6c5c)), and S.2f6d, itself split in S.2f6d1 (done; see [the section](#the-metadata-writes-of-metadataoperations-on-the-model-s2f6d1)) and S.2f6d2 (done; see [the section](#metadatacontroller-on-the-model-s2f6d2)), so S.2f6d, S.2f6 and S.2f are done. S.2f7, the TDS endpoint, was dropped: S.2r2 removed the endpoint instead (see [The SQL (TDS) endpoint removed](#the-sql-tds-endpoint-removed-s2r2)). S.2g, solutions, is split in S.2g1 (done; see [the section](#solution-removal-on-the-model-s2g1)) and S.2g2, import and export on the model, itself split in S.2g2a (done; see [the section](#solution-import-and-export-on-the-model-part-one-s2g2a)), S.2g2b (done; see [the section](#solution-import-and-export-on-the-model-part-two-s2g2b)) and S.2g2c (done; see [the section](#solution-import-and-export-on-the-model-part-three-s2g2c)), so S.2g2 and S.2g are done. S.2h1, workflows on the model, is split in S.2h1a (done; see [the section](#calculated-formula-and-rollup-columns-on-the-model-s2h1a)), S.2h1b (done; see [the section](#workflow-authoring-on-the-model-s2h1b)), S.2h1c (done; see [the section](#workflow-rows-store-and-activation-on-the-model-s2h1c)) and S.2h1d (done; see [the section](#the-workflow-engine-hooks-and-background-jobs-on-the-model-s2h1d)), so S.2h1 is done. S.2h2, MCP, Admin and the migration import on the model, is split in S.2h2a (done; see [the section](#mcp-the-web-apis-last-sdk-shims-and-the-hierarchy-security-settings-on-the-model-s2h2a)) and S.2h2b (the migration import, and migration from Dataverse into an organization on the xrmverse SDK), itself split in S.2h2b1 (the record phases, done; see [the section](#the-migration-imports-record-phases-on-the-model-s2h2b1)) and S.2h2b2 (the schema delta, the diff solutions and migration into an organization on the xrmverse SDK, done; see [the section](#the-schema-delta-the-diff-solutions-and-migration-into-an-organization-on-the-xrmverse-sdk-s2h2b2)), so S.2h2b and S.2h2 are done. S.2h3, the CLI and `Xrmd.Schema` on the model, is split in S.2h3a (done; see [the section](#xrmdschema-the-schema-apply-and-the-clis-table-commands-on-the-model-s2h3a)) and S.2h3b, the CLI's `data` and `dev` commands (done; see [the section](#the-clis-data-and-dev-commands-on-the-model-s2h3b)), so S.2h3 and S.2h are done. S.2i, the adapters and zero, is split in S.2i1 (done; see [the section](#metadata-query-and-security-without-the-microsoft-sdk-s2i1)), S.2i2, itself split in S.2i2a and S.2i2b (both done, so S.2i2 is done; see [S.2i2a](#solution-admin-and-host-without-the-microsoft-sdk-s2i2a) and [S.2i2b](#core-down-to-the-organization-services-sdk-edge-s2i2b)), S.2i3, itself split in S.2i3a (done; see [the section](#the-sdk-halves-become-classes-of-their-own-s2i3a)), S.2i3b and S.2i3c, and S.2i4.
 
 Queries in messages follow the same pattern (S.2e2a). `Xrmd.Model.Query` now also holds the query definitions, our counterparts of `QueryExpression`, `QueryByAttribute`,
 `FetchExpression`, `FilterExpression`, `ConditionExpression`, `LinkEntity`, `OrderExpression` and `PagingInfo` (with their own
@@ -2038,7 +2038,7 @@ core's public boundary (`CoreSdkBoundary.ExecuteCoreAsync`). The goldens of earl
   `SdkBridgeProbeTests` (the five golden probes `Paging_is_todays`, `Change_pages_are_todays`, `Nested_answers_are_todays`,
   `Queries_are_todays` and `Misplaced_values_are_todays`; then `Top_level_paging_is_one_instance`,
   `Paging_reaches_the_core_as_a_model_value`, `Change_page_is_one_instance`, `Nested_answers_are_current`,
-  `Queries_are_model_definitions` and `Bridges_left_are_job_data_only`, which also check by reflection that the removed members are
+  `Queries_are_model_definitions` and `Core_sdk_bridges_are_gone`, which also check by reflection that the removed members are
   gone), `SdkMirrorTopLevelTests` (the top-level rule, paging elsewhere, the copies, the change page twin and the pages that stay
   their own twin) and the test plug-in `BridgeProbePlugin`.
 - **What the probes pinned.** `tests/fixtures/sdk-bridge-golden/` holds five files:
@@ -5867,7 +5867,116 @@ core's SDK boundary in `Xrmd.Pipeline` to the tests. Every answer, stored byte a
   moved body runs the same code. No timing test covers these paths. The budget is the CI integration shards: sum at most 209:20
   and slowest shard at most 40:33.
 
-S.2i2b is the second part of S.2i2, so S.2i2 is done; S.2i3, `Xrmd.Sdk.Adapters`, is next.
+S.2i2b is the second part of S.2i2, so S.2i2 is done; S.2i3, `Xrmd.Sdk.Adapters`, is next: see [the section](#the-sdk-halves-become-classes-of-their-own-s2i3a).
+
+### The SDK halves become classes of their own (S.2i3a)
+
+S.2i3a is the first of the three parts of S.2i3. The SDK halves that model types shared through `partial` become classes of their
+own, and the model paths that still named an SDK class only for a constant, a fault or a loader call reach the model or an
+interface. Nothing moves to another project. Every answer, stored byte and text is what it was.
+
+- **The scope and the split of S.2i3** (S.2i3a, Decision 1). Two trial builds, not committed, measured what a move into
+  `Xrmd.Sdk.Adapters` needs. In the first, every member of the 42 counted files was marked obsolete. 18 product files outside them
+  reached one of those members. In the second, the files were copied into a trial adapters project, and the build stopped at
+  declarations: 15 types were `partial` between a counted file and an uncounted one, and a partial type cannot span two
+  assemblies. The main finding is that `Pipeline/Sdk/PipelineExecutor.Sdk.cs` is not only the SDK plug-in adapter. It holds the
+  pipeline's own engine (the run, the stages, the images, the response), and that engine works on the SDK request for every
+  message, the model entry included. Moving `Pipeline/Sdk` whole would leave an organization on the xrmverse SDK without a
+  pipeline. So S.2i3 is split in three parts:
+  - S.2i3a, this part: the halves that can be separated now, and the model paths that named an SDK class;
+  - S.2i3b: the engine runs on the model request, and the pipeline's and the organization service's SDK entries cross in and out
+    at their edge;
+  - S.2i3c: the `Xrmd.Sdk.Adapters` project, with the counted files moved into it, loaded only in organizations on the Microsoft
+    SDK.
+- **The halves** (S.2i3a, Decision 2). Thirteen of the fifteen halves are now classes of their own, in the same file and
+  namespace, named `<Type>Sdk`:
+  - `CascadeHintSdk` and `AuditActionHintSdk` (Abstractions);
+  - `ComputedColumnRulesSdk`, `EntityMetadataExtensionsSdk`, `FieldSecurabilitySdk` and `ServerOwnedPropertiesSdk` (Metadata);
+  - `QueryExpressionReaderSdk` (Query);
+  - `MetadataRequestRulesSdk` (Solution);
+  - `CoreOperationsSdk` and `MetadataOperationsSdk` (Core);
+  - `BulkTargetsSdk`, `ServiceEndpointRulesSdk` and `WebhookSecretsSdk` (Pipeline).
+
+  A static half became a static class, and the call sites of its members moved from `<Type>.M(` to `<Type>Sdk.M(`. A half with
+  instance members became an extension class of its type, with the same names and parameters after `this <Type>`, so instance
+  call sites are unchanged. No body changed, except that `this` became the extended instance. `PipelineExecutor` and
+  `OrganizationService` stay partial: their SDK halves are the engine and the edge that S.2i3b ports.
+- **What the halves read** (S.2i3a, Decision 3). Where a half reads a `private` member of its model half, that member is now
+  `internal`, with the same name and body. These are:
+  - in `CoreOperations`: `CreateValidatedAsync`, `NoMailSecrets` and the `UpdateRecordAsync` overload that takes the twin's
+    validation;
+  - in `MetadataOperations`: `ReadMessages`, `Canonical`, `NotAnSdkLabel`, `UnreadDefinition` and `Store`;
+  - in `MetadataRequestRules`: twelve helpers;
+  - in `BulkTargets`: `NotBulk`, `MissingTargets`, `UnknownTable`, `KeyId`, `DemandAny`, `DemandDistinctIds` and one
+    `DemandOneTable` overload.
+
+  `NotAnSdkDefinition`, which only the SDK half named, moved into `MetadataOperationsSdk`. No `InternalsVisibleTo` was added:
+  both classes are in one assembly until S.2i3c.
+- **The counted files stay counted** (S.2i3a, Decision 4). The new classes stay in their SDK files, so every project keeps its
+  count. The two new model files name no SDK type.
+- **The model members leave the SDK files** (S.2i3a, Decision 5). Each keeps its namespace:
+  - `PluginExecutionException` moved to `Pipeline/Sandbox/PluginExecutionException.cs`, with `Aborted(string, int)`, the plug-in
+    abort fault;
+  - the trace length is `PluginTraceWriter.MaxLength` (10,240);
+  - the type texts of the custom API faults and the warning about undeclared response keys are `CustomApiTexts.Describe` and
+    `LogDropped`. `Describe` spells out the CLR names, so it no longer loads SDK types for its text.
+
+  `PluginRunner.Aborted`, `TracingService.MaxLength` and `CustomApiValidator.Describe` forward to them. The workflow hooks, the
+  on-demand workflow message, the trace writer and the pipeline call the model members.
+- **Two seams** (S.2i3a, Decision 6).
+  - The doctor's plug-in assembly check calls `IPluginAssemblyInspector.MissingReferences(byte[])`, and `PluginAssemblyLoader`
+    implements it. The inspector of an organization on the xrmverse SDK refuses it, as it refuses the inspector's other questions.
+    Such an organization holds no plug-in assembly row, so its doctor never asks.
+  - Workflow authoring reads the arguments of a custom workflow activity through
+    `ICustomActivityHost.ArgumentsAsync(Guid, long, string, CancellationToken)`. `CustomActivityRunner` implements it with the
+    body that `AuthoringEnvironment` had. `AuthoringEnvironment.CreateAsync` and `WorkflowAuthoring` take the activity host
+    instead of the loader.
+- **Both kinds of organization** (S.2i3a, Decision 7). Nothing here branches on the SDK mode.
+  - An organization on the Microsoft SDK keeps every SDK path, with the same answers. The halves were renamed, not changed, and
+    the doctor and authoring reach the same loader through the seams.
+  - In an organization on the xrmverse SDK, workflow authoring, the workflow hooks, the doctor and the plug-in trace writer no
+    longer name an SDK class. It still does not start (`host-start` stays in `sdk-free-baseline.json`).
+
+  Nothing here exists to keep anything importable into Dataverse, and no known issue was added.
+- **The partial counter** (S.2i3a, Decision 8). `tests/Xrmd.Repository.Tests/SdkPartialTypeTests.cs` lists every type declared
+  `partial` both in a file that `SdkUsageTests` counts and in one it does not. The list must equal
+  `tests/fixtures/sdk-partial-baseline.json`. A new split fails, and so does a listed type that is no longer split. The counter
+  went from 15 types to 2 (`Xrmd.Core.OrganizationService` and `Xrmd.Pipeline.PipelineExecutor`). S.2i3b empties and deletes it.
+- **The twin pins** (S.2i3a, Decision 11). Two pins in `tests/fixtures/sdk-halves-twin/` were written on the code before the
+  ports. They read the same after them, on SQL Server and on PostgreSQL. Both are in `SdkHalvesTwinTests`:
+  - `activity-arguments.txt` (`Activity_arguments_are_todays`): what the authoring environment reads of the registered custom
+    workflow activities. In the in-process host, which has no workflow SDK, every probe is `null`. In a published host with the
+    workflow SDK, the pin holds the compiler's answer for a workflow with one custom activity step of each registered type,
+    including types the loader refuses, a type the assembly lacks and two assembly rows sharing a name.
+  - `doctor-assemblies.txt` (`Doctor_assembly_checks_are_todays`): every `pluginAssemblies` and `pluginAssembly:*` check of
+    `GET /admin/doctor`, for these assemblies:
+    - the early-bound test plug-in assembly;
+    - one registered without the dependency it references;
+    - one that needs the workflow SDK;
+    - a row whose content is not a .NET assembly;
+    - two rows sharing a name.
+- **The counters and the cost** (S.2i3a, Decision 10). The counters are measured with the rules of `SdkUsageTests`:
+  - the counted files are unchanged at 42 (Abstractions 6, Core 3, Host 1, Metadata 9, Pipeline 18, Query 1, Solution 1,
+    Workflows 3);
+  - the partial counter went from 15 to 2;
+  - the wrapper baseline (27 files), `sdk-free-assemblies.json` (8 assemblies) and `sdk-free-baseline.json` (20 steps) are
+    unchanged.
+
+  The first trial build, repeated at the end of the part, leaves 15 product files outside the 42 that reach a member of them:
+  - `ExecuteModelAsync` only: `HierarchySecuritySettings.cs`, `IncomingEmailImporter.cs`, `EntitySetController.cs`,
+    `WorkflowEngine.cs`, `AuthoringEnvironment.cs` and `WorkflowAuthoring.cs`;
+  - `OrganizationService.cs`;
+  - `BulkDetectDuplicatesJob.cs`, `AsyncOperationQueue.cs` and `AsyncOperationWorker.cs`;
+  - `PipelineExecutor.cs` and `ModelRequestChain.Sdk.cs`;
+  - `DeltaQuery.cs`;
+  - `ExecuteWorkflowMessage.cs` (`SdkMessages.EmptyArguments` only);
+  - `Program.cs`.
+
+  That is the scope of S.2i3b. `DoctorReport.cs`, `PluginTraceWriter.cs` and `WorkflowPipelineHook.cs` left the list. The renamed
+  halves run the same code, and the doctor and authoring make one interface call more. No timing test covers these paths. The
+  budget is the CI integration shards: sum at most 200:40 and slowest shard at most 38:13.
+
+S.2i3a is the first part of S.2i3; S.2i3b, the pipeline on the model, is next.
 
 ## Tests on PostgreSQL
 

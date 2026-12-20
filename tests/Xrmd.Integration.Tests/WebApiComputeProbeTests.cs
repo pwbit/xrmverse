@@ -176,7 +176,7 @@ public sealed class WebApiComputeProbeTests(XrmdFixture fx, Xunit.Abstractions.I
                 column.DisplayName = Label(name);
                 column.SourceType = RollupColumns.Rollup;
                 column.IsSecured = secured;
-                ComputedColumnRules.SetFormula(column, xaml);
+                ComputedColumnRulesSdk.SetFormula(column, xaml);
                 await store.AddAttributeAsync(Secure, column);
             }
             await RollupAsync(new IntegerAttributeMetadata(), Count, OrderXaml("xrmv_ordercount"));

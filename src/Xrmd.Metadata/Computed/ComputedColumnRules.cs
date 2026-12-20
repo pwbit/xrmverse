@@ -5,7 +5,7 @@ using Xrmd.Core.Errors;
 namespace Xrmd.Metadata.Computed;
 
 /// <summary>The metadata rules of calculated columns (plan 2.12a, Global Constraints and rulings K4, K12).</summary>
-public static partial class ComputedColumnRules
+public static class ComputedColumnRules
 {
     /// <summary><c>SourceType</c> of a calculated column.</summary>
     public const int Calculated = 1;

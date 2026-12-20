@@ -17,7 +17,6 @@ using Xrmd.Metadata;
 using Xrmd.Files;
 using Xrmd.Pipeline;
 using Xrmd.Pipeline.Registration;
-using Xrmd.Pipeline.Sandbox;
 using Xrmd.Workflows.Custom;
 
 namespace Xrmd.Admin;
@@ -429,6 +428,7 @@ public sealed class DoctorReport(HealthReport health, IServiceProvider services,
         }
 
         var registry = services.GetRequiredService<StepRegistry>();
+        var inspector = services.GetRequiredService<IPluginAssemblyInspector>();
         var checks = new List<DoctorCheck>();
         // Issue #70: a name is unique since registrations refuse a duplicate; rows written before that may still share one.
         var duplicates = assemblies.GroupBy(a => a.Name, StringComparer.OrdinalIgnoreCase).Where(g => g.Count() > 1)
@@ -442,7 +442,7 @@ public sealed class DoctorReport(HealthReport health, IServiceProvider services,
             var check = "pluginAssembly:" + name;
             try
             {
-                var missing = PluginAssemblyLoader.MissingReferences(await registry.GetAssemblyContentAsync(id, ct));
+                var missing = inspector.MissingReferences(await registry.GetAssemblyContentAsync(id, ct));
                 checks.Add(missing.Count == 0
                     ? new(check, Ok, "")
                     : new(check, Error, string.Join(", ", missing)));

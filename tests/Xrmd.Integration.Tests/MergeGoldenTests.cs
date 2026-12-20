@@ -620,7 +620,7 @@ internal sealed class MergeKit
             LogicalName = CalculatedColumn, SchemaName = CalculatedColumn, MaxLength = 100, SourceType = ComputedColumnRules.Calculated,
             DisplayName = SdkSystemAttributes.CreateLabel(CalculatedColumn, 1033),
         };
-        ComputedColumnRules.SetFormula(column, xaml);
+        ComputedColumnRulesSdk.SetFormula(column, xaml);
         await ((MetadataStore)Kit.Store).AddAttributeAsync("account", column);
     }
 

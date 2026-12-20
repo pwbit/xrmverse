@@ -40,7 +40,7 @@ internal static class FormulaOrders
         attribute.SourceType = ComputedColumnRules.Formula;
         attribute.SchemaName ??= attribute.LogicalName;
         attribute.DisplayName ??= Text(attribute.LogicalName);
-        ComputedColumnRules.SetFormula(attribute, formula);
+        ComputedColumnRulesSdk.SetFormula(attribute, formula);
         return attribute;
     }
 
@@ -429,12 +429,12 @@ public sealed class FormulaBehaviourTests(XrmdFixture fx) : IAsyncLifetime
         // The formula column, then the parity export's rollup xrmv_ordertotal (SUM of status-2 orders) aggregating it.
         var total = Named(new DecimalAttributeMetadata { Precision = 2 }, "xrmv_fxtotal");
         total.SourceType = ComputedColumnRules.Formula;
-        ComputedColumnRules.SetFormula(total, "Decimal(xrmv_price) * xrmv_qty");
+        ComputedColumnRulesSdk.SetFormula(total, "Decimal(xrmv_price) * xrmv_qty");
         await store.AddAttributeAsync(order, total);
 
         var rollup = Named(new DecimalAttributeMetadata { Precision = 2 }, "xrmv_ordertotal");
         rollup.SourceType = RollupColumns.Rollup;
-        ComputedColumnRules.SetFormula(rollup, File.ReadAllText(Path.Combine(System.AppContext.BaseDirectory, "fixtures", "rollup", "real",
+        ComputedColumnRulesSdk.SetFormula(rollup, File.ReadAllText(Path.Combine(System.AppContext.BaseDirectory, "fixtures", "rollup", "real",
             "account-xrmv_ordertotal.xaml")).Replace("Attribute=\"xrmv_amount\"", "Attribute=\"xrmv_fxtotal\""));
         await store.AddAttributeAsync(account, rollup);
         await store.RollupJobNotifications;

@@ -497,7 +497,7 @@ public sealed class Stage20ModelTests(XrmdFixture fx)
     /// <summary>
     /// Decision 2: for every case of <c>ServiceEndpointRulesTests</c> (Xrmd.Pipeline.Tests), <see cref="ServiceEndpointRules.EndpointProblem(Record, bool)"/>
     /// on a model record built independently of the mirror equals the answer of the SDK twin
-    /// <see cref="ServiceEndpointRules.EndpointProblem(Entity, bool)"/>; an <c>OptionSetValue</c> url (Review Focus 4) throws the same
+    /// <see cref="ServiceEndpointRulesSdk.EndpointProblem(Entity, bool)"/>; an <c>OptionSetValue</c> url (Review Focus 4) throws the same
     /// <see cref="InvalidCastException"/> text, the SDK's own.
     /// </summary>
     [Fact]
@@ -507,13 +507,13 @@ public sealed class Stage20ModelTests(XrmdFixture fx)
         cases.Should().HaveCountGreaterThan(30);
         foreach (var (index, (spec, anyPort)) in cases.Index())
         {
-            var twin = ServiceEndpointRules.EndpointProblem(EndpointEntity(spec), anyPort);
+            var twin = ServiceEndpointRulesSdk.EndpointProblem(EndpointEntity(spec), anyPort);
             ServiceEndpointRules.EndpointProblem(EndpointRecord(spec), anyPort).Should().Be(twin, $"case {index}");
         }
 
         var url = new Dictionary<string, object?>(Endpoint()) { ["url"] = new OptionSetValue(1) };
         var sdkText = FluentActions.Invoking(() => EndpointEntity(url).GetAttributeValue<string>("url")).Should().Throw<InvalidCastException>().Which.Message;
-        FluentActions.Invoking(() => ServiceEndpointRules.EndpointProblem(EndpointEntity(url), false)).Should().Throw<InvalidCastException>()
+        FluentActions.Invoking(() => ServiceEndpointRulesSdk.EndpointProblem(EndpointEntity(url), false)).Should().Throw<InvalidCastException>()
             .Which.Message.Should().Be(sdkText);
         FluentActions.Invoking(() => ServiceEndpointRules.EndpointProblem(EndpointRecord(url), false)).Should().Throw<InvalidCastException>()
             .Which.Message.Should().Be(sdkText);

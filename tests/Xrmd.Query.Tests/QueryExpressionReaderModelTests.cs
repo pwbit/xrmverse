@@ -54,8 +54,8 @@ public class QueryExpressionReaderModelTests
     public void The_sdk_twins_delegate_to_the_model_reader()
     {
         var q = Sink();
-        Same(QueryExpressionReader.Read(q), QueryExpressionReader.Read(q.ToModel()));
-        QueryExpressionReader.Read(q).Root.Links.Single().Links.Should().HaveCount(1);
+        Same(QueryExpressionReaderSdk.Read(q), QueryExpressionReader.Read(q.ToModel()));
+        QueryExpressionReaderSdk.Read(q).Root.Links.Single().Links.Should().HaveCount(1);
 
         var byAttribute = new QueryByAttribute("pb_project")
         {
@@ -66,7 +66,7 @@ public class QueryExpressionReaderModelTests
         byAttribute.AddAttributeValue("pb_name", "x");
         byAttribute.AddAttributeValue("pb_budget", new Money(2m));
         byAttribute.Orders.Add(new OrderExpression("pb_name", OrderType.Descending));
-        Same(QueryExpressionReader.Read(byAttribute), QueryExpressionReader.Read(byAttribute.ToModel()));
+        Same(QueryExpressionReaderSdk.Read(byAttribute), QueryExpressionReader.Read(byAttribute.ToModel()));
     }
 
     private static void Same(QueryModel sdk, QueryModel model)
@@ -104,7 +104,7 @@ public class QueryExpressionReaderModelTests
         };
         foreach (var (attribute, sdk, model) in cases)
         {
-            var expected = Compile(QueryExpressionReader.Read(SdkQuery(attribute, sdk)));
+            var expected = Compile(QueryExpressionReaderSdk.Read(SdkQuery(attribute, sdk)));
             var actual = Compile(QueryExpressionReader.Read(ModelQuery(attribute, model)));
 
             actual.Sql.Should().Be(expected.Sql, attribute);
@@ -180,10 +180,10 @@ public class QueryExpressionReaderModelTests
             _ => ((object)new EntityReference("systemuser", Guid.NewGuid()), "Microsoft.Xrm.Sdk.EntityReference"),
         };
 
-        var invalid = () => Compile(QueryExpressionReader.Read(SdkQuery("pb_name", value)));
+        var invalid = () => Compile(QueryExpressionReaderSdk.Read(SdkQuery("pb_name", value)));
         invalid.Should().Throw<XrmdValidationException>().WithMessage($"Invalid value '{text}' for attribute 'pb_name' of type *");
 
-        var count = () => Compile(QueryExpressionReader.Read(SetOperator(SdkQuery("pb_startdate", value), ConditionOperator.LastXDays)));
+        var count = () => Compile(QueryExpressionReaderSdk.Read(SetOperator(SdkQuery("pb_startdate", value), ConditionOperator.LastXDays)));
         count.Should().Throw<XrmdValidationException>()
             .WithMessage($"Operator LastXDays on attribute 'pb_startdate' requires a positive integer, got '{text}'.");
     }
@@ -200,7 +200,7 @@ public class QueryExpressionReaderModelTests
         var q = new QueryExpression("pb_project") { ColumnSet = new ColumnSet("pb_name") };
         q.Criteria.Filters.Add(null!);
 
-        var model = QueryExpressionReader.Read(q);
+        var model = QueryExpressionReaderSdk.Read(q);
 
         model.Root.Filter.Filters.Should().ContainSingle().Which.Conditions.Should().BeEmpty();
     }
@@ -229,12 +229,12 @@ public class QueryExpressionReaderModelTests
             f.Filters.Add(sub);
             f = sub;
         }
-        OnDefaultStack(() => QueryExpressionReader.Read(filters));
+        OnDefaultStack(() => QueryExpressionReaderSdk.Read(filters));
 
         var links = new QueryExpression("a");
         var l = links.AddLink("b", "bid", "id");
         for (var i = 0; i < 50_000; i++) l = l.AddLink("b", "bid", "id");
-        OnDefaultStack(() => QueryExpressionReader.Read(links));
+        OnDefaultStack(() => QueryExpressionReaderSdk.Read(links));
     }
 
     private static QueryExpression IgnoredMembers(bool inAnyAll)
@@ -261,7 +261,7 @@ public class QueryExpressionReaderModelTests
     [InlineData(false)]
     public void Members_the_reader_ignores_are_not_refused(bool inAnyAll)
     {
-        var act = () => QueryExpressionReader.Read(IgnoredMembers(inAnyAll));
+        var act = () => QueryExpressionReaderSdk.Read(IgnoredMembers(inAnyAll));
 
         act.Should().NotThrow();
     }
@@ -282,7 +282,7 @@ public class QueryExpressionReaderModelTests
             sub.LinkEntities.Add(inner);
             holder.SubQueryExpression = sub;
         }
-        OnDefaultStack(() => QueryExpressionReader.Read(holder));
+        OnDefaultStack(() => QueryExpressionReaderSdk.Read(holder));
     }
 
     [Fact]
@@ -296,7 +296,7 @@ public class QueryExpressionReaderModelTests
 
         var byAttribute = new QueryByAttribute("pb_project") { ColumnSet = cs };
         var expression = new QueryExpression("pb_project") { ColumnSet = cs };
-        foreach (var act in new Action[] { () => QueryExpressionReader.Read(byAttribute), () => QueryExpressionReader.Read(expression) })
+        foreach (var act in new Action[] { () => QueryExpressionReaderSdk.Read(byAttribute), () => QueryExpressionReaderSdk.Read(expression) })
             act.Should().Throw<XrmdValidationException>().WithMessage("ColumnSet.AttributeExpressions is not supported.");
     }
 }

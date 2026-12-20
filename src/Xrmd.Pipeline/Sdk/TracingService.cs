@@ -1,14 +1,16 @@
 using System.Globalization;
 using System.Text;
 using Microsoft.Xrm.Sdk;
+using Xrmd.Pipeline.Tracing;
 
 namespace Xrmd.Pipeline;
 
 /// <summary>Collects plugin trace output, one line per call, capped at <see cref="MaxLength"/> characters.</summary>
 public sealed class TracingService : ITracingService
 {
-    /// <summary>Maximum length of <see cref="Text"/>.</summary>
-    public const int MaxLength = 10_240;
+    /// <summary>Maximum length of <see cref="Text"/>: <see cref="PluginTraceWriter.MaxLength"/>, held on the model (S.2i3a,
+    /// Decision 5).</summary>
+    public const int MaxLength = PluginTraceWriter.MaxLength;
 
     private readonly StringBuilder _text = new();
     private readonly object _gate = new();

@@ -17,7 +17,7 @@ namespace Xrmd.Integration.Tests;
 
 /// <summary>
 /// The model entry <see cref="MetadataOperations.ExecuteAsync(ModelRequest, Caller, DataSession?, CancellationToken)"/>
-/// and the SDK member <see cref="MetadataOperations.ExecuteAsync(OrganizationRequest, Caller, DataSession?, CancellationToken)"/> answer,
+/// and the SDK member <see cref="MetadataOperationsSdk.ExecuteAsync(MetadataOperations, OrganizationRequest, Caller, DataSession?, CancellationToken)"/> answer,
 /// refuse and leave the <c>solutioncomponent</c> rows alike for PublishXml, PublishAllXml, AddSolutionComponent and
 /// RemoveSolutionComponent, on the components of <see cref="WebApiComponentProbeTests"/> (its table <c>new_f6c5bcomp</c> kept, its global
 /// choice, web resource and process made per test), each input on fresh solutions (S.2f6c5b1, Decision 3). The test's own ids are

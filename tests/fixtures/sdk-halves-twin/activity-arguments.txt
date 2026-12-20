@@ -1,0 +1,100 @@
+# In-process host, workflow SDK not installed: IAuthoringEnvironment
+WorkflowSdkAvailable: Boolean False
+Xrmd.TestWorkflowActivities.ActivityBase | Xrmd.TestWorkflowActivities
+  IsWorkflowActivity: Boolean False
+  arguments: null
+Xrmd.TestWorkflowActivities.CreateTaskActivity | Xrmd.TestWorkflowActivities
+  IsWorkflowActivity: Boolean True
+  arguments: null
+Xrmd.TestWorkflowActivities.CreateTaskActivity | Xrmd.TestWorkflowActivities, Version=1.0.0.0, Culture=neutral, PublicKeyToken=a15f04ad73430aaf
+  IsWorkflowActivity: Boolean True
+  arguments: null
+Xrmd.TestWorkflowActivities.CreateTaskActivity | shOther
+  IsWorkflowActivity: Boolean False
+  arguments: null
+Xrmd.TestWorkflowActivities.DerivedActivity | Xrmd.TestWorkflowActivities
+  IsWorkflowActivity: Boolean False
+  arguments: null
+Xrmd.TestWorkflowActivities.DescribeContextActivity | Xrmd.TestWorkflowActivities
+  IsWorkflowActivity: Boolean False
+  arguments: null
+Xrmd.TestWorkflowActivities.EchoTypesActivity | Xrmd.TestWorkflowActivities
+  IsWorkflowActivity: Boolean True
+  arguments: null
+Xrmd.TestWorkflowActivities.NotAnActivity | Xrmd.TestWorkflowActivities
+  IsWorkflowActivity: Boolean False
+  arguments: null
+Xrmd.TestWorkflowActivities.ShMissingActivity | Xrmd.TestWorkflowActivities
+  IsWorkflowActivity: Boolean True
+  arguments: null
+Xrmd.TestWorkflowActivities.ShUnknownActivity | Xrmd.TestWorkflowActivities
+  IsWorkflowActivity: Boolean False
+  arguments: null
+Xrmd.TestWorkflowActivities.SleepActivity | Xrmd.TestWorkflowActivities
+  IsWorkflowActivity: Boolean False
+  arguments: null
+Xrmd.TestWorkflowActivities.ThrowActivity | Xrmd.TestWorkflowActivities
+  IsWorkflowActivity: Boolean False
+  arguments: null
+
+# Published host with the workflow SDK: POST /authoring/workflows/apply?dryRun=true
+Xrmd.TestWorkflowActivities.ActivityBase | Xrmd.TestWorkflowActivities
+  unknown argument: HTTP 400
+    error (8, 135) String "The type of the input 'shNoInput' of the custom activity step is not known, so a literal cannot be typed: give a dynamic value."
+Xrmd.TestWorkflowActivities.CreateTaskActivity | Xrmd.TestWorkflowActivities
+  unknown argument: HTTP 400
+    error (8, 141) String "The custom activity 'Xrmd.TestWorkflowActivities.CreateTaskActivity' has no input 'shNoInput' (inputs: Account, Subject)."
+    error (8, 171) String "The custom activity 'Xrmd.TestWorkflowActivities.CreateTaskActivity' has no output 'shNoOutput' (outputs: TaskId)."
+  each input "shx": HTTP 400
+    error (8, 139) String "The input 'Account' of the custom activity step is a lookup: give { lookup: <table>, id: <guid> } or a dynamic value, not the text 'shx'."
+Xrmd.TestWorkflowActivities.CreateTaskActivity | Xrmd.TestWorkflowActivities, Version=1.0.0.0, Culture=neutral, PublicKeyToken=a15f04ad73430aaf
+  unknown argument: HTTP 400
+    error (8, 208) String "The custom activity 'Xrmd.TestWorkflowActivities.CreateTaskActivity' has no input 'shNoInput' (inputs: Account, Subject)."
+    error (8, 238) String "The custom activity 'Xrmd.TestWorkflowActivities.CreateTaskActivity' has no output 'shNoOutput' (outputs: TaskId)."
+  each input "shx": HTTP 400
+    error (8, 206) String "The input 'Account' of the custom activity step is a lookup: give { lookup: <table>, id: <guid> } or a dynamic value, not the text 'shx'."
+Xrmd.TestWorkflowActivities.CreateTaskActivity | shOther
+  unknown argument: HTTP 400
+    error (8, 5) String "No registered plug-in assembly 'shOther' holds the custom workflow activity 'Xrmd.TestWorkflowActivities.CreateTaskActivity'."
+    error (8, 121) String "The type of the input 'shNoInput' of the custom activity step is not known, so a literal cannot be typed: give a dynamic value."
+Xrmd.TestWorkflowActivities.DerivedActivity | Xrmd.TestWorkflowActivities
+  unknown argument: HTTP 400
+    error (8, 138) String "The custom activity 'Xrmd.TestWorkflowActivities.DerivedActivity' has no input 'shNoInput' (inputs: none)."
+    error (8, 168) String "The custom activity 'Xrmd.TestWorkflowActivities.DerivedActivity' has no output 'shNoOutput' (outputs: Message)."
+Xrmd.TestWorkflowActivities.DescribeContextActivity | Xrmd.TestWorkflowActivities
+  unknown argument: HTTP 400
+    error (8, 146) String "The type of the input 'shNoInput' of the custom activity step is not known, so a literal cannot be typed: give a dynamic value."
+Xrmd.TestWorkflowActivities.EchoTypesActivity | Xrmd.TestWorkflowActivities
+  unknown argument: HTTP 400
+    error (8, 140) String "The custom activity 'Xrmd.TestWorkflowActivities.EchoTypesActivity' has no input 'shNoInput' (inputs: InAccount, InCount, InDate, InDecimal, InDouble, InFlag, InMoney, InOption, InText, Label)."
+    error (8, 170) String "The custom activity 'Xrmd.TestWorkflowActivities.EchoTypesActivity' has no output 'shNoOutput' (outputs: OutAccount, OutCount, OutDate, OutDecimal, OutDouble, OutFlag, OutMoney, OutOption, OutText)."
+  each input "shx": HTTP 400
+    error (8, 140) String "The input 'InAccount' of the custom activity step is a lookup: give { lookup: <table>, id: <guid> } or a dynamic value, not the text 'shx'."
+    error (8, 154) String "'shx' is not an Integer value, which the input 'InCount' of the custom activity step takes."
+    error (8, 167) String "'shx' is not a DateTime value, which the input 'InDate' of the custom activity step takes."
+    error (8, 183) String "'shx' is not a Decimal value, which the input 'InDecimal' of the custom activity step takes."
+    error (8, 198) String "'shx' is not a Double value, which the input 'InDouble' of the custom activity step takes."
+    error (8, 211) String "'shx' is not a Boolean value, which the input 'InFlag' of the custom activity step takes."
+    error (8, 225) String "'shx' is not a Money value, which the input 'InMoney' of the custom activity step takes."
+    error (8, 240) String "'shx' is not an OptionSetValue value, which the input 'InOption' of the custom activity step takes."
+Xrmd.TestWorkflowActivities.NotAnActivity | Xrmd.TestWorkflowActivities
+  unknown argument: HTTP 400
+    error (8, 136) String "The type of the input 'shNoInput' of the custom activity step is not known, so a literal cannot be typed: give a dynamic value."
+Xrmd.TestWorkflowActivities.ShMissingActivity | Xrmd.TestWorkflowActivities
+  unknown argument: HTTP 400
+    error (8, 140) String "The type of the input 'shNoInput' of the custom activity step is not known, so a literal cannot be typed: give a dynamic value."
+Xrmd.TestWorkflowActivities.ShUnknownActivity | Xrmd.TestWorkflowActivities
+  unknown argument: HTTP 400
+    error (8, 5) String "No registered plug-in assembly 'Xrmd.TestWorkflowActivities' holds the custom workflow activity 'Xrmd.TestWorkflowActivities.ShUnknownActivity'."
+    error (8, 140) String "The type of the input 'shNoInput' of the custom activity step is not known, so a literal cannot be typed: give a dynamic value."
+Xrmd.TestWorkflowActivities.SleepActivity | Xrmd.TestWorkflowActivities
+  unknown argument: HTTP 400
+    error (8, 136) String "The custom activity 'Xrmd.TestWorkflowActivities.SleepActivity' has no input 'shNoInput' (inputs: Seconds)."
+    error (8, 166) String "The custom activity 'Xrmd.TestWorkflowActivities.SleepActivity' has no output 'shNoOutput' (outputs: none)."
+  each input "shx": HTTP 400
+    error (8, 134) String "'shx' is not an Integer value, which the input 'Seconds' of the custom activity step takes."
+Xrmd.TestWorkflowActivities.ThrowActivity | Xrmd.TestWorkflowActivities
+  unknown argument: HTTP 400
+    error (8, 136) String "The custom activity 'Xrmd.TestWorkflowActivities.ThrowActivity' has no input 'shNoInput' (inputs: Kind, Message)."
+    error (8, 166) String "The custom activity 'Xrmd.TestWorkflowActivities.ThrowActivity' has no output 'shNoOutput' (outputs: none)."
+  each input "shx": HTTP 200

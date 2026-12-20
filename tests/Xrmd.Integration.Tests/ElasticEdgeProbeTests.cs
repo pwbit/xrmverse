@@ -258,7 +258,7 @@ public sealed class ElasticEdgeProbeTests(XrmdFixture fx)
         {
             var response = await core.ExecuteCoreAsync(request, who, session,
                 (nested, ct) => executor.ExecuteAsync(nested,
-                    new InvocationContext(who, who.UserId, 2, null, session, Guid.NewGuid()) { IsCoreCascade = CascadeHint.IsMarked(nested) }, ct),
+                    new InvocationContext(who, who.UserId, 2, null, session, Guid.NewGuid()) { IsCoreCascade = CascadeHintSdk.IsMarked(nested) }, ct),
                 null, default);
             await tx.CommitAsync();
             session.Committed();

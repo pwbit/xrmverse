@@ -75,7 +75,7 @@ public sealed class CalculatedMetadataTests(XrmdFixture fx) : IAsyncLifetime
     private static IntegerAttributeMetadata Calculated(string name)
     {
         var a = new IntegerAttributeMetadata { LogicalName = name, SchemaName = name, DisplayName = SdkSystemAttributes.CreateLabel(name, 1033), SourceType = 1 };
-        ComputedColumnRules.SetFormula(a, "<xaml/>");
+        ComputedColumnRulesSdk.SetFormula(a, "<xaml/>");
         return a;
     }
 
@@ -120,7 +120,7 @@ public sealed class CalculatedMetadataTests(XrmdFixture fx) : IAsyncLifetime
         await store.CreateEntityAsync(entity, new StringAttributeMetadata { LogicalName = "xrmv_cname", MaxLength = 100 });
 
         (await ColumnsAsync("xrmv_c")).Should().Contain("xrmv_a").And.NotContain("xrmv_b");
-        ComputedColumnRules.MaskOf(store.GetEntity("xrmv_c")!.Attributes.Single(a => a.LogicalName == "xrmv_b")).Should().Be(1);
+        ComputedColumnRulesSdk.MaskOf(store.GetEntity("xrmv_c")!.Attributes.Single(a => a.LogicalName == "xrmv_b")).Should().Be(1);
     }
 
     [Fact]
@@ -158,9 +158,9 @@ public sealed class CalculatedMetadataTests(XrmdFixture fx) : IAsyncLifetime
         var store = await TablesAsync();
         _fake.With("xrmv_t", "xrmv_calc", new ComputedExpr.Column(null, "xrmv_total"), new ComputedExpr.Column("xrmv_parentid", "xrmv_pn"));
         var given = Calculated("xrmv_calc");
-        ComputedColumnRules.SetFormula(given, "<xaml>text</xaml>");
+        ComputedColumnRulesSdk.SetFormula(given, "<xaml>text</xaml>");
         // A client-supplied mask is ignored (ServerOwnedProperties).
-        ServerOwnedProperties.Clear(given);
+        ServerOwnedPropertiesSdk.Clear(given);
         await store.AddAttributeAsync("xrmv_t", given);
 
         var reloaded = await StoreAsync(_fake);
@@ -168,14 +168,14 @@ public sealed class CalculatedMetadataTests(XrmdFixture fx) : IAsyncLifetime
         {
             var attribute = source.Attributes.Single(a => a.LogicalName == "xrmv_calc");
             SdkComputedColumnRules.FormulaOf(attribute).Should().Be("<xaml>text</xaml>");
-            ComputedColumnRules.MaskOf(attribute).Should().Be(3);
+            ComputedColumnRulesSdk.MaskOf(attribute).Should().Be(3);
         }
 
         // K12: simple columns read 0, a column type without the property reads null; the mask is never stored.
         foreach (var source in new[] { store.GetEntity("xrmv_t")!, reloaded.GetEntity("xrmv_t")! })
         {
-            ComputedColumnRules.MaskOf(source.Attributes.Single(x => x.LogicalName == "xrmv_total")).Should().Be(0);
-            ComputedColumnRules.MaskOf(source.Attributes.Single(x => x.LogicalName == "xrmv_parentid")).Should().BeNull();
+            ComputedColumnRulesSdk.MaskOf(source.Attributes.Single(x => x.LogicalName == "xrmv_total")).Should().Be(0);
+            ComputedColumnRulesSdk.MaskOf(source.Attributes.Single(x => x.LogicalName == "xrmv_parentid")).Should().BeNull();
         }
         (await ScalarTextAsync("SELECT definition FROM meta.attribute WHERE entity_logical_name = N'xrmv_t' AND logical_name = N'xrmv_calc'"))
             .Should().NotContain("\"SourceTypeMask\":3").And.NotContain("\"SourceTypeMask\":0");
@@ -183,11 +183,11 @@ public sealed class CalculatedMetadataTests(XrmdFixture fx) : IAsyncLifetime
             .Should().NotContain("\"SourceTypeMask\":0");
 
         var readSimple = SdkExportedSettings.Attribute(reloaded, "xrmv_t", reloaded.GetEntity("xrmv_t")!.Attributes.Single(x => x.LogicalName == "xrmv_total"));
-        ComputedColumnRules.MaskOf(readSimple).Should().Be(0);
+        ComputedColumnRulesSdk.MaskOf(readSimple).Should().Be(0);
         var read = SdkExportedSettings.Attribute(reloaded, "xrmv_t", reloaded.GetEntity("xrmv_t")!.Attributes.Single(a => a.LogicalName == "xrmv_calc"));
         read.SourceType.Should().Be(1);
         SdkComputedColumnRules.FormulaOf(read).Should().Be("<xaml>text</xaml>");
-        ComputedColumnRules.MaskOf(read).Should().Be(3);
+        ComputedColumnRulesSdk.MaskOf(read).Should().Be(3);
     }
 
     [Fact]
@@ -206,7 +206,7 @@ public sealed class CalculatedMetadataTests(XrmdFixture fx) : IAsyncLifetime
             .Should().ThrowAsync<XrmdValidationException>().WithMessage("*SourceType*cannot change*xrmv_t.xrmv_total*");
 
         var changed = new IntegerAttributeMetadata { LogicalName = "xrmv_calc" };
-        ComputedColumnRules.SetFormula(changed, "<xaml>v2</xaml>");
+        ComputedColumnRulesSdk.SetFormula(changed, "<xaml>v2</xaml>");
         await InSessionAsync(s => store.UpdateAttributeAsync(s, "xrmv_t", changed, default));
         SdkComputedColumnRules.FormulaOf(store.GetEntity("xrmv_t")!.Attributes.Single(a => a.LogicalName == "xrmv_calc")).Should().Be("<xaml>v2</xaml>");
     }
@@ -254,7 +254,7 @@ public sealed class CalculatedMetadataTests(XrmdFixture fx) : IAsyncLifetime
 
         // (b) A new definition repairs it (the calculated column that reads it is checked against the new one).
         var repaired = new IntegerAttributeMetadata { LogicalName = "xrmv_calc" };
-        ComputedColumnRules.SetFormula(repaired, "<xaml>v2</xaml>");
+        ComputedColumnRulesSdk.SetFormula(repaired, "<xaml>v2</xaml>");
         await InSessionAsync(s => store.UpdateAttributeAsync(s, "xrmv_t", repaired, default));
         SdkComputedColumnRules.FormulaOf(store.GetEntity("xrmv_t")!.Attributes.Single(a => a.LogicalName == "xrmv_calc")).Should().Be("<xaml>v2</xaml>");
         await InSessionAsync(s => store.DeleteAttributeAsync(s, "xrmv_t", "xrmv_other", default));
@@ -284,7 +284,7 @@ public sealed class CalculatedMetadataTests(XrmdFixture fx) : IAsyncLifetime
         // Final review I3: a lookup to the table would show no name.
         var store = await StoreAsync(_fake);
         var primary = new StringAttributeMetadata { LogicalName = "xrmv_cname", SchemaName = "xrmv_cname", MaxLength = 100, SourceType = 1 };
-        ComputedColumnRules.SetFormula(primary, "<xaml/>");
+        ComputedColumnRulesSdk.SetFormula(primary, "<xaml/>");
         _fake.With("xrmv_c", "xrmv_cname");
         var fault = await FluentActions.Awaiting(() => store.CreateEntityAsync(Table("xrmv_c"), primary))
             .Should().ThrowAsync<XrmdValidationException>();
@@ -294,7 +294,7 @@ public sealed class CalculatedMetadataTests(XrmdFixture fx) : IAsyncLifetime
         // An existing primary name cannot become calculated either (SourceType cannot change).
         var tables = await TablesAsync();
         var toCalculated = new StringAttributeMetadata { LogicalName = "xrmv_name", SourceType = 1 };
-        ComputedColumnRules.SetFormula(toCalculated, "<xaml/>");
+        ComputedColumnRulesSdk.SetFormula(toCalculated, "<xaml/>");
         _fake.With("xrmv_t", "xrmv_name");
         await FluentActions.Awaiting(() => InSessionAsync(s => tables.UpdateAttributeAsync(s, "xrmv_t", toCalculated, default)))
             .Should().ThrowAsync<XrmdValidationException>().WithMessage("*'xrmv_t.xrmv_name'*");

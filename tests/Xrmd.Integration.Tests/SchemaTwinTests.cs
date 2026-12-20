@@ -889,7 +889,7 @@ public sealed class SchemaTwinTests(XrmdFixture fx)
 
     /// <summary>A change of a plan as the model request: as it is, or today's <c>MetadataOperations.ModelRequestOf</c> of an SDK request.</summary>
     private static Request ModelRequest(object change) => change as Request
-        ?? (Request)Call(typeof(MetadataOperations).GetMethods(BindingFlags.NonPublic | BindingFlags.Static).Single(m => m.Name == "ModelRequestOf"), change)!;
+        ?? (Request)Call(typeof(MetadataOperationsSdk).GetMethods(BindingFlags.NonPublic | BindingFlags.Static).Single(m => m.Name == "ModelRequestOf"), change)!;
 
     /// <summary>The line of the schema apply for a change (<c>SchemaApplier.Describe</c>).</summary>
     private static string Described(object change)

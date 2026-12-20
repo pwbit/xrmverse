@@ -8,16 +8,17 @@ using Xrmd.Model.Metadata;
 namespace Xrmd.Solution;
 
 /// <summary>
-/// The request rules on the own metadata model (S.2f6d1, Decision 6): each public member here is the twin of the SDK member of the
-/// same name, with the same body over the model types (the SDK member is named in each summary), the same names in the same order and the same faults
-/// (<c>MetadataRequestRulesTwinTests</c>). The string tables and the JSON-only helpers both parts use are kept here.
+/// The request rules on the own metadata model (S.2f6d1, Decision 6): each public member here is the twin of the member of the same
+/// name of its SDK half, <c>MetadataRequestRulesSdk</c> (S.2i3a, Decision 2), with the same body over the model types (the SDK member
+/// is named in each summary), the same names in the same order and the same faults (<c>MetadataRequestRulesTwinTests</c>). The string
+/// tables and the JSON-only helpers both classes use are kept here.
 /// </summary>
-public static partial class MetadataRequestRules
+public static class MetadataRequestRules
 {
     private const string ODataType = MetadataJson.ODataTypeProperty;
 
-    /// <summary>The entity properties a create takes (the others are table settings).</summary>
-    private static readonly HashSet<string> CreatedEntityProperties = new(StringComparer.Ordinal)
+    /// <summary>The entity properties a create takes (the others are table settings). Internal for its SDK half (S.2i3a, Decision 3).</summary>
+    internal static readonly HashSet<string> CreatedEntityProperties = new(StringComparer.Ordinal)
     {
         ODataType, nameof(TableDefinition.LogicalName), nameof(TableDefinition.SchemaName), nameof(TableDefinition.DisplayName),
         nameof(TableDefinition.DisplayCollectionName), nameof(TableDefinition.Description), nameof(TableDefinition.EntitySetName),
@@ -31,44 +32,60 @@ public static partial class MetadataRequestRules
         nameof(TableDefinition.IsValidForQueue),
     };
 
-    /// <summary>The entity properties UpdateEntity does not take (changed through their own messages).</summary>
-    private static readonly HashSet<string> EntityChildren = new(StringComparer.Ordinal)
+    /// <summary>
+    /// The entity properties UpdateEntity does not take (changed through their own messages).
+    /// Internal for its SDK half (S.2i3a, Decision 3).
+    /// </summary>
+    internal static readonly HashSet<string> EntityChildren = new(StringComparer.Ordinal)
     {
         nameof(TableDefinition.Attributes), nameof(TableDefinition.OneToManyRelationships), nameof(TableDefinition.ManyToOneRelationships),
         nameof(TableDefinition.ManyToManyRelationships), nameof(TableDefinition.Privileges), nameof(TableDefinition.Keys),
     };
 
-    /// <summary>Never compared: the name (it identifies the component), the client's change flag, the JSON type.</summary>
-    private static readonly HashSet<string> Identity = new(StringComparer.Ordinal)
+    /// <summary>
+    /// Never compared: the name (it identifies the component), the client's change flag, the JSON type.
+    /// Internal for its SDK half (S.2i3a, Decision 3).
+    /// </summary>
+    internal static readonly HashSet<string> Identity = new(StringComparer.Ordinal)
     {
         ODataType, nameof(TableDefinition.HasChanged), nameof(TableDefinition.LogicalName),
     };
 
-    /// <summary>The labels the store applies.</summary>
-    private static readonly HashSet<string> EntityLabels = new(StringComparer.Ordinal)
+    /// <summary>The labels the store applies. Internal for its SDK half (S.2i3a, Decision 3).</summary>
+    internal static readonly HashSet<string> EntityLabels = new(StringComparer.Ordinal)
     {
         nameof(TableDefinition.DisplayName), nameof(TableDefinition.DisplayCollectionName), nameof(TableDefinition.Description),
     };
 
-    private static readonly HashSet<string> AttributeLabels = new(StringComparer.Ordinal)
+    /// <summary>Internal for its SDK half (S.2i3a, Decision 3).</summary>
+    internal static readonly HashSet<string> AttributeLabels = new(StringComparer.Ordinal)
     {
         nameof(ColumnDefinition.DisplayName), nameof(ColumnDefinition.Description),
     };
 
-    /// <summary>The properties of an existing option the store applies: its labels and its background colour.</summary>
-    private static readonly HashSet<string> AppliedOptionProperties = new(StringComparer.Ordinal)
+    /// <summary>
+    /// The properties of an existing option the store applies: its labels and its background colour.
+    /// Internal for its SDK half (S.2i3a, Decision 3).
+    /// </summary>
+    internal static readonly HashSet<string> AppliedOptionProperties = new(StringComparer.Ordinal)
     {
         nameof(ChoiceOption.Label), nameof(ChoiceOption.Description), nameof(ChoiceOption.Color),
     };
 
-    /// <summary>The properties UpdateOptionSet applies to a global option set: the labels and the options.</summary>
-    private static readonly HashSet<string> OptionSetApplied = new(StringComparer.Ordinal)
+    /// <summary>
+    /// The properties UpdateOptionSet applies to a global option set: the labels and the options.
+    /// Internal for its SDK half (S.2i3a, Decision 3).
+    /// </summary>
+    internal static readonly HashSet<string> OptionSetApplied = new(StringComparer.Ordinal)
     {
         nameof(ChoiceSet.DisplayName), nameof(ChoiceSet.Description), nameof(ChoiceSet.Options),
     };
 
-    /// <summary>The <c>FormulaDefinition</c> of the column types that can be calculated (plan 2.12a).</summary>
-    private const string CalculatedFormula = "FormulaDefinition";
+    /// <summary>
+    /// The <c>FormulaDefinition</c> of the column types that can be calculated (plan 2.12a).
+    /// Internal for its SDK half (S.2i3a, Decision 3).
+    /// </summary>
+    internal const string CalculatedFormula = "FormulaDefinition";
 
     /// <summary>
     /// The column properties that neither <see cref="ExportedSettings.AttributeDefaults(ColumnDefinition)"/> nor the store model, with the
@@ -76,8 +93,9 @@ public static partial class MetadataRequestRules
     /// export writes as <c>ValidForAdvancedFind|ValidForForm|ValidForGrid</c> and the read flag are true; the deprecation and
     /// inheritance markers, the column number and the linked attribute are not written at all. (The <c>CanBeSecuredFor*</c>
     /// flags are server-owned: <see cref="ServerOwnedProperties"/> clears them, and reads compute them.)
+    /// Internal for its SDK half (S.2i3a, Decision 3).
     /// </summary>
-    private static readonly Dictionary<string, string?> UnwrittenAttributeSettings = new(StringComparer.Ordinal)
+    internal static readonly Dictionary<string, string?> UnwrittenAttributeSettings = new(StringComparer.Ordinal)
     {
         [nameof(ColumnDefinition.IsValidForAdvancedFind)] = "1",
         [nameof(ColumnDefinition.IsValidForForm)] = "1",
@@ -337,8 +355,9 @@ public static partial class MetadataRequestRules
     /// <summary>
     /// The properties of <paramref name="changes"/> (not <paramref name="ignored"/>, not null, not the value a new object has)
     /// whose value differs from <paramref name="current"/>'s.
+    /// Internal for its SDK half (S.2i3a, Decision 3).
     /// </summary>
-    private static List<string> Differences(JsonObject current, JsonObject changes, JsonObject defaults, Func<string, bool> ignored, string prefix)
+    internal static List<string> Differences(JsonObject current, JsonObject changes, JsonObject defaults, Func<string, bool> ignored, string prefix)
     {
         var differences = new List<string>();
         foreach (var (property, value) in changes)
@@ -350,8 +369,11 @@ public static partial class MetadataRequestRules
         return differences;
     }
 
-    /// <summary>A setting's value as the export writes it: <c>1</c>/<c>0</c> for a flag (a managed property's value), else its text.</summary>
-    private static string? Text(JsonNode value) => value switch
+    /// <summary>
+    /// A setting's value as the export writes it: <c>1</c>/<c>0</c> for a flag (a managed property's value), else its text.
+    /// Internal for its SDK half (S.2i3a, Decision 3).
+    /// </summary>
+    internal static string? Text(JsonNode value) => value switch
     {
         JsonObject managed when managed["Value"] is { } inner => Text(inner),
         JsonValue v when v.TryGetValue<bool>(out var flag) => flag ? "1" : "0",
@@ -360,7 +382,8 @@ public static partial class MetadataRequestRules
         _ => null,
     };
 
-    private static string Normalize(string exported) => exported switch
+    /// <summary>Internal for its SDK half (S.2i3a, Decision 3).</summary>
+    internal static string Normalize(string exported) => exported switch
     {
         "True" or "true" => "1",
         "False" or "false" => "0",

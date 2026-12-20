@@ -18,6 +18,12 @@ public sealed class PluginTraceWriter(IDbConnectionFactory factory)
     /// <summary>Operation type "Workflow Activity" of <c>plugintracelog.operationtype</c> (a custom workflow activity, plan 2.14 W17).</summary>
     public const int WorkflowActivityOperation = 2;
 
+    /// <summary>
+    /// The maximum length of a trace text (<c>plugintracelog.messageblock</c>), in characters; the plug-in tracing service caps
+    /// its text at it too (S.2i3a, Decision 5).
+    /// </summary>
+    public const int MaxLength = 10_240;
+
     /// <summary>Inserts one row for an execution of <paramref name="step"/>; <paramref name="messageBlock"/> is the trace text.</summary>
     public Task WriteAsync(PluginStep step, StepContext context, string messageBlock, string? exceptionDetails,
         DateTime startUtc, int durationMs, CancellationToken ct)
@@ -52,7 +58,7 @@ public sealed class PluginTraceWriter(IDbConnectionFactory factory)
         await using var cmd = conn.Command(sql);
         cmd.AddParameter("@id", DbType.Guid, Guid.NewGuid());
         cmd.AddParameter("@typename", DbType.String, Truncate(typeName, 1024), 1024);
-        cmd.AddParameter("@messageblock", DbType.String, Truncate(messageBlock, TracingService.MaxLength), -1);
+        cmd.AddParameter("@messageblock", DbType.String, Truncate(messageBlock, MaxLength), -1);
         cmd.AddParameter("@exceptiondetails", DbType.String, (object?)exceptionDetails ?? DBNull.Value, -1);
         cmd.AddParameter("@messagename", DbType.String, context.MessageName, 1024);
         cmd.AddParameter("@primaryentity", DbType.String, context.PrimaryEntityName, 1024);

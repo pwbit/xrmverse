@@ -22,11 +22,11 @@ public sealed class AuditWriterTests
         var request = new UpdateRequest();
         var before = request.Parameters.Keys.ToList();
 
-        AuditActionHint.Of(request).Should().BeNull();
-        AuditActionHint.Mark(request, AuditActions.SetState);
+        AuditActionHintSdk.Of(request).Should().BeNull();
+        AuditActionHintSdk.Mark(request, AuditActions.SetState);
 
-        AuditActionHint.Of(request).Should().Be(41);
-        AuditActionHint.Of(new UpdateRequest()).Should().BeNull("the mark belongs to one request");
+        AuditActionHintSdk.Of(request).Should().Be(41);
+        AuditActionHintSdk.Of(new UpdateRequest()).Should().BeNull("the mark belongs to one request");
         request.Parameters.Keys.Should().Equal(before, "plug-ins see the same InputParameters (ruling A6)");
     }
 }

@@ -100,7 +100,7 @@ public sealed class RollupJobTests(XrmdFixture fx) : IAsyncLifetime
     {
         Named(a, name);
         a.SourceType = RollupColumns.Rollup;
-        ComputedColumnRules.SetFormula(a, Real(name));
+        ComputedColumnRulesSdk.SetFormula(a, Real(name));
         return a;
     }
 
@@ -600,7 +600,7 @@ public sealed class RollupJobTests(XrmdFixture fx) : IAsyncLifetime
         await OrderAsync(a, 7m, 1);
         _clock.Shift = TimeSpan.FromHours(12) + TimeSpan.FromMinutes(1);
         var changed = Rollup(new DecimalAttributeMetadata { Precision = 2 }, "xrmv_ordertotal");
-        ComputedColumnRules.SetFormula(changed, Real("xrmv_ordertotal").Replace("OptionSetValue, \"2\", \"Picklist\"", "OptionSetValue, \"1\", \"Picklist\""));
+        ComputedColumnRulesSdk.SetFormula(changed, Real("xrmv_ordertotal").Replace("OptionSetValue, \"2\", \"Picklist\"", "OptionSetValue, \"1\", \"Picklist\""));
         Xrmd.Core.Rollups.MassCalculateRollupJob.AfterRecalculate.Value = async () =>
         {
             await TestEntities.InSessionAsync(_connectionString, s => Store.UpdateAttributeAsync(s, Account, changed, CancellationToken.None));

@@ -14,7 +14,7 @@ namespace Xrmd.Pipeline.Webhooks;
 /// set. The value is read back only to deliver a webhook (and to check an Update as the row will be). It never appears in a log or
 /// a fault.
 /// </summary>
-public sealed partial class WebhookSecrets
+public sealed class WebhookSecrets
 {
     private const string SecretTable = "meta.serviceendpoint_secret";
 

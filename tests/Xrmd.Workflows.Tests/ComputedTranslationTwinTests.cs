@@ -633,7 +633,7 @@ public sealed class ComputedTranslationTwinTests
         yield return On($"{g} real xrmv_total with a byte order mark", Call.Translate, () =>
         {
             var tables = RealCalculatedXamlTests.Model();
-            ComputedColumnRules.SetFormula(tables[CalcOrder].Attributes.Single(a => a.LogicalName == "xrmv_total"), "\uFEFF" + RealCalculatedXamlTests.Real("xrmv_total"));
+            ComputedColumnRulesSdk.SetFormula(tables[CalcOrder].Attributes.Single(a => a.LogicalName == "xrmv_total"), "\uFEFF" + RealCalculatedXamlTests.Real("xrmv_total"));
             return tables.Values;
         }, CalcOrder, "xrmv_total");
 
@@ -774,7 +774,7 @@ public sealed class ComputedTranslationTwinTests
         yield return On($"{g} real xrmv_age with another TargetType", Call.Translate, () =>
         {
             var tables = RealCalculatedXamlTests.Model();
-            ComputedColumnRules.SetFormula(tables[CalcOrder].Attributes.Single(a => a.LogicalName == "xrmv_age"),
+            ComputedColumnRulesSdk.SetFormula(tables[CalcOrder].Attributes.Single(a => a.LogicalName == "xrmv_age"),
                 RealCalculatedXamlTests.Real("xrmv_age").Replace("Value=\"x:Int32\"", "Value=\"x:String\""));
             return tables.Values;
         }, CalcOrder, "xrmv_age");
@@ -993,7 +993,7 @@ public sealed class ComputedTranslationTwinTests
     {
         var tables = TestMetadata.Instance.GetAllTables().Select(t => SdkMetadataBridge.ToSdk(t)).ToList();
         foreach (var attribute in tables.Single(t => t.LogicalName == SizeTests.Order).Attributes.Where(a => a.SourceType == ComputedColumnRules.Formula))
-            ComputedColumnRules.SetFormula(attribute, formulas.GetValueOrDefault(attribute.LogicalName));
+            ComputedColumnRulesSdk.SetFormula(attribute, formulas.GetValueOrDefault(attribute.LogicalName));
         return tables;
     }
 
@@ -1377,7 +1377,7 @@ public sealed class ComputedTranslationTwinTests
     private static AttributeMetadata Computed(AttributeMetadata column, int sourceType, string definition)
     {
         column.SourceType = sourceType;
-        if (column.GetType().GetProperty("FormulaDefinition") is not null) ComputedColumnRules.SetFormula(column, definition);
+        if (column.GetType().GetProperty("FormulaDefinition") is not null) ComputedColumnRulesSdk.SetFormula(column, definition);
         return column;
     }
 

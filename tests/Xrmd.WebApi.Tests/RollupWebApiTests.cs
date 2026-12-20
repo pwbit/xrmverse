@@ -110,6 +110,6 @@ public class RollupWebApiTests
 
         attribute.SourceType.Should().Be(RollupColumns.Rollup);
         SdkComputedColumnRules.FormulaOf(attribute).Should().Be(formula);
-        FluentActions.Invoking(() => MetadataRequestRules.DemandOnlyModelledAttributeSettings(attribute, "account")).Should().NotThrow();
+        FluentActions.Invoking(() => MetadataRequestRulesSdk.DemandOnlyModelledAttributeSettings(attribute, "account")).Should().NotThrow();
     }
 }

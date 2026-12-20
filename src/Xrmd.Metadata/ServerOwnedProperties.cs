@@ -9,7 +9,7 @@ namespace Xrmd.Metadata;
 /// column are computed by every read (<see cref="FieldSecurability"/>), and so is <c>CanChangeTrackingBeEnabled</c> of a table
 /// (<see cref="ChangeTrackingSchema"/>).
 /// </summary>
-public static partial class ServerOwnedProperties
+public static class ServerOwnedProperties
 {
     /// <summary>The server-owned properties of <see cref="TableDefinition"/>.</summary>
     public static IReadOnlyList<string> Entity { get; } =

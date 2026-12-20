@@ -64,11 +64,11 @@ public sealed partial class CoreOperations
     /// <summary>
     /// The Update of <paramref name="record"/>, audited with <paramref name="auditAction"/> (Update, Assign or Set State). An activity
     /// (plan 2.11) keeps its party rows and its <c>activitypointer</c> row in this session; a closed one changes only its state and
-    /// status, unless assigned (A11, pre-flight C12).
+    /// status, unless assigned (A11, pre-flight C12). Internal for its SDK half (S.2i3a, Decision 3).
     /// </summary>
     /// <param name="validate">The validation of the record the body writes, <see cref="ValidateRecord"/> when null: the SDK twins pass
     /// theirs, which also changes the caller's entity as the validation changed the record.</param>
-    private async Task UpdateRecordAsync(DataSession s, Caller caller, Record record, int auditAction, ServerValues? server,
+    internal async Task UpdateRecordAsync(DataSession s, Caller caller, Record record, int auditAction, ServerValues? server,
         IReadOnlyDictionary<string, string?> claimedSecrets, Func<Record, (TableDefinition, Dictionary<string, ColumnDefinition>)>? validate,
         CancellationToken ct, bool detectDuplicates = false)
     {

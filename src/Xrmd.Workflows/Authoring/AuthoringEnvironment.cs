@@ -10,9 +10,9 @@ using Xrmd.Model.Records;
 using Xrmd.Pipeline;
 using Xrmd.Pipeline.CustomApis;
 using Xrmd.Pipeline.Registration;
-using Xrmd.Pipeline.Sandbox;
 using Xrmd.Workflows.Actions;
 using Xrmd.Workflows.Custom;
+using Xrmd.Workflows.Engine;
 using Xrmd.Workflows.Xaml;
 using S = Xrmd.Metadata.WorkflowSchema;
 
@@ -26,7 +26,7 @@ namespace Xrmd.Workflows.Authoring;
 /// any security check (the caller holds <c>prvReadWorkflow</c>, demanded before every compile, and the writes that
 /// follow a compile are the caller's requests, checked by the pipeline). Built per apply or export by
 /// <see cref="CreateAsync"/>, which reads the registered custom workflow activities once: their arguments are read with the BYO workflow SDK
-/// and the plug-in assembly loader of the 2.14 runner (<see cref="CustomActivityRunner"/>).
+/// by the custom activity host (<see cref="ICustomActivityHost.ArgumentsAsync"/>, S.2i3a, Decision 6).
 /// </summary>
 /// <remarks>
 /// The messages a perform action step may call (ruling R6, carried to Task 6) are those a 2.14 <c>ActionStep</c> executes through the
@@ -68,10 +68,11 @@ public sealed class AuthoringEnvironment : IAuthoringEnvironment
     /// <summary>
     /// The environment of <paramref name="s"/> for <paramref name="caller"/> (the records a lookup names are retrieved as the caller,
     /// through <paramref name="executor"/>): reads the registered custom workflow activities (<c>plugintype.isworkflowactivity</c>)
-    /// and, when the workflow SDK is installed, the arguments of each (an activity the loader refuses has none).
+    /// and, when the workflow SDK is installed, the arguments of each from <paramref name="activities"/> (an activity the loader refuses
+    /// has none).
     /// </summary>
     public static async Task<AuthoringEnvironment> CreateAsync(DataSession s, Caller caller, PipelineExecutor executor, IMetadataStore metadata,
-        IPipelineCore core, CustomApiRegistry apis, StepRegistry steps, PluginAssemblyLoader loader, CancellationToken ct)
+        IPipelineCore core, CustomApiRegistry apis, StepRegistry steps, ICustomActivityHost activities, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(s);
         ArgumentNullException.ThrowIfNull(caller);
@@ -90,34 +91,13 @@ public sealed class AuthoringEnvironment : IAuthoringEnvironment
                     rows.Add((rd.GetString(0), rd.GetString(1), rd.GetGuid(2), rd.IsDBNull(3) ? 0 : rd.GetInt64(3)));
         }
 
-        var activities = new Dictionary<(string, string), IReadOnlyList<CalleeArgument>?>();
+        var arguments = new Dictionary<(string, string), IReadOnlyList<CalleeArgument>?>();
         foreach (var (type, assembly, id, version) in rows)
         {
-            if (activities.ContainsKey((type, assembly))) continue;
-            activities[(type, assembly)] = WorkflowSdk.IsAvailable ? await ActivityArgumentsAsync(loader, steps, id, version, type, ct) : null;
+            if (arguments.ContainsKey((type, assembly))) continue;
+            arguments[(type, assembly)] = WorkflowSdk.IsAvailable ? await activities.ArgumentsAsync(id, version, type, ct) : null;
         }
-        return new AuthoringEnvironment(s, caller, executor, metadata, core, apis, steps, activities);
-    }
-
-    /// <summary>The arguments of a registered activity as the 2.14 runner reads them; null when the loader refuses the type.</summary>
-    private static async Task<IReadOnlyList<CalleeArgument>?> ActivityArgumentsAsync(PluginAssemblyLoader loader, StepRegistry steps, Guid id,
-        long version, string typeName, CancellationToken ct)
-    {
-        try
-        {
-            var type = loader.TryResolveWorkflowActivityType(id, version, null, typeName)
-                       ?? loader.TryResolveWorkflowActivityType(id, version, await steps.GetAssemblyContentAsync(id, ct), typeName);
-            if (type is null) return null;
-            return CustomActivityRunner.Arguments(type).Values
-                .Where(a => a.IsInput || a.IsOutput)
-                .OrderBy(a => a.Name, StringComparer.Ordinal)
-                .Select(a => new CalleeArgument(a.Name, a.ValueType.FullName ?? a.ValueType.Name, a.IsInput))
-                .ToList();
-        }
-        catch (XrmdFaultException)
-        {
-            return null;
-        }
+        return new AuthoringEnvironment(s, caller, executor, metadata, core, apis, steps, arguments);
     }
 
     public bool WorkflowSdkAvailable => WorkflowSdk.IsAvailable;

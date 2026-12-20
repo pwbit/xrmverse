@@ -202,11 +202,11 @@ public sealed class RollupSolutionImportTests(XrmdFixture fx) : IAsyncLifetime
         var rollup = Column(ProjectTable, "xv_taskhours")!;
         rollup.SourceType.Should().Be(RollupColumns.Rollup);
         SdkComputedColumnRules.FormulaOf(rollup).Should().Be(RollupXaml(), "the XAML is kept verbatim");
-        ComputedColumnRules.MaskOf(rollup).Should().Be(0);
+        ComputedColumnRulesSdk.MaskOf(rollup).Should().Be(0);
         Column(ProjectTable, "xv_taskhours_date").Should().BeOfType<DateTimeAttributeMetadata>("the server generates the companions");
         Column(ProjectTable, "xv_taskhours_state").Should().BeOfType<IntegerAttributeMetadata>();
-        ComputedColumnRules.MaskOf(Column(TaskTable, "xv_halfhours")!).Should().Be(1, "a basic calculated column");
-        ComputedColumnRules.MaskOf(Column(ProjectTable, "xv_halftaskhours")!).Should().Be(16, "a calculated column reading a rollup");
+        ComputedColumnRulesSdk.MaskOf(Column(TaskTable, "xv_halfhours")!).Should().Be(1, "a basic calculated column");
+        ComputedColumnRulesSdk.MaskOf(Column(ProjectTable, "xv_halftaskhours")!).Should().Be(16, "a calculated column reading a rollup");
 
         // The definitions work: the Mass job (due at once) sums the halves, the calculated column halves the sum.
         var project = await Admin.CreateAsync(new Entity(ProjectTable) { ["xv_name"] = "Apollo" });

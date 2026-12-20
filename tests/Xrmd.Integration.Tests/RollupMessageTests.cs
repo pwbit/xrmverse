@@ -95,7 +95,7 @@ public sealed class RollupMessageTests(XrmdFixture fx) : IAsyncLifetime
     {
         Named(a, name);
         a.SourceType = RollupColumns.Rollup;
-        ComputedColumnRules.SetFormula(a, Real(name));
+        ComputedColumnRulesSdk.SetFormula(a, Real(name));
         return a;
     }
 

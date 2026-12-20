@@ -32,7 +32,7 @@ internal static class CalculatedOrders
     {
         attribute.SourceType = 1;
         attribute.DisplayName = SdkSystemAttributes.CreateLabel(attribute.LogicalName, 1033);
-        ComputedColumnRules.SetFormula(attribute, xaml);
+        ComputedColumnRulesSdk.SetFormula(attribute, xaml);
         return attribute;
     }
 
@@ -372,7 +372,7 @@ public sealed class CalculatedQueryTests(XrmdFixture fx) : IAsyncLifetime
             LogicalName = "xrmv_nulldiv", SchemaName = "xrmv_NullDiv", Precision = 2, SourceType = 1,
             DisplayName = SdkSystemAttributes.CreateLabel("xrmv_nulldiv", 1033),
         };
-        ComputedColumnRules.SetFormula(divisor, File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "fixtures", "calculated", "chained.xaml"))
+        ComputedColumnRulesSdk.SetFormula(divisor, File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "fixtures", "calculated", "chained.xaml"))
             .Replace("xrmv_double", "xrmv_nulldiv").Replace("{ SetAttributeValueStep1_2, SetAttributeValueStep1_3 }", "{ SetAttributeValueStep1_2, Nothing }"));
         await FluentActions.Awaiting(() => store.AddAttributeAsync(CalculatedOrders.Table, divisor))
             .Should().ThrowAsync<XrmdValidationException>().WithMessage("*'xrmv_calcorder.xrmv_nulldiv'*Divide with an empty value*");

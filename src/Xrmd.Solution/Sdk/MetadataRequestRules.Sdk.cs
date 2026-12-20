@@ -10,6 +10,7 @@ using Xrmd.Metadata.Sdk;
 namespace Xrmd.Solution;
 
 /// <summary>
+/// The SDK half of <see cref="MetadataRequestRules"/> (S.2i3a, Decision 2); it moves to the adapters in S.2i3c.
 /// What a metadata request may ask of xrmverse, checked the same way by every front end (SDK messages, Web API) and, for
 /// what an import shares with them, by the solution import: what the store does not apply is refused (400 naming it),
 /// never dropped silently.
@@ -29,7 +30,7 @@ namespace Xrmd.Solution;
 /// bodies over the own model types.</para>
 /// <para>Kept for the tests that compare the two halves until S.2i: no src caller (S.2g2c, Decision 3).</para>
 /// </remarks>
-public static partial class MetadataRequestRules
+public static class MetadataRequestRulesSdk
 {
     // The string tables, Differences, Text and Normalize are in MetadataRequestRules.Model.cs, shared by both parts (S.2f6d1, Decision 6).
 
@@ -71,15 +72,15 @@ public static partial class MetadataRequestRules
         DemandCreatableAuditSetting(entity.IsAuditEnabled, $"Entity '{name}'", fixedValue: null);
         foreach (var (property, value) in Json(entity, typeof(EntityMetadata)))
         {
-            if (CreatedEntityProperties.Contains(property) || value is null || value is JsonArray { Count: 0 }) continue;
+            if (MetadataRequestRules.CreatedEntityProperties.Contains(property) || value is null || value is JsonArray { Count: 0 }) continue;
             // A custom activity is available offline (plan 2.11 A4): true is the one value it takes.
             if (property == nameof(EntityMetadata.IsAvailableOffline) && entity.IsActivity == true)
             {
-                if (Text(value) == "1") continue;
+                if (MetadataRequestRules.Text(value) == "1") continue;
                 throw XrmdFaultException.InvalidArgument($"Entity '{name}': IsAvailableOffline of a custom activity can only be true.");
             }
             var expected = UnmodelledXml.EntityDefault(property);
-            if (expected is not null && Text(value) is { } text && text == Normalize(expected)) continue;
+            if (expected is not null && MetadataRequestRules.Text(value) is { } text && text == MetadataRequestRules.Normalize(expected)) continue;
             throw XrmdFaultException.InvalidArgument(expected is null
                 ? $"Entity '{name}': the property {property} is not modelled by xrmverse and cannot be set."
                 : $"Entity '{name}': {property} = {value.ToJsonString()} is not supported by xrmverse (only the default, {expected}).");
@@ -110,12 +111,13 @@ public static partial class MetadataRequestRules
             if (value is null || property == nameof(AttributeMetadata.IsAuditEnabled)) continue;
             if (!defaults.TryGetValue(property, out var expected))
             {
-                if (!UnwrittenAttributeSettings.TryGetValue(property, out expected)) continue;
+                if (!MetadataRequestRules.UnwrittenAttributeSettings.TryGetValue(property, out expected)) continue;
                 if (expected is null)
                     throw XrmdFaultException.InvalidArgument(
                         $"Attribute '{entity}.{attribute.LogicalName}': the property {property} is not modelled by xrmverse and cannot be set.");
             }
-            if (Text(value) is { } text && string.Equals(text, Normalize(expected), StringComparison.OrdinalIgnoreCase)) continue;
+            if (MetadataRequestRules.Text(value) is { } text
+                && string.Equals(text, MetadataRequestRules.Normalize(expected), StringComparison.OrdinalIgnoreCase)) continue;
             throw XrmdFaultException.InvalidArgument(
                 $"Attribute '{entity}.{attribute.LogicalName}': {property} = {value.ToJsonString()} is not supported by xrmverse (only the default, {expected}).");
         }
@@ -170,8 +172,10 @@ public static partial class MetadataRequestRules
     {
         ArgumentNullException.ThrowIfNull(current);
         ArgumentNullException.ThrowIfNull(changes);
-        var differences = Differences(Json(current, typeof(EntityMetadata)), Json(changes, typeof(EntityMetadata)), Json(new EntityMetadata(), typeof(EntityMetadata)),
-            property => Identity.Contains(property) || EntityChildren.Contains(property) || EntityLabels.Contains(property)
+        var differences = MetadataRequestRules.Differences(Json(current, typeof(EntityMetadata)), Json(changes, typeof(EntityMetadata)),
+            Json(new EntityMetadata(), typeof(EntityMetadata)),
+            property => MetadataRequestRules.Identity.Contains(property) || MetadataRequestRules.EntityChildren.Contains(property)
+                        || MetadataRequestRules.EntityLabels.Contains(property)
                         || property is nameof(EntityMetadata.IsAuditEnabled) or nameof(EntityMetadata.AutoCreateAccessTeams)
                             or nameof(EntityMetadata.ChangeTrackingEnabled) or nameof(EntityMetadata.HasActivities) or nameof(EntityMetadata.HasNotes)
                             or nameof(EntityMetadata.IsDuplicateDetectionEnabled) or nameof(EntityMetadata.IsValidForQueue), "");
@@ -194,13 +198,14 @@ public static partial class MetadataRequestRules
         ArgumentNullException.ThrowIfNull(changes);
         var enumOptions = changes is EnumAttributeMetadata && current is EnumAttributeMetadata;
         var maxLength = changes is StringAttributeMetadata or MemoAttributeMetadata;
-        var differences = Differences(Json(current, typeof(AttributeMetadata)), Json(changes, typeof(AttributeMetadata)),
+        var differences = MetadataRequestRules.Differences(Json(current, typeof(AttributeMetadata)), Json(changes, typeof(AttributeMetadata)),
             Json(New(changes), typeof(AttributeMetadata)),
-            property => Identity.Contains(property) || AttributeLabels.Contains(property) || property == nameof(AttributeMetadata.IsAuditEnabled)
+            property => MetadataRequestRules.Identity.Contains(property) || MetadataRequestRules.AttributeLabels.Contains(property)
+                        || property == nameof(AttributeMetadata.IsAuditEnabled)
                         || property == ServerOwnedProperties.SourceTypeMask // computed by every read (plan 2.12a, ruling K12)
                         || (enumOptions && property == nameof(EnumAttributeMetadata.OptionSet))
                         // A calculated column's definition (ruling K4): the store re-validates the formula and refuses a SourceType change.
-                        || (!labelsOnly && property is nameof(AttributeMetadata.SourceType) or CalculatedFormula)
+                        || (!labelsOnly && property is nameof(AttributeMetadata.SourceType) or MetadataRequestRules.CalculatedFormula)
                         || (!labelsOnly && (property == nameof(AttributeMetadata.RequiredLevel) || property == nameof(AttributeMetadata.IsSecured)
                                             || (changes is StringAttributeMetadata && property == nameof(AttributeMetadata.AutoNumberFormat))
                                             || (maxLength && property == nameof(StringAttributeMetadata.MaxLength))
@@ -227,7 +232,7 @@ public static partial class MetadataRequestRules
         ArgumentNullException.ThrowIfNull(current);
         ArgumentNullException.ThrowIfNull(changes);
         return OptionSetDifferences(current, changes, labelsOnly: false, prefix: "",
-            ignored: property => Identity.Contains(property) || OptionSetApplied.Contains(property));
+            ignored: property => MetadataRequestRules.Identity.Contains(property) || MetadataRequestRules.OptionSetApplied.Contains(property));
     }
 
     /// <summary>
@@ -249,7 +254,7 @@ public static partial class MetadataRequestRules
     private static List<string> OptionSetDifferences(OptionSetMetadata? current, OptionSetMetadata changes, bool labelsOnly,
         string prefix = "OptionSet.", Func<string, bool>? ignored = null)
     {
-        var differences = Differences(Json(current, typeof(OptionSetMetadata)), Json(changes, typeof(OptionSetMetadata)),
+        var differences = MetadataRequestRules.Differences(Json(current, typeof(OptionSetMetadata)), Json(changes, typeof(OptionSetMetadata)),
             Json(new OptionSetMetadata(), typeof(OptionSetMetadata)),
             property => property == nameof(OptionSetMetadata.Options) || (ignored?.Invoke(property) ?? false), prefix);
         foreach (var option in changes.Options)
@@ -261,8 +266,8 @@ public static partial class MetadataRequestRules
                 if (labelsOnly) differences.Add($"{at} (a new option)");
                 continue;
             }
-            differences.AddRange(Differences(Json(existing, existing.GetType()), Json(option, option.GetType()),
-                Json(Activator.CreateInstance(option.GetType()), option.GetType()), AppliedOptionProperties.Contains, at + "."));
+            differences.AddRange(MetadataRequestRules.Differences(Json(existing, existing.GetType()), Json(option, option.GetType()),
+                Json(Activator.CreateInstance(option.GetType()), option.GetType()), MetadataRequestRules.AppliedOptionProperties.Contains, at + "."));
         }
         return differences;
     }

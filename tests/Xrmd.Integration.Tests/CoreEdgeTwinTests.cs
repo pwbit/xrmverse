@@ -91,7 +91,7 @@ public sealed class CoreEdgeTwinTests(XrmdFixture fx)
         await ColumnAsync(Item, new MoneyAttributeMetadata { LogicalName = "ce_amount", PrecisionSource = 2 });
         await ColumnAsync(Item, new IntegerAttributeMetadata { LogicalName = "ce_quantity" });
         var total = new MoneyAttributeMetadata { LogicalName = "ce_total", PrecisionSource = 0, Precision = 2, SourceType = ComputedColumnRules.Calculated };
-        ComputedColumnRules.SetFormula(total, File.ReadAllText(Path.Combine(System.AppContext.BaseDirectory, "fixtures", "calculated", "arithmetic-money.xaml"))
+        ComputedColumnRulesSdk.SetFormula(total, File.ReadAllText(Path.Combine(System.AppContext.BaseDirectory, "fixtures", "calculated", "arithmetic-money.xaml"))
             .Replace("xrmv_calcorder", Item).Replace("xrmv_", "ce_"));
         await ColumnAsync(Item, total);
         await TableAsync(Child);

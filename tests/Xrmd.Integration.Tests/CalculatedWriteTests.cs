@@ -77,7 +77,7 @@ public sealed class CalculatedWriteTests(XrmdFixture fx) : IAsyncLifetime
         attribute.SourceType = ComputedColumnRules.Calculated;
         attribute.SchemaName ??= attribute.LogicalName;
         attribute.DisplayName ??= Label(attribute.LogicalName);
-        ComputedColumnRules.SetFormula(attribute, xaml);
+        ComputedColumnRulesSdk.SetFormula(attribute, xaml);
         return attribute;
     }
 
@@ -414,24 +414,24 @@ public sealed class CalculatedWriteTests(XrmdFixture fx) : IAsyncLifetime
             Xaml("arithmetic-money", table).Replace("new_total", "new_part").Replace("Value=\"mxs:Money\"", "Value=\"x:Decimal\"")));
         var id = await OrderAsync(table, 10m, 3);
         (await TotalAsync(table, id, "new_part")).Should().Be(30m);
-        ComputedColumnRules.MaskOf(await RetrieveAttributeAsync(table, "new_part")).Should().Be(1);
+        ComputedColumnRulesSdk.MaskOf(await RetrieveAttributeAsync(table, "new_part")).Should().Be(1);
 
         // new_part = new_total / 4: it now reads a calculated column. The cached definition shows the new mask at once (K12).
         var changed = new DecimalAttributeMetadata { LogicalName = "new_part" };
-        ComputedColumnRules.SetFormula(changed, Chain(table, "new_part", "new_total", 4));
+        ComputedColumnRulesSdk.SetFormula(changed, Chain(table, "new_part", "new_total", 4));
         await UpdateAttributeAsync(table, changed);
 
         (await TotalAsync(table, id, "new_part")).Should().Be(7.5m);
         var read = await RetrieveAttributeAsync(table, "new_part");
         SdkComputedColumnRules.FormulaOf(read).Should().Contain("Divide");
-        ComputedColumnRules.MaskOf(read).Should().Be(8, "it reads another calculated column");
-        ComputedColumnRules.MaskOf(Store.GetEntity(table)!.Attributes.Single(a => a.LogicalName == "new_part")).Should().Be(8);
+        ComputedColumnRulesSdk.MaskOf(read).Should().Be(8, "it reads another calculated column");
+        ComputedColumnRulesSdk.MaskOf(Store.GetEntity(table)!.Attributes.Single(a => a.LogicalName == "new_part")).Should().Be(8);
 
         // The SourceType cannot change (K4), and an invalid formula is refused with the column named.
         (await RefusedAsync(() => UpdateAttributeAsync(table, new DecimalAttributeMetadata { LogicalName = "new_part", SourceType = 0 })))
             .Should().Contain($"{table}.new_part");
         var broken = new DecimalAttributeMetadata { LogicalName = "new_part" };
-        ComputedColumnRules.SetFormula(broken, "<Activity/>");
+        ComputedColumnRulesSdk.SetFormula(broken, "<Activity/>");
         (await RefusedAsync(() => UpdateAttributeAsync(table, broken))).Should().Contain($"{table}.new_part");
         (await TotalAsync(table, id, "new_part")).Should().Be(7.5m, "a refused update changes nothing");
     }
@@ -493,13 +493,13 @@ public sealed class CalculatedWriteTests(XrmdFixture fx) : IAsyncLifetime
 
         // new_plabel = name / account name: a parent's calculated column that reads a third table.
         var reaching = new StringAttributeMetadata { LogicalName = "new_plabel" };
-        ComputedColumnRules.SetFormula(reaching, Xaml("concat-related", parent).Replace("new_label", "new_plabel"));
+        ComputedColumnRulesSdk.SetFormula(reaching, Xaml("concat-related", parent).Replace("new_label", "new_plabel"));
         (await RefusedAsync(() => UpdateAttributeAsync(parent, reaching)))
             .Should().StartWith($"The change of '{parent}.new_plabel' would make the calculated column '{child}.new_clabel' invalid: ");
 
         // Without the dependent, the same update is accepted.
         await Admin.ExecuteAsync(new DeleteAttributeRequest { EntityLogicalName = child, LogicalName = "new_clabel" });
         await UpdateAttributeAsync(parent, reaching);
-        ComputedColumnRules.MaskOf(await RetrieveAttributeAsync(parent, "new_plabel")).Should().Be(3);
+        ComputedColumnRulesSdk.MaskOf(await RetrieveAttributeAsync(parent, "new_plabel")).Should().Be(3);
     }
 }

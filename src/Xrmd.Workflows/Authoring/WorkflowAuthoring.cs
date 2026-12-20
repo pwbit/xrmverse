@@ -12,11 +12,11 @@ using Xrmd.Pipeline;
 using Xrmd.Pipeline.Async;
 using Xrmd.Pipeline.CustomApis;
 using Xrmd.Pipeline.Registration;
-using Xrmd.Pipeline.Sandbox;
 using Xrmd.Schema;
 using Xrmd.Security;
 using Xrmd.Workflows.Actions;
 using Xrmd.Workflows.Custom;
+using Xrmd.Workflows.Engine;
 using Xrmd.Workflows.Xaml;
 using S = Xrmd.Metadata.WorkflowSchema;
 
@@ -81,7 +81,7 @@ public interface IAuthoringSolutionComponents
 /// on Create (the core's default).</para>
 /// </remarks>
 public sealed class WorkflowAuthoring(IDbConnectionFactory factory, PipelineExecutor executor, IPipelineCore core, IMetadataStore metadata,
-    CustomApiRegistry apis, StepRegistry steps, PluginAssemblyLoader loader, WorkflowRegistry workflows, AsyncOperationQueue queue,
+    CustomApiRegistry apis, StepRegistry steps, ICustomActivityHost activities, WorkflowRegistry workflows, AsyncOperationQueue queue,
     IAuthoringSolutionComponents solutions, SecurityGuard guard, IMigrationLock? migrationLock = null)
 {
     /// <summary>The privilege an apply demands first, dry runs included (fix round 1): the compile reads process definitions globally.</summary>
@@ -633,5 +633,5 @@ public sealed class WorkflowAuthoring(IDbConnectionFactory factory, PipelineExec
 
     /// <summary>The compiler's view of the organization in <paramref name="s"/> (<see cref="AuthoringEnvironment"/>).</summary>
     internal async Task<IAuthoringEnvironment> EnvironmentAsync(DataSession s, Caller caller, CancellationToken ct) =>
-        await AuthoringEnvironment.CreateAsync(s, caller, executor, metadata, core, apis, steps, loader, ct);
+        await AuthoringEnvironment.CreateAsync(s, caller, executor, metadata, core, apis, steps, activities, ct);
 }

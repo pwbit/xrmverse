@@ -23,8 +23,8 @@ internal static class SdkCoreOperations
         {
             return query switch
             {
-                QueryExpression expression => QueryExpressionReader.Read(expression),
-                QueryByAttribute byAttribute => QueryExpressionReader.Read(byAttribute),
+                QueryExpression expression => QueryExpressionReaderSdk.Read(expression),
+                QueryByAttribute byAttribute => QueryExpressionReaderSdk.Read(byAttribute),
                 FetchExpression fetch => FetchXmlParser.Parse(fetch.Query),
                 _ => throw XrmdFaultException.InvalidArgument($"Query type '{query.GetType().Name}' is not supported."),
             };

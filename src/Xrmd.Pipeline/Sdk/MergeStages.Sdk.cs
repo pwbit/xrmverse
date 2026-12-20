@@ -10,12 +10,17 @@ using Xrmd.Metadata.Sdk;
 // organization service's SDK edge (S.2e3c3b, S.2f; the elastic bulk fan-out is on the model since S.2e4d2) and the pipeline's own
 // SDK edge (the primary entity of a bulk request and its typed response). The create-only mark of an Upsert is on the model
 // request only (S.2e3c3b2a, Decision 5).
-// Each member keeps its old name, signature and texts; the texts come from the private helpers of the model half, so both halves
+// Each member keeps its old name, signature and texts; the texts come from the internal helpers of the model half, so both halves
 // fault alike. They go with the SDK view (S.2i).
 
 namespace Xrmd.Pipeline.Bulk
 {
-    public static partial class BulkTargets
+    /// <summary>
+    /// The SDK half of <see cref="BulkTargets"/> (S.2i3a, Decision 2): the targets of an SDK bulk request, the one table they
+    /// belong to, the id each names, the request the standard-table pipeline runs and the typed SDK response. It raises its faults
+    /// through the text helpers of <see cref="BulkTargets"/>, so both classes fault alike; it moves to the adapters in S.2i3c.
+    /// </summary>
+    public static class BulkTargetsSdk
     {
         /// <summary>
         /// The targets of a bulk request: each target (<see cref="Entity"/>, or <see cref="EntityReference"/> for DeleteMultiple)
@@ -32,24 +37,25 @@ namespace Xrmd.Pipeline.Bulk
         public static TargetList Read(OrganizationRequest request)
         {
             ArgumentNullException.ThrowIfNull(request);
-            var message = MessageOf(request.RequestName) ?? throw new ArgumentException(NotBulk(request.RequestName), nameof(request));
-            request.Parameters.TryGetValue(TargetsParameter, out var value);
-            if (message == DeleteMultiple)
+            var message = BulkTargets.MessageOf(request.RequestName)
+                ?? throw new ArgumentException(BulkTargets.NotBulk(request.RequestName), nameof(request));
+            request.Parameters.TryGetValue(BulkTargets.TargetsParameter, out var value);
+            if (message == BulkTargets.DeleteMultiple)
             {
-                var references = value as EntityReferenceCollection ?? throw MissingTargets(message);
-                DemandAny(message, references.Count);
+                var references = value as EntityReferenceCollection ?? throw BulkTargets.MissingTargets(message);
+                BulkTargets.DemandAny(message, references.Count);
                 var list = references.ToList();
                 return new TargetList(message, null, [.. list.Select(r => r?.LogicalName)], [.. list],
                     i => new DeleteRequest { Target = list[i] });
             }
-            var entities = value as EntityCollection ?? throw MissingTargets(message);
-            DemandAny(message, entities.Entities.Count);
+            var entities = value as EntityCollection ?? throw BulkTargets.MissingTargets(message);
+            BulkTargets.DemandAny(message, entities.Entities.Count);
             var rows = entities.Entities.ToList();
             return new TargetList(message, entities.EntityName, [.. rows.Select(e => e?.LogicalName)], [.. rows],
                 i => message switch
                 {
-                    CreateMultiple => new CreateRequest { Target = rows[i] },
-                    UpdateMultiple => new UpdateRequest { Target = rows[i] },
+                    BulkTargets.CreateMultiple => new CreateRequest { Target = rows[i] },
+                    BulkTargets.UpdateMultiple => new UpdateRequest { Target = rows[i] },
                     _ => new UpsertRequest { Target = rows[i] },
                 });
         }
@@ -62,7 +68,7 @@ namespace Xrmd.Pipeline.Bulk
             ArgumentNullException.ThrowIfNull(store);
             var name = string.IsNullOrEmpty(targets.CollectionName) ? targets.Names[0] : targets.CollectionName;
             DemandOneTable(targets, name);
-            return (name is null ? null : store.GetEntity(name)) ?? throw UnknownTable(name);
+            return (name is null ? null : store.GetEntity(name)) ?? throw BulkTargets.UnknownTable(name);
         }
 
         /// <summary>Every target must be a record of <paramref name="table"/>.</summary>
@@ -70,7 +76,7 @@ namespace Xrmd.Pipeline.Bulk
         public static void DemandOneTable(TargetList targets, string? table)
         {
             ArgumentNullException.ThrowIfNull(targets);
-            DemandOneTable(targets.Message, targets.Names, table);
+            BulkTargets.DemandOneTable(targets.Message, targets.Names, table);
         }
 
         /// <summary>The table a bulk request's <c>Targets</c> name (the collection's <c>EntityName</c>, else the first target's);
@@ -78,7 +84,7 @@ namespace Xrmd.Pipeline.Bulk
         public static string? TableNameOf(OrganizationRequest request)
         {
             ArgumentNullException.ThrowIfNull(request);
-            return request.Parameters.TryGetValue(TargetsParameter, out var value) && value is EntityCollection targets
+            return request.Parameters.TryGetValue(BulkTargets.TargetsParameter, out var value) && value is EntityCollection targets
                 ? string.IsNullOrEmpty(targets.EntityName) ? targets.Entities.FirstOrDefault()?.LogicalName : targets.EntityName
                 : null;
         }
@@ -98,7 +104,7 @@ namespace Xrmd.Pipeline.Bulk
                 _ => (Guid.Empty, null, null),
             };
             if (id != Guid.Empty) return id;
-            if (keys is not null && keys.TryGetValue(pk, out var key)) return KeyId(key);
+            if (keys is not null && keys.TryGetValue(pk, out var key)) return BulkTargets.KeyId(key);
             return attributes is not null && attributes.TryGetValue(pk, out var value) && value is Guid attribute ? attribute : Guid.Empty;
         }
 
@@ -107,7 +113,7 @@ namespace Xrmd.Pipeline.Bulk
         public static void DemandDistinctIds(EntityMetadata table, IEnumerable<Guid> ids)
         {
             ArgumentNullException.ThrowIfNull(table);
-            DemandDistinctIds(table.LogicalName, ids);
+            BulkTargets.DemandDistinctIds(table.LogicalName, ids);
         }
 
         /// <summary>
@@ -125,16 +131,16 @@ namespace Xrmd.Pipeline.Bulk
             var targets = Read(bulk);
             table = TableOf(targets, store);
             var entityTable = table;
-            if (targets.Message == DeleteMultiple) return bulk;
+            if (targets.Message == BulkTargets.DeleteMultiple) return bulk;
             var ids = targets.Items.Select(item => IdOf(entityTable, item)).ToArray();
-            if (targets.Message == UpsertMultiple) DemandDistinctIds(table, ids);
+            if (targets.Message == BulkTargets.UpsertMultiple) DemandDistinctIds(table, ids);
 
             var seen = new HashSet<Guid>();
             var kept = new EntityCollection { EntityName = table.LogicalName };
             for (var i = 0; i < targets.Count; i++)
-                if (targets.Message != UpdateMultiple || !IsRepeated(ids[i], seen))
+                if (targets.Message != BulkTargets.UpdateMultiple || !BulkTargets.IsRepeated(ids[i], seen))
                     kept.Entities.Add((Entity)targets.Items[i]!);
-            return new OrganizationRequest(targets.Message) { RequestId = bulk.RequestId, [TargetsParameter] = kept };
+            return new OrganizationRequest(targets.Message) { RequestId = bulk.RequestId, [BulkTargets.TargetsParameter] = kept };
         }
 
         /// <summary>
@@ -148,22 +154,22 @@ namespace Xrmd.Pipeline.Bulk
         {
             ArgumentNullException.ThrowIfNull(message);
             ArgumentNullException.ThrowIfNull(singles);
-            return MessageOf(message) switch
+            return BulkTargets.MessageOf(message) switch
             {
-                CreateMultiple => new CreateMultipleResponse
+                BulkTargets.CreateMultiple => new CreateMultipleResponse
                 {
-                    ResponseName = CreateMultiple,
+                    ResponseName = BulkTargets.CreateMultiple,
                     Results = { ["Ids"] = singles.Select(r => (Guid)r!.Results["id"]).ToArray() },
                 },
-                UpdateMultiple => new UpdateMultipleResponse { ResponseName = UpdateMultiple },
-                UpsertMultiple => UpsertResults(singles),
-                _ => new OrganizationResponse { ResponseName = DeleteMultiple },
+                BulkTargets.UpdateMultiple => new UpdateMultipleResponse { ResponseName = BulkTargets.UpdateMultiple },
+                BulkTargets.UpsertMultiple => UpsertResults(singles),
+                _ => new OrganizationResponse { ResponseName = BulkTargets.DeleteMultiple },
             };
         }
 
         private static UpsertMultipleResponse UpsertResults(IReadOnlyList<OrganizationResponse?> responses)
         {
-            var response = new UpsertMultipleResponse { ResponseName = UpsertMultiple };
+            var response = new UpsertMultipleResponse { ResponseName = BulkTargets.UpsertMultiple };
             // UpsertMultipleResponse.Results (the typed array) hides the parameter collection of the same name.
             ((OrganizationResponse)response).Results["Results"] = responses.Select(AsUpsertResponse).ToArray();
             return response;

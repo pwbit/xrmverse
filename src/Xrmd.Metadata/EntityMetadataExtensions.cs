@@ -3,7 +3,7 @@ using Xrmd.Model.Metadata;
 namespace Xrmd.Metadata;
 
 /// <summary>Helpers over tables and their relationships (the implied one-to-many relationships of their lookups, navigation names).</summary>
-public static partial class EntityMetadataExtensions
+public static class EntityMetadataExtensions
 {
     /// <summary>Sets the columns of <paramref name="entity"/> (a new list: the table never shares the caller's).</summary>
     public static void SetAttributes(this TableDefinition entity, IEnumerable<ColumnDefinition> attributes)

@@ -301,7 +301,7 @@ public sealed class ElasticMessageProbeTests(XrmdFixture fx)
         {
             var response = await core.ExecuteCoreAsync(request, caller, session,
                 (nested, ct) => executor.ExecuteAsync(nested,
-                    new InvocationContext(caller, caller.UserId, 2, null, session, Guid.NewGuid()) { IsCoreCascade = CascadeHint.IsMarked(nested) }, ct),
+                    new InvocationContext(caller, caller.UserId, 2, null, session, Guid.NewGuid()) { IsCoreCascade = CascadeHintSdk.IsMarked(nested) }, ct),
                 serverValues, default);
             await tx.CommitAsync();
             session.Committed();

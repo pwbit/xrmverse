@@ -155,7 +155,7 @@ public class QueryLimitsTests
             current.AddFilter(child);
             current = child;
         }
-        FluentActions.Invoking(() => QueryExpressionReader.Read(q))
+        FluentActions.Invoking(() => QueryExpressionReaderSdk.Read(q))
             .Should().Throw<XrmdValidationException>().WithMessage("*nested more than 32*");
     }
 
@@ -188,7 +188,7 @@ public class QueryLimitsTests
         var q = new QueryExpression("pb_project") { ColumnSet = new ColumnSet("pb_name") };
         var link = q.AddLink("systemuser", "pb_customerid", "systemuserid");
         for (var i = 1; i <= QueryLimits.MaxLinkDepth; i++) link = link.AddLink("systemuser", "createdby", "systemuserid");
-        FluentActions.Invoking(() => QueryExpressionReader.Read(q))
+        FluentActions.Invoking(() => QueryExpressionReaderSdk.Read(q))
             .Should().Throw<XrmdValidationException>().WithMessage("*nested more than 10*");
     }
 
@@ -306,7 +306,7 @@ public class QueryLimitsTests
     {
         var q = new QueryExpression("pb_project") { ColumnSet = new ColumnSet("pb_name") };
         q.Criteria.AddCondition(new ConditionExpression("pb_name", ConditionOperator.Equal, true, "pb_name"));
-        FluentActions.Invoking(() => QueryExpressionReader.Read(q))
+        FluentActions.Invoking(() => QueryExpressionReaderSdk.Read(q))
             .Should().Throw<XrmdValidationException>().WithMessage("*CompareColumns*not supported*");
     }
 
@@ -316,7 +316,7 @@ public class QueryLimitsTests
         var columns = new ColumnSet("pb_name");
         columns.AttributeExpressions.Add(new XrmAttributeExpression("pb_count", XrmAggregateType.Sum, "total"));
         var q = new QueryExpression("pb_project") { ColumnSet = columns };
-        FluentActions.Invoking(() => QueryExpressionReader.Read(q))
+        FluentActions.Invoking(() => QueryExpressionReaderSdk.Read(q))
             .Should().Throw<XrmdValidationException>().WithMessage("*AttributeExpressions*not supported*");
     }
 }

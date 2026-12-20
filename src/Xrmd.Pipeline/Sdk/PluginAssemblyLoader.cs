@@ -672,6 +672,9 @@ public sealed class PluginAssemblyLoader : Xrmd.Pipeline.Registration.IPluginAss
     private static string FullName(MetadataReader reader, StringHandle ns, StringHandle name) =>
         ns.IsNil || reader.GetString(ns).Length == 0 ? reader.GetString(name) : reader.GetString(ns) + "." + reader.GetString(name);
 
+    /// <summary>The interface form of <see cref="MissingReferences(byte[])"/> (S.2i3a, Decision 6); the static member stays for its other callers.</summary>
+    IReadOnlyList<string> Xrmd.Pipeline.Registration.IPluginAssemblyInspector.MissingReferences(byte[] content) => MissingReferences(content);
+
     /// <summary>
     /// The names of the assemblies <paramref name="content"/> references that a throwaway collectible context (the loader's
     /// own rules: the host's SDK copies, then the default context) cannot resolve; empty when all resolve. The references are

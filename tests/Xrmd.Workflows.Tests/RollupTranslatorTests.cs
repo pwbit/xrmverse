@@ -98,7 +98,7 @@ public class RollupTranslatorTests
     internal static T Rollup<T>(T attribute, string xaml) where T : AttributeMetadata
     {
         attribute.SourceType = RollupColumns.Rollup;
-        ComputedColumnRules.SetFormula(attribute, xaml);
+        ComputedColumnRulesSdk.SetFormula(attribute, xaml);
         return attribute;
     }
 

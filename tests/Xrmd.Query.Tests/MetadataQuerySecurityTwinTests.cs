@@ -75,7 +75,7 @@ public sealed class MetadataQuerySecurityTwinTests
             var query = new QueryExpression("pb_project") { ColumnSet = new ColumnSet("pb_name") };
             query.Criteria.Conditions.Add(condition);
             text.Append("=== QueryExpression ").Append(column).Append(' ').Append(op).Append(' ').Append(name).Append(" ===\n");
-            Outcome(text, () => Compile(QueryExpressionReader.Read(query)));
+            Outcome(text, () => Compile(QueryExpressionReaderSdk.Read(query)));
 
             // An array given to In as its values, one by one (as the SDK's AddCondition with a params array spreads it).
             if (op is not ConditionOperator.In || value is not object?[] array) continue;
@@ -84,7 +84,7 @@ public sealed class MetadataQuerySecurityTwinTests
             var spreadQuery = new QueryExpression("pb_project") { ColumnSet = new ColumnSet("pb_name") };
             spreadQuery.Criteria.Conditions.Add(spread);
             text.Append("=== QueryExpression ").Append(column).Append(" In spread ").Append(name).Append(" ===\n");
-            Outcome(text, () => Compile(QueryExpressionReader.Read(spreadQuery)));
+            Outcome(text, () => Compile(QueryExpressionReaderSdk.Read(spreadQuery)));
         }
 
         foreach (var column in Columns)
@@ -93,7 +93,7 @@ public sealed class MetadataQuerySecurityTwinTests
             var query = new QueryByAttribute("pb_project") { ColumnSet = new ColumnSet("pb_name") };
             query.AddAttributeValue(column, value);
             text.Append("=== QueryByAttribute ").Append(column).Append(' ').Append(name).Append(" ===\n");
-            Outcome(text, () => Compile(QueryExpressionReader.Read(query)));
+            Outcome(text, () => Compile(QueryExpressionReaderSdk.Read(query)));
         }
 
         AssertTwin("sdk-condition-values.txt", text.ToString());

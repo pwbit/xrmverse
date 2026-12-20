@@ -89,7 +89,7 @@ public sealed class CalculatedSolutionImportTests(XrmdFixture fx) : IAsyncLifeti
         label.SourceType.Should().Be(1);
         SdkComputedColumnRules.FormulaOf(label).Should().Be(CalculatedSolutionFixture.LabelXaml());
         label.IsValidForCreate.Should().BeFalse();
-        ComputedColumnRules.MaskOf(label).Should().Be(1 | 2, "it reads a column of its own record and one of the parent record");
+        ComputedColumnRulesSdk.MaskOf(label).Should().Be(1 | 2, "it reads a column of its own record and one of the parent record");
         Column("xv_project", "xv_total").SourceType.Should().Be(1);
         var (project, task) = await RowsAsync();
         (await ValueAsync("xv_task", task, "xv_label")).Should().Be("Design / Apollo");

@@ -261,7 +261,7 @@ public sealed class MetadataRequestRulesTwinTests
                 if (Read(json, MetadataSerializer.Deserialize, ref skipped) is not { } sdkChanges) continue;
                 var modelChanges = SdkMetadataBridge.ToModel(sdkChanges);
                 Same($"UnappliedEntityChanges {name}, {change}",
-                    Outcome(() => MetadataRequestRules.UnappliedEntityChanges(entity, sdkChanges)),
+                    Outcome(() => MetadataRequestRulesSdk.UnappliedEntityChanges(entity, sdkChanges)),
                     Outcome(() => MetadataRequestRules.UnappliedEntityChanges(current, modelChanges)));
                 CreateEntityRules($"{name}, {change}", sdkChanges, modelChanges, Same);
             }
@@ -272,7 +272,7 @@ public sealed class MetadataRequestRulesTwinTests
 
         foreach (var (name, current, changes) in AuditUpdates())
             Same($"UnappliedEntityChanges {name}",
-                Outcome(() => MetadataRequestRules.UnappliedEntityChanges(current, changes)),
+                Outcome(() => MetadataRequestRulesSdk.UnappliedEntityChanges(current, changes)),
                 Outcome(() => MetadataRequestRules.UnappliedEntityChanges(SdkMetadataBridge.ToModel(current), SdkMetadataBridge.ToModel(changes))));
 
         foreach (var (name, current, changes) in AuditColumnUpdates())
@@ -313,7 +313,7 @@ public sealed class MetadataRequestRulesTwinTests
                 if (Read(json, MetadataSerializer.DeserializeOptionSet, ref skipped) is not OptionSetMetadata sdkChanges) continue;
                 var modelChanges = (ChoiceSet)SdkMetadataBridge.ToModel(sdkChanges);
                 Same($"UnappliedOptionSetChanges {name}, {change}",
-                    Outcome(() => MetadataRequestRules.UnappliedOptionSetChanges(choice, sdkChanges)),
+                    Outcome(() => MetadataRequestRulesSdk.UnappliedOptionSetChanges(choice, sdkChanges)),
                     Outcome(() => MetadataRequestRules.UnappliedOptionSetChanges(current, modelChanges)));
             }
         }
@@ -351,7 +351,7 @@ public sealed class MetadataRequestRulesTwinTests
             var current = SdkMetadataBridge.ToModel(sdkCurrent);
             var modelChanges = SdkMetadataBridge.ToModel(sdkChanges);
             var before = ((EnumAttributeMetadata)sdkChanges).OptionSet?.Options.Count ?? 0;
-            MetadataRequestRules.RemoveUnchangedOptions(sdkCurrent, sdkChanges);
+            MetadataRequestRulesSdk.RemoveUnchangedOptions(sdkCurrent, sdkChanges);
             MetadataRequestRules.RemoveUnchangedOptions(current, modelChanges);
             cases++;
             var after = ((EnumAttributeMetadata)sdkChanges).OptionSet?.Options.Count ?? 0;
@@ -447,11 +447,11 @@ public sealed class MetadataRequestRulesTwinTests
         foreach (var isNew in new[] { true, false })
         foreach (var required in new[] { false, true })
             same($"DemandSupportedEntity {what}, isNew {isNew}, ownershipRequired {required}",
-                Outcome(() => MetadataRequestRules.DemandSupportedEntity(sdk, isNew, required)),
+                Outcome(() => MetadataRequestRulesSdk.DemandSupportedEntity(sdk, isNew, required)),
                 Outcome(() => MetadataRequestRules.DemandSupportedEntity(model, isNew, required)));
         foreach (var primaryName in new[] { sdk.PrimaryNameAttribute, "new_name", null }.Distinct())
             same($"DemandOnlyModelledSettings {what}, primary name {primaryName ?? "null"}",
-                Outcome(() => MetadataRequestRules.DemandOnlyModelledSettings(sdk, primaryName)),
+                Outcome(() => MetadataRequestRulesSdk.DemandOnlyModelledSettings(sdk, primaryName)),
                 Outcome(() => MetadataRequestRules.DemandOnlyModelledSettings(model, primaryName)));
     }
 
@@ -460,10 +460,10 @@ public sealed class MetadataRequestRulesTwinTests
     {
         foreach (var labelsOnly in new[] { false, true })
             same($"UnappliedAttributeChanges {what}, labelsOnly {labelsOnly}",
-                Outcome(() => MetadataRequestRules.UnappliedAttributeChanges(sdkCurrent, sdk, labelsOnly)),
+                Outcome(() => MetadataRequestRulesSdk.UnappliedAttributeChanges(sdkCurrent, sdk, labelsOnly)),
                 Outcome(() => MetadataRequestRules.UnappliedAttributeChanges(modelCurrent, model, labelsOnly)));
         same($"DemandOnlyModelledAttributeSettings {what}",
-            Outcome(() => MetadataRequestRules.DemandOnlyModelledAttributeSettings(sdk, "new_f6d1base")),
+            Outcome(() => MetadataRequestRulesSdk.DemandOnlyModelledAttributeSettings(sdk, "new_f6d1base")),
             Outcome(() => MetadataRequestRules.DemandOnlyModelledAttributeSettings(model, "new_f6d1base")));
     }
 

@@ -19,7 +19,7 @@ namespace Xrmd.Metadata;
 /// (<c>SourceType</c> 3, plan 2.12c: Learn lists formula columns among the columns that cannot be secured). Lookup, Customer and
 /// Owner columns are not of the listed types.
 /// </remarks>
-public static partial class FieldSecurability
+public static class FieldSecurability
 {
     /// <summary>
     /// The tables security profiles and the business unit tree are read from, the five field security tables among them. A

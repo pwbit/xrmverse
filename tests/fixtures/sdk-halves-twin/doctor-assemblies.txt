@@ -1,0 +1,8 @@
+GET /admin/doctor: HTTP 200
+String "pluginAssemblies" | String "warning" | String "Plug-in assemblies share a name; if they are the same assembly identity, their builds replace each other's loaded copy on every execution. Keep one row per name: 'shShared' ({shShared:1}, {shShared:2})"
+String "pluginAssembly:shActivities" | String "error" | String "Microsoft.Xrm.Sdk.Workflow"
+String "pluginAssembly:shEarlyBound" | String "ok" | String ""
+String "pluginAssembly:shNotAssembly" | String "error" | String "The assembly cannot be loaded: Image is too small."
+String "pluginAssembly:shShared" | String "ok" | String ""
+String "pluginAssembly:shShared" | String "ok" | String ""
+String "pluginAssembly:shTestPlugins" | String "error" | String "Xrmd.TestPlugins.Dependency"

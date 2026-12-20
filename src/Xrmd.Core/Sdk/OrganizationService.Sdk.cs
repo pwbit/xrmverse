@@ -92,7 +92,7 @@ public sealed partial class OrganizationService : IOrganizationService
     public async Task<Guid> CreateAsync(Entity entity, string? solutionUniqueName, CancellationToken ct = default)
     {
         DemandNotLocked("Create");
-        ValidateWrite(entity, isCreate: true); // before any connection: invalid input is a 400 whoever the caller is
+        ValidateWrite(entity, isCreate: true); // before any connection: invalid input is a 400
         var request = new CreateRequest { Target = entity };
         if (!string.IsNullOrEmpty(solutionUniqueName)) request["SolutionUniqueName"] = solutionUniqueName;
         var response = await RunAsync(request, false, ct);
@@ -108,7 +108,7 @@ public sealed partial class OrganizationService : IOrganizationService
     /// when the record does not exist.</exception>
     public async Task<Entity> RetrieveAsync(string entityName, Guid id, ColumnSet columnSet, CancellationToken ct = default)
     {
-        ops.TableOf(entityName); // an unknown entity is a 400 whoever the caller is (the model table, S.2i2b, Decision 2)
+        ops.TableOf(entityName); // an unknown entity is a 400 (the model table, S.2i2b, Decision 2)
         var response = await RunAsync(
             new RetrieveRequest { Target = new EntityReference(entityName, id), ColumnSet = columnSet }, false, ct);
         return (Entity)response.Results["Entity"];
@@ -138,7 +138,7 @@ public sealed partial class OrganizationService : IOrganizationService
 
     /// <summary>
     /// Runs a <see cref="QueryExpression"/>, <see cref="QueryByAttribute"/> or <see cref="FetchExpression"/> (see
-    /// <see cref="QueryExecutor.ExecuteAsync"/>). The caller is resolved first.
+    /// <see cref="QueryExecutor.ExecuteAsync"/>).
     /// </summary>
     /// <exception cref="XrmdFaultException">403 when the caller has no systemuser; InvalidArgument (400) for an invalid or
     /// unsupported query; AggregateQueryRecordLimitExceeded (400).</exception>
@@ -148,7 +148,7 @@ public sealed partial class OrganizationService : IOrganizationService
     private async Task<EntityCollection> RetrieveMultipleAsync(QueryBase query, OrganizationRequest? source, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(query);
-        await callerResolver.ResolveAsync(ct); // before parsing, so that an unknown caller is a 403 whatever the query
+        await callerResolver.ResolveAsync(ct);
         ReadQuery(query); // an invalid query is a 400 before any plug-in runs
         var request = new RetrieveMultipleRequest { Query = query };
         var response = await RunAsync(source is null ? request : CarryParameters(source, request), false, ct); // partitionId, plan 3.4
@@ -254,7 +254,7 @@ public sealed partial class OrganizationService : IOrganizationService
     /// it runs on the caller's own objects and rows that share one value keep sharing it: the caller's target is read in again first
     /// (a step of an earlier target may have changed in place a value this target shares), the single is checked
     /// (<see cref="ValidateBulkSingle"/>) and the validation's in-place changes are written back into the caller's target, also when
-    /// it throws. The answer is <see cref="BulkTargets.Response"/> of the singles' SDK responses, with the session token of the last
+    /// it throws. The answer is <see cref="BulkTargetsSdk.Response"/> of the singles' SDK responses, with the session token of the last
     /// write.
     /// </summary>
     private async Task<OrganizationResponse> ElasticBulkAsync(OrganizationRequest request, CancellationToken ct)
@@ -262,7 +262,7 @@ public sealed partial class OrganizationService : IOrganizationService
         var mirror = new SdkMirror();
         var model = mirror.In(request)!;
         var chain = ModelRequestChain.Over(mirror);
-        var targets = BulkTargets.Read(request);
+        var targets = BulkTargetsSdk.Read(request);
         var singles = await ElasticBulkMessages.ExecuteAsync(model, async (single, i) =>
         {
             var target = mirror.In(targets.Items[i]);
@@ -279,7 +279,7 @@ public sealed partial class OrganizationService : IOrganizationService
         var sdk = singles.Select(single => single is null ? null
             : mirror.TryGetSdk(single, out var twin) && twin is OrganizationResponse typed ? typed
             : throw new InvalidOperationException($"The model response of a target of '{request.RequestName}' has no SDK twin.")).ToArray();
-        var response = BulkTargets.Response(targets.Message, sdk);
+        var response = BulkTargetsSdk.Response(targets.Message, sdk);
         // The session token of the last target written (a failure throws, so every other entry ran); a delete carries none.
         var lastWrite = targets.Message == BulkTargets.DeleteMultiple ? null : sdk.LastOrDefault(single => single is not null);
         return lastWrite is null ? response : CarrySessionToken(lastWrite, response);
@@ -452,7 +452,7 @@ public sealed partial class OrganizationService : IOrganizationService
     /// UpdateMultiple, UpsertMultiple and DeleteMultiple run each target as the single-record message on an
     /// elastic table (the loop on the model, <see cref="ElasticBulkMessages"/>, ruling E5 and S.2e4d2 Decision 4; each target through
     /// the pipeline's model entry on one request chain, on the caller's own objects, S.2f5b); on a standard table the first three run as one pipeline
-    /// execution, all or nothing (#76, <see cref="BulkTargets.Prepare"/>), and DeleteMultiple is refused; any other request throws
+    /// execution, all or nothing (#76, <see cref="BulkTargetsSdk.Prepare"/>), and DeleteMultiple is refused; any other request throws
     /// <see cref="NotSupportedException"/>.
     /// </summary>
     public Task<OrganizationResponse> ExecuteAsync(OrganizationRequest request, CancellationToken ct = default) =>
@@ -522,7 +522,7 @@ public sealed partial class OrganizationService : IOrganizationService
                 // The create-only mark goes onto the crossed model request (Decision 5).
                 return await RunAsync(CarryParameters(request, upsert), createOnly, ct);
             case var name when ElasticBulkMessages.IsBulkMessage(name):
-                var bulk = BulkTargets.Prepare(request, ops.Store, out var bulkTable);
+                var bulk = BulkTargetsSdk.Prepare(request, ops.Store, out var bulkTable);
                 // The model of the store's view (S.2i1, Decision 4).
                 if (ElasticTables.IsElastic(SdkMetadataView.ToModel(bulkTable)) || bulk.RequestName == BulkTargets.DeleteMultiple)
                     // Plan 3.4, ruling E5: each target as a single-record message through this same entry.
@@ -569,7 +569,8 @@ public sealed partial class OrganizationService : IOrganizationService
                 var (unpublishedTarget, unpublishedSelection) = CoreOperations.UnpublishedTarget(unpublishedMirror.In(request)!);
                 unpublishedMirror.TryGetSdk(unpublishedTarget, out var unpublishedSdk);
                 unpublishedMirror.TryGetSdk(unpublishedSelection, out var unpublishedSdkColumns);
-                var (unpublished, unpublishedColumns) = ((EntityReference)unpublishedSdk!, (ColumnSet)unpublishedSdkColumns!);
+                var unpublished = (EntityReference)unpublishedSdk!;
+                var unpublishedColumns = (ColumnSet)unpublishedSdkColumns!;
                 return new RetrieveUnpublishedResponse
                 {
                     ResponseName = CoreOperations.RetrieveUnpublished,
@@ -861,8 +862,8 @@ public sealed partial class OrganizationService : IOrganizationService
         {
             return query switch
             {
-                QueryExpression expression => QueryExpressionReader.Read(expression),
-                QueryByAttribute byAttribute => QueryExpressionReader.Read(byAttribute),
+                QueryExpression expression => QueryExpressionReaderSdk.Read(expression),
+                QueryByAttribute byAttribute => QueryExpressionReaderSdk.Read(byAttribute),
                 FetchExpression fetch => FetchXmlParser.Parse(fetch.Query),
                 _ => throw XrmdFaultException.InvalidArgument($"Query type '{query.GetType().Name}' is not supported."),
             };

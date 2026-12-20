@@ -24,7 +24,7 @@ namespace Xrmd.Integration.Tests;
 /// <summary>
 /// S.2f6d1, Decision 3 and 5: the thirteen metadata writes (CreateEntity to DeleteOptionSet) on the model entry of
 /// <see cref="MetadataOperations"/>, and its SDK member as an edge that reads a write in
-/// (<see cref="MetadataOperations.ModelRequestOf"/>) and answers through the model entry. The probe's names and builders are those of
+/// (<see cref="MetadataOperationsSdk.ModelRequestOf"/>) and answers through the model entry. The probe's names and builders are those of
 /// <see cref="WebApiMetadataWriteProbeTests"/>; the test's own fixed ids are 3500 to 3999 of its range.
 /// </summary>
 [Collection("xrmd")]
@@ -44,7 +44,7 @@ public sealed partial class MetadataWriteEntryTests(XrmdFixture fx, ITestOutputH
 
     /// <summary>
     /// Review Focus 1: every request of <see cref="WebApiMetadataWriteProbeTests.SdkCases"/> read in by
-    /// <see cref="MetadataOperations.ModelRequestOf"/> keeps its name and its keys in order; an SDK metadata value becomes a fresh model
+    /// <see cref="MetadataOperationsSdk.ModelRequestOf"/> keeps its name and its keys in order; an SDK metadata value becomes a fresh model
     /// value that writes the JSON the SDK member's clone of it writes (the object today's body worked on: an option built with the SDK
     /// constructor has no <c>ExternalValue</c>, its clone and its model twin an empty one); an exact <see cref="OneToManyRelationshipMetadata"/>
     /// array becomes a <see cref="M.OneToManyRelationship"/> array of the same length with its nulls; any other array, a string or null is
@@ -64,8 +64,8 @@ public sealed partial class MetadataWriteEntryTests(XrmdFixture fx, ITestOutputH
         {
             count++;
             var before = Probe.RequestText(request);
-            var model = MetadataOperations.ModelRequestOf(request);
-            var again = MetadataOperations.ModelRequestOf(request);
+            var model = MetadataOperationsSdk.ModelRequestOf(request);
+            var again = MetadataOperationsSdk.ModelRequestOf(request);
             model.Name.Should().Be(request.RequestName, label);
             model.Parameters.Keys.Should().Equal(request.Parameters.Select(p => p.Key), label);
             foreach (var (key, sdk) in request.Parameters)

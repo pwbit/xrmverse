@@ -110,7 +110,7 @@ public sealed class RollupEdgeProbeTests(XrmdFixture fx)
     {
         Named(a, name);
         a.SourceType = RollupColumns.Rollup;
-        ComputedColumnRules.SetFormula(a, xaml);
+        ComputedColumnRulesSdk.SetFormula(a, xaml);
         return a;
     }
 

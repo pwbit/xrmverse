@@ -122,7 +122,7 @@ public sealed class FormulaSolutionImportTests(XrmdFixture fx) : IAsyncLifetime
 
         Column("xv_project", "xv_label").SourceType.Should().Be(ComputedColumnRules.Formula);
         SdkComputedColumnRules.FormulaOf(Column("xv_project", "xv_shout")).Should().Be("Upper(xv_label)");
-        ComputedColumnRules.MaskOf(Column("xv_project", "xv_shout")).Should().Be(8);
+        ComputedColumnRulesSdk.MaskOf(Column("xv_project", "xv_shout")).Should().Be(8);
         var id = await Admin.CreateAsync(new Entity("xv_project") { ["xv_name"] = "Apollo" });
         (await ShoutAsync(id)).Should().Be("APOLLO (PROJECT)");
     }
@@ -185,7 +185,7 @@ public sealed class FormulaSolutionImportTests(XrmdFixture fx) : IAsyncLifetime
 
         var column = Column("xv_task", "xv_projectname");
         SdkComputedColumnRules.FormulaOf(column).Should().Be("Upper(xv_ProjectId.xv_name)");
-        ComputedColumnRules.MaskOf(column).Should().Be(2);
+        ComputedColumnRulesSdk.MaskOf(column).Should().Be(2);
         var project = await Admin.CreateAsync(new Entity("xv_project") { ["xv_name"] = "Apollo" });
         var task = await Admin.CreateAsync(new Entity("xv_task") { ["xv_name"] = "t1", ["xv_projectid"] = new EntityReference("xv_project", project) });
         (await Admin.RetrieveAsync("xv_task", task, new ColumnSet("xv_projectname"))).GetAttributeValue<string>("xv_projectname")
@@ -220,7 +220,7 @@ public sealed class FormulaSolutionImportTests(XrmdFixture fx) : IAsyncLifetime
         Column("xv_project", "xv_label").SourceType.Should().Be(ComputedColumnRules.Formula);
         var shout = Column("xv_project", "xv_shout");
         shout.SourceType.Should().Be(ComputedColumnRules.Formula);
-        ComputedColumnRules.MaskOf(shout).Should().Be(8, "xv_shout reads only the formula column xv_label");
+        ComputedColumnRulesSdk.MaskOf(shout).Should().Be(8, "xv_shout reads only the formula column xv_label");
         var id = await Admin.CreateAsync(new Entity("xv_project") { ["xv_name"] = "Apollo" });
         (await Admin.RetrieveAsync("xv_project", id, new ColumnSet("xv_shout"))).GetAttributeValue<string>("xv_shout")
             .Should().Be("APOLLO (PROJECT)");

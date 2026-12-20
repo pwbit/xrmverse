@@ -264,7 +264,7 @@ public sealed class PipelineCoreModelTests(XrmdFixture fx)
                 var mirror = new SdkMirror();
                 mirror.Pair(nested, new DeleteRequest());
                 var sdkRequest = mirror.Out(nested)!;
-                CascadeHint.Mark(sdkRequest);
+                CascadeHintSdk.Mark(sdkRequest);
                 var sdkResponse = await executor.ExecuteAsync(sdkRequest,
                     new InvocationContext(kit.Caller, kit.Caller.UserId, 2, null, session, Guid.NewGuid()) { IsCoreCascade = true }, ct);
                 return mirror.In(sdkResponse)!;
@@ -310,9 +310,9 @@ public sealed class PipelineCoreModelTests(XrmdFixture fx)
                     EntityReference r => r.LogicalName,
                     _ => "",
                 };
-                seen.Add((nested.GetType(), table, CascadeHint.IsMarked(nested)));
+                seen.Add((nested.GetType(), table, CascadeHintSdk.IsMarked(nested)));
                 return executor.ExecuteAsync(nested,
-                    new InvocationContext(kit.Caller, kit.Caller.UserId, 2, null, session, Guid.NewGuid()) { IsCoreCascade = CascadeHint.IsMarked(nested) }, ct);
+                    new InvocationContext(kit.Caller, kit.Caller.UserId, 2, null, session, Guid.NewGuid()) { IsCoreCascade = CascadeHintSdk.IsMarked(nested) }, ct);
             }, default);
             await tx.CommitAsync();
         }
@@ -339,7 +339,7 @@ public sealed class PipelineCoreModelTests(XrmdFixture fx)
                 ? await PipelineCoreSdk.ExecuteNonPipelineAsync(core, request, kit.Caller, session, default)
                 : await PipelineCoreSdk.ExecuteCoreAsync(core, request, kit.Caller, session,
                     (nested, ct) => executor.ExecuteAsync(nested,
-                        new InvocationContext(kit.Caller, kit.Caller.UserId, 2, null, session, Guid.NewGuid()) { IsCoreCascade = CascadeHint.IsMarked(nested) },
+                        new InvocationContext(kit.Caller, kit.Caller.UserId, 2, null, session, Guid.NewGuid()) { IsCoreCascade = CascadeHintSdk.IsMarked(nested) },
                         ct), default);
             await tx.CommitAsync();
             return (response, null);

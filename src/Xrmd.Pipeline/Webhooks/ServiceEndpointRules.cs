@@ -16,7 +16,7 @@ namespace Xrmd.Pipeline.Webhooks;
 /// Azure Service Bus columns. Checked on Create and on Update as the row will be (400 <c>InvalidArgument</c>). No message repeats
 /// the url or the authvalue: they may carry secrets.
 /// </summary>
-public static partial class ServiceEndpointRules
+public static class ServiceEndpointRules
 {
     private const string Name = "name", Contract = "contract", AuthType = "authtype", Url = "url";
 

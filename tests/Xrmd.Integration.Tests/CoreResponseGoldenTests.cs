@@ -450,7 +450,7 @@ internal static class CoreScenarios
                 ? await core.ExecuteNonPipelineAsync(request, kit.Caller, session, default)
                 : await core.ExecuteCoreAsync(request, kit.Caller, session,
                     (nested, ct) => executor.ExecuteAsync(nested,
-                        new InvocationContext(kit.Caller, kit.Caller.UserId, 2, null, session, Guid.NewGuid()) { IsCoreCascade = CascadeHint.IsMarked(nested) },
+                        new InvocationContext(kit.Caller, kit.Caller.UserId, 2, null, session, Guid.NewGuid()) { IsCoreCascade = CascadeHintSdk.IsMarked(nested) },
                         ct), default);
             await tx.CommitAsync();
             return (response, null);
@@ -998,7 +998,7 @@ internal sealed class CoreScenarioKit : IAsyncDisposable
             }, Named(new LookupAttributeMetadata(), "xrmv_accountid"), CancellationToken.None));
             var total = Named(new DecimalAttributeMetadata { Precision = 2 }, "xrmv_ordertotal");
             total.SourceType = RollupColumns.Rollup;
-            ComputedColumnRules.SetFormula(total, File.ReadAllText(Path.Combine(System.AppContext.BaseDirectory, "fixtures", "rollup", "real", "account-xrmv_ordertotal.xaml")));
+            ComputedColumnRulesSdk.SetFormula(total, File.ReadAllText(Path.Combine(System.AppContext.BaseDirectory, "fixtures", "rollup", "real", "account-xrmv_ordertotal.xaml")));
             await store.AddAttributeAsync("account", total);
             await store.RollupJobNotifications;
         }

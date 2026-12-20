@@ -260,8 +260,8 @@ public class SdkMirrorTests
     {
         var mirror = new SdkMirror();
         var request = new UpdateRequest { Target = new Entity("account", Guid.NewGuid()) { ["name"] = "n" } };
-        AuditActionHint.Mark(request, 42);
-        CascadeHint.Mark(request);
+        AuditActionHintSdk.Mark(request, 42);
+        CascadeHintSdk.Mark(request);
 
         var model = mirror.In(request)!;
         model.Parameters["Extra"] = 1;
@@ -269,8 +269,8 @@ public class SdkMirrorTests
 
         Assert.Same(request, back);
         Assert.IsType<UpdateRequest>(back);
-        Assert.Equal(42, AuditActionHint.Of(back));
-        Assert.True(CascadeHint.IsMarked(back));
+        Assert.Equal(42, AuditActionHintSdk.Of(back));
+        Assert.True(CascadeHintSdk.IsMarked(back));
         Assert.Equal(1, back["Extra"]);
 
         var typed = new TypedResponse { Results = { ["Name"] = "r" } };

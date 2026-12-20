@@ -85,7 +85,7 @@ public class BulkTargetsModelTests
                 var sdk = new SdkMirror().Out(request)!;
                 var model = Caught(() => BulkTargets.Read(request));
                 model.Should().BeOfType<XrmdFaultException>();
-                ShouldMatch(model, Caught(() => BulkTargets.Read(sdk)));
+                ShouldMatch(model, Caught(() => BulkTargetsSdk.Read(sdk)));
             }
         }
 
@@ -93,7 +93,7 @@ public class BulkTargetsModelTests
         var notBulkSdk = new SdkMirror().Out(notBulk)!;
         var refused = Caught(() => BulkTargets.Read(notBulk));
         refused.Should().BeOfType<ArgumentException>().Which.Message.Should().Be("'Create' is not a bulk message. (Parameter 'request')");
-        ShouldMatch(refused, Caught(() => BulkTargets.Read(notBulkSdk)));
+        ShouldMatch(refused, Caught(() => BulkTargetsSdk.Read(notBulkSdk)));
     }
 
     [Fact]
@@ -148,7 +148,7 @@ public class BulkTargetsModelTests
             var fault = Caught(() => BulkTargets.DemandOneTable(model, "account"));
             fault.Message.Should().Be(
                 $"Target {index} of request 'UpdateMultiple' is a '{name}' record: every target must be a record of 'account'.");
-            ShouldMatch(fault, Caught(() => BulkTargets.DemandOneTable(BulkTargets.Read(sdk), "account")));
+            ShouldMatch(fault, Caught(() => BulkTargetsSdk.DemandOneTable(BulkTargetsSdk.Read(sdk), "account")));
         }
 
         // DeleteMultiple: a reference without a name and a null reference print "(none)" too.
@@ -167,7 +167,7 @@ public class BulkTargetsModelTests
             var fault = Caught(() => BulkTargets.DemandOneTable(model, "account"));
             fault.Message.Should().Be(
                 $"Target 1 of request 'DeleteMultiple' is a '{name}' record: every target must be a record of 'account'.");
-            ShouldMatch(fault, Caught(() => BulkTargets.DemandOneTable(BulkTargets.Read(sdk), "account")));
+            ShouldMatch(fault, Caught(() => BulkTargetsSdk.DemandOneTable(BulkTargetsSdk.Read(sdk), "account")));
         }
     }
 
@@ -194,7 +194,7 @@ public class BulkTargetsModelTests
             var twin = new SdkMirror().Out(target);
             twin.Should().BeAssignableTo(target is Record ? typeof(Entity) : typeof(EntityReference));
             BulkTargets.IdOf(Account, target).Should().Be(expected);
-            BulkTargets.IdOf(Account, target).Should().Be(BulkTargets.IdOf(sdkTable, twin));
+            BulkTargets.IdOf(Account, target).Should().Be(BulkTargetsSdk.IdOf(sdkTable, twin));
         }
         BulkTargets.IdOf(Account, null).Should().Be(Guid.Empty);
     }
@@ -384,7 +384,7 @@ public class BulkTargetsModelTests
         foreach (var c in PrepareCases())
         {
             var model = c.Model ?? c.Sdk.ToModel();
-            var sdkCaught = Xunit.Record.Exception(() => BulkTargets.Prepare(c.Sdk, Store, out _));
+            var sdkCaught = Xunit.Record.Exception(() => BulkTargetsSdk.Prepare(c.Sdk, Store, out _));
             if (sdkCaught is not null)
             {
                 c.Kept.Should().BeNull(c.Label + ": the case expects targets");
@@ -394,7 +394,7 @@ public class BulkTargetsModelTests
             }
             if (c.Sdk.RequestName != BulkTargets.DeleteMultiple) c.Kept.Should().NotBeNull(c.Label + ": the SDK half did not fault");
 
-            var sdk = BulkTargets.Prepare(c.Sdk, Store, out var sdkTable);
+            var sdk = BulkTargetsSdk.Prepare(c.Sdk, Store, out var sdkTable);
             var prepared = BulkTargets.Prepare(model, Store, out var table);
 
             table.Should().BeSameAs(Store.GetTable(sdkTable.LogicalName), c.Label);
@@ -450,7 +450,7 @@ public class BulkTargetsModelTests
             new CreateResponse { ResponseName = "Create", Results = { ["id"] = A } },
             new CreateResponse { ResponseName = "Create", Results = { ["id"] = B } },
         };
-        var sdkCreate = BulkTargets.Response(BulkTargets.CreateMultiple, creates);
+        var sdkCreate = BulkTargetsSdk.Response(BulkTargets.CreateMultiple, creates);
         var modelCreate = BulkTargets.Response(BulkTargets.CreateMultiple, ModelOf(creates));
         modelCreate.Name.Should().Be(sdkCreate.ResponseName).And.Be(BulkTargets.CreateMultiple);
         modelCreate.Results.Keys.Should().Equal([.. sdkCreate.Results.Keys]);
@@ -459,7 +459,7 @@ public class BulkTargetsModelTests
         // A null entry in a CreateMultiple throws on both halves.
         var withNull = new OrganizationResponse?[] { creates[0], null };
         ShouldMatch(Caught(() => BulkTargets.Response(BulkTargets.CreateMultiple, ModelOf(withNull))),
-            Caught(() => BulkTargets.Response(BulkTargets.CreateMultiple, withNull)));
+            Caught(() => BulkTargetsSdk.Response(BulkTargets.CreateMultiple, withNull)));
 
         // UpsertMultiple: one Upsert per single (a typed Upsert as it is, another name copied into an Upsert, null an empty Upsert).
         var upserts = new OrganizationResponse?[]
@@ -469,7 +469,7 @@ public class BulkTargetsModelTests
             null,
         };
         var modelSingles = ModelOf(upserts);
-        var sdkUpsert = BulkTargets.Response(BulkTargets.UpsertMultiple, upserts);
+        var sdkUpsert = BulkTargetsSdk.Response(BulkTargets.UpsertMultiple, upserts);
         var modelUpsert = BulkTargets.Response(BulkTargets.UpsertMultiple, modelSingles);
         modelUpsert.Name.Should().Be(sdkUpsert.ResponseName).And.Be(BulkTargets.UpsertMultiple);
         modelUpsert.Results.Keys.Should().Equal([.. sdkUpsert.Results.Keys]);
@@ -490,7 +490,7 @@ public class BulkTargetsModelTests
         foreach (var message in new[] { BulkTargets.UpdateMultiple, BulkTargets.DeleteMultiple, "updatemultiple" })
         {
             var singles = new OrganizationResponse?[] { new OrganizationResponse { ResponseName = "Update" }, null };
-            var sdk = BulkTargets.Response(message, singles);
+            var sdk = BulkTargetsSdk.Response(message, singles);
             var model = BulkTargets.Response(message, ModelOf(singles));
             model.Name.Should().Be(sdk.ResponseName, message);
             model.Results.Should().BeEmpty(message);

@@ -6,10 +6,10 @@ using Xrmd.Metadata;
 namespace Xrmd.Pipeline.CustomApis;
 
 /// <summary>
-/// Checks a custom API call against its definition (plan 15): the request before anything of the message runs (C6 steps 1–4;
-/// step 5, the execute privilege, is the <see cref="PipelineExecutor"/>'s), and the response after the main operation and
-/// after the synchronous PostOperation steps (C7). Values are judged by <see cref="SdkTypeOf"/>, with no
-/// conversion: an <c>int</c> is not a Picklist value.
+/// Checks a custom API call against its definition (plan 15): the request before anything of the message runs (C6 steps 1–4),
+/// and the response after the main operation and after the synchronous PostOperation steps (C7). Values are judged by
+/// <see cref="SdkTypeOf"/>, with no conversion: an <c>int</c> is not a Picklist value. The type texts of its faults and the warning
+/// about undeclared response keys are <see cref="CustomApiTexts"/>'s, which name no SDK type (S.2i3a, Decision 5).
 /// </summary>
 public static class CustomApiValidator
 {
@@ -85,8 +85,9 @@ public static class CustomApiValidator
         return SdkTypeOf(field.Type).IsInstanceOfType(value);
     }
 
-    /// <summary>The type of <paramref name="type"/> as the validator's messages name it, e.g. <c>Decimal (Decimal)</c>.</summary>
-    public static string Describe(CustomApiType type) => $"{type} ({SdkTypeOf(type).Name})";
+    /// <summary>The type of <paramref name="type"/> as the validator's messages name it, e.g. <c>Decimal (Decimal)</c>: forwards to
+    /// <see cref="CustomApiTexts.Describe"/>, which names no SDK type (S.2i3a, Decision 5).</summary>
+    public static string Describe(CustomApiType type) => CustomApiTexts.Describe(type);
 
     /// <summary>
     /// Brings the main operation's <paramref name="outputs"/> to the API's declared response properties: a value of another
@@ -98,7 +99,7 @@ public static class CustomApiValidator
     {
         ArgumentNullException.ThrowIfNull(logger);
         var dropped = Complete(api, outputs);
-        if (dropped.Count > 0) LogDropped(logger, api, dropped);
+        if (dropped.Count > 0) CustomApiTexts.LogDropped(logger, api, dropped);
     }
 
     /// <summary><see cref="CompleteResponse"/> without the log: the keys removed, for the caller to log once.</summary>
@@ -127,11 +128,6 @@ public static class CustomApiValidator
                 outputs[field.UniqueName] = CustomApiTypes.DefaultValue(field.Type);
         return dropped;
     }
-
-    /// <summary>One warning naming the API and every response key its plug-ins set without the API declaring it.</summary>
-    internal static void LogDropped(ILogger logger, CustomApiDefinition api, IEnumerable<string> keys) =>
-        logger.LogWarning("Custom API {CustomApi} does not declare the response key(s) {Keys} that its plug-ins set; they are left out of the response.",
-            api.UniqueName, string.Join(", ", keys));
 
     /// <summary>
     /// The SDK type a value of <paramref name="type"/> must have, with no conversion: the table of the SDK twin it replaces, kept

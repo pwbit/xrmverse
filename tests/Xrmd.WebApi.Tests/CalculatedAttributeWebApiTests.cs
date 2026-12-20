@@ -26,7 +26,7 @@ public class CalculatedAttributeWebApiTests
     private static MoneyAttributeMetadata Calculated(string formula = Formula)
     {
         var a = new MoneyAttributeMetadata { LogicalName = "new_total", SchemaName = "new_Total", SourceType = 1 };
-        ComputedColumnRules.SetFormula(a, formula);
+        ComputedColumnRulesSdk.SetFormula(a, formula);
         return a;
     }
 
@@ -43,7 +43,7 @@ public class CalculatedAttributeWebApiTests
 
         attribute.SourceType.Should().Be(1);
         SdkComputedColumnRules.FormulaOf(attribute).Should().Be(Formula);
-        FluentActions.Invoking(() => MetadataRequestRules.DemandOnlyModelledAttributeSettings(attribute, "new_order")).Should().NotThrow();
+        FluentActions.Invoking(() => MetadataRequestRulesSdk.DemandOnlyModelledAttributeSettings(attribute, "new_order")).Should().NotThrow();
     }
 
     [Fact]
@@ -54,14 +54,14 @@ public class CalculatedAttributeWebApiTests
 
         var changed = Calculated("<Activity>v2</Activity>");
         SetMask(changed, 8);
-        MetadataRequestRules.UnappliedAttributeChanges(current, changed, labelsOnly: false).Should().BeEmpty();
+        MetadataRequestRulesSdk.UnappliedAttributeChanges(current, changed, labelsOnly: false).Should().BeEmpty();
 
         // A SourceType change reaches the store, which refuses it with the column named (K4).
         var simple = Calculated();
         simple.SourceType = 0;
-        MetadataRequestRules.UnappliedAttributeChanges(current, simple, labelsOnly: false).Should().BeEmpty();
+        MetadataRequestRulesSdk.UnappliedAttributeChanges(current, simple, labelsOnly: false).Should().BeEmpty();
 
         // A caller limited to labels cannot change the formula.
-        MetadataRequestRules.UnappliedAttributeChanges(current, changed, labelsOnly: true).Should().Contain("FormulaDefinition");
+        MetadataRequestRulesSdk.UnappliedAttributeChanges(current, changed, labelsOnly: true).Should().Contain("FormulaDefinition");
     }
 }

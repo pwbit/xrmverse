@@ -12,16 +12,25 @@ using Xrmd.Pipeline;
 namespace Xrmd.Core;
 
 /// <summary>
-/// The SDK member of <see cref="MetadataOperations"/>, an edge (S.2f6d1, Decision 5): a write message is read in
-/// (<see cref="ModelRequestOf(OrganizationRequest)"/>), run by the model entry and answered as today's typed response; the metadata reads are
-/// answered here on the model (<see cref="ReadSdk"/>). The only part of the class that names SDK types.
+/// The SDK half of <see cref="MetadataOperations"/>, an extension class (S.2i3a, Decision 2): its SDK member, an edge (S.2f6d1,
+/// Decision 5). A write message is read in (<see cref="ModelRequestOf(OrganizationRequest)"/>), run by the model entry and answered as
+/// today's typed response; the metadata reads are answered here on the model (<see cref="ReadSdk"/>). It moves to the adapters in
+/// S.2i3c.
 /// </summary>
-public sealed partial class MetadataOperations
+public static class MetadataOperationsSdk
 {
     /// <summary>
+    /// A value the SDK member was given for a definition parameter that it refuses but the model body would take (a model definition): the
+    /// edge hands it on as this mark, which is no model type, so the body refuses it with the SDK member's text (S.2f6d1, Decision 5).
+    /// Only the SDK half names it, so it moved here from the model half (S.2i3a, Decision 3).
+    /// </summary>
+    /// <param name="TypeName">The CLR type name of the value the SDK member was given.</param>
+    private sealed record NotAnSdkDefinition(string TypeName);
+
+    /// <summary>
     /// Runs the metadata message <paramref name="request"/> for <paramref name="caller"/>. A write message
-    /// (<see cref="IsModelMessage"/>) is read in (<see cref="ModelRequestOf"/>), run by the model entry
-    /// (<see cref="ExecuteAsync(Xrmd.Model.Messages.Request, Caller, DataSession?, CancellationToken)"/>) and answered as today's typed
+    /// (<see cref="MetadataOperations.IsModelMessage"/>) is read in (<see cref="ModelRequestOf"/>), run by the model entry
+    /// (<see cref="MetadataOperations.ExecuteAsync(Xrmd.Model.Messages.Request, Caller, DataSession?, CancellationToken)"/>) and answered as today's typed
     /// response (S.2f6d1, Decision 5): it runs in <paramref name="session"/> when given (its owner commits and reports the outcome;
     /// publishing is then a no-op) and in a transaction of its own otherwise. Without a session, unknown components are 404
     /// ObjectDoesNotExist and existing ones (on create) 412 DuplicateRecord, checked against the published metadata; in a session the
@@ -32,15 +41,16 @@ public sealed partial class MetadataOperations
     /// cannot be deleted; 404; 412.</exception>
     /// <exception cref="InvalidOperationException">A write in a session without a transaction.</exception>
     /// <exception cref="NotSupportedException">Not a metadata message.</exception>
-    public async Task<OrganizationResponse> ExecuteAsync(OrganizationRequest request, Caller caller, DataSession? session,
-        CancellationToken ct)
+    public static async Task<OrganizationResponse> ExecuteAsync(this MetadataOperations ops, OrganizationRequest request, Caller caller,
+        DataSession? session, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(request);
         ArgumentNullException.ThrowIfNull(caller);
         // Every write message: the request read in, the model body, then today's typed response named as the canonical message
         // (S.2f6c5b1, Decision 3; S.2f6c5b2, Decision 4; S.2f6d1, Decision 5).
-        if (IsModelMessage(request.RequestName)) return TypedOf(await ExecuteAsync(ModelRequestOf(request), caller, session, ct));
-        if (ReadMessages.Contains(request.RequestName ?? "")) return ReadSdk(store, request);
+        if (MetadataOperations.IsModelMessage(request.RequestName))
+            return TypedOf(await ops.ExecuteAsync(ModelRequestOf(request), caller, session, ct));
+        if (MetadataOperations.ReadMessages.Contains(request.RequestName ?? "")) return ReadSdk(ops.Store, request);
         throw new NotSupportedException($"Request '{request.RequestName}' is not a metadata message.");
     }
 
@@ -98,7 +108,7 @@ public sealed partial class MetadataOperations
     internal static Xrmd.Model.Messages.Request ModelRequestOf(OrganizationRequest request)
     {
         var model = new SdkMirror().In(request)!;
-        var message = Canonical(request.RequestName!);
+        var message = MetadataOperations.Canonical(request.RequestName!);
         if (message is "InsertOptionValue" or "UpdateOptionValue")
         {
             foreach (var name in new[] { "Label", "Description", "MergeLabels", "Color" })
@@ -108,7 +118,7 @@ public sealed partial class MetadataOperations
                 {
                     null => null,
                     Label label when name is "Label" or "Description" => ModelLabel(label),
-                    Xrmd.Model.Metadata.LabelSet set when name is "Label" or "Description" => new NotAnSdkLabel(set.GetType().Name),
+                    Xrmd.Model.Metadata.LabelSet set when name is "Label" or "Description" => new MetadataOperations.NotAnSdkLabel(set.GetType().Name),
                     _ => value,
                 };
             }
@@ -142,7 +152,7 @@ public sealed partial class MetadataOperations
         }
         catch (Exception ex)
         {
-            return new UnreadDefinition(ExceptionDispatchInfo.Capture(ex));
+            return new MetadataOperations.UnreadDefinition(ExceptionDispatchInfo.Capture(ex));
         }
     }
 

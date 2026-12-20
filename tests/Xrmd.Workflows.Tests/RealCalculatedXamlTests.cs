@@ -118,7 +118,7 @@ public class RealCalculatedXamlTests
         {
             var attribute = make();
             attribute.SourceType = 1;
-            ComputedColumnRules.SetFormula(attribute, Real(column));
+            ComputedColumnRulesSdk.SetFormula(attribute, Real(column));
             order.Add(attribute);
         }
 
@@ -176,7 +176,7 @@ public class RealCalculatedXamlTests
         // The export's files have none, but a solution file's XAML is kept verbatim (ruling K13), a byte order mark included.
         var tables = Model();
         var total = tables[Order].Attributes.Single(a => a.LogicalName == "xrmv_total");
-        ComputedColumnRules.SetFormula(total, "﻿" + Real("xrmv_total"));
+        ComputedColumnRulesSdk.SetFormula(total, "﻿" + Real("xrmv_total"));
 
         Show(new CalculatedColumns(Xrmd.Abstractions.Storage.SqlServer.SqlServerDialect.Instance).Translate(tables[Order], total, n => tables.GetValueOrDefault(n)).Body)
             .Should().Be("(xrmv_price Multiply xrmv_qty)");
@@ -204,7 +204,7 @@ public class RealCalculatedXamlTests
         // is not the value's own is refused, naming it.
         var tables = Model();
         var age = tables[Order].Attributes.Single(a => a.LogicalName == "xrmv_age");
-        ComputedColumnRules.SetFormula(age, Real("xrmv_age").Replace("Value=\"x:Int32\"", "Value=\"x:String\""));
+        ComputedColumnRulesSdk.SetFormula(age, Real("xrmv_age").Replace("Value=\"x:Int32\"", "Value=\"x:String\""));
 
         var act = () => new CalculatedColumns(Xrmd.Abstractions.Storage.SqlServer.SqlServerDialect.Instance).Translate(tables[Order], age, n => tables.GetValueOrDefault(n));
         act.Should().Throw<Xrmd.Abstractions.XrmdValidationException>().WithMessage("*TargetType System.String*");

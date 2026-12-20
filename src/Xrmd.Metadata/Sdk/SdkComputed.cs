@@ -6,21 +6,24 @@ using Xrmd.Model.Metadata;
 namespace Xrmd.Metadata.Computed;
 
 /// <summary>
-/// The SDK twins of <see cref="ComputedColumnRules"/> that change their argument in place (S.2b2; removed with the SDK view, S.2i):
+/// The SDK half of <see cref="ComputedColumnRules"/>, a class of its own (S.2i3a, Decision 2): the SDK twins of its rules that change
+/// their argument in place (S.2b2; removed with the SDK view, S.2i).
+/// </summary>
+/// <remarks>
 /// <see cref="ApplyMask(EntityMetadata, AttributeMetadata, Func{string, EntityMetadata?}, IComputedColumns?)"/>,
 /// <see cref="WithoutMask(AttributeMetadata)"/> and <see cref="SetFormula(AttributeMetadata, string?)"/> keep their SDK bodies, and so
 /// do the plain reads they use (<see cref="IsComputed(AttributeMetadata?)"/>, <see cref="MaskOf(AttributeMetadata)"/>). Only the
 /// translation <c>ApplyMask</c> asks for is made on a fresh model (S.2h1a, Decision 2), and the test-only <c>ValidateDefinition</c>
-/// copies the rules' changes back into its argument. They set SDK properties the SDK exposes read-only, so they stay here and move with
-/// the SDK view (S.2i3); the twins with test callers only are copies in the tests (S.2i1, Decision 5).
-/// </summary>
-public static partial class ComputedColumnRules
+/// copies the rules' changes back into its argument. They set SDK properties the SDK exposes read-only, so they stay on the SDK side;
+/// the twins with test callers only are copies in the tests (S.2i1, Decision 5). The class moves to the adapters in S.2i3c.
+/// </remarks>
+public static class ComputedColumnRulesSdk
 {
-    /// <summary>The SDK twin of <see cref="IsComputed(ColumnDefinition?)"/>.</summary>
-    public static bool IsComputed(AttributeMetadata? a) => a?.SourceType is Calculated or Formula;
+    /// <summary>The SDK twin of <see cref="ComputedColumnRules.IsComputed(ColumnDefinition?)"/>.</summary>
+    public static bool IsComputed(AttributeMetadata? a) => a?.SourceType is ComputedColumnRules.Calculated or ComputedColumnRules.Formula;
 
     /// <summary>
-    /// The SDK twin of <see cref="ValidateDefinition(TableDefinition, ColumnDefinition, ColumnDefinition?, Func{string, TableDefinition?}, IComputedColumns?, IRollupColumns?, Func{string, OneToManyRelationship?}?, int, int)"/>:
+    /// The SDK twin of <see cref="ComputedColumnRules.ValidateDefinition(TableDefinition, ColumnDefinition, ColumnDefinition?, Func{string, TableDefinition?}, IComputedColumns?, IRollupColumns?, Func{string, OneToManyRelationship?}?, int, int)"/>:
     /// the changes the rules make to the column are copied back into <paramref name="a"/>.
     /// </summary>
     /// <remarks>
@@ -39,12 +42,12 @@ public static partial class ComputedColumnRules
         ArgumentNullException.ThrowIfNull(a);
         ArgumentNullException.ThrowIfNull(entities);
         var (table, column) = SdkTwin.FreshModel(entity, a);
-        ValidateDefinition(table, column, SdkTwin.ModelOrNull(current), SdkTwin.Memo(entities, (entity, table)), computed, rollups,
+        ComputedColumnRules.ValidateDefinition(table, column, SdkTwin.ModelOrNull(current), SdkTwin.Memo(entities, (entity, table)), computed, rollups,
             relationships is null ? null : SdkTwin.Model(relationships), otherRollupsOnTable, otherRollupsInOrg);
         SdkTwin.CopyInto(a, column);
     }
 
-    /// <summary>The SDK twin of <see cref="ApplyMask(TableDefinition, ColumnDefinition, Func{string, TableDefinition?}, IComputedColumns?)"/>.</summary>
+    /// <summary>The SDK twin of <see cref="ComputedColumnRules.ApplyMask(TableDefinition, ColumnDefinition, Func{string, TableDefinition?}, IComputedColumns?)"/>.</summary>
     /// <remarks>
     /// The translator gets a fresh model of <paramref name="entity"/> and <paramref name="a"/>, and of each table
     /// <paramref name="entities"/> finds, once per call; the mask is written into <paramref name="a"/> (S.2h1a, Decision 2).
@@ -69,7 +72,7 @@ public static partial class ComputedColumnRules
         }
     }
 
-    /// <summary>The SDK twin of <see cref="WithoutMask(ColumnDefinition)"/>.</summary>
+    /// <summary>The SDK twin of <see cref="ComputedColumnRules.WithoutMask(ColumnDefinition)"/>.</summary>
     public static AttributeMetadata WithoutMask(AttributeMetadata a)
     {
         if (MaskOf(a) is null) return a;
@@ -80,9 +83,9 @@ public static partial class ComputedColumnRules
 
     private static void SetMask(AttributeMetadata a, int? mask) => SdkProperty.Set(a, "SourceTypeMask", mask);
 
-    /// <summary>The SDK twin of <see cref="SetFormula(ColumnDefinition, string?)"/>.</summary>
+    /// <summary>The SDK twin of <see cref="ComputedColumnRules.SetFormula(ColumnDefinition, string?)"/>.</summary>
     public static void SetFormula(AttributeMetadata a, string? formula) => SdkProperty.Set(a, "FormulaDefinition", formula);
 
-    /// <summary>The SDK twin of <see cref="MaskOf(ColumnDefinition)"/>.</summary>
+    /// <summary>The SDK twin of <see cref="ComputedColumnRules.MaskOf(ColumnDefinition)"/>.</summary>
     public static int? MaskOf(AttributeMetadata a) => a.GetType().GetProperty("SourceTypeMask")?.GetValue(a) as int?;
 }

@@ -51,9 +51,9 @@ internal sealed class InMemoryOrg
             case CreateEntityRequest r:
                 var entity = MetadataSerializer.Clone(r.Entity);
                 var primary = MetadataSerializer.Clone((StringAttributeMetadata)r.PrimaryAttribute);
-                MetadataRequestRules.DemandSupportedEntity(entity, isNew: true);
-                MetadataRequestRules.DemandOnlyModelledSettings(entity, primary.LogicalName);
-                MetadataRequestRules.DemandOnlyModelledAttributeSettings(primary, entity.LogicalName);
+                MetadataRequestRulesSdk.DemandSupportedEntity(entity, isNew: true);
+                MetadataRequestRulesSdk.DemandOnlyModelledSettings(entity, primary.LogicalName);
+                MetadataRequestRulesSdk.DemandOnlyModelledAttributeSettings(primary, entity.LogicalName);
                 entity.SchemaName.Should().NotBeNull();
                 primary.SchemaName.Should().NotBeNull();
                 Entities.Should().NotContain(e => e.LogicalName == entity.LogicalName);
@@ -72,14 +72,14 @@ internal sealed class InMemoryOrg
                 break;
             case CreateAttributeRequest r:
                 var attribute = MetadataSerializer.Clone(r.Attribute);
-                MetadataRequestRules.DemandOnlyModelledAttributeSettings(attribute, r.EntityName);
+                MetadataRequestRulesSdk.DemandOnlyModelledAttributeSettings(attribute, r.EntityName);
                 attribute.SchemaName.Should().NotBeNull();
                 if (attribute is StringAttributeMetadata s) s.MaxLength ??= TypeMapping.DefaultStringLength;
                 AddAttribute(r.EntityName, attribute);
                 break;
             case CreateOneToManyRequest r:
                 var lookup = (LookupAttributeMetadata)MetadataSerializer.Clone(r.Lookup);
-                MetadataRequestRules.DemandOnlyModelledAttributeSettings(lookup, r.OneToManyRelationship.ReferencingEntity);
+                MetadataRequestRulesSdk.DemandOnlyModelledAttributeSettings(lookup, r.OneToManyRelationship.ReferencingEntity);
                 r.OneToManyRelationship.SchemaName.Should().NotBeNullOrEmpty();
                 Entities.Should().Contain(e => e.LogicalName == r.OneToManyRelationship.ReferencedEntity);
                 lookup.Targets = [r.OneToManyRelationship.ReferencedEntity];
@@ -88,7 +88,7 @@ internal sealed class InMemoryOrg
             case CreateCustomerRelationshipsRequest r:
                 var customer = (LookupAttributeMetadata)MetadataSerializer.Clone(r.Lookup);
                 var referencing = r.OneToManyRelationships.Select(x => x.ReferencingEntity).Distinct().Should().ContainSingle().Subject;
-                MetadataRequestRules.DemandOnlyModelledAttributeSettings(customer, referencing);
+                MetadataRequestRulesSdk.DemandOnlyModelledAttributeSettings(customer, referencing);
                 r.OneToManyRelationships.Select(x => x.ReferencedEntity).Should().BeEquivalentTo(["account", "contact"]);
                 r.OneToManyRelationships.Should().OnlyContain(x => !string.IsNullOrEmpty(x.SchemaName));
                 customer.Targets = ["account", "contact"];
@@ -111,7 +111,7 @@ internal sealed class InMemoryOrg
                 break;
             case UpdateEntityRequest r:
                 var current = Entity(r.Entity.LogicalName);
-                MetadataRequestRules.UnappliedEntityChanges(current, r.Entity).Should().BeEmpty();
+                MetadataRequestRulesSdk.UnappliedEntityChanges(current, r.Entity).Should().BeEmpty();
                 if (r.Entity.DisplayName is { } d) current.DisplayName = d;
                 if (r.Entity.DisplayCollectionName is { } c) current.DisplayCollectionName = c;
                 if (r.Entity.Description is { } desc) current.Description = desc;
@@ -126,13 +126,13 @@ internal sealed class InMemoryOrg
             case UpdateAttributeRequest r:
                 var existing = Attribute(r.EntityName, r.Attribute.LogicalName);
                 r.Attribute.GetType().Should().Be(existing.GetType());
-                MetadataRequestRules.UnappliedAttributeChanges(existing, r.Attribute, labelsOnly: false).Should().BeEmpty();
+                MetadataRequestRulesSdk.UnappliedAttributeChanges(existing, r.Attribute, labelsOnly: false).Should().BeEmpty();
                 if (r.Attribute.DisplayName is { } label) existing.DisplayName = label;
                 if (r.Attribute.Description is { } description) existing.Description = description;
                 // A calculated column's definition (plan 2.12a): the store re-validates the formula; the SourceType cannot change.
                 if (r.Attribute.SourceType is { } sourceType) sourceType.Should().Be(existing.SourceType ?? 0);
                 if (Xrmd.Metadata.Computed.SdkComputedColumnRules.FormulaOf(r.Attribute) is { } formula)
-                    Xrmd.Metadata.Computed.ComputedColumnRules.SetFormula(existing, formula);
+                    Xrmd.Metadata.Computed.ComputedColumnRulesSdk.SetFormula(existing, formula);
                 switch (r.Attribute)
                 {
                     case StringAttributeMetadata text:
@@ -166,7 +166,7 @@ internal sealed class InMemoryOrg
                 break;
             case UpdateOptionSetRequest r:
                 var global = (OptionSetMetadata)OptionSets.Single(o => o.Name == r.OptionSet.Name);
-                MetadataRequestRules.UnappliedOptionSetChanges(global, (OptionSetMetadata)r.OptionSet).Should().BeEmpty();
+                MetadataRequestRulesSdk.UnappliedOptionSetChanges(global, (OptionSetMetadata)r.OptionSet).Should().BeEmpty();
                 if (r.OptionSet.DisplayName is { } setLabel) global.DisplayName = setLabel;
                 if (r.OptionSet.Description is { } setDescription) global.Description = setDescription;
                 foreach (var option in ((OptionSetMetadata)r.OptionSet).Options)

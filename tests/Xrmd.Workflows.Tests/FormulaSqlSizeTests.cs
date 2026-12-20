@@ -46,7 +46,7 @@ public sealed class FormulaSqlSizeTests
     /// </summary>
     private static void Define(string column, string formula)
     {
-        ComputedColumnRules.SetFormula(Attribute(column), formula);
+        ComputedColumnRulesSdk.SetFormula(Attribute(column), formula);
         ComputedColumnRules.SetFormula(OwnMetadata.GetTable(Order)!.Attributes!.Single(a => a.LogicalName == column), formula);
     }
 

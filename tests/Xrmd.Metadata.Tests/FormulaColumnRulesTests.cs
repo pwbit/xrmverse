@@ -21,14 +21,14 @@ public class FormulaColumnRulesTests
     private static T1 Formula<T1>(T1 attribute, string formula) where T1 : AttributeMetadata
     {
         attribute.SourceType = ComputedColumnRules.Formula;
-        ComputedColumnRules.SetFormula(attribute, formula);
+        ComputedColumnRulesSdk.SetFormula(attribute, formula);
         return attribute;
     }
 
     private static T1 Calculated<T1>(T1 attribute) where T1 : AttributeMetadata
     {
         attribute.SourceType = ComputedColumnRules.Calculated;
-        ComputedColumnRules.SetFormula(attribute, "<xaml/>");
+        ComputedColumnRulesSdk.SetFormula(attribute, "<xaml/>");
         attribute.GetType().GetProperty("SourceTypeMask")!.GetSetMethod(nonPublic: true)!.Invoke(attribute, [1]);
         return attribute;
     }
@@ -65,7 +65,7 @@ public class FormulaColumnRulesTests
         parent ??= Parent();
         if (current is null && table.Attributes.All(x => x.LogicalName != a.LogicalName))
             table.SetAttributes([.. table.Attributes, a]);
-        ComputedColumnRules.ValidateDefinition(table, a, current, Find(table, parent), new CalculatedColumns(Xrmd.Abstractions.Storage.SqlServer.SqlServerDialect.Instance), rollups ?? new FakeRollupColumns(),
+        ComputedColumnRulesSdk.ValidateDefinition(table, a, current, Find(table, parent), new CalculatedColumns(Xrmd.Abstractions.Storage.SqlServer.SqlServerDialect.Instance), rollups ?? new FakeRollupColumns(),
             _ => null);
     }
 
@@ -117,7 +117,7 @@ public class FormulaColumnRulesTests
         var table = Orders();
         var a = Formula(new DecimalAttributeMetadata { LogicalName = "xrmv_c" }, "xrmv_amount * 2");
         table.SetAttributes([.. table.Attributes, a]);
-        Refused(() => ComputedColumnRules.ValidateDefinition(table, a, null, Find(table, Parent()), new RefusingCheck(), new FakeRollupColumns(),
+        Refused(() => ComputedColumnRulesSdk.ValidateDefinition(table, a, null, Find(table, Parent()), new RefusingCheck(), new FakeRollupColumns(),
             _ => null), "too complex");
 
         // The real check accepts an ordinary formula.
@@ -285,13 +285,13 @@ public class FormulaColumnRulesTests
         var table = Orders();
         Validate(table, own);
         Validate(table, related);
-        ComputedColumnRules.MaskOf(own).Should().Be(1);
-        ComputedColumnRules.MaskOf(related).Should().Be(2);
+        ComputedColumnRulesSdk.MaskOf(own).Should().Be(1);
+        ComputedColumnRulesSdk.MaskOf(related).Should().Be(2);
 
         // Reading a formula column, or a calculated one, sets bit 8 (K12).
         var onFormula = Formula(new IntegerAttributeMetadata { LogicalName = "xrmv_onfx" }, "xrmv_own + xrmv_qty");
         Validate(table, onFormula);
-        ComputedColumnRules.MaskOf(onFormula).Should().Be(9);
+        ComputedColumnRulesSdk.MaskOf(onFormula).Should().Be(9);
 
         // A formula reading a calculated column gets the same bit (ComputedColumnRules.SourceTypeMask, shared): the integration test
         // FormulaMetadataTests.RetrieveAttribute_returns_formula_and_mask reads one, with a real XAML definition.
@@ -312,10 +312,10 @@ public class FormulaColumnRulesTests
         Validate(orders, fx, parent: parent);
 
         var rollup = new IntegerAttributeMetadata { LogicalName = "xrmv_sum", SourceType = RollupColumns.Rollup };
-        ComputedColumnRules.SetFormula(rollup, "<xaml/>");
+        ComputedColumnRulesSdk.SetFormula(rollup, "<xaml/>");
         parent.SetAttributes([.. parent.Attributes, rollup]);
         var rollups = new FakeRollupColumns().Related(P, "xrmv_sum", RollupAggregate.Sum, T, "xrmv_parentid", "xrmv_t_xrmv_parentid", "xrmv_fx");
-        var act = () => ComputedColumnRules.ValidateDefinition(parent, rollup, null, Find(orders, parent), new CalculatedColumns(Xrmd.Abstractions.Storage.SqlServer.SqlServerDialect.Instance), rollups,
+        var act = () => ComputedColumnRulesSdk.ValidateDefinition(parent, rollup, null, Find(orders, parent), new CalculatedColumns(Xrmd.Abstractions.Storage.SqlServer.SqlServerDialect.Instance), rollups,
             _ => null);
         if (refusal is null)
         {

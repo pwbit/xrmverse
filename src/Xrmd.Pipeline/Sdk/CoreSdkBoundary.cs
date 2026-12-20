@@ -213,7 +213,7 @@ public static class CoreSdkBoundary
                 SdkMirror.Register(request, mirror);
                 if (!mirror.TryGetSdk(request, out _)) mirror.Pair(request, CoreResponses.TypedRequest(request.Name));
                 var sdk = mirror.Out(request)!;
-                if (CascadeHint.IsMarked(request)) CascadeHint.Mark(sdk);
+                if (CascadeHint.IsMarked(request)) CascadeHintSdk.Mark(sdk);
                 var answer = await nested(request, ct);
                 if (answer is null) return answer!;
                 return mirror.TryGetSdk(answer, out var twin) && twin is OrganizationResponse response ? mirror.In(response)! : answer;

@@ -57,7 +57,7 @@ public class MetadataRouteRequestTests
 
     /// <summary>The model request the S.2f6d1 edge reads in from <paramref name="sdk"/>.</summary>
     private static Request ModelRequestOf(OrganizationRequest sdk) =>
-        (Request)Call(Method(typeof(MetadataOperations), "ModelRequestOf", typeof(OrganizationRequest)), sdk)!;
+        (Request)Call(Method(typeof(MetadataOperationsSdk), "ModelRequestOf", typeof(OrganizationRequest)), sdk)!;
 
     // ==== the routes on the model ==============================================================================================
 

@@ -284,7 +284,7 @@ public sealed class WorkflowPipelineHook(WorkflowRegistry registry, WorkflowActi
                 return;
             case WorkflowOutcome.Canceled canceled:
                 // W11, W15: InvalidPluginExecutionException semantics; the whole operation rolls back.
-                throw PluginRunner.Aborted(canceled.Message.Length > 0
+                throw PluginExecutionException.Aborted(canceled.Message.Length > 0
                     ? canceled.Message
                     : $"The workflow '{row.Name}' canceled the operation.");
             default:
@@ -344,7 +344,7 @@ public sealed class WorkflowPipelineHook(WorkflowRegistry registry, WorkflowActi
             case WorkflowOutcome.Completed:
                 break;
             case WorkflowOutcome.Canceled canceled:
-                throw PluginRunner.Aborted(canceled.Message.Length > 0 ? canceled.Message : $"The action '{action.Name}' canceled the operation.");
+                throw PluginExecutionException.Aborted(canceled.Message.Length > 0 ? canceled.Message : $"The action '{action.Name}' canceled the operation.");
             default:
                 throw XrmdFaultException.InvalidArgument($"The action '{action.Name}' cannot wait: an action runs in real time.");
         }
@@ -356,7 +356,7 @@ public sealed class WorkflowPipelineHook(WorkflowRegistry registry, WorkflowActi
             if (value is not null && !CustomApiTypes.ModelType(output.Type).IsInstanceOfType(value))
                 throw XrmdFaultException.InvalidArgument(
                     $"The action '{action.Name}' set its output argument '{output.UniqueName}' to a value of type {SdkTypeNames.Of(value.GetType())}, " +
-                    $"not {Pipeline.CustomApis.CustomApiValidator.Describe(output.Type)}. xrmverse converts no value.");
+                    $"not {Pipeline.CustomApis.CustomApiTexts.Describe(output.Type)}. xrmverse converts no value.");
             context.OutputParameters[output.UniqueName] = value;
         }
     }

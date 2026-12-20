@@ -31,7 +31,7 @@ public class QueryExpressionReaderTests
         });
         q.Orders.Add(new OrderExpression("pb_name", OrderType.Descending));
 
-        var m = QueryExpressionReader.Read(q);
+        var m = QueryExpressionReaderSdk.Read(q);
 
         m.Root.EntityName.Should().Be("pb_project");
         m.Root.Columns.Should().Equal(new ColumnNode("pb_name"));
@@ -59,7 +59,7 @@ public class QueryExpressionReaderTests
         l1.AddLink("c", "cid", "id");
         l1.Orders.Add(new OrderExpression("x", OrderType.Ascending));
 
-        var m = QueryExpressionReader.Read(q);
+        var m = QueryExpressionReaderSdk.Read(q);
 
         m.Root.AllColumns.Should().BeTrue();
         var b = m.Root.Links[0];
@@ -75,7 +75,7 @@ public class QueryExpressionReaderTests
         {
             PageInfo = new PagingInfo { Count = 50, PageNumber = 2, PagingCookie = "c", ReturnTotalRecordCount = true },
         };
-        var m = QueryExpressionReader.Read(q);
+        var m = QueryExpressionReaderSdk.Read(q);
         m.PageSize.Should().Be(50);
         m.PageNumber.Should().Be(2);
         m.PagingCookie.Should().Be("c");
@@ -89,7 +89,7 @@ public class QueryExpressionReaderTests
         {
             PageInfo = new PagingInfo { Count = 25, PageNumber = 3, PagingCookie = "k", ReturnTotalRecordCount = true },
         };
-        var m = QueryExpressionReader.Read(q);
+        var m = QueryExpressionReaderSdk.Read(q);
         m.PageSize.Should().Be(25);
         m.PageNumber.Should().Be(3);
         m.PagingCookie.Should().Be("k");
@@ -103,7 +103,7 @@ public class QueryExpressionReaderTests
         q.AddAttributeValue("pb_name", "x");
         q.AddAttributeValue("pb_count", 3);
 
-        var m = QueryExpressionReader.Read(q);
+        var m = QueryExpressionReaderSdk.Read(q);
 
         m.Root.Filter.Operator.Should().Be(FilterLogic.And);
         m.Root.Filter.Conditions.Should().HaveCount(2);
@@ -116,13 +116,13 @@ public class QueryExpressionReaderTests
     {
         var q = new QueryExpression("pb_project");
         q.Criteria.AddCondition(new ConditionExpression("u", "fullname", ConditionOperator.Equal, "x"));
-        var m = QueryExpressionReader.Read(q);
+        var m = QueryExpressionReaderSdk.Read(q);
         m.Root.Filter.Conditions[0].EntityAlias.Should().Be("u");
     }
 
     private static CompiledQuery Compile(QueryExpression q) =>
         new SqlQueryCompiler(TestMetadata.Instance, TestMetadata.Dialect)
-            .Compile(QueryExpressionReader.Read(q), new QueryContext(Guid.NewGuid(), Guid.NewGuid(), DateTime.UtcNow));
+            .Compile(QueryExpressionReaderSdk.Read(q), new QueryContext(Guid.NewGuid(), Guid.NewGuid(), DateTime.UtcNow));
 
     [Fact]
     public void An_undefined_condition_operator_is_refused_by_the_compiler_as_before()

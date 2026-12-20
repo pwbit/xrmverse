@@ -83,7 +83,8 @@ public sealed partial class MetadataOperations(IMetadataStore store, IDbConnecti
         ["RemoveSolutionComponent"] = (SolutionComponentMessages.Privilege, SolutionComponentMessages.Entity),
     };
 
-    private IMetadataStore Store => store;
+    /// <summary>Internal for its SDK half (S.2i3a, Decision 3).</summary>
+    internal IMetadataStore Store => store;
 
     private SolutionComponentTracker Tracker => tracker;
 
@@ -92,8 +93,9 @@ public sealed partial class MetadataOperations(IMetadataStore store, IDbConnecti
     /// <summary>
     /// The reads of <see cref="MetadataReads.Messages"/> counted as metadata messages (the SDK member answers them): all but
     /// RetrieveEntity and RetrieveAttribute, which are not (a change set runs them, as before).
+    /// Internal for its SDK half (S.2i3a, Decision 3).
     /// </summary>
-    private static readonly HashSet<string> ReadMessages = new(
+    internal static readonly HashSet<string> ReadMessages = new(
         MetadataReads.Messages.Where(m => m is not ("RetrieveEntity" or "RetrieveAttribute")), StringComparer.OrdinalIgnoreCase);
 
     /// <summary>The metadata messages (writes, publish and reads).</summary>
@@ -196,7 +198,8 @@ public sealed partial class MetadataOperations(IMetadataStore store, IDbConnecti
         return await InOwnSessionAsync(metadataWrite.RunAsync, ct);
     }
 
-    private static string Canonical(string name) => WriteMessages.Keys.First(k => string.Equals(k, name, StringComparison.OrdinalIgnoreCase));
+    /// <summary>Internal for its SDK half (S.2i3a, Decision 3).</summary>
+    internal static string Canonical(string name) => WriteMessages.Keys.First(k => string.Equals(k, name, StringComparison.OrdinalIgnoreCase));
 
     /// <summary>
     /// Runs a metadata create of a front end that writes through the store itself (the Web API's <c>POST EntityDefinitions</c>,

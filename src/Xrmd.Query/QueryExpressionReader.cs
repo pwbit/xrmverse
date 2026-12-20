@@ -11,7 +11,7 @@ namespace Xrmd.Query;
 /// </summary>
 /// <remarks>Throws <see cref="XrmdValidationException"/> for features not supported (column comparison conditions,
 /// attribute expressions of a column set) and for filters/link-entities nested beyond <see cref="QueryLimits"/>.</remarks>
-public static partial class QueryExpressionReader
+public static class QueryExpressionReader
 {
     public static QueryModel Read(RecordQuery query)
     {

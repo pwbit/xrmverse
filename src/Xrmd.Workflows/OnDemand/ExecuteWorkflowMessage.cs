@@ -100,7 +100,7 @@ public sealed class ExecuteWorkflowMessage(WorkflowRegistry registry, WorkflowSt
             case WorkflowOutcome.Completed:
                 return Guid.Empty;
             case WorkflowOutcome.Canceled canceled:
-                throw PluginRunner.Aborted(canceled.Message.Length > 0 ? canceled.Message : $"The workflow '{activation.Name}' canceled the operation.");
+                throw PluginExecutionException.Aborted(canceled.Message.Length > 0 ? canceled.Message : $"The workflow '{activation.Name}' canceled the operation.");
             default:
                 throw XrmdFaultException.InvalidArgument($"Workflow '{activation.Name}' cannot wait: it runs in real time.");
         }

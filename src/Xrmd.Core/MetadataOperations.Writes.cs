@@ -21,18 +21,11 @@ namespace Xrmd.Core;
 public sealed partial class MetadataOperations
 {
     /// <summary>
-    /// A value the SDK member was given for a definition parameter that it refuses but the model body would take (a model definition): the
-    /// edge hands it on as this mark, which is no model type, so the body refuses it with the SDK member's text (S.2f6d1, Decision 5).
-    /// </summary>
-    /// <param name="TypeName">The CLR type name of the value the SDK member was given.</param>
-    private sealed record NotAnSdkDefinition(string TypeName);
-
-    /// <summary>
     /// An SDK definition whose conversion to the model threw: the body rethrows the exception where the SDK member's clone threw it
-    /// (S.2f6d1, Decision 5).
+    /// (S.2f6d1, Decision 5). Internal for its SDK half (S.2i3a, Decision 3).
     /// </summary>
     /// <param name="Error">The conversion's exception.</param>
-    private sealed record UnreadDefinition(ExceptionDispatchInfo Error);
+    internal sealed record UnreadDefinition(ExceptionDispatchInfo Error);
 
     /// <summary>One write message on a session, on the model (S.2f6d1, Decision 4).</summary>
     /// <param name="Checked">Check existence against the published metadata first (404/412); false in a caller's session.</param>

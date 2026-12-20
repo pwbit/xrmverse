@@ -286,7 +286,7 @@ public sealed partial class PipelineExecutor(IPipelineCore core, StepRegistry re
                 if (run.Api is not null)
                 {
                     CompleteCustomApi(run, dropped);
-                    if (dropped.Count > 0) CustomApiValidator.LogDropped(_logger, run.Api, dropped);
+                    if (dropped.Count > 0) CustomApiTexts.LogDropped(_logger, run.Api, dropped);
                 }
 
                 // Plan 2.14 (W9): the background workflows the write triggers, queued in its transaction, on a copy of the model context

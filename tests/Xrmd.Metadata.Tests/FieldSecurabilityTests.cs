@@ -26,13 +26,13 @@ public class FieldSecurabilityTests
     private static bool Securable(AttributeMetadata attribute, string table = "new_thing")
     {
         var entity = Table(table, attribute);
-        return FieldSecurability.IsSecurable(entity, entity.Attributes.Single(a => a.LogicalName == attribute.LogicalName));
+        return FieldSecurabilitySdk.IsSecurable(entity, entity.Attributes.Single(a => a.LogicalName == attribute.LogicalName));
     }
 
     private static bool Securable(string column, string table = "new_thing")
     {
         var entity = Table(table);
-        return FieldSecurability.IsSecurable(entity, entity.Attributes.Single(a => a.LogicalName == column));
+        return FieldSecurabilitySdk.IsSecurable(entity, entity.Attributes.Single(a => a.LogicalName == column));
     }
 
     public static TheoryData<AttributeMetadata> SecurableTypes => new()
@@ -65,7 +65,7 @@ public class FieldSecurabilityTests
         Set(account, nameof(EntityMetadata.PrimaryNameAttribute), "name");
         var phone = new StringAttributeMetadata { LogicalName = "telephone1" };
         account.SetAttributes([new StringAttributeMetadata { LogicalName = "name" }, phone]);
-        FieldSecurability.IsSecurable(account, phone).Should().BeTrue();
+        FieldSecurabilitySdk.IsSecurable(account, phone).Should().BeTrue();
     }
 
     [Fact]
@@ -102,13 +102,13 @@ public class FieldSecurabilityTests
     {
         var money = new MoneyAttributeMetadata { LogicalName = "new_amount" };
         var entity = Table("new_thing", money);
-        FieldSecurability.IsSecurable(entity, entity.Attributes.Single(a => a.LogicalName == "new_amount_base")).Should().BeFalse("*_base");
+        FieldSecurabilitySdk.IsSecurable(entity, entity.Attributes.Single(a => a.LogicalName == "new_amount_base")).Should().BeFalse("*_base");
 
         var image = new ImageAttributeMetadata { LogicalName = "new_pic", MetadataId = Guid.NewGuid() };
         var file = new FileAttributeMetadata { LogicalName = "new_doc", MetadataId = Guid.NewGuid() };
         var withFiles = Table("new_thing", [image, file, .. SdkFileColumns.Companions(image), .. SdkFileColumns.Companions(file)]);
         foreach (var companion in withFiles.Attributes.Where(a => a.AttributeOf is "new_pic" or "new_doc"))
-            FieldSecurability.IsSecurable(withFiles, companion).Should().BeFalse(companion.LogicalName);
+            FieldSecurabilitySdk.IsSecurable(withFiles, companion).Should().BeFalse(companion.LogicalName);
         withFiles.Attributes.Should().Contain(a => a.LogicalName == "new_pic_url").And.Contain(a => a.LogicalName == "new_pic_timestamp");
 
         // The name companions of a lookup or a choice, as a solution file gives them: AttributeOf names the main column.
@@ -122,7 +122,7 @@ public class FieldSecurabilityTests
         Set(choiceName, nameof(AttributeMetadata.AttributeOf), "new_choice");
         var named = Table("new_thing", lookup, name, yomi, choice, choiceName);
         foreach (var companion in new[] { "new_parentidname", "new_parentidyominame", "new_choicename" })
-            FieldSecurability.IsSecurable(named, named.Attributes.Single(a => a.LogicalName == companion)).Should().BeFalse(companion);
+            FieldSecurabilitySdk.IsSecurable(named, named.Attributes.Single(a => a.LogicalName == companion)).Should().BeFalse(companion);
     }
 
     [Fact]
@@ -137,7 +137,7 @@ public class FieldSecurabilityTests
             new StringAttributeMetadata { LogicalName = "new_site" }, new StringAttributeMetadata { LogicalName = "new_site_url" },
             new DateTimeAttributeMetadata { LogicalName = "new_seen" }, new BigIntAttributeMetadata { LogicalName = "new_seen_timestamp" });
         foreach (var column in new[] { "new_codename", "new_username", "new_refyominame", "new_size_base", "new_site_url", "new_seen_timestamp" })
-            FieldSecurability.IsSecurable(siblings, siblings.Attributes.Single(a => a.LogicalName == column)).Should().BeTrue(column);
+            FieldSecurabilitySdk.IsSecurable(siblings, siblings.Attributes.Single(a => a.LogicalName == column)).Should().BeTrue(column);
         Securable(new StringAttributeMetadata { LogicalName = "new_firstname" }).Should().BeTrue();
     }
 
@@ -157,7 +157,7 @@ public class FieldSecurabilityTests
         Securable(formula).Should().BeFalse();
         var entity = Table("new_thing", formula);
         var column = entity.Attributes.Single(a => a.LogicalName == "new_fx");
-        FieldSecurability.Apply(entity, column);
+        FieldSecurabilitySdk.Apply(entity, column);
         (column.CanBeSecuredForCreate, column.CanBeSecuredForRead, column.CanBeSecuredForUpdate).Should().Be((false, false, false));
         // A calculated column of the same type stays securable.
         Securable(new DecimalAttributeMetadata { LogicalName = "new_calc", SourceType = 1 }).Should().BeTrue();
@@ -199,8 +199,8 @@ public class FieldSecurabilityTests
         var primary = entity.Attributes.Single(a => a.LogicalName == "new_name");
         Set(primary, nameof(AttributeMetadata.CanBeSecuredForRead), true); // a stored value never wins
 
-        FieldSecurability.Apply(entity, text);
-        FieldSecurability.Apply(entity, primary);
+        FieldSecurabilitySdk.Apply(entity, text);
+        FieldSecurabilitySdk.Apply(entity, primary);
 
         (text.CanBeSecuredForCreate, text.CanBeSecuredForRead, text.CanBeSecuredForUpdate).Should().Be((true, true, true));
         (primary.CanBeSecuredForCreate, primary.CanBeSecuredForRead, primary.CanBeSecuredForUpdate).Should().Be((false, false, false));

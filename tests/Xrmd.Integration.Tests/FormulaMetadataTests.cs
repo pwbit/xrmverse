@@ -47,7 +47,7 @@ public sealed class FormulaMetadataTests(XrmdFixture fx) : IAsyncLifetime
         attribute.SourceType = ComputedColumnRules.Formula;
         attribute.SchemaName ??= attribute.LogicalName;
         attribute.DisplayName ??= Label(attribute.LogicalName);
-        ComputedColumnRules.SetFormula(attribute, formula);
+        ComputedColumnRulesSdk.SetFormula(attribute, formula);
         return attribute;
     }
 
@@ -81,7 +81,7 @@ public sealed class FormulaMetadataTests(XrmdFixture fx) : IAsyncLifetime
             LogicalName = "new_total", SchemaName = "new_Total", DisplayName = Label("Total"), PrecisionSource = 0, Precision = 2,
             SourceType = ComputedColumnRules.Calculated,
         };
-        ComputedColumnRules.SetFormula(total, xaml);
+        ComputedColumnRulesSdk.SetFormula(total, xaml);
         await CreateAttributeAsync(name, total);
         return name;
     }
@@ -168,10 +168,10 @@ public sealed class FormulaMetadataTests(XrmdFixture fx) : IAsyncLifetime
 
         var label = await RetrieveAttributeAsync(table, "new_fxlabel");
         SdkComputedColumnRules.FormulaOf(label).Should().Be("Upper(new_name) & \"-\" & Text(new_qty, \"0\")", "stored as written, without '=' (F2)");
-        ComputedColumnRules.MaskOf(label).Should().Be(1);
-        ComputedColumnRules.MaskOf(await RetrieveAttributeAsync(table, "new_fxowner")).Should().Be(2);
-        ComputedColumnRules.MaskOf(await RetrieveAttributeAsync(table, "new_fxcalc")).Should().Be(9, "it reads a calculated column");
-        ComputedColumnRules.MaskOf(await RetrieveAttributeAsync(table, "new_fxchain")).Should().Be(8, "it reads a formula column");
+        ComputedColumnRulesSdk.MaskOf(label).Should().Be(1);
+        ComputedColumnRulesSdk.MaskOf(await RetrieveAttributeAsync(table, "new_fxowner")).Should().Be(2);
+        ComputedColumnRulesSdk.MaskOf(await RetrieveAttributeAsync(table, "new_fxcalc")).Should().Be(9, "it reads a calculated column");
+        ComputedColumnRulesSdk.MaskOf(await RetrieveAttributeAsync(table, "new_fxchain")).Should().Be(8, "it reads a formula column");
     }
 
     /// <summary>chained.xaml (a Decimal column) for <paramref name="target"/> of <paramref name="table"/>: <paramref name="source"/> / 2.</summary>
@@ -185,7 +185,7 @@ public sealed class FormulaMetadataTests(XrmdFixture fx) : IAsyncLifetime
         {
             LogicalName = name, SchemaName = name, DisplayName = Label(name), Precision = 2, SourceType = ComputedColumnRules.Calculated,
         };
-        ComputedColumnRules.SetFormula(a, xaml);
+        ComputedColumnRulesSdk.SetFormula(a, xaml);
         return a;
     }
 
@@ -198,7 +198,7 @@ public sealed class FormulaMetadataTests(XrmdFixture fx) : IAsyncLifetime
         await CreateAttributeAsync(table, CalculatedDecimal("new_half", Chain(table, "new_half", "new_fxtotal")));
         var half = await RetrieveAttributeAsync(table, "new_half");
         half.SourceType.Should().Be(1);
-        ComputedColumnRules.MaskOf(half).Should().Be(8, "it reads a formula column");
+        ComputedColumnRulesSdk.MaskOf(half).Should().Be(8, "it reads a formula column");
 
         // Ruling F10: a chain mixing calculated and formula columns may hold 10 columns. new_c1 ... new_c5 (calculated) then
         // new_fxtotal and new_f1 ... new_f4 (formula): 10 columns, accepted; a formula column on top makes 11, refused. (A sixth

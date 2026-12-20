@@ -18,13 +18,15 @@ using Xrmd.Solution.Layers;
 namespace Xrmd.Core;
 
 /// <summary>
-/// S.2e3b: the Create body on the model. The SDK twin <c>CreateAsync(... Entity ...)</c> (<c>Sdk/CoreOperations.Records.Sdk.cs</c>, left
-/// there until S.2i3 with the Update twins only: S.2i2b, Decision 4) reads the caller's entity into a record and runs the same body.
+/// S.2e3b: the Create body on the model. The SDK twin <c>CreateAsync(... Entity ...)</c> (<c>CoreOperationsSdk</c> in
+/// <c>Sdk/CoreOperations.Records.Sdk.cs</c>, with the Update twins: S.2i2b, Decision 4; S.2i3a, Decision 2) reads the caller's entity
+/// into a record and runs the same body.
 /// The helpers of other steps, the file helpers included (since S.2f3), are called directly on the model.
 /// </summary>
 public sealed partial class CoreOperations
 {
-    private static readonly IReadOnlyDictionary<string, string?> NoMailSecrets = new Dictionary<string, string?>(StringComparer.Ordinal);
+    /// <summary>Internal for its SDK half (S.2i3a, Decision 3).</summary>
+    internal static readonly IReadOnlyDictionary<string, string?> NoMailSecrets = new Dictionary<string, string?>(StringComparer.Ordinal);
 
     /// <summary>
     /// Inserts the record. Id: <see cref="Record.Id"/>, else the primary key attribute, else a new one. Sets
@@ -57,8 +59,11 @@ public sealed partial class CoreOperations
         return CreateValidatedAsync(s, caller, m, attrs, record, claimedSecrets, ct, detectDuplicates, serverSetValues);
     }
 
-    /// <summary>The Create of <paramref name="record"/>, validated (<see cref="ValidateRecord"/>) as <paramref name="m"/>.</summary>
-    private async Task<Guid> CreateValidatedAsync(DataSession s, Caller caller, TableDefinition m, Dictionary<string, ColumnDefinition> attrs,
+    /// <summary>
+    /// The Create of <paramref name="record"/>, validated (<see cref="ValidateRecord"/>) as <paramref name="m"/>.
+    /// Internal for its SDK half (S.2i3a, Decision 3).
+    /// </summary>
+    internal async Task<Guid> CreateValidatedAsync(DataSession s, Caller caller, TableDefinition m, Dictionary<string, ColumnDefinition> attrs,
         Record record, IReadOnlyDictionary<string, string?> claimedSecrets, CancellationToken ct, bool detectDuplicates,
         IReadOnlyDictionary<string, object?>? serverSetValues)
     {

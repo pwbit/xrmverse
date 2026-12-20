@@ -12,7 +12,7 @@ namespace Xrmd.Abstractions;
 /// A model request and an SDK request (<c>Sdk/RequestHints.Sdk.cs</c>) have separate tables; only the pipeline copies a mark from one to
 /// the other where a request crosses (S.2e3b, Decision 6).
 /// </remarks>
-public static partial class AuditActionHint
+public static class AuditActionHint
 {
     private static readonly ConditionalWeakTable<Request, StrongBox<int>> ModelHints = new();
 
