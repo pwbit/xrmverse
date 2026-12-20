@@ -435,8 +435,8 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
 
     /// <summary>
     /// True when <paramref name="value"/> is set: any object but one whose public properties (other than
-    /// <c>ExtensionData</c>) all hold their default value, such as an empty <c>SolutionParameters</c>. Shared by the SDK reader and the
-    /// model reader, which reads a <see cref="Xrmd.Model.Messages.SolutionStagingValue"/> by the same rule (S.2f6c5c, Decision 4).
+    /// <c>ExtensionData</c>) all hold their default value, such as an empty <c>SolutionParameters</c>. Used by the model reader, which
+    /// reads a <see cref="Xrmd.Model.Messages.SolutionStagingValue"/> by the same rule (S.2f6c5c, Decision 4).
     /// </summary>
     private static bool HasValues(object? value)
     {

@@ -1180,8 +1180,10 @@ public sealed class DuplicateEdgeProbeTests(XrmdFixture fx)
                 text.Should().NotContain(name, $"{file} is on the model");
         }
         File.Exists(Path.Combine(RepositoryRoot(), "src/Xrmd.Core/Sdk/EntityRowMapper.Sdk.cs")).Should().BeFalse("the row mapper's SDK twins are gone");
-        var members = typeof(Xrmd.Core.CoreSdkBridges)
-            .GetMembers(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)
+        // The bridge type is gone: its last member moved to the serializer (S.2i2b, Decision 3).
+        var bridges = typeof(Xrmd.Core.CoreOperations).Assembly.GetType("Xrmd.Core.CoreSdkBridges");
+        bridges.Should().BeNull("the bridges went with S.2i2b");
+        var members = (bridges?.GetMembers(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static) ?? [])
             .Select(m => m.Name).ToHashSet(StringComparer.Ordinal);
         members.Should().NotContain(["DemandNoDuplicateAsync", "RefreshMatchCodesAsync", "RowsReferencingAsync", "RefreshManyMatchCodesAsync"]);
     }

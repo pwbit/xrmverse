@@ -9,12 +9,11 @@ namespace Xrmd.Core;
 /// <c>UtcTimeFromLocalTime</c> (<c>TimeZoneCode</c>, <c>LocalTime</c> → <c>UtcTime</c>), computed with <see cref="TimeZoneCatalog"/>
 /// outside the pipeline (Dataverse marks neither as an event). The caller must be an organization member (the service checks it).
 /// <para>
-/// S.2f6c4b (Decision 2): a partial class in two parts. This part names no SDK type and holds the body on the model request
-/// (<see cref="Execute(Request)"/>); the SDK twin (<c>Sdk/TimeZoneMessages.Sdk.cs</c>) reads the SDK request in and answers today's typed
-/// response.
+/// S.2f6c4b (Decision 2): the body is on the model request (<see cref="Execute(Request)"/>). Its SDK twin went with S.2i2b: the
+/// organization service's SDK edge reads the SDK request in and answers today's typed response (S.2i2b, Decision 5).
 /// </para>
 /// </summary>
-public static partial class TimeZoneMessages
+public static class TimeZoneMessages
 {
     public const string LocalTimeFromUtcTime = "LocalTimeFromUtcTime";
     public const string UtcTimeFromLocalTime = "UtcTimeFromLocalTime";

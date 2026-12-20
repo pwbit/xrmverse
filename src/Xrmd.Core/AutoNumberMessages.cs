@@ -15,12 +15,12 @@ namespace Xrmd.Core;
 /// <c>Value</c>; <c>GetAutoNumberSeed</c> answers <c>AutoNumberSeedValue</c> (the last seed set, 1000 by default) and
 /// <c>GetNextAutoNumberValue</c> answers <c>NextAutoNumberValue</c> (what the next Create takes).
 /// <para>
-/// S.2f6c5a (Decision 3): a partial class in two parts. This part names no SDK type and holds the body on the model request
-/// (<see cref="ExecuteAsync(Request, Caller, DataSession?, CancellationToken)"/>); the SDK twin (<c>Sdk/AutoNumberMessages.Sdk.cs</c>)
-/// reads the SDK request in and answers today's typed response.
+/// S.2f6c5a (Decision 3): the body is on the model request (<see cref="ExecuteAsync(Request, Caller, DataSession?, CancellationToken)"/>).
+/// Its SDK twin went with S.2i2b: the organization service's SDK edge reads the SDK request in and answers today's typed response
+/// (S.2i2b, Decision 5).
 /// </para>
 /// </summary>
-public sealed partial class AutoNumberMessages(IMetadataStore store, SecurityGuard guard, IDbConnectionFactory factory)
+public sealed class AutoNumberMessages(IMetadataStore store, SecurityGuard guard, IDbConnectionFactory factory)
 {
     private const string SetAutoNumberSeed = "SetAutoNumberSeed";
     private const string GetAutoNumberSeed = "GetAutoNumberSeed";
@@ -73,8 +73,16 @@ public sealed partial class AutoNumberMessages(IMetadataStore store, SecurityGua
             : new Response { Results = { [NextAutoNumberValue] = next } };
     }
 
-    private const string AutoNumberSeedValue = "AutoNumberSeedValue";
-    private const string NextAutoNumberValue = "NextAutoNumberValue";
+    /// <summary>
+    /// The result of a GetAutoNumberSeed, named here for the organization service's SDK edge and its test copy (S.2i2b, Decision 5).
+    /// </summary>
+    internal const string AutoNumberSeedValue = "AutoNumberSeedValue";
+
+    /// <summary>
+    /// The result of a GetNextAutoNumberValue, named here for the organization service's SDK edge and its test copy (S.2i2b,
+    /// Decision 5).
+    /// </summary>
+    internal const string NextAutoNumberValue = "NextAutoNumberValue";
 
     /// <summary>
     /// The autonumber column the request names: a text column with an <c>AutoNumberFormat</c> (the model of the SDK view's

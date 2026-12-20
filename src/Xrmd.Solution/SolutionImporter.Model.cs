@@ -9,8 +9,8 @@ public sealed partial class SolutionImporter
 {
     /// <summary>
     /// The file and options of an <c>ImportSolution</c>, <c>ImportSolutionAsync</c>, <c>StageAndUpgrade</c> or
-    /// <c>StageAndUpgradeAsync</c> model request: the model twin of <c>ReadRequest(OrganizationRequest)</c>,
-    /// today's body on the model request, every check in the same order with the same text (S.2f6c5c, Decision 4). The request's
+    /// <c>StageAndUpgradeAsync</c> model request: the body the SDK reader <c>ReadRequest(OrganizationRequest)</c> had until S.2i2a,
+    /// on the model request, every check in the same order with the same text (S.2f6c5c, Decision 4). The request's
     /// <see cref="Request.Name"/> stands for the SDK's <c>RequestName</c>; a non-empty <c>ComponentParameters</c> is a
     /// <see cref="RecordCollection"/> holding a record; a <c>SolutionParameters</c> (a <see cref="SolutionStagingValue"/>) is read by the
     /// same rule as the SDK value (a value whose public properties all hold their default or an empty collection is not set);

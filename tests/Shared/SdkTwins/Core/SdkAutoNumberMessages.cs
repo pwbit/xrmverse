@@ -7,11 +7,10 @@ using Xrmd.Core.Errors;
 namespace Xrmd.Core;
 
 /// <summary>
-/// S.2f6c5a (Decision 3): the SDK twin of <see cref="ExecuteAsync(Xrmd.Model.Messages.Request, Caller, DataSession?, CancellationToken)"/>,
-/// with today's name and signature, for the callers still on the SDK (the organization service's SDK edge, so the CLI and MCP).
-/// Transitional: removed with its callers' moves.
+/// The test copy of the SDK twin of <see cref="AutoNumberMessages.ExecuteAsync(Xrmd.Model.Messages.Request, Caller, DataSession?, CancellationToken)"/>
+/// (S.2i2b, Decision 5).
 /// </summary>
-public sealed partial class AutoNumberMessages
+internal static class SdkAutoNumberMessagesTestExtensions
 {
     /// <summary>
     /// Runs <paramref name="request"/> for <paramref name="caller"/>, in <paramref name="session"/> when given: the request read in through a
@@ -21,15 +20,16 @@ public sealed partial class AutoNumberMessages
     /// <exception cref="XrmdFaultException">403 PrivilegeDenied; 400 for a missing or invalid parameter, an unknown table or
     /// column, or a column without an AutoNumberFormat.</exception>
     /// <exception cref="NotSupportedException">Not an autonumber message.</exception>
-    public async Task<OrganizationResponse> ExecuteAsync(OrganizationRequest request, Caller caller, DataSession? session, CancellationToken ct)
+    public static async Task<OrganizationResponse> ExecuteAsync(this AutoNumberMessages messages, OrganizationRequest request, Caller caller,
+        DataSession? session, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(request);
         ArgumentNullException.ThrowIfNull(caller);
-        var response = await ExecuteAsync(new SdkMirror().In(request)!, caller, session, ct);
-        if (response.Results.TryGetValue(AutoNumberSeedValue, out var seed))
-            return new GetAutoNumberSeedResponse { Results = { [AutoNumberSeedValue] = seed } };
-        if (response.Results.TryGetValue(NextAutoNumberValue, out var next))
-            return new GetNextAutoNumberValueResponse { Results = { [NextAutoNumberValue] = next } };
+        var response = await messages.ExecuteAsync(new SdkMirror().In(request)!, caller, session, ct);
+        if (response.Results.TryGetValue(AutoNumberMessages.AutoNumberSeedValue, out var seed))
+            return new GetAutoNumberSeedResponse { Results = { [AutoNumberMessages.AutoNumberSeedValue] = seed } };
+        if (response.Results.TryGetValue(AutoNumberMessages.NextAutoNumberValue, out var next))
+            return new GetNextAutoNumberValueResponse { Results = { [AutoNumberMessages.NextAutoNumberValue] = next } };
         return new SetAutoNumberSeedResponse();
     }
 }

@@ -18,8 +18,8 @@ namespace Xrmd.Core.Query;
 
 /// <summary>
 /// Runs a <see cref="QueryModel"/> (compiled by <see cref="SqlQueryCompiler"/>) and shapes the rows into a
-/// <see cref="RecordCollection"/> of model records as Dataverse shapes its entities (S.2e3b; the SDK twin
-/// <c>QueryExecutorSdk.ExecuteAsync</c> shapes SDK entities from the reader with the same values, through its row sink: Decision 4): root attributes as values (see
+/// <see cref="RecordCollection"/> of model records as Dataverse shapes its entities (S.2e3b; the read path takes a row sink:
+/// S.2i2b, Decision 5): root attributes as values (see
 /// <see cref="EntityRowMapper.ReadValue(DbDataReader, int, ColumnDefinition, int?, Func{int, TableDefinition?})"/>),
 /// link-entity and aliased attributes as <see cref="AliasedColumnValue"/>s keyed by their result name, aggregate and groupby
 /// columns as <see cref="AliasedColumnValue"/>s keyed by their alias. Selected lookups carry the target's primary name
@@ -57,8 +57,8 @@ public sealed class QueryExecutor(SqlQueryCompiler compiler, IDbConnectionFactor
     /// and a paging cookie (page, first and last root id) when the page has records, the query is not an aggregate and the
     /// rows carry the root id (a distinct query selects it only on request; without it <see cref="Record.Id"/> is empty).
     /// <see cref="RecordCollection.TotalRecordCount"/> is −1 unless requested, and capped by <see cref="TotalRecordCount"/>.
-    /// The model member is named apart from the SDK twin (<c>QueryExecutorSdk.ExecuteAsync</c>), which differs only in its return
-    /// type (S.2e3b; renamed back when the twin goes).
+    /// The model member was named apart from the SDK twin <c>QueryExecutorSdk.ExecuteAsync</c> (S.2e3b), which differed only in its
+    /// return type; the twin went with S.2i2b and the name stays (S.2i2b, Decision 5).
     /// </summary>
     /// <exception cref="XrmdFaultException">InvalidArgument (400) for an invalid query (the compiler's message) or an
     /// integer sum out of range or an arithmetic overflow in SQL (error 8115, e.g. a SUM beyond the column type);
@@ -73,8 +73,8 @@ public sealed class QueryExecutor(SqlQueryCompiler compiler, IDbConnectionFactor
 
     /// <summary>
     /// The read path behind <see cref="ExecuteRecordsAsync(QueryModel, Caller, CancellationToken)"/>, with its rows made by
-    /// <paramref name="sink"/> (Decision 4, the dual row sink): model records, or the SDK entities of <c>QueryExecutorSdk</c>, shaped from
-    /// the reader with the same values.
+    /// <paramref name="sink"/> (Decision 4, the dual row sink): model records, or another form of a test's sink, shaped from the reader with
+    /// the same values (the SDK sink <c>QueryExecutorSdk</c> left the product: S.2i2b, Decision 5).
     /// </summary>
     internal async Task<QueryPage> ExecutePageAsync(QueryModel query, Caller caller, RowSink sink, CancellationToken ct = default)
     {

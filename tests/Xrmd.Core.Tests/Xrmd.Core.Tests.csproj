@@ -31,6 +31,9 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Include="..\Shared\SdkTwins\Core\SdkCurrencySnapshot.cs" Link="Shared\SdkTwins\Core\SdkCurrencySnapshot.cs" />
+    <Compile Include="..\Shared\SdkTwins\Core\SdkEntityValidator.cs" Link="Shared\SdkTwins\Core\SdkEntityValidator.cs" />
+    <Compile Include="..\Shared\SdkTwins\Core\SdkTimeZoneMessages.cs" Link="Shared\SdkTwins\Core\SdkTimeZoneMessages.cs" />
     <Compile Include="..\Shared\SdkTwins\Metadata\SdkFormattedValues.cs" Link="Shared\SdkTwins\Metadata\SdkFormattedValues.cs" />
     <Compile Include="..\Shared\SdkTwins\Metadata\SdkSchemas.cs" Link="Shared\SdkTwins\Metadata\SdkSchemas.cs" />
     <Compile Include="..\Shared\SdkTwins\Metadata\SdkSystemAttributes.cs" Link="Shared\SdkTwins\Metadata\SdkSystemAttributes.cs" />

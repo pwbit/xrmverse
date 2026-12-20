@@ -543,12 +543,12 @@ public sealed class FileMessageProbeTests(XrmdFixture fx)
             new InvocationContext(kit.Caller, kit.Caller.UserId, 1, null, session, Guid.NewGuid()), ct);
     };
 
-    /// <summary><paramref name="request"/> through <c>CoreSdkBoundary.ExecuteCoreAsync</c> (what a plug-in calls), the caller's request after.</summary>
+    /// <summary><paramref name="request"/> through <c>SdkCoreSdkBoundary.ExecuteCoreAsync</c> (what a plug-in calls), the caller's request after.</summary>
     private static async Task<(OrganizationResponse? Response, string Text)> BoundaryAsync(CoreScenarioKit kit, IPipelineCore core, DataSession session,
         OrganizationRequest request, SdkNestedRequest? nested, IReadOnlyDictionary<string, object?>? serverValues = null)
     {
         var before = CoreDump.RequestText(request);
-        var (response, text) = await CallAsync(() => CoreSdkBoundary.ExecuteCoreAsync(core, request, kit.Caller, session, nested, serverValues));
+        var (response, text) = await CallAsync(() => SdkCoreSdkBoundary.ExecuteCoreAsync(core, request, kit.Caller, session, nested, serverValues));
         return (response, text + CallerRequest(before, CoreDump.RequestText(request)));
     }
 

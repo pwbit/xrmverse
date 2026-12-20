@@ -8,9 +8,9 @@ namespace Xrmd.Core.Validation;
 /// <summary>
 /// Checks the values of a <see cref="Record"/> against its table's metadata before it is written. On the model since S.2e3b: a fault
 /// that names a value type keeps the SDK name it showed before (<c>OptionSetValue</c>, <c>EntityReference</c>, …, see
-/// <see cref="TypeName"/>). The SDK twins are in <c>Sdk/EntityValidator.Sdk.cs</c>.
+/// <see cref="TypeName"/>). Its SDK twins went with S.2i2b (S.2i2b, Decision 5).
 /// </summary>
-public static partial class EntityValidator
+public static class EntityValidator
 {
     /// <summary>
     /// Every attribute must exist on the entity; writable ones (see <see cref="IsWritable"/>) must carry a value of the

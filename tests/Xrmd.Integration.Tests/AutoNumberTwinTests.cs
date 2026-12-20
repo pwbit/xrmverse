@@ -22,7 +22,7 @@ namespace Xrmd.Integration.Tests;
 
 /// <summary>
 /// S.2f6c5a (Decision 3): the model twin <see cref="AutoNumberMessages.ExecuteAsync(ModelRequest, Caller, DataSession?, CancellationToken)"/>
-/// and the SDK shim <see cref="AutoNumberMessages.ExecuteAsync(OrganizationRequest, Caller, DataSession?, CancellationToken)"/> answer,
+/// and the SDK shim <see cref="SdkAutoNumberMessagesTestExtensions.ExecuteAsync(AutoNumberMessages, OrganizationRequest, Caller, DataSession?, CancellationToken)"/> answer,
 /// refuse and leave the stored sequence as a written-out copy of the SDK body they replace (<see cref="TodaysExecuteAsync"/>), on the
 /// autonumber column of the table of <see cref="WebApiUnboundProbeTests"/> (<c>new_f6c5aseed.new_code</c>), each input run on a fresh
 /// sequence. The test's own ids are <c>d0d0d0d0-0000-4000-8000-000f6c5a{n:D4}</c>, 7000 to 7099.

@@ -83,7 +83,7 @@ public sealed class CoreCrudModelTests(XrmdFixture fx)
                     ResponseName = "RetrieveMultiple",
                     Results =
                     {
-                        ["EntityCollection"] = (await core.RetrieveRecordsAsync(session, kit.Caller, CoreOperations.ReadQuery(multiple.Query), default)).ToSdk(),
+                        ["EntityCollection"] = (await core.RetrieveRecordsAsync(session, kit.Caller, SdkCoreOperations.ReadQuery(multiple.Query), default)).ToSdk(),
                     },
                 },
                 _ => throw new InvalidOperationException(request.RequestName),
@@ -155,7 +155,7 @@ public sealed class CoreCrudModelTests(XrmdFixture fx)
             var admin = kit.Admin;
             for (var i = 0; i < 1000; i++)
                 await admin.CreateAsync(new Entity(RowKit.TagTable) { ["new_name"] = prefix + i.ToString("D4") });
-            var query = CoreOperations.ReadQuery(new QueryExpression(RowKit.TagTable)
+            var query = SdkCoreOperations.ReadQuery(new QueryExpression(RowKit.TagTable)
             {
                 ColumnSet = new ColumnSet("new_name", "ownerid", "statecode"),
                 Criteria = { Conditions = { new ConditionExpression("new_name", ConditionOperator.BeginsWith, prefix) } },
@@ -217,7 +217,7 @@ public sealed class CoreCrudModelTests(XrmdFixture fx)
                                             "<attribute name='ownerid' alias='owner' groupby='true'/><attribute name='new_name' alias='n' aggregate='count'/></entity></fetch>");
         foreach (var source in new QueryBase[] { all, linked, aggregate })
         {
-            var query = CoreOperations.ReadQuery(source);
+            var query = SdkCoreOperations.ReadQuery(source);
             var shaped = new List<Entity>();
             QueryExecutorSdk.RowShaped.Value = shaped.Add;
             EntityCollection sdk;
@@ -244,7 +244,7 @@ public sealed class CoreCrudModelTests(XrmdFixture fx)
         try
         {
             retrieved = await core.RetrieveAsync(session, kit.Caller, RowKit.TypesTable, id, new ColumnSet(true), default);
-            retrievedMany = await executor.ExecuteAsync(CoreOperations.ReadQuery(all), kit.Caller, session);
+            retrievedMany = await executor.ExecuteAsync(SdkCoreOperations.ReadQuery(all), kit.Caller, session);
         }
         finally
         {

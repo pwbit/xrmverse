@@ -6,7 +6,7 @@ using Record = Xrmd.Model.Records.Record;
 namespace Xrmd.Integration.Tests;
 
 /// <summary>
-/// S.2e3b Task 4 (plan Decision 5): each write bridge of <see cref="CoreSdkBridges"/> skipped its SDK helper when the helper's own guard
+/// S.2e3b Task 4 (plan Decision 5): each write bridge of <c>CoreSdkBridges</c> skipped its SDK helper when the helper's own guard
 /// said it did nothing (no crossing counted, the row untouched) and otherwise crossed once, the helper's change read back into the
 /// same <see cref="Record"/> (or its fault raised). (Task 5 added the bridges after the write, the audit ones, which went in S.2f1.)
 /// The tests of a bridge whose helper moved to the model moved with it, onto the model member: S.2e3c2b Task 4 to

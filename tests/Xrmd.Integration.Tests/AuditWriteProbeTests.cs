@@ -1762,7 +1762,7 @@ public sealed class AuditWriteProbeTests(XrmdFixture fx)
     /// <summary>
     /// The audited writes on the model (Review Focus 2, 3): an audited Create, Update and Delete of <c>new_f1audited</c>, an Associate,
     /// a Grant and an AddPrivilegesRole write the rows <c>changedata.txt</c> and <c>events.txt</c> hold for the same cases;
-    /// <see cref="CoreSdkBridges"/> keeps none of the six audit members, and <see cref="AuditWriter"/> and <see cref="AuditPolicy"/> no
+    /// <c>CoreSdkBridges</c> keeps none of the six audit members, and <see cref="AuditWriter"/> and <see cref="AuditPolicy"/> no
     /// member taking or giving an SDK type.
     /// </summary>
     [Fact]
@@ -1881,7 +1881,10 @@ public sealed class AuditWriteProbeTests(XrmdFixture fx)
         // The six audit bridges are gone; the policy and the writer take and give no SDK type.
         const System.Reflection.BindingFlags All = System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic
             | System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.DeclaredOnly;
-        typeof(CoreSdkBridges).GetMembers(All).Select(m => m.Name).Should().NotContain(
+        // The bridge type is gone: its last member moved to the serializer (S.2i2b, Decision 3).
+        var bridges = typeof(Xrmd.Core.CoreOperations).Assembly.GetType("Xrmd.Core.CoreSdkBridges");
+        bridges.Should().BeNull("the bridges went with S.2i2b");
+        (bridges?.GetMembers(All) ?? []).Select(m => m.Name).Should().NotContain(
             ["IsAuditedAsync", "AuditedColumns", "WriteAuditAsync", "WriteRelationshipAuditAsync", "WriteShareAuditAsync", "WriteRolePrivilegesAuditAsync"]);
         static bool Sdk(Type type) =>
             type.Namespace is { } ns && (ElasticEdgeProbeTests.SdkNamespace.IsMatch(ns + ".") || ns.StartsWith("Xrmd.", StringComparison.Ordinal) && ns.EndsWith(".Sdk", StringComparison.Ordinal))

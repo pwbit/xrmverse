@@ -101,7 +101,8 @@ public sealed partial class CoreOperations
         }
     }
 
-    /// <summary>The table definition; InvalidArgument (400) when unknown (the model twin of <c>EntityOf</c>).</summary>
+    /// <summary>The table definition; InvalidArgument (400) when unknown (also the SDK edge's check of an unknown table since its SDK
+    /// twin <c>EntityOf</c> went, S.2i2b, Decision 2).</summary>
     internal TableDefinition TableOf(string? logicalName) =>
         (logicalName is null ? null : store.GetTable(logicalName))
         // Exact Dataverse text: client code matches on "was not found in the MetadataCache" to detect an unknown table.

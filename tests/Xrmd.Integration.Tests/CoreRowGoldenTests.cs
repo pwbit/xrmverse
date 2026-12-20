@@ -517,7 +517,7 @@ internal static class RowScenarios
                 ColumnSet = new ColumnSet(RowKit.AllTypesColumns),
                 Criteria = { Conditions = { new ConditionExpression("new_name", ConditionOperator.Equal, "crr read types") } },
             };
-            return (new RetrieveMultipleRequest { Query = query }, CoreOperations.ReadQuery(query));
+            return (new RetrieveMultipleRequest { Query = query }, SdkCoreOperations.ReadQuery(query));
         }),
         new("ReadLinkEntityAliased", async r =>
         {
@@ -540,7 +540,7 @@ internal static class RowScenarios
                     },
                 },
             };
-            return (new RetrieveMultipleRequest { Query = query }, CoreOperations.ReadQuery(query));
+            return (new RetrieveMultipleRequest { Query = query }, SdkCoreOperations.ReadQuery(query));
         }),
         new("ReadAggregate", async r =>
         {
@@ -560,7 +560,7 @@ internal static class RowScenarios
                 <filter><condition attribute='new_name' operator='like' value='crr-agg-%' /></filter>
                 </entity></fetch>
                 """;
-            return (new RetrieveMultipleRequest { Query = new FetchExpression(fetch) }, CoreOperations.ReadQuery(new FetchExpression(fetch)));
+            return (new RetrieveMultipleRequest { Query = new FetchExpression(fetch) }, SdkCoreOperations.ReadQuery(new FetchExpression(fetch)));
         }),
         new("ReadActivityParties", async r =>
         {

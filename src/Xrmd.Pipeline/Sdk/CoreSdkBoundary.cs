@@ -5,15 +5,8 @@ using Xrmd.Abstractions;
 using Xrmd.Abstractions.Sdk;
 using Xrmd.Model.Messages;
 using Xrmd.Model.Records;
-using Xrmd.Security;
 
 namespace Xrmd.Pipeline;
-
-/// <summary>
-/// The SDK form of <see cref="NestedRequest"/>: runs a message through the pipeline within the current execution (see
-/// <see cref="CoreSdkBoundary.ExecuteCoreAsync"/>).
-/// </summary>
-public delegate Task<OrganizationResponse> SdkNestedRequest(OrganizationRequest request, CancellationToken ct);
 
 /// <summary>
 /// S.2e3c3b1 (Decision 3): the core's SDK boundary, the one place where a call of <see cref="IPipelineCore"/> crosses between the SDK
@@ -22,12 +15,12 @@ public delegate Task<OrganizationResponse> SdkNestedRequest(OrganizationRequest 
 /// faults, stored rows and in-place changes to its request as before the move.
 /// <para>
 /// Two layers. The internal members (<see cref="CoreAsync"/>, <see cref="NonPipelineAsync"/>, <see cref="ImageAsync"/>) work on a model
-/// request and a mirror the caller holds: the pipeline's stage 30 calls them with its chain mirror. The public members take the SDK
-/// objects of a caller that still holds them (Workflows, Solution, Admin, Core.Solutions, the plug-in service): each crosses its
-/// arguments into the model with a mirror of the call, which it registers for the model request (<see cref="SdkMirror.Register"/>),
-/// calls the internal member and crosses the answer back with the same mirror. The request a caller passes is therefore the SDK twin
-/// the core works on, and the response it gets is the core's typed instance (a <c>CreateResponse</c> stays a <c>CreateResponse</c>).
-/// They are plain static methods, not extensions: a caller names the boundary, so the SDK crossing is visible at the call.
+/// request and a mirror the caller holds: the pipeline's stage 30 calls them with its chain mirror. The one public member,
+/// <see cref="ExecuteNonPipelineAsync"/>, takes the SDK request of a caller that still holds it (the plug-in and activity services): it
+/// crosses the request into the model with a mirror of the call, which it registers for the model request
+/// (<see cref="SdkMirror.Register"/>), calls the internal member and crosses the answer back with the same mirror, so the response the
+/// caller gets is the core's typed instance. It is a plain static method, not an extension: a caller names the boundary, so the SDK
+/// crossing is visible at the call. The SDK members only tests called are test copies since S.2i2b (Decision 6).
 /// </para>
 /// </summary>
 public static class CoreSdkBoundary
@@ -40,7 +33,7 @@ public static class CoreSdkBoundary
 
     /// <summary>
     /// <see cref="IPipelineCore.ExecuteCoreAsync"/> for a caller that holds <paramref name="mirror"/>, the mirror registered for
-    /// <paramref name="request"/> (the pipeline's chain mirror, or the call's own mirror of <see cref="ExecuteCoreAsync"/>). A message
+    /// <paramref name="request"/> (the pipeline's chain mirror, or the call's own mirror of an SDK caller). A message
     /// on the model (<see cref="IPipelineCore.IsCoreMessage"/>) runs as the core's entry adapter ran it (S.2e3b, Decisions 7 and 8;
     /// S.2e3c1, Decision 7): the nested delegate through <see cref="CrudNested"/>, the server values read in as model values, the
     /// caller's Target kept in step (<see cref="KeepCallerTarget"/>, also when the core fails), and the model response paired with
@@ -118,41 +111,6 @@ public static class CoreSdkBoundary
         return record;
     }
 
-    /// <summary>
-    /// <see cref="IPipelineCore.ExecuteCoreAsync"/> on an SDK request. <paramref name="nested"/> runs a message through the pipeline as
-    /// the same caller, at the same depth, in <paramref name="session"/>'s transaction (its steps fire and the security guard checks
-    /// it): a core operation that writes a record the way a message would (e.g. the Update of a record by CommitFileBlocksUpload) uses
-    /// it, and gets the SDK request the core built (its CLR type and the marks keyed on it, such as <see cref="CascadeHint"/>, are
-    /// kept); without it a file message is refused (<see cref="InvalidOperationException"/>). <paramref name="serverSetValues"/> are the
-    /// columns the server writes on a Create (plan 4.1c, <see cref="InvocationContext.ServerSetValues"/>), as SDK values: set after the
-    /// Target is validated, so a column not valid for Create may be among them; the Target never holds them. Null for every other call.
-    /// </summary>
-    /// <inheritdoc cref="IPipelineCore.ExecuteCoreAsync" path="/exception"/>
-    public static async Task<OrganizationResponse> ExecuteCoreAsync(IPipelineCore core, OrganizationRequest request, Caller caller,
-        DataSession session, SdkNestedRequest? nested = null, IReadOnlyDictionary<string, object?>? serverSetValues = null,
-        CancellationToken ct = default)
-    {
-        ArgumentNullException.ThrowIfNull(core);
-        var (mirror, model) = Cross(request);
-        var response = await CoreAsync(core, model, mirror, new CoreCall(caller, session, Nested(mirror, nested), serverSetValues), ct);
-        return mirror.Out(response)!;
-    }
-
-    /// <inheritdoc cref="IPipelineCore.WrittenEntities"/>
-    /// <remarks>
-    /// The answer depends only on the message name and the <c>Relationship</c> parameter, so the model request holds those two: the rest
-    /// of the request (a bulk request's targets) is not converted.
-    /// </remarks>
-    public static IReadOnlyCollection<string> WrittenEntities(IPipelineCore core, OrganizationRequest request)
-    {
-        ArgumentNullException.ThrowIfNull(core);
-        ArgumentNullException.ThrowIfNull(request);
-        var model = new Request { Name = request.RequestName };
-        if (request.Parameters.TryGetValue("Relationship", out var relationship))
-            model.Parameters["Relationship"] = relationship is Relationship sdk ? sdk.ToModel() : relationship;
-        return core.WrittenEntities(model);
-    }
-
     /// <inheritdoc cref="IPipelineCore.ExecuteNonPipelineAsync"/>
     public static async Task<OrganizationResponse> ExecuteNonPipelineAsync(IPipelineCore core, OrganizationRequest request,
         Caller caller, DataSession session, CancellationToken ct = default)
@@ -162,55 +120,10 @@ public static class CoreSdkBoundary
         return mirror.Out(await NonPipelineAsync(core, model, mirror, caller, session, ct))!;
     }
 
-    /// <inheritdoc cref="IPipelineCore.LockExistsAsync"/>
-    public static Task<bool> LockExistsAsync(IPipelineCore core, EntityReference target, DataSession session, CancellationToken ct = default)
-    {
-        ArgumentNullException.ThrowIfNull(core);
-        ArgumentNullException.ThrowIfNull(target);
-        return core.LockExistsAsync(target.ToModel(), session, ct);
-    }
-
-    /// <inheritdoc cref="IPipelineCore.RetrieveImageAsync"/>
-    /// <remarks>
-    /// The image is converted once, into the call's mirror (<see cref="ImageAsync"/>), so the caller gets the core's own <c>Entity</c>,
-    /// the record's twin there, and nothing is converted back.
-    /// </remarks>
-    public static Task<Entity?> RetrieveImageAsync(IPipelineCore core, EntityReference target, string[]? attributes,
-        DataSession session, CancellationToken ct = default) =>
-        RetrieveImageAsync(core, target, attributes, session, new SdkMirror(), ct);
-
-    /// <summary><see cref="RetrieveImageAsync(IPipelineCore, EntityReference, string[], DataSession, CancellationToken)"/> with the
-    /// call's mirror named by the caller (tests count what crosses it).</summary>
-    internal static async Task<Entity?> RetrieveImageAsync(IPipelineCore core, EntityReference target, string[]? attributes,
-        DataSession session, SdkMirror mirror, CancellationToken ct)
-    {
-        ArgumentNullException.ThrowIfNull(core);
-        ArgumentNullException.ThrowIfNull(target);
-        var model = (RecordReference)mirror.In(target)!;
-        var record = await ImageAsync(core, model, attributes, session, mirror, ct);
-        if (record is null) return null;
-        return mirror.TryGetSdk(record, out var sdk) ? (Entity)sdk! : (Entity?)mirror.Out(record);
-    }
-
-    /// <summary>
-    /// The model response of an SDK response that crosses back to a model caller (the nested delegates use it):
-    /// an unread shell (<see cref="SdkMirror.Shell"/>) when it has no model twin yet or its twin is still an unread shell; otherwise its
-    /// twin, read in first (in before out), so an SDK change made since it last crossed is kept.
-    /// </summary>
-    private static Response ModelResponse(SdkMirror mirror, OrganizationResponse sdk)
-    {
-        ArgumentNullException.ThrowIfNull(mirror);
-        ArgumentNullException.ThrowIfNull(sdk);
-        return mirror.TryGetModel(sdk, out var model) && model is Response twin && !mirror.IsUnread(twin)
-            ? mirror.In(sdk)!
-            : mirror.Shell(sdk);
-    }
-
     /// <summary>
     /// The model twin of an SDK request in a mirror of its own, registered for it. An SDK request has no chain mirror of its own (only a
-    /// model request is registered), so every call gets a fresh one; both directions of the call use it. A record team mark the caller
-    /// left on the SDK request goes onto the model request (S.2e3c2a, Decision 6: <see cref="CopyMark"/>), as the pipeline copies the
-    /// audit action at its crossing.
+    /// model request is registered), so every call gets a fresh one; both directions of the call use it. No record team mark is copied:
+    /// none can be set on an SDK request any more (S.2i2b, Decision 6).
     /// </summary>
     private static (SdkMirror Mirror, Request Model) Cross(OrganizationRequest request)
     {
@@ -218,46 +131,8 @@ public static class CoreSdkBoundary
         var mirror = new SdkMirror();
         var model = mirror.In(request)!;
         SdkMirror.Register(model, mirror);
-        CopyMark(request, model);
         return (mirror, model);
     }
-
-    /// <summary>
-    /// The record team marks a direct SDK caller of the core leaves on its SDK request (tests), until it crosses (<see cref="CopyMark"/>).
-    /// Moved here from the security rules' SDK half with <see cref="MarkChecked"/> and <see cref="CopyMark"/> (S.2i1, Decision 4).
-    /// </summary>
-    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<OrganizationRequest, AccessTeamRules.RecordTeamTarget> SdkChecked = new();
-
-    /// <summary>
-    /// The SDK twin of <see cref="AccessTeamRules.MarkChecked(Request, AccessTeamRules.RecordTeamTarget)"/> (tests): the mark stays on
-    /// <paramref name="request"/> until its crossing into the model copies it onto the model request (<see cref="CopyMark"/>).
-    /// </summary>
-    public static void MarkChecked(OrganizationRequest request, AccessTeamRules.RecordTeamTarget target)
-    {
-        ArgumentNullException.ThrowIfNull(request);
-        SdkChecked.AddOrUpdate(request, target);
-    }
-
-    /// <summary>
-    /// S.2e3c2a Decision 6: the record team mark of the SDK request <paramref name="from"/> (<see cref="MarkChecked"/>), copied onto its
-    /// model request <paramref name="to"/> when the request crosses into the model outside the pipeline (<see cref="Cross"/>), as the
-    /// pipeline copies the audit action. Nothing when it has none.
-    /// </summary>
-    private static void CopyMark(OrganizationRequest from, Request to)
-    {
-        ArgumentNullException.ThrowIfNull(from);
-        ArgumentNullException.ThrowIfNull(to);
-        if (SdkChecked.TryGetValue(from, out var target)) AccessTeamRules.MarkChecked(to, target);
-    }
-
-    /// <summary>
-    /// An SDK nested delegate as a model one, through the call's mirror: the model request the core hands over is written out into its
-    /// SDK twin (the core's own request), and the SDK response comes back as an unread shell (or, when it already crossed, read in).
-    /// </summary>
-    private static NestedRequest? Nested(SdkMirror mirror, SdkNestedRequest? nested) =>
-        nested is null
-            ? null
-            : async (request, ct) => ModelResponse(mirror, await nested(mirror.Out(request)!, ct));
 
     /// <summary>The server values of an SDK caller as model values (<see cref="SdkRecords.ValueToModel"/>).</summary>
     private static Dictionary<string, object?>? ModelValues(IReadOnlyDictionary<string, object?>? values) =>
@@ -282,7 +157,7 @@ public static class CoreSdkBoundary
 
     /// <summary>
     /// The in-place changes a write makes to its Target, carried to the Target's SDK twin, the caller's own instance (an SDK caller's
-    /// <c>Entity</c> through the pipeline or <see cref="ExecuteCoreAsync"/>): before S.2e3b the SDK handler ran on it and changed it in
+    /// <c>Entity</c> through the pipeline or an SDK caller of <see cref="CoreAsync"/>): before S.2e3b the SDK handler ran on it and changed it in
     /// place, as the SDK twins still do. The validation removes the values of calculated columns (removed from the twin, which writes
     /// nothing); a write by key (an elastic table, which the core marks on the Target, <see cref="CoreTargetMarks.IsElastic"/>; key
     /// attributes on the Target or on a reference value) gets ids and its <c>partitionid</c>, so the Target is written out into its twin.
@@ -324,7 +199,7 @@ public static class CoreSdkBoundary
     /// The model nested delegate a CRUD body calls (the cascaded children of a Delete), through the chain mirror: the request the core
     /// built is registered with the mirror and written out into today's typed SDK request (<see cref="CoreResponses.TypedRequest"/>, a
     /// <see cref="DeleteRequest"/> for a cascaded child) carrying the SDK cascade mark. The guard and the pipeline read the cascade mark
-    /// on the model request; the SDK copy serves only the SDK-typed callers of <see cref="ExecuteCoreAsync"/> and a plug-in that casts
+    /// on the model request; the SDK copy serves only the SDK-typed callers of <see cref="CoreAsync"/> and a plug-in that casts
     /// the request. The model delegate runs on the model request itself. The answer the core gets is current (S.2f5c, Decision 4): when
     /// the mirror holds its SDK twin (an unread shell, or a response the pipeline answered after its steps, which a post-operation step
     /// may have changed), that twin is read in first, so its results are the ones the SDK response holds; otherwise the answer is

@@ -42,7 +42,7 @@ public sealed class EntityValidatorTests
     }
 
     private static Action Validating(string attribute, object? value, bool isCreate = true) =>
-        () => EntityValidator.Validate(new Entity("pb_project") { [attribute] = value }, Project, Attrs, isCreate);
+        () => SdkEntityValidator.Validate(new Entity("pb_project") { [attribute] = value }, Project, Attrs, isCreate);
 
     [Fact]
     public void Unknown_attribute_throws_InvalidArgument_with_name()
@@ -109,9 +109,9 @@ public sealed class EntityValidatorTests
         // Dataverse ignores read-only attributes (e.g. a retrieved entity sent back to Update).
         Validating("createdon", "not a date").Should().NotThrow();
         Validating("pb_projectid", "not a guid", isCreate: false).Should().NotThrow();
-        EntityValidator.IsWritable(Attrs["createdon"], isCreate: true).Should().BeFalse();
-        EntityValidator.IsWritable(Attrs["pb_projectid"], isCreate: true).Should().BeTrue();
-        EntityValidator.IsWritable(Attrs["pb_projectid"], isCreate: false).Should().BeFalse();
+        SdkEntityValidator.IsWritable(Attrs["createdon"], isCreate: true).Should().BeFalse();
+        SdkEntityValidator.IsWritable(Attrs["pb_projectid"], isCreate: true).Should().BeTrue();
+        SdkEntityValidator.IsWritable(Attrs["pb_projectid"], isCreate: false).Should().BeFalse();
     }
 
     [Theory]

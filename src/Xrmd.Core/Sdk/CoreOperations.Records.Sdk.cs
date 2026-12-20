@@ -1,70 +1,23 @@
 using Microsoft.Xrm.Sdk;
-using Microsoft.Xrm.Sdk.Metadata;
-using Microsoft.Xrm.Sdk.Query;
 using Xrmd.Abstractions;
 using Xrmd.Abstractions.Sdk;
 using Xrmd.Audit;
-using Xrmd.Core.Elastic;
-using Xrmd.Core.Query;
 using Xrmd.Metadata;
-using Xrmd.Metadata.Sdk;
 using Xrmd.Model.Metadata;
 using Xrmd.Model.Records;
-using Xrmd.Model.Security;
-using Xrmd.Pipeline;
 
 namespace Xrmd.Core;
 
 /// <summary>
-/// S.2e3b: the SDK twins of the public CRUD members of <see cref="CoreOperations"/> whose bodies moved to the model (S.2e3c1 Task 3:
-/// and of the share member <c>ShareAsync</c>, removed in S.2h2b1 with its last caller; Task 4: <see cref="RetrieveUserPrivilegesAsync(OrganizationRequest, Caller, DataSession, CancellationToken)"/>; Task 6: the
-/// non-pipeline reads the organization service calls, <see cref="InitializeFromAsync(OrganizationRequest, Caller, DataSession, CancellationToken)"/>,
-/// <see cref="RetrieveAppComponentsAsync(OrganizationRequest, Caller, DataSession, CancellationToken)"/>, <see cref="WhoAmI"/>,
-/// <see cref="ImportJobIdParameter(OrganizationRequest)"/>, <see cref="FormattedImportJobResults(Entity)"/> and
-/// <see cref="UnpublishedTarget(OrganizationRequest)"/>). Each keeps the old
-/// name and signature, so the callers still on the SDK (the other modules, the SDK handlers of <c>CoreOperations.cs</c>) are not edited,
-/// and writes the model answer out once. Transitional: removed with their callers' moves (S.2e3c, S.2f).
+/// S.2e3b: the SDK twins of the public Create and Update members of <see cref="CoreOperations"/> whose bodies moved to the model. Each
+/// keeps the old name and signature, so the callers still on the SDK (tests) are not edited, and writes the model answer out once. They
+/// stay in the SDK half until S.2i3, as their bodies call private members of the model half (<c>CreateValidatedAsync</c>,
+/// <c>NoMailSecrets</c>, the <c>UpdateRecordAsync</c> overload that takes the twin's validation): a copy through the public model
+/// members would move where the caller's entity is written back (S.2i2b, Decision 4). The other twins moved into the organization
+/// service's SDK edge or to the tests, or went with their last caller (S.2i2b, Decisions 2 and 5).
 /// </summary>
 public sealed partial class CoreOperations
 {
-    /// <summary>The SDK twin of <see cref="RetrieveRecordAsync"/>: the columns read in, the entity shaped from the reader (Decision 4).</summary>
-    /// <exception cref="Errors.XrmdFaultException">As <see cref="RetrieveRecordAsync"/>.</exception>
-    public async Task<Entity> RetrieveAsync(
-        DataSession s, Caller caller, string entityName, Guid id, ColumnSet? columns, CancellationToken ct, ElasticRecordKey? key = null) =>
-        QueryExecutorSdk.ToSdk(await RetrieveRowAsync(s, caller, entityName, id, columns?.ToModel(), QueryExecutorSdk.Rows, ct, key));
-
-    /// <summary>
-    /// The SDK twin of <see cref="ValidateRecord"/>, for the caller still on the SDK (the <c>OrganizationService</c>): it changes <paramref name="entity"/> in place as before (the ids of key
-    /// attributes filled in, the values of calculated columns removed), through a mirror of the call.
-    /// </summary>
-    /// <exception cref="Errors.XrmdFaultException">As <see cref="ValidateRecord"/>.</exception>
-    internal (EntityMetadata Metadata, Dictionary<string, AttributeMetadata> Attributes) ValidateWrite(Entity entity, bool isCreate)
-    {
-        var (table, _, _) = ValidateInPlace(entity, isCreate);
-        var view = table.SdkView();
-        return (view, AttributesOf(view));
-    }
-
-    /// <summary>
-    /// <see cref="ValidateRecord"/> on the mirror twin of <paramref name="entity"/>, written back into it (also when the validation
-    /// throws, as the SDK body changed it in place up to the fault); the twin is returned, holding the same values.
-    /// </summary>
-    private (TableDefinition Table, Dictionary<string, ColumnDefinition> Columns, Record Record) ValidateInPlace(Entity entity, bool isCreate)
-    {
-        ArgumentNullException.ThrowIfNull(entity);
-        var mirror = new SdkMirror();
-        var record = (Record)mirror.In(entity)!;
-        try
-        {
-            var (table, columns) = ValidateRecord(record, isCreate);
-            return (table, columns, record);
-        }
-        finally
-        {
-            mirror.Out(record);
-        }
-    }
-
     /// <summary>
     /// The SDK twin of <see cref="CreateRecordAsync(DataSession, Caller, Record, CancellationToken, bool, IReadOnlyDictionary{string, object?}?)"/>:
     /// the caller's entity read in as a copy (<see cref="WriteTwin"/>, which leaves the entity as before: only the validation changes it
@@ -94,40 +47,6 @@ public sealed partial class CoreOperations
     {
         var (record, validate) = WriteTwin(entity, isCreate: false);
         return UpdateRecordAsync(s, caller, record, auditAction, server, NoMailSecrets, validate, ct, detectDuplicates);
-    }
-
-    /// <summary>
-    /// The SDK twin of <see cref="DeleteRecordAsync"/> outside a pipeline: its cascaded children are deleted directly by the same body.
-    /// </summary>
-    /// <exception cref="Errors.XrmdFaultException">As <see cref="DeleteRecordAsync"/>.</exception>
-    public Task DeleteAsync(DataSession s, Caller caller, string entityName, Guid id, CancellationToken ct) =>
-        DeleteRecordAsync(s, caller, entityName, id, null, ct);
-
-    /// <summary>
-    /// The SDK twin of <see cref="AssignRecordAsync"/>. The assignee is the value of the Update's <c>ownerid</c>: a reference by key
-    /// gets its id filled in by the validation (<see cref="Elastic.ElasticRecordKey.Normalize(TableDefinition, Record, bool, Func{string, TableDefinition?})"/>), which lands in the caller's
-    /// <paramref name="assignee"/> through a mirror of the call, as before S.2e3b; any other assignee is read in as a copy.
-    /// </summary>
-    /// <exception cref="Errors.XrmdFaultException">As <see cref="AssignRecordAsync"/>.</exception>
-    public async Task AssignAsync(DataSession s, Caller caller, EntityReference target, EntityReference assignee, CancellationToken ct)
-    {
-        ArgumentNullException.ThrowIfNull(target);
-        ArgumentNullException.ThrowIfNull(assignee);
-        if (assignee.KeyAttributes is not { Count: > 0 })
-        {
-            await AssignRecordAsync(s, caller, target.ToModel(), assignee.ToModel(), ct);
-            return;
-        }
-        var mirror = new SdkMirror();
-        var twin = (RecordReference)mirror.In(assignee)!;
-        try
-        {
-            await AssignRecordAsync(s, caller, target.ToModel(), twin, ct);
-        }
-        finally
-        {
-            mirror.Out(twin);
-        }
     }
 
     /// <summary>
@@ -178,107 +97,6 @@ public sealed partial class CoreOperations
                 foreach (var name in entity.Attributes.Keys.Where(name => !record.Contains(name)).ToList()) entity.Attributes.Remove(name);
             }
         });
-    }
-
-    /// <summary>
-    /// The SDK twin of <see cref="RetrieveUserPrivilegesAsync(Xrmd.Model.Messages.Request, Caller, DataSession, CancellationToken)"/> (the
-    /// organization service calls it): the request read in through a mirror of the call, the answer today's typed response with its
-    /// <c>RolePrivilege[]</c>.
-    /// </summary>
-    /// <exception cref="Errors.XrmdFaultException">As the model member.</exception>
-    public async Task<Microsoft.Crm.Sdk.Messages.RetrieveUserPrivilegesResponse> RetrieveUserPrivilegesAsync(OrganizationRequest request,
-        Caller caller, DataSession session, CancellationToken ct)
-    {
-        ArgumentNullException.ThrowIfNull(request);
-        var mirror = new SdkMirror();
-        var response = await RetrieveUserPrivilegesAsync(mirror.In(request)!, caller, session, ct);
-        mirror.Pair(response, CoreResponses.Typed(response.Name!));
-        return (Microsoft.Crm.Sdk.Messages.RetrieveUserPrivilegesResponse)mirror.Out(response)!;
-    }
-
-    /// <summary>
-    /// The SDK twin of <see cref="InitializeFromAsync(Xrmd.Model.Messages.Request, Caller, DataSession, CancellationToken)"/> (the
-    /// organization service calls it): the request read in through a mirror of the call, the answer today's typed response.
-    /// </summary>
-    /// <exception cref="Errors.XrmdFaultException">As the model member.</exception>
-    public async Task<Microsoft.Crm.Sdk.Messages.InitializeFromResponse> InitializeFromAsync(OrganizationRequest request, Caller caller,
-        DataSession session, CancellationToken ct)
-    {
-        ArgumentNullException.ThrowIfNull(request);
-        var mirror = new SdkMirror();
-        return (Microsoft.Crm.Sdk.Messages.InitializeFromResponse)Typed(mirror,
-            await InitializeFromAsync(mirror.In(request)!, caller, session, ct));
-    }
-
-    /// <summary>
-    /// The SDK twin of <see cref="RetrieveAppComponentsAsync(Xrmd.Model.Messages.Request, Caller, DataSession, CancellationToken)"/> (the
-    /// organization service calls it): the request read in through a mirror of the call, the answer today's typed response.
-    /// </summary>
-    /// <exception cref="Errors.XrmdFaultException">As the model member.</exception>
-    public async Task<Microsoft.Crm.Sdk.Messages.RetrieveAppComponentsResponse> RetrieveAppComponentsAsync(OrganizationRequest request,
-        Caller caller, DataSession session, CancellationToken ct)
-    {
-        ArgumentNullException.ThrowIfNull(request);
-        var mirror = new SdkMirror();
-        return (Microsoft.Crm.Sdk.Messages.RetrieveAppComponentsResponse)Typed(mirror,
-            await RetrieveAppComponentsAsync(mirror.In(request)!, caller, session, ct));
-    }
-
-    /// <summary>
-    /// The SDK twin of <see cref="RetrieveEnvironmentVariableSecretValueAsync(Xrmd.Model.Messages.Request, Caller, DataSession, CancellationToken)"/>
-    /// (X.18; the organization service calls it): the request read in through a mirror of the call, the answer a plain
-    /// <see cref="OrganizationResponse"/> (the SDK has no typed response of that name).
-    /// </summary>
-    /// <exception cref="Errors.XrmdFaultException">As the model member.</exception>
-    public async Task<OrganizationResponse> RetrieveEnvironmentVariableSecretValueAsync(OrganizationRequest request, Caller caller,
-        DataSession session, CancellationToken ct)
-    {
-        ArgumentNullException.ThrowIfNull(request);
-        var mirror = new SdkMirror();
-        return Typed(mirror, await RetrieveEnvironmentVariableSecretValueAsync(mirror.In(request)!, caller, session, ct));
-    }
-
-    /// <summary>The SDK twin of <see cref="WhoAmIOf"/> (the organization service calls it): today's typed response.</summary>
-    public static Microsoft.Crm.Sdk.Messages.WhoAmIResponse WhoAmI(Caller caller, Guid organizationId) =>
-        (Microsoft.Crm.Sdk.Messages.WhoAmIResponse)Typed(new SdkMirror(), WhoAmIOf(caller, organizationId));
-
-    /// <summary>The SDK twin of <see cref="ImportJobIdParameter(Xrmd.Model.Messages.Request)"/> (the organization service calls it).</summary>
-    /// <exception cref="Errors.XrmdFaultException">400 when it is missing or empty.</exception>
-    public static Guid ImportJobIdParameter(OrganizationRequest request)
-    {
-        ArgumentNullException.ThrowIfNull(request);
-        return ImportJobIdParameter(new SdkMirror().In(request)!);
-    }
-
-    /// <summary>The SDK twin of <see cref="FormattedImportJobResults(Record)"/> (the organization service calls it).</summary>
-    public static Microsoft.Crm.Sdk.Messages.RetrieveFormattedImportJobResultsResponse FormattedImportJobResults(Entity job)
-    {
-        ArgumentNullException.ThrowIfNull(job);
-        var mirror = new SdkMirror();
-        return (Microsoft.Crm.Sdk.Messages.RetrieveFormattedImportJobResultsResponse)Typed(mirror,
-            FormattedImportJobResults((Record)mirror.In(job)!));
-    }
-
-    /// <summary>
-    /// The SDK twin of <see cref="UnpublishedTarget(Xrmd.Model.Messages.Request)"/> (the organization service calls it): the caller's own
-    /// <c>Target</c> and <c>ColumnSet</c>.
-    /// </summary>
-    /// <exception cref="Errors.XrmdFaultException">As the model member.</exception>
-    internal static (EntityReference Target, ColumnSet Columns) UnpublishedTarget(OrganizationRequest request)
-    {
-        ArgumentNullException.ThrowIfNull(request);
-        var mirror = new SdkMirror();
-        var (target, columns) = UnpublishedTarget(mirror.In(request)!);
-        mirror.TryGetSdk(target, out var sdkTarget);
-        mirror.TryGetSdk(columns, out var sdkColumns);
-        return ((EntityReference)sdkTarget!, (ColumnSet)sdkColumns!);
-    }
-
-    /// <summary>The model <paramref name="response"/> paired in <paramref name="mirror"/> with today's typed response, written out.</summary>
-    private static OrganizationResponse Typed(SdkMirror mirror, Xrmd.Model.Messages.Response response)
-    {
-        mirror.Pair(response, CoreResponses.Typed(response.Name!));
-        return mirror.Out(response)!;
     }
 
     /// <summary>The server values of an SDK caller as model values (<see cref="SdkRecords.ValueToModel"/>).</summary>

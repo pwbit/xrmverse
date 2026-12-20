@@ -2,11 +2,7 @@ using System.Data;
 using System.Data.Common;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
-using Microsoft.Xrm.Sdk;
-using Microsoft.Xrm.Sdk.Metadata;
-using Microsoft.Xrm.Sdk.Query;
 using Xrmd.Abstractions;
-using Xrmd.Abstractions.Sdk;
 using Xrmd.Abstractions.Storage;
 using Xrmd.Audit;
 using Xrmd.Core.Duplicates;
@@ -18,7 +14,6 @@ using Xrmd.Core.Validation;
 using Xrmd.Files;
 using Xrmd.Metadata;
 using Xrmd.Metadata.Computed;
-using Xrmd.Metadata.Sdk;
 using Xrmd.Model.Metadata;
 using Xrmd.Model.Query;
 using Xrmd.Model.Records;
@@ -219,12 +214,6 @@ public sealed partial class CoreOperations(IMetadataStore store, QueryExecutor q
         return await cmd.ExecuteScalarAsync(ct) is int setting ? setting : 1;
     }
 
-    /// <summary>A required parameter of <paramref name="request"/>; InvalidArgument (400) when missing or of another type.</summary>
-    internal static T Parameter<T>(OrganizationRequest request, string name) where T : class =>
-        request.Parameters.TryGetValue(name, out var value) && value is T typed
-            ? typed
-            : throw XrmdFaultException.InvalidArgument($"Required parameter '{name}' of request '{request.RequestName}' is missing or not a {typeof(T).Name}.");
-
     /// <summary>
     /// The <c>usersettings</c> row of a new <c>systemuser</c> (plan 2.10): keyed by the user's id, owned by the user, in the
     /// user's business unit, without a currency of its own (the base one applies), with the default time zone and formats (#131),
@@ -254,7 +243,7 @@ public sealed partial class CoreOperations(IMetadataStore store, QueryExecutor q
             """);
         cmd.AddParameter(IdParameter, DbType.Guid, userId);
         cmd.AddParameter("@_by", DbType.Guid, caller.UserId);
-        cmd.AddParameter("@_type", DbType.Int32, store.GetEntity(SystemUser)?.ObjectTypeCode ?? 8);
+        cmd.AddParameter("@_type", DbType.Int32, store.GetTable(SystemUser)?.ObjectTypeCode ?? 8);
         for (var i = 0; i < defaults.Count; i++) cmd.AddParameter($"@_tz{i}", DbValueTypes.Of(defaults[i].Value), defaults[i].Value);
         await cmd.ExecuteNonQueryAsync(ct);
     }
@@ -269,7 +258,7 @@ public sealed partial class CoreOperations(IMetadataStore store, QueryExecutor q
     /// <returns>The id of the new queue, or <see cref="Guid.Empty"/> when the principal gets none.</returns>
     internal async Task<Guid> InsertDefaultQueueAsync(DataSession s, Caller caller, TableDefinition principal, Guid principalId, CancellationToken ct)
     {
-        if (MigrationScope.IsActive || store.GetEntity(QueueSchema.Queue) is null) return Guid.Empty;
+        if (MigrationScope.IsActive || store.GetTable(QueueSchema.Queue) is null) return Guid.Empty;
         var isTeam = principal.LogicalName == Team;
         string? name;
         await using (var cmd = s.Command(isTeam
@@ -505,39 +494,8 @@ public sealed partial class CoreOperations(IMetadataStore store, QueryExecutor q
     public Task DemandFilterableAsync(Caller caller, IEnumerable<(string Entity, string Attribute)> columns, CancellationToken ct) =>
         queryExecutor.DemandFilterableAsync(caller, columns, ct);
 
-    /// <summary>Reads a <see cref="QueryExpression"/>, <see cref="QueryByAttribute"/> or <see cref="FetchExpression"/> into the query model.</summary>
-    /// <exception cref="XrmdFaultException">InvalidArgument (400) for an invalid or unsupported query.</exception>
-    public static QueryModel ReadQuery(QueryBase query)
-    {
-        ArgumentNullException.ThrowIfNull(query);
-        try
-        {
-            return query switch
-            {
-                QueryExpression expression => QueryExpressionReader.Read(expression),
-                QueryByAttribute byAttribute => QueryExpressionReader.Read(byAttribute),
-                FetchExpression fetch => FetchXmlParser.Parse(fetch.Query),
-                _ => throw XrmdFaultException.InvalidArgument($"Query type '{query.GetType().Name}' is not supported."),
-            };
-        }
-        catch (XrmdValidationException ex)
-        {
-            throw XrmdFaultException.InvalidArgument(ex.Message);
-        }
-    }
-
     /// <summary>The metadata store the operations read.</summary>
     internal IMetadataStore Store => store;
-
-    /// <summary>The entity definition; InvalidArgument (400) when unknown.</summary>
-    internal EntityMetadata EntityOf(string? logicalName) =>
-        (logicalName is null ? null : store.GetEntity(logicalName))
-        // Exact Dataverse text: client code matches on "was not found in the MetadataCache" to detect an unknown table.
-        ?? throw XrmdFaultException.InvalidArgument(
-            $"The entity with a name = '{logicalName}' with namemapping = 'Logical' was not found in the MetadataCache.");
-
-    private static Dictionary<string, AttributeMetadata> AttributesOf(EntityMetadata m) =>
-        (m.Attributes ?? []).ToDictionary(a => a.LogicalName, StringComparer.Ordinal);
 
     private static async Task<int> ExecuteNonQueryAsync(
         DataSession s, string sql, IEnumerable<DbParameter> parameters, CancellationToken ct)

@@ -14,7 +14,7 @@ namespace Xrmd.Core.Duplicates;
 /// <summary>
 /// <c>BulkDetectDuplicates</c> (plan 2.15, ruling D15): <see cref="EnqueueAsync"/> checks the request and queues a system job
 /// (<c>asyncoperation.operationtype</c> 8, <see cref="AsyncOperationQueue.BulkDuplicateDetection"/>) whose <c>data</c> is the
-/// query as the caller gave it (<see cref="CoreSdkBridges.JobQueryData"/>, S.2e4b); <see cref="RunAsync"/> runs it for the
+/// query as the caller gave it (<see cref="AsyncContextSerializer.SerializeJobQuery"/>, S.2e4b; S.2i2b, Decision 3); <see cref="RunAsync"/> runs it for the
 /// <see cref="AsyncOperationWorker"/>. The job reads the query's rows as its owner through the query path, page by page (record
 /// and field security apply: a row the owner cannot read is not examined), and for each row and each Published rule of its
 /// table with at least one match (any row of the matching table counts, D13) writes one <c>duplicaterecord</c>
@@ -53,7 +53,7 @@ public sealed class BulkDetectDuplicatesJob(IDbConnectionFactory factory, IMetad
     /// without a Published rule as base. <c>TemplateId</c>, <c>ToRecipients</c>, <c>CCRecipients</c> and
     /// <c>RecurrenceStartTime</c> are accepted and ignored. S.2e4b (Decision 5): <paramref name="request"/> is the model request, whose
     /// <c>Query</c> is a model query definition (anything else is today's "missing"), read with <c>CoreOperations.ReadQuery</c>; the
-    /// table is the model one; the job's <c>data</c> is written from the caller's own query (<see cref="CoreSdkBridges.JobQueryData"/>),
+    /// table is the model one; the job's <c>data</c> is written from the caller's own query (<see cref="AsyncContextSerializer.SerializeJobQuery"/>, S.2i2b, Decision 3),
     /// byte-identical to before.
     /// </summary>
     /// <returns>The <c>asyncoperationid</c> of the job.</returns>
@@ -93,7 +93,7 @@ public sealed class BulkDetectDuplicatesJob(IDbConnectionFactory factory, IMetad
 
         var name = parameters.TryGetValue("JobName", out var jobName) && jobName is string { Length: > 0 } text ? text : Message;
         var job = await queue.EnqueueSystemJobAsync(s, caller, AsyncOperationQueue.BulkDuplicateDetection, name, Message, entity, null,
-            CoreSdkBridges.JobQueryData(request, query), ct);
+            AsyncContextSerializer.SerializeJobQuery(request, query), ct);
         s.OnCommitted(queue.Signal);
         return job;
     }

@@ -415,10 +415,26 @@ public sealed class SolutionTransferTwinTests(XrmdFixture fx)
         await ImportAsync("StageAndUpgrade", "2.0.0.0", 1);
         held.HoldAll();
         Unchanged("StageAndUpgrade to s2g2managed 2.0.0.0");
+        (await VersionAsync()).Should().Be("2.0.0.0", "StageAndUpgrade installs s2g2managed 2.0.0.0");
         await PostAsync("UninstallSolutionAsync", new JsonObject { ["SolutionUniqueName"] = SolutionImportProbeTests.Managed });
         (await org.RunJobsAsync()).Should().BeGreaterThan(0, "the uninstall runs as a job");
         held.HoldAll();
         Unchanged("the uninstall of s2g2managed");
+        var published = new HeldDefinitions(kit);
+        published.HoldAll();
+        published.Names.Should().NotContain("table new_s2g2mitem", "the uninstall removes the table of s2g2managed");
+        kit.Store.GetTable("new_s2g2mitem").Should().BeNull("the uninstall removes the table of s2g2managed");
+
+        async Task<string?> VersionAsync()
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Get,
+                api + $"solutions?$select=version&$filter=uniquename eq '{SolutionImportProbeTests.Managed}'");
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", DevTokenFactory.Create(fx.AdminObjectId, fx.BaseUrl));
+            using var response = await client.SendAsync(request);
+            var text = await response.Content.ReadAsStringAsync();
+            response.StatusCode.Should().Be(HttpStatusCode.OK, text);
+            return JsonNode.Parse(text)!["value"]!.AsArray().Single()!["version"]!.GetValue<string>();
+        }
     }
 
     /// <summary>

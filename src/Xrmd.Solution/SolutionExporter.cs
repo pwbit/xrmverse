@@ -59,8 +59,8 @@ public sealed partial class SolutionExporter(IMetadataStore store, IDbConnection
         [0] = "dashboard", [2] = "main", [5] = "mobile", [6] = "quick", [7] = "quickCreate", [11] = "card",
     };
 
-    /// <summary>The value of a boolean option (null: not set, false); 400 naming it for any other type. Shared by the SDK reader and the
-    /// model reader (S.2f6c5c, Decision 4).</summary>
+    /// <summary>The value of a boolean option (null: not set, false); 400 naming it for any other type. Used by the model reader
+    /// (S.2f6c5c, Decision 4).</summary>
     private static bool Flag(string name, object? value) => value switch
     {
         null => false,

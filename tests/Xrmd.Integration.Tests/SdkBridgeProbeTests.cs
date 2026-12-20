@@ -977,7 +977,7 @@ public sealed class SdkBridgeProbeTests(XrmdFixture fx)
     }
 
     /// <summary>
-    /// <see cref="CoreSdkBoundary.ExecuteCoreAsync"/> with the SDK nested delegate <paramref name="nested"/> (or none), as the
+    /// <see cref="SdkCoreSdkBoundary.ExecuteCoreAsync"/> with the SDK nested delegate <paramref name="nested"/> (or none), as the
     /// administrator, in a transaction of its own committed when the call succeeds.
     /// </summary>
     private static async Task<(OrganizationResponse? Response, Exception? Fault)> DirectAsync(CoreScenarioKit kit, OrganizationRequest request,
@@ -989,7 +989,7 @@ public sealed class SdkBridgeProbeTests(XrmdFixture fx)
         await using var tx = await conn.BeginTransactionAsync();
         try
         {
-            var response = await CoreSdkBoundary.ExecuteCoreAsync(core, request, kit.Caller, new DataSession(conn, tx), nested);
+            var response = await SdkCoreSdkBoundary.ExecuteCoreAsync(core, request, kit.Caller, new DataSession(conn, tx), nested);
             await tx.CommitAsync();
             return (response, null);
         }
@@ -1320,8 +1320,10 @@ public sealed class SdkBridgeProbeTests(XrmdFixture fx)
     [Fact]
     public async Task Paging_reaches_the_core_as_a_model_value()
     {
-        var bridges = typeof(Xrmd.Core.CoreOperations).Assembly.GetType("Xrmd.Core.CoreSdkBridges", throwOnError: true)!;
-        bridges.GetMember("Paging", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.Instance).Should().BeEmpty();
+        // The bridge type is gone: its last member moved to the serializer (S.2i2b, Decision 3).
+        var bridges = typeof(Xrmd.Core.CoreOperations).Assembly.GetType("Xrmd.Core.CoreSdkBridges");
+        bridges.Should().BeNull("the bridges went with S.2i2b");
+        (bridges?.GetMember("Paging", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.Instance) ?? []).Should().BeEmpty();
         var root = ElasticEdgeProbeTests.RepositoryRoot();
         Directory.EnumerateFiles(Path.Combine(root, "src"), "*.cs", SearchOption.AllDirectories)
             .Where(f => File.ReadAllText(f).Contains("CoreSdkBridges.Paging", StringComparison.Ordinal))
@@ -1464,8 +1466,10 @@ public sealed class SdkBridgeProbeTests(XrmdFixture fx)
     [Fact]
     public async Task Change_page_is_one_instance()
     {
-        var bridges = typeof(Xrmd.Core.CoreOperations).Assembly.GetType("Xrmd.Core.CoreSdkBridges", throwOnError: true)!;
-        bridges.GetMember("EntityChanges", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.Instance).Should().BeEmpty();
+        // The bridge type is gone: its last member moved to the serializer (S.2i2b, Decision 3).
+        var bridges = typeof(Xrmd.Core.CoreOperations).Assembly.GetType("Xrmd.Core.CoreSdkBridges");
+        bridges.Should().BeNull("the bridges went with S.2i2b");
+        (bridges?.GetMember("EntityChanges", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.Instance) ?? []).Should().BeEmpty();
         var root = ElasticEdgeProbeTests.RepositoryRoot();
         Directory.EnumerateFiles(Path.Combine(root, "src"), "*.cs", SearchOption.AllDirectories)
             .Where(f => File.ReadAllText(f).Contains("CoreSdkBridges.EntityChanges", StringComparison.Ordinal))
@@ -1537,8 +1541,10 @@ public sealed class SdkBridgeProbeTests(XrmdFixture fx)
     [Fact]
     public async Task Nested_answers_are_current()
     {
-        var bridges = typeof(Xrmd.Core.CoreOperations).Assembly.GetType("Xrmd.Core.CoreSdkBridges", throwOnError: true)!;
-        bridges.GetMember("NestedResponse", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.Instance).Should().BeEmpty();
+        // The bridge type is gone: its last member moved to the serializer (S.2i2b, Decision 3).
+        var bridges = typeof(Xrmd.Core.CoreOperations).Assembly.GetType("Xrmd.Core.CoreSdkBridges");
+        bridges.Should().BeNull("the bridges went with S.2i2b");
+        (bridges?.GetMember("NestedResponse", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.Instance) ?? []).Should().BeEmpty();
 
         await using var kit = await CoreScenarioKit.StartAsync(fx, ownDatabase: false);
         Xrmd.Core.CoreOperations.MessageRequest.Value = null;
@@ -1576,8 +1582,10 @@ public sealed class SdkBridgeProbeTests(XrmdFixture fx)
     [Fact]
     public async Task Queries_are_model_definitions()
     {
-        var bridges = typeof(Xrmd.Core.CoreOperations).Assembly.GetType("Xrmd.Core.CoreSdkBridges", throwOnError: true)!;
-        bridges.GetMember("ReadQuery", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.Instance).Should().BeEmpty();
+        // The bridge type is gone: its last member moved to the serializer (S.2i2b, Decision 3).
+        var bridges = typeof(Xrmd.Core.CoreOperations).Assembly.GetType("Xrmd.Core.CoreSdkBridges");
+        bridges.Should().BeNull("the bridges went with S.2i2b");
+        (bridges?.GetMember("ReadQuery", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.Instance) ?? []).Should().BeEmpty();
 
         await using var kit = await CoreScenarioKit.StartAsync(fx, ownDatabase: false);
         static ModelRequest Request() => new() { Name = "RetrieveMultiple", Parameters = { ["Query"] = new QueryExpression("account") } };
@@ -1615,19 +1623,23 @@ public sealed class SdkBridgeProbeTests(XrmdFixture fx)
     /// <summary>
     /// S.2f5c Task 4: the static methods <c>CoreSdkBridges</c> declares are exactly <c>JobQueryData</c>, and the only source files that
     /// name a member of it are <c>Duplicates/BulkDetectDuplicatesJob.cs</c> (its call and summary) and <c>Sdk/CoreSdkBridges.cs</c>.
+    /// S.2i2b (Decision 3): once <c>JobQueryData</c> moved to <c>AsyncContextSerializer.SerializeJobQuery</c>, the type is gone, no source
+    /// file names a member of it, and <c>Duplicates/BulkDetectDuplicatesJob.cs</c> calls the serializer.
     /// </summary>
     [Fact]
     public void Bridges_left_are_job_data_only()
     {
-        var bridges = typeof(Xrmd.Core.CoreOperations).Assembly.GetType("Xrmd.Core.CoreSdkBridges", throwOnError: true)!;
-        bridges.GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.DeclaredOnly)
-            .Select(m => m.Name).Should().Equal("JobQueryData");
+        // The bridge type is gone: its last member moved to the serializer (S.2i2b, Decision 3).
+        var bridges = typeof(Xrmd.Core.CoreOperations).Assembly.GetType("Xrmd.Core.CoreSdkBridges");
+        bridges.Should().BeNull("the bridges went with S.2i2b");
         var root = ElasticEdgeProbeTests.RepositoryRoot();
+        File.Exists(Path.Combine(root, "src", "Xrmd.Core", "Sdk", "CoreSdkBridges.cs")).Should().BeFalse("the bridge file is gone");
         Directory.EnumerateFiles(Path.Combine(root, "src"), "*.cs", SearchOption.AllDirectories)
             .Where(f => File.ReadAllText(f).Contains("CoreSdkBridges.", StringComparison.Ordinal))
             .Select(f => Path.GetRelativePath(root, f).Replace('\\', '/'))
-            .Should().Contain("src/Xrmd.Core/Duplicates/BulkDetectDuplicatesJob.cs")
-            .And.BeSubsetOf(["src/Xrmd.Core/Duplicates/BulkDetectDuplicatesJob.cs", "src/Xrmd.Core/Sdk/CoreSdkBridges.cs"]);
+            .Should().BeEmpty("no source file names a bridge member");
+        File.ReadAllText(Path.Combine(root, "src", "Xrmd.Core", "Duplicates", "BulkDetectDuplicatesJob.cs"))
+            .Should().Contain("AsyncContextSerializer.SerializeJobQuery(", "the job's data is written by the serializer");
     }
 
     /// <summary><see cref="IPipelineCore.ExecuteCoreAsync"/> on a model request, without a nested delegate, in a transaction of its own.</summary>

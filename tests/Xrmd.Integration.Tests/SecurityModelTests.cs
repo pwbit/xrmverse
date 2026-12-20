@@ -321,12 +321,12 @@ public sealed class SecurityModelTests(XrmdFixture fx)
             var checkedTarget = new AccessTeamRules.RecordTeamTarget(account, record.Id, user, template, AccessMask.ReadAccess, null);
 
             var add = new AddUserToRecordTeamRequest { Record = record, SystemUserId = user, TeamTemplateId = template };
-            CoreSdkBoundary.MarkChecked(add, checkedTarget);
+            SdkCoreSdkBoundary.MarkChecked(add, checkedTarget);
             var added = (AddUserToRecordTeamResponse)await core.ExecuteCoreAsync(add, kit.Caller, s, default);
             added.AccessTeamId.Should().NotBeEmpty();
 
             var remove = new RemoveUserFromRecordTeamRequest { Record = record, SystemUserId = user, TeamTemplateId = template };
-            CoreSdkBoundary.MarkChecked(remove, checkedTarget);
+            SdkCoreSdkBoundary.MarkChecked(remove, checkedTarget);
             var removed = (RemoveUserFromRecordTeamResponse)await core.ExecuteCoreAsync(remove, kit.Caller, s, default);
             removed.AccessTeamId.Should().Be(added.AccessTeamId);
 

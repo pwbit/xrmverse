@@ -6,19 +6,12 @@ using Xrmd.Query.Model;
 namespace Xrmd.Core.Query;
 
 /// <summary>
-/// S.2e3b: the SDK twin of <see cref="QueryExecutor"/>, whose read path shapes model records
-/// (<see cref="QueryExecutor.ExecuteRecordsAsync(QueryModel, Caller, DataSession, CancellationToken)"/>). The twin keeps the old
-/// name and signature, so the callers still on the SDK (MCP, Host, Web API helpers, Admin) are not edited; it differs
-/// from the model member only in its return type, so it is an extension class.
-/// <para>
-/// Decision 4 (the dual row sink, ruling 8b): the twin runs the same read path with the SDK row sink (<see cref="Rows"/>), so each
-/// <c>Entity</c> is shaped straight from the reader. The values and formatted values are still computed once, in the model form, by
-/// the read path; the sink converts each value as it is written, with the converter <c>Record.ToSdk</c> uses
-/// (<see cref="SdkRecords.ValueToSdk"/>), so the entity is the one the model record would write out, without that record being built
-/// and copied. Transitional: removed when its callers move to the model (S.2f, S.2h).
-/// </para>
+/// The test copy of the SDK twin of <see cref="QueryExecutor"/> (S.2i2b, Decision 5), with the twin's name and members: the read path
+/// run with the SDK row sink (<see cref="Rows"/>), so each <c>Entity</c> is shaped straight from the reader. The values and formatted
+/// values are computed once, in the model form, by the read path; the sink converts each value as it is written, with the converter
+/// <c>Record.ToSdk</c> uses (<see cref="SdkRecords.ValueToSdk"/>).
 /// </summary>
-public static class QueryExecutorSdk
+internal static class QueryExecutorSdk
 {
     /// <summary>Test seam: called with each entity the SDK row sink makes, so a test can see that a read shaped it from the reader.</summary>
     internal static readonly AsyncLocal<Action<Entity>?> RowShaped = new();

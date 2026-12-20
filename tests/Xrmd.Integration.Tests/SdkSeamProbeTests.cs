@@ -17,7 +17,7 @@ namespace Xrmd.Integration.Tests;
 /// <summary>
 /// S.2f5a, Task 1: the probes of the core-message predicate (<see cref="IPipelineCore.IsCoreMessage"/>, and until Task 2 its second
 /// name <c>AnswersOnModel</c>), of the pipeline's held window (<see cref="CoreHandOff.Held"/>) and of the names the core's SDK boundary
-/// (<see cref="CoreSdkBoundary.ExecuteCoreAsync"/>) answers, written on the code before the two names of the predicate merge; Tasks 2
+/// (<see cref="SdkCoreSdkBoundary.ExecuteCoreAsync"/>) answers, written on the code before the two names of the predicate merge; Tasks 2
 /// to 4 keep them green and the golden unchanged. Each test runs on the shared organization with fixed ids (<see cref="Fixed"/>:
 /// boundary cases 1xx, window cases 2xx; the rows of a case's ids are deleted before it). The golden is
 /// <c>tests/fixtures/sdk-seam-golden/dispatch.txt</c>, one section per probe (<see cref="AssertSection"/>): each section is written
@@ -66,15 +66,15 @@ public sealed class SdkSeamProbeTests(XrmdFixture fx)
 
     /// <summary>
     /// Review Focus 1, S.2f5a Task 2 (Decisions 3 and 4): <see cref="IPipelineCore.IsCoreMessage"/> is the one core-message predicate
-    /// (<see cref="IPipelineCore"/> has no <c>AnswersOnModel</c>), <c>CoreSdkBoundary.ModelResponse</c> is private, and for every name
-    /// of <see cref="Names"/> the predicate gives the <c>core=</c> value of section <c>names</c> of the golden (read, never written).
+    /// (<see cref="IPipelineCore"/> has no <c>AnswersOnModel</c>), <c>CoreSdkBoundary.ModelResponse</c> is not public (gone since S.2i2b,
+    /// Decision 6), and for every name of <see cref="Names"/> the predicate gives the <c>core=</c> value of section <c>names</c> of
+    /// the golden (read, never written).
     /// </summary>
     [Fact]
     public async Task One_predicate_for_every_name()
     {
         typeof(IPipelineCore).GetMethod("AnswersOnModel").Should().BeNull("IsCoreMessage is the one core-message predicate");
-        typeof(CoreSdkBoundary).GetMethod("ModelResponse", BindingFlags.Public | BindingFlags.Static).Should().BeNull("ModelResponse is private");
-        typeof(CoreSdkBoundary).GetMethod("ModelResponse", BindingFlags.NonPublic | BindingFlags.Static).Should().NotBeNull();
+        typeof(CoreSdkBoundary).GetMethod("ModelResponse", BindingFlags.Public | BindingFlags.Static).Should().BeNull("ModelResponse is not public");
         await using var kit = await CoreScenarioKit.StartAsync(fx, ownDatabase: false);
         await using var scope = kit.Services.CreateAsyncScope();
         var core = scope.ServiceProvider.GetRequiredService<IPipelineCore>();
@@ -91,7 +91,7 @@ public sealed class SdkSeamProbeTests(XrmdFixture fx)
 
     /// <summary>
     /// Review Focus 5, S.2f5a Task 3 (Decision 5): the three test seams that saw nothing are gone (the bridged message list, the crossing
-    /// count of <see cref="CoreSdkBridges"/> and the SDK handler seam of <see cref="CoreHandOff"/>), and so are the second name of the
+    /// count of <c>CoreSdkBridges</c> and the SDK handler seam of <see cref="CoreHandOff"/>), and so are the second name of the
     /// predicate on <see cref="IPipelineCore"/> and the public <c>ModelResponse</c> of <see cref="CoreSdkBoundary"/>: checked by
     /// reflection, and no <c>.cs</c> file under <c>src/</c> (outside <c>bin/</c> and <c>obj/</c>) names any of the four removed names.
     /// </summary>
@@ -100,11 +100,14 @@ public sealed class SdkSeamProbeTests(XrmdFixture fx)
     {
         const BindingFlags all = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.Instance;
         typeof(CoreOperations).Assembly.GetType("Xrmd.Core.CoreSdkMessages").Should().BeNull("the bridged list went with S.2f5a");
-        typeof(CoreSdkBridges).GetMember("CountCrossings", all).Should().BeEmpty("the crossing count went with S.2f5a");
-        typeof(CoreSdkBridges).GetNestedType("CrossingCount", all).Should().BeNull("the crossing count went with S.2f5a");
+        // The bridge type is gone: its last member moved to the serializer (S.2i2b, Decision 3).
+        var bridges = typeof(Xrmd.Core.CoreOperations).Assembly.GetType("Xrmd.Core.CoreSdkBridges");
+        bridges.Should().BeNull("the bridges went with S.2i2b");
+        (bridges?.GetMember("CountCrossings", all) ?? []).Should().BeEmpty("the crossing count went with S.2f5a");
+        bridges?.GetNestedType("CrossingCount", all).Should().BeNull("the crossing count went with S.2f5a");
         typeof(CoreHandOff).GetMember("HandlerRequest", all).Should().BeEmpty("the SDK handler seam went with S.2f5a");
         typeof(IPipelineCore).GetMember("AnswersOnModel", all).Should().BeEmpty("IsCoreMessage is the one core-message predicate");
-        typeof(CoreSdkBoundary).GetMethod("ModelResponse", BindingFlags.Public | BindingFlags.Static).Should().BeNull("ModelResponse is private");
+        typeof(CoreSdkBoundary).GetMethod("ModelResponse", BindingFlags.Public | BindingFlags.Static).Should().BeNull("ModelResponse is not public");
 
         string[] removed = ["CountCrossings", "CoreSdkMessages", "HandlerRequest", "AnswersOnModel"];
         var src = Path.Combine(ElasticEdgeProbeTests.RepositoryRoot(), "src");
@@ -270,7 +273,7 @@ public sealed class SdkSeamProbeTests(XrmdFixture fx)
     // ---- Review Focus 3 ---------------------------------------------------------------------------------------------------
 
     /// <summary>
-    /// Review Focus 3: what <see cref="CoreSdkBoundary.ExecuteCoreAsync"/> answers for a name, each case in a transaction of its own
+    /// Review Focus 3: what <see cref="SdkCoreSdkBoundary.ExecuteCoreAsync"/> answers for a name, each case in a transaction of its own
     /// rolled back after, with the nested delegate a plug-in's service gets (section <c>boundary</c>). The two <c>NoSuchMessage</c>
     /// cases separate the order of the core's checks: the server-values check first gives an <see cref="InvalidOperationException"/>
     /// for the second, a name check first would give the first's <see cref="NotSupportedException"/> for both.
@@ -302,7 +305,7 @@ public sealed class SdkSeamProbeTests(XrmdFixture fx)
 
     /// <summary>
     /// One boundary case: the rows of <paramref name="ids"/> deleted, then <paramref name="request"/> through
-    /// <see cref="CoreSdkBoundary.ExecuteCoreAsync"/> with the host's <see cref="IPipelineCore"/> in a transaction rolled back after.
+    /// <see cref="SdkCoreSdkBoundary.ExecuteCoreAsync"/> with the host's <see cref="IPipelineCore"/> in a transaction rolled back after.
     /// </summary>
     private static async Task BoundaryAsync(CoreScenarioKit kit, StringBuilder text, string name, Guid[] ids, OrganizationRequest request,
         IReadOnlyDictionary<string, object?>? serverValues)
@@ -317,7 +320,7 @@ public sealed class SdkSeamProbeTests(XrmdFixture fx)
         Exception? fault = null;
         try
         {
-            response = await CoreSdkBoundary.ExecuteCoreAsync(core, request, kit.Caller, session, SdkNested(kit, session), serverValues);
+            response = await SdkCoreSdkBoundary.ExecuteCoreAsync(core, request, kit.Caller, session, SdkNested(kit, session), serverValues);
         }
         catch (Exception ex)
         {

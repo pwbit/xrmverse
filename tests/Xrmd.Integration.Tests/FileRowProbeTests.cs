@@ -563,7 +563,7 @@ public sealed class FileRowProbeTests(XrmdFixture fx)
     {
         try
         {
-            return ResponseText(await CoreSdkBoundary.ExecuteCoreAsync(core, request, kit.Caller, session), null);
+            return ResponseText(await SdkCoreSdkBoundary.ExecuteCoreAsync(core, request, kit.Caller, session), null);
         }
         catch (Exception ex)
         {
@@ -1401,7 +1401,7 @@ public sealed class FileRowProbeTests(XrmdFixture fx)
     }
 
     /// <summary>
-    /// Review Focus 3, S.2f3 Task 3 (Decision 5): no row of the core crosses a bridge any more. <see cref="CoreSdkBridges"/> keeps no
+    /// Review Focus 3, S.2f3 Task 3 (Decision 5): no row of the core crosses a bridge any more. <c>CoreSdkBridges</c> keeps no
     /// file member and no crossing machinery; the row members of <see cref="FileColumnService"/> (one overload each) take no SDK
     /// type; the three goldens are the bytes Task 1 wrote.
     /// </summary>
@@ -1410,7 +1410,10 @@ public sealed class FileRowProbeTests(XrmdFixture fx)
     {
         const System.Reflection.BindingFlags all = System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic
             | System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Instance;
-        typeof(CoreSdkBridges).GetMembers(all).Select(m => m.Name).Should().NotContain(
+        // The bridge type is gone: its last member moved to the serializer (S.2i2b, Decision 3).
+        var bridges = typeof(Xrmd.Core.CoreOperations).Assembly.GetType("Xrmd.Core.CoreSdkBridges");
+        bridges.Should().BeNull("the bridges went with S.2i2b");
+        (bridges?.GetMembers(all) ?? []).Select(m => m.Name).Should().NotContain(
             ["ApplyImagesAsync", "ApplyFilesOnUpdateAsync", "DeleteRecordFilesAsync", "PendingFileCommit", "CrossAsync", "Crossings", "Count",
              "_crossings"]);
         foreach (var name in new[] { "PendingCommit", "ApplyOnUpdateAsync", "ApplyImagesAsync", "DeleteRecordFilesAsync", "OnAttributeDeletingAsync" })

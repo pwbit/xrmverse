@@ -15,6 +15,8 @@ using Xrmd.Model.Records;
 using Xrmd.Pipeline;
 using Xrmd.Pipeline.Bulk;
 using Xrmd.Pipeline.Merge;
+using Xrmd.Query;
+using Xrmd.Query.FetchXml;
 using Xrmd.Query.Model;
 using Xrmd.Solution;
 
@@ -32,6 +34,18 @@ namespace Xrmd.Core;
 /// into the model and are answered there (<see cref="ReadMetadataSdkAsync"/>, S.2e3c3b2b2); the metadata writes stay on the SDK
 /// (<see cref="MetadataOperations.ExecuteAsync"/>).
 /// The synchronous SDK members block on the <c>*Async</c> ones, which front ends should call directly.
+/// Since S.2i2b (Decision 2) the edge reads in and writes out the messages it answers outside the pipeline itself, and calls the model
+/// members: <see cref="CoreOperations.RetrieveUserPrivilegesAsync(Request, Caller, DataSession, CancellationToken)"/>,
+/// <see cref="CoreOperations.RetrieveAppComponentsAsync(Request, Caller, DataSession, CancellationToken)"/>,
+/// <see cref="CoreOperations.InitializeFromAsync(Request, Caller, DataSession, CancellationToken)"/>,
+/// <see cref="CoreOperations.RetrieveEnvironmentVariableSecretValueAsync(Request, Caller, DataSession, CancellationToken)"/>,
+/// <see cref="CoreOperations.WhoAmIOf"/>, <see cref="CoreOperations.ImportJobIdParameter(Request)"/>,
+/// <see cref="CoreOperations.FormattedImportJobResults(Record)"/>, <see cref="CoreOperations.UnpublishedTarget(Request)"/>,
+/// <see cref="CoreOperations.ValidateRecord"/>, <see cref="CoreOperations.TableOf"/>,
+/// <see cref="AccessMessages.ExecuteAsync(Request, Caller, DataSession, CancellationToken)"/> and
+/// <see cref="UnmaskedData.Refuse(object?)"/>. Since S.2i2b (Decision 5) it also writes out the answers of the autonumber and time zone
+/// messages (<see cref="AutoNumberMessages.ExecuteAsync(Request, Caller, DataSession?, CancellationToken)"/>,
+/// <see cref="TimeZoneMessages.Execute(Request)"/>) and reads an SDK query in itself (<see cref="ReadQuery(QueryBase)"/>).
 /// </remarks>
 public sealed partial class OrganizationService : IOrganizationService
 {
@@ -78,7 +92,7 @@ public sealed partial class OrganizationService : IOrganizationService
     public async Task<Guid> CreateAsync(Entity entity, string? solutionUniqueName, CancellationToken ct = default)
     {
         DemandNotLocked("Create");
-        ops.ValidateWrite(entity, isCreate: true); // before any connection: invalid input is a 400 whoever the caller is
+        ValidateWrite(entity, isCreate: true); // before any connection: invalid input is a 400 whoever the caller is
         var request = new CreateRequest { Target = entity };
         if (!string.IsNullOrEmpty(solutionUniqueName)) request["SolutionUniqueName"] = solutionUniqueName;
         var response = await RunAsync(request, false, ct);
@@ -94,7 +108,7 @@ public sealed partial class OrganizationService : IOrganizationService
     /// when the record does not exist.</exception>
     public async Task<Entity> RetrieveAsync(string entityName, Guid id, ColumnSet columnSet, CancellationToken ct = default)
     {
-        ops.EntityOf(entityName); // an unknown entity is a 400 whoever the caller is
+        ops.TableOf(entityName); // an unknown entity is a 400 whoever the caller is (the model table, S.2i2b, Decision 2)
         var response = await RunAsync(
             new RetrieveRequest { Target = new EntityReference(entityName, id), ColumnSet = columnSet }, false, ct);
         return (Entity)response.Results["Entity"];
@@ -108,7 +122,7 @@ public sealed partial class OrganizationService : IOrganizationService
     public async Task UpdateAsync(Entity entity, CancellationToken ct = default)
     {
         DemandNotLocked("Update");
-        ops.ValidateWrite(entity, isCreate: false);
+        ValidateWrite(entity, isCreate: false);
         await RunAsync(new UpdateRequest { Target = entity }, false, ct);
     }
 
@@ -135,7 +149,7 @@ public sealed partial class OrganizationService : IOrganizationService
     {
         ArgumentNullException.ThrowIfNull(query);
         await callerResolver.ResolveAsync(ct); // before parsing, so that an unknown caller is a 403 whatever the query
-        CoreOperations.ReadQuery(query); // an invalid query is a 400 before any plug-in runs
+        ReadQuery(query); // an invalid query is a 400 before any plug-in runs
         var request = new RetrieveMultipleRequest { Query = query };
         var response = await RunAsync(source is null ? request : CarryParameters(source, request), false, ct); // partitionId, plan 3.4
         return (EntityCollection)response.Results["EntityCollection"];
@@ -457,7 +471,7 @@ public sealed partial class OrganizationService : IOrganizationService
         {
             case "Create":
                 var created = Parameter<Entity>(request, "Target");
-                ops.ValidateWrite(created, isCreate: true);
+                ValidateWrite(created, isCreate: true);
                 var create = new CreateRequest { Target = created };
                 if (request.Parameters.TryGetValue("SolutionUniqueName", out var solution) && solution is string { Length: > 0 })
                     create["SolutionUniqueName"] = solution;
@@ -466,7 +480,7 @@ public sealed partial class OrganizationService : IOrganizationService
                 return CarrySessionToken(createdResponse,
                     new CreateResponse { ResponseName = "Create", Results = { ["id"] = (Guid)createdResponse.Results["id"] } });
             case "Retrieve":
-                UnmaskedData.Refuse(request);
+                RefuseUnmasked(request);
                 var target = Parameter<EntityReference>(request, "Target");
                 var entity = NeedsKey(ops.TableOf(target.LogicalName), target)
                     // Plan 3.4: a row by key or of an elastic table keeps its key attributes and partition.
@@ -476,7 +490,7 @@ public sealed partial class OrganizationService : IOrganizationService
                 return new RetrieveResponse { ResponseName = "Retrieve", Results = { ["Entity"] = entity } };
             case "Update":
                 var updated = Parameter<Entity>(request, "Target");
-                ops.ValidateWrite(updated, isCreate: false);
+                ValidateWrite(updated, isCreate: false);
                 var update = new UpdateRequest { Target = updated };
                 CopySuppressDuplicateDetection(request, update);
                 return CarrySessionToken(await RunAsync(CarryParameters(request, update), false, ct),
@@ -499,7 +513,7 @@ public sealed partial class OrganizationService : IOrganizationService
                     if (createOnly)
                         throw XrmdFaultException.InvalidArgument(
                             $"Create-only upsert is not supported for the elastic table '{upserted.LogicalName}'.");
-                    ops.ValidateWrite(upserted, isCreate: true);
+                    ValidateWrite(upserted, isCreate: true);
                 }
                 else
                     // Standard: the inner Create or Update validates the target with its own rules (key attributes refused there)
@@ -518,7 +532,7 @@ public sealed partial class OrganizationService : IOrganizationService
                 // target is validated by the branch its inner Upsert takes (ruling B10).
                 if (bulk.RequestName != BulkTargets.UpsertMultiple)
                     foreach (var bulkTarget in ((EntityCollection)bulk[BulkTargets.TargetsParameter]).Entities)
-                        ops.ValidateWrite(bulkTarget, isCreate: bulk.RequestName == BulkTargets.CreateMultiple);
+                        ValidateWrite(bulkTarget, isCreate: bulk.RequestName == BulkTargets.CreateMultiple);
                 CopySuppressDuplicateDetection(request, bulk);
                 return await RunAsync(CarryParameters(request, bulk), false, ct);
             case CoreOperations.CalculateRollupFieldMessage:
@@ -534,25 +548,28 @@ public sealed partial class OrganizationService : IOrganizationService
                 }
                 return await RunCrossedAsync(rollupMirror, rollup, request.RequestName, false, ct);
             case "RetrieveMultiple":
-                UnmaskedData.Refuse(request);
+                RefuseUnmasked(request);
                 var collection = await RetrieveMultipleAsync(Parameter<QueryBase>(request, "Query"), request, ct);
                 return new RetrieveMultipleResponse { ResponseName = "RetrieveMultiple", Results = { ["EntityCollection"] = collection } };
             case "WhoAmI":
                 return await WhoAmIAsync(ct);
             case "RetrieveUserPrivileges":
-                await using (var privilegesConn = await factory.OpenAsync(ct))
-                    return await ops.RetrieveUserPrivilegesAsync(request, await callerResolver.ResolveAsync(ct),
-                        new DataSession(privilegesConn, null), ct);
+                return await ReadOutsidePipelineAsync(request,
+                    (model, caller, session) => ops.RetrieveUserPrivilegesAsync(model, caller, session, ct), ct);
             case CoreOperations.RetrieveAppComponents:
-                await using (var componentsConn = await factory.OpenAsync(ct))
-                    return await ops.RetrieveAppComponentsAsync(request, await callerResolver.ResolveAsync(ct),
-                        new DataSession(componentsConn, null), ct);
+                return await ReadOutsidePipelineAsync(request,
+                    (model, caller, session) => ops.RetrieveAppComponentsAsync(model, caller, session, ct), ct);
             case InitializeFrom.MessageName:
-                await using (var initializeConn = await factory.OpenAsync(ct))
-                    return await ops.InitializeFromAsync(request, await callerResolver.ResolveAsync(ct), new DataSession(initializeConn, null), ct);
+                return await ReadOutsidePipelineAsync(request,
+                    (model, caller, session) => ops.InitializeFromAsync(model, caller, session, ct), ct);
             case CoreOperations.RetrieveUnpublished:
-                // No unpublished layer: a Retrieve of the published row, through the pipeline as any Retrieve.
-                var (unpublished, unpublishedColumns) = CoreOperations.UnpublishedTarget(request);
+                // No unpublished layer: a Retrieve of the published row, through the pipeline as any Retrieve. The request read in
+                // with a mirror of its own, and the caller's own Target and ColumnSet taken back from it (S.2i2b, Decision 2).
+                var unpublishedMirror = new SdkMirror();
+                var (unpublishedTarget, unpublishedSelection) = CoreOperations.UnpublishedTarget(unpublishedMirror.In(request)!);
+                unpublishedMirror.TryGetSdk(unpublishedTarget, out var unpublishedSdk);
+                unpublishedMirror.TryGetSdk(unpublishedSelection, out var unpublishedSdkColumns);
+                var (unpublished, unpublishedColumns) = ((EntityReference)unpublishedSdk!, (ColumnSet)unpublishedSdkColumns!);
                 return new RetrieveUnpublishedResponse
                 {
                     ResponseName = CoreOperations.RetrieveUnpublished,
@@ -561,10 +578,18 @@ public sealed partial class OrganizationService : IOrganizationService
             case var name when TimeZoneMessages.IsTimeZoneMessage(name):
                 // #131: plain conversions, outside the pipeline, for organization members.
                 await callerResolver.ResolveAsync(ct);
-                return TimeZoneMessages.Execute(request);
+                return TimeZoneResponse(request);
             case var name when AccessMessages.IsAccessMessage(name):
                 // Plan 3.5 UI-1b task 2: read messages, outside the pipeline (no plug-in step on them), in a connection of their own.
-                return await access.ExecuteAsync(request, await callerResolver.ResolveAsync(ct), ct);
+                // The request read in with a mirror of its own and the model answer written out as today's typed response
+                // (S.2i2b, Decision 2).
+                var accessCaller = await callerResolver.ResolveAsync(ct);
+                await using (var accessConn = await factory.OpenAsync(ct))
+                {
+                    var accessMirror = new SdkMirror();
+                    return TypedOut(accessMirror,
+                        await access.ExecuteAsync(accessMirror.In(request)!, accessCaller, new DataSession(accessConn, null), ct));
+                }
             case "RetrieveEntity":
             case "RetrieveAttribute":
                 // Ordinal, as before: another casing goes to the pipeline (S.2e3c3b2b2, Decision 5).
@@ -628,9 +653,8 @@ public sealed partial class OrganizationService : IOrganizationService
                 return await RetrieveFormattedImportJobResultsAsync(request, ct);
             case CoreOperations.RetrieveEnvironmentVariableSecretValue:
                 // X.18: outside the pipeline, in a connection of its own (no SDK type: a plain OrganizationResponse).
-                await using (var secretConn = await factory.OpenAsync(ct))
-                    return await ops.RetrieveEnvironmentVariableSecretValueAsync(request, await callerResolver.ResolveAsync(ct),
-                        new DataSession(secretConn, null), ct);
+                return await ReadOutsidePipelineAsync(request,
+                    (model, caller, session) => ops.RetrieveEnvironmentVariableSecretValueAsync(model, caller, session, ct), ct);
             case var name when string.Equals(name, CoreOperations.RetrieveActivityRollup, StringComparison.OrdinalIgnoreCase):
                 // X.19a final review I1 (ruling R8): a Web API action only, in both SDK modes; the model door serves it.
                 await callerResolver.ResolveAsync(ct);
@@ -639,8 +663,10 @@ public sealed partial class OrganizationService : IOrganizationService
                 // Outside the pipeline, as in Dataverse; each in a connection of its own.
                 return await ExecuteAuditSdkAsync(request, ct);
             case var name when AutoNumberMessages.IsAutoNumberMessage(name):
-                // Outside the pipeline, like the metadata messages.
-                return await autoNumbers.ExecuteAsync(request, await callerResolver.ResolveAsync(ct), null, ct);
+                // Outside the pipeline, like the metadata messages. The request read in with a mirror of its own and the model answer
+                // written out as today's typed response (S.2i2b, Decision 5).
+                var autoNumberCaller = await callerResolver.ResolveAsync(ct);
+                return AutoNumberResponse(await autoNumbers.ExecuteAsync(new SdkMirror().In(request)!, autoNumberCaller, null, ct));
             case var name when MetadataOperations.IsMetadataMessage(name) && !MetadataOperations.IsWriteMessage(name):
                 // The four other reads, any casing (S.2e3c3b2b2, Decision 5): on the model, as RetrieveEntity.
                 return await ReadMetadataSdkAsync(request, ct);
@@ -714,17 +740,136 @@ public sealed partial class OrganizationService : IOrganizationService
     /// Learn says Dataverse does ("in Microsoft Excel format"; the column layout is not verified).
     /// </summary>
     /// <exception cref="XrmdFaultException">400 without <c>ImportJobId</c>; 404 for an unknown import job; the Retrieve's faults.</exception>
-    private async Task<OrganizationResponse> RetrieveFormattedImportJobResultsAsync(OrganizationRequest request, CancellationToken ct) =>
-        CoreOperations.FormattedImportJobResults(
-            await RetrieveAsync("importjob", CoreOperations.ImportJobIdParameter(request), new ColumnSet("data"), ct));
+    /// <remarks>The id read by the model reader from the request read in with a mirror of its own, and the job read back into a mirror
+    /// of its own for the model answer (S.2i2b, Decision 2).</remarks>
+    private async Task<OrganizationResponse> RetrieveFormattedImportJobResultsAsync(OrganizationRequest request, CancellationToken ct)
+    {
+        var job = await RetrieveAsync("importjob", CoreOperations.ImportJobIdParameter(new SdkMirror().In(request)!), new ColumnSet("data"), ct);
+        var mirror = new SdkMirror();
+        return TypedOut(mirror, CoreOperations.FormattedImportJobResults((Record)mirror.In(job)!));
+    }
 
+    /// <summary>A required parameter of <paramref name="request"/>; InvalidArgument (400) when missing or of another type (S.2i2b, Decision 2).</summary>
     private static T Parameter<T>(OrganizationRequest request, string name) where T : class =>
-        CoreOperations.Parameter<T>(request, name);
+        request.Parameters.TryGetValue(name, out var value) && value is T typed
+            ? typed
+            : throw XrmdFaultException.InvalidArgument($"Required parameter '{name}' of request '{request.RequestName}' is missing or not a {typeof(T).Name}.");
 
     private async Task<WhoAmIResponse> WhoAmIAsync(CancellationToken ct)
     {
         await using var conn = await factory.OpenAsync(ct);
         var caller = await CallerAsync(conn, ct);
-        return CoreOperations.WhoAmI(caller, await OrganizationIdAsync(conn, ct));
+        // The model answer written out as today's typed response (S.2i2b, Decision 2).
+        return (WhoAmIResponse)TypedOut(new SdkMirror(), CoreOperations.WhoAmIOf(caller, await OrganizationIdAsync(conn, ct)));
+    }
+
+    /// <summary>
+    /// A read answered outside the pipeline by a model member of <see cref="CoreOperations"/> (RetrieveUserPrivileges,
+    /// RetrieveAppComponents, InitializeFrom, RetrieveEnvironmentVariableSecretValue; S.2i2b, Decision 2), in a connection of its own and
+    /// with a mirror of its own; the model answer is written out as today's typed response (<see cref="TypedOut"/>).
+    /// </summary>
+    /// <exception cref="XrmdFaultException">The faults of the caller lookup and of the model member; the list states no order.</exception>
+    private async Task<OrganizationResponse> ReadOutsidePipelineAsync(OrganizationRequest request,
+        Func<Request, Caller, DataSession, Task<Response>> read, CancellationToken ct)
+    {
+        await using var conn = await factory.OpenAsync(ct);
+        var caller = await callerResolver.ResolveAsync(ct);
+        var mirror = new SdkMirror();
+        return TypedOut(mirror, await read(mirror.In(request)!, caller, new DataSession(conn, null)));
+    }
+
+    /// <summary>
+    /// The model <paramref name="response"/> paired in <paramref name="mirror"/> with today's typed SDK response
+    /// (<see cref="CoreResponses.Typed"/>, named with the model response's name) and written out once (S.2i2b, Decision 2).
+    /// </summary>
+    private static OrganizationResponse TypedOut(SdkMirror mirror, Response response)
+    {
+        mirror.Pair(response, CoreResponses.Typed(response.Name!));
+        return mirror.Out(response)!;
+    }
+
+    /// <summary>
+    /// The write check of an SDK caller's <paramref name="entity"/> (S.2i2b, Decision 2): <see cref="CoreOperations.ValidateRecord"/> on
+    /// its twin in a mirror of its own, written back into it, also when the validation throws, so the entity changes in place as before
+    /// (the ids of key attributes filled in, the values of calculated columns removed).
+    /// </summary>
+    /// <exception cref="XrmdFaultException">As <see cref="CoreOperations.ValidateRecord"/>.</exception>
+    private void ValidateWrite(Entity entity, bool isCreate)
+    {
+        ArgumentNullException.ThrowIfNull(entity);
+        var mirror = new SdkMirror();
+        var record = (Record)mirror.In(entity)!;
+        try
+        {
+            ops.ValidateRecord(record, isCreate);
+        }
+        finally
+        {
+            mirror.Out(record);
+        }
+    }
+
+    /// <summary>
+    /// The <c>UnMaskedData</c> parameter of an SDK Retrieve or RetrieveMultiple, checked by <see cref="UnmaskedData.Refuse(object?)"/>
+    /// when the request has one (S.2i2b, Decision 2).
+    /// </summary>
+    /// <exception cref="XrmdFaultException">400 when the request asks for unmasked data.</exception>
+    private static void RefuseUnmasked(OrganizationRequest request)
+    {
+        if (request.Parameters.TryGetValue(UnmaskedData.Parameter, out var value)) UnmaskedData.Refuse(value);
+    }
+
+    /// <summary>
+    /// The model answer of an autonumber message as today's typed response (S.2i2b, Decision 5): <see cref="GetAutoNumberSeedResponse"/>,
+    /// <see cref="GetNextAutoNumberValueResponse"/> or <see cref="SetAutoNumberSeedResponse"/>, as their constructors leave them, with the
+    /// one result of a read.
+    /// </summary>
+    private static OrganizationResponse AutoNumberResponse(Response response)
+    {
+        if (response.Results.TryGetValue(AutoNumberMessages.AutoNumberSeedValue, out var seed))
+            return new GetAutoNumberSeedResponse { Results = { [AutoNumberMessages.AutoNumberSeedValue] = seed } };
+        if (response.Results.TryGetValue(AutoNumberMessages.NextAutoNumberValue, out var next))
+            return new GetNextAutoNumberValueResponse { Results = { [AutoNumberMessages.NextAutoNumberValue] = next } };
+        return new SetAutoNumberSeedResponse();
+    }
+
+    /// <summary>
+    /// Runs a time zone message (S.2i2b, Decision 5): the request read in through a mirror, the model body
+    /// (<see cref="TimeZoneMessages.Execute(Request)"/>), then today's typed response (<see cref="LocalTimeFromUtcTimeResponse"/> or
+    /// <see cref="UtcTimeFromLocalTimeResponse"/>, named after the message, with its one result); the local time is returned with an
+    /// unspecified kind, the UTC time with kind UTC.
+    /// </summary>
+    /// <exception cref="XrmdFaultException">400 for a missing or invalid parameter, or a code that is not a time zone code.</exception>
+    private static OrganizationResponse TimeZoneResponse(OrganizationRequest request)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        var response = TimeZoneMessages.Execute(new SdkMirror().In(request)!);
+        if (response.Name == TimeZoneMessages.LocalTimeFromUtcTime)
+            return new LocalTimeFromUtcTimeResponse { ResponseName = TimeZoneMessages.LocalTimeFromUtcTime, Results = { ["LocalTime"] = response.Results["LocalTime"] } };
+        return new UtcTimeFromLocalTimeResponse { ResponseName = TimeZoneMessages.UtcTimeFromLocalTime, Results = { ["UtcTime"] = response.Results["UtcTime"] } };
+    }
+
+    /// <summary>
+    /// Reads a <see cref="QueryExpression"/>, <see cref="QueryByAttribute"/> or <see cref="FetchExpression"/> into the query model
+    /// (S.2i2b, Decision 5).
+    /// </summary>
+    /// <exception cref="XrmdFaultException">InvalidArgument (400) for an invalid or unsupported query.</exception>
+    private static QueryModel ReadQuery(QueryBase query)
+    {
+        ArgumentNullException.ThrowIfNull(query);
+        try
+        {
+            return query switch
+            {
+                QueryExpression expression => QueryExpressionReader.Read(expression),
+                QueryByAttribute byAttribute => QueryExpressionReader.Read(byAttribute),
+                FetchExpression fetch => FetchXmlParser.Parse(fetch.Query),
+                _ => throw XrmdFaultException.InvalidArgument($"Query type '{query.GetType().Name}' is not supported."),
+            };
+        }
+        catch (XrmdValidationException ex)
+        {
+            throw XrmdFaultException.InvalidArgument(ex.Message);
+        }
     }
 }

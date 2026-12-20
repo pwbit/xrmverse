@@ -18,9 +18,9 @@ using Xrmd.Solution.Layers;
 namespace Xrmd.Core;
 
 /// <summary>
-/// S.2e3b: the Create body on the model. The SDK twin <c>CreateAsync(... Entity ...)</c> (<c>Sdk/CoreOperations.Records.Sdk.cs</c>) reads
-/// the caller's entity into a record and runs the same body. The helpers of other steps, the file helpers included (since S.2f3),
-/// are called directly on the model.
+/// S.2e3b: the Create body on the model. The SDK twin <c>CreateAsync(... Entity ...)</c> (<c>Sdk/CoreOperations.Records.Sdk.cs</c>, left
+/// there until S.2i3 with the Update twins only: S.2i2b, Decision 4) reads the caller's entity into a record and runs the same body.
+/// The helpers of other steps, the file helpers included (since S.2f3), are called directly on the model.
 /// </summary>
 public sealed partial class CoreOperations
 {

@@ -6,9 +6,8 @@ namespace Xrmd.Core.Query;
 /// S.2e3b Decision 4 (the dual row sink, ruling 8b): one row of a query result as the read path shapes it. The read path
 /// (<see cref="QueryExecutor"/>'s row shaper and its post-processors: field security, party lists, note bodies, the user's date format)
 /// computes every value and formatted value once, in the model form, and writes it through this row; the row stores it in its own form.
-/// A <see cref="RowSink.Model"/> row is a <see cref="Record"/> that keeps the model value as it is. The SDK sink
-/// (<c>QueryExecutorSdk</c>) keeps an SDK <c>Entity</c> and converts each value once as it is written, with the converter that
-/// <c>Record.ToSdk</c> uses, so an SDK reader gets the same entity without a model record being built and copied per row.
+/// A <see cref="RowSink.Model"/> row is a <see cref="Record"/> that keeps the model value as it is. The SDK sink (<c>QueryExecutorSdk</c>),
+/// which keeps an SDK <c>Entity</c> and converts each value once as it is written, is a test copy since S.2i2b (S.2i2b, Decision 5).
 /// <para>
 /// A value read back (<see cref="TryGetValue"/>) is in the model form. The post-processors read only the values they then replace, so
 /// a read never needs to stay the same instance as the stored value.
@@ -43,7 +42,7 @@ internal abstract class QueryRow
     public T? GetValue<T>(string key) => TryGetValue(key, out var value) && value is not null ? (T)value : default;
 }
 
-/// <summary>Makes the rows of a query result: model records (<see cref="Model"/>) or SDK entities (<c>QueryExecutorSdk</c>).</summary>
+/// <summary>Makes the rows of a query result: model records (<see cref="Model"/>), or the rows of a test's sink (S.2i2b, Decision 5).</summary>
 internal abstract class RowSink
 {
     /// <summary>The model sink: each row is a <see cref="Record"/> (<see cref="ModelRow"/>).</summary>

@@ -138,7 +138,7 @@ public sealed class RollupEdgeProbeTests(XrmdFixture fx)
     }
 
     /// <summary>
-    /// The request through the core's SDK boundary (the plug-in path, <see cref="CoreSdkBoundary.ExecuteCoreAsync"/>, as
+    /// The request through the core's SDK boundary (the plug-in path, <see cref="SdkCoreSdkBoundary.ExecuteCoreAsync"/>, as
     /// <see cref="PipelineCoreSdk"/> calls it) as the administrator, with <paramref name="serverSetValues"/> when given, in a transaction
     /// rolled back after (as <c>MetadataReadProbeTests.ViaBoundaryAsync</c>, whose <c>ExecuteNonPipelineAsync</c> does not answer a core
     /// message such as <c>CalculateRollupField</c>).

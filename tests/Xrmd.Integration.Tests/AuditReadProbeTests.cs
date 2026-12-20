@@ -748,7 +748,7 @@ public sealed class AuditReadProbeTests(XrmdFixture fx)
                 return fault is null ? response! : throw fault;
             });
             await CaseAsync("boundary core", "RetrieveMultiple with an AttributeAuditDetail as Query", () => RolledBackAsync(kit, (core, session, _) =>
-                CoreSdkBoundary.ExecuteCoreAsync(core, Raw("RetrieveMultiple", ("Query", new AttributeAuditDetail())), kit.Caller, session)));
+                SdkCoreSdkBoundary.ExecuteCoreAsync(core, Raw("RetrieveMultiple", ("Query", new AttributeAuditDetail())), kit.Caller, session)));
             await CaseAsync("service", "Create transactioncurrency with an AttributeAuditDetail exchangerate",
                 async () => new CreateResponse
                 {
@@ -915,7 +915,7 @@ public sealed class AuditReadProbeTests(XrmdFixture fx)
             // ---- the boundary in one transaction: an audited Update seen, a delete rolled back ----------------------------------
             await RolledBackAsync(kit, async (core, session, tx) =>
             {
-                await CoreSdkBoundary.ExecuteCoreAsync(core, new UpdateRequest { Target = new Entity(Table, row) { ["new_text"] = "in the transaction" } },
+                await SdkCoreSdkBoundary.ExecuteCoreAsync(core, new UpdateRequest { Target = new Entity(Table, row) { ["new_text"] = "in the transaction" } },
                     kit.Caller, session);
                 var conn = tx.Connection!;
                 await using (var fresh = TestSql.Command(conn, tx,
@@ -1647,7 +1647,7 @@ public sealed class AuditReadProbeTests(XrmdFixture fx)
             var target = new EntityReference(Table, row);
             await RolledBackAsync(kit, async (core, session, tx) =>
             {
-                await CoreSdkBoundary.ExecuteCoreAsync(core, new UpdateRequest { Target = new Entity(Table, row) { ["new_text"] = "in the transaction" } },
+                await SdkCoreSdkBoundary.ExecuteCoreAsync(core, new UpdateRequest { Target = new Entity(Table, row) { ["new_text"] = "in the transaction" } },
                     kit.Caller, session);
                 var history = await CoreSdkBoundary.ExecuteNonPipelineAsync(core, new RetrieveRecordChangeHistoryRequest { Target = target }, kit.Caller, session);
                 var typed = history.Should().BeOfType<RetrieveRecordChangeHistoryResponse>().Subject;

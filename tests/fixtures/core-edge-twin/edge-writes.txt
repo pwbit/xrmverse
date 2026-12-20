@@ -1,0 +1,2066 @@
+## CreateAsync, valid
+Result: Guid:{id1}
+Entity after: Entity(ce_item)
+  Id: Guid:{empty}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[3]
+    ce_name: String:"ce valid"
+    ce_amount: Money
+      Value: Decimal:4
+    ce_quantity: Int32:5
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+## CreateAsync, an unknown table
+Fault: XrmdFaultException 0x80040203 400 "The entity with a name = 'ce_none' with namemapping = 'Logical' was not found in the MetadataCache."
+Entity after: Entity(ce_none)
+  Id: Guid:{empty}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[1]
+    ce_name: String:"ce unknown"
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+## CreateAsync, a null table name
+Fault: XrmdFaultException 0x80040203 400 "The entity with a name = '' with namemapping = 'Logical' was not found in the MetadataCache."
+Entity after: Entity()
+  Id: Guid:{empty}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[1]
+    ce_name: String:"ce null"
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+## CreateAsync, an attribute the table lacks
+Fault: XrmdFaultException 0x80040203 400 "Attribute 'ce_nothing' not found on entity 'ce_item'."
+Entity after: Entity(ce_item)
+  Id: Guid:{empty}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[2]
+    ce_name: String:"ce lacks"
+    ce_nothing: Int32:1
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+## CreateAsync, a value of the wrong type
+Fault: XrmdFaultException 0x80040203 400 "Attribute 'ce_quantity' of entity 'ce_item' expects a value of type Int32, got String."
+Entity after: Entity(ce_item)
+  Id: Guid:{empty}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[2]
+    ce_name: String:"ce wrong"
+    ce_quantity: String:"three"
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+## CreateAsync, a value for the calculated column
+Result: Guid:{id2}
+Entity after: Entity(ce_item)
+  Id: Guid:{empty}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[3]
+    ce_name: String:"ce calculated"
+    ce_amount: Money
+      Value: Decimal:1.5
+    ce_quantity: Int32:2
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+## CreateAsync, a value for the calculated column and a value of the wrong type
+Fault: XrmdFaultException 0x80040203 400 "Attribute 'ce_quantity' of entity 'ce_item' expects a value of type Int32, got Decimal."
+Entity after: Entity(ce_item)
+  Id: Guid:{empty}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[3]
+    ce_total: Money
+      Value: Decimal:99
+    ce_name: String:"ce calculated wrong"
+    ce_quantity: Decimal:2.5
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+## CreateAsync, by an alternate key of a standard table
+Fault: XrmdFaultException 0x80040203 400 "Key attributes (ce_name) are not supported for entity 'ce_item': xrmverse supports alternate keys only for elastic tables."
+Entity after: Entity(ce_item)
+  Id: Guid:{empty}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[1]
+    ce_plain: String:"ce by key"
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[1]
+    ce_name: String:"ce target"
+  RelatedEntities: RelatedEntityCollection[0]
+## CreateAsync, by key on the elastic table
+Result: Guid:{ce:given id 100}
+Entity after: Entity(ce_elastic)
+  Id: Guid:{ce:given id 100}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[2]
+    ce_name: String:"ce by key"
+    partitionid: String:"p1"
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[2]
+    ce_elasticid: Guid:{ce:given id 100}
+    partitionid: String:"p1"
+  RelatedEntities: RelatedEntityCollection[0]
+## CreateAsync, by key on the elastic table, another partition value
+Fault: XrmdFaultException 0x80040203 400 "The key attribute partitionid and the partitionid value of the new 'ce_elastic' record differ."
+Entity after: Entity(ce_elastic)
+  Id: Guid:{ce:given id 101}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[2]
+    ce_name: String:"ce other partition"
+    partitionid: String:"p2"
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[2]
+    ce_elasticid: Guid:{ce:given id 101}
+    partitionid: String:"p1"
+  RelatedEntities: RelatedEntityCollection[0]
+## CreateAsync, on the elastic table with a partitionid value
+Result: Guid:{ce:given id 102}
+Entity after: Entity(ce_elastic)
+  Id: Guid:{ce:given id 102}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[2]
+    ce_name: String:"ce partition value"
+    partitionid: String:"p1"
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+## UpdateAsync, valid
+Result: null
+Entity after: Entity(ce_item)
+  Id: Guid:{ce:target row}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[3]
+    ce_name: String:"ce valid"
+    ce_amount: Money
+      Value: Decimal:4
+    ce_quantity: Int32:5
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+## UpdateAsync, an unknown table
+Fault: XrmdFaultException 0x80040203 400 "The entity with a name = 'ce_none' with namemapping = 'Logical' was not found in the MetadataCache."
+Entity after: Entity(ce_none)
+  Id: Guid:{ce:target row}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[1]
+    ce_name: String:"ce unknown"
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+## UpdateAsync, a null table name
+Fault: XrmdFaultException 0x80040203 400 "The entity with a name = '' with namemapping = 'Logical' was not found in the MetadataCache."
+Entity after: Entity()
+  Id: Guid:{ce:target row}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[1]
+    ce_name: String:"ce null"
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+## UpdateAsync, an attribute the table lacks
+Fault: XrmdFaultException 0x80040203 400 "Attribute 'ce_nothing' not found on entity 'ce_item'."
+Entity after: Entity(ce_item)
+  Id: Guid:{ce:target row}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[2]
+    ce_name: String:"ce lacks"
+    ce_nothing: Int32:1
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+## UpdateAsync, a value of the wrong type
+Fault: XrmdFaultException 0x80040203 400 "Attribute 'ce_quantity' of entity 'ce_item' expects a value of type Int32, got String."
+Entity after: Entity(ce_item)
+  Id: Guid:{ce:target row}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[2]
+    ce_name: String:"ce wrong"
+    ce_quantity: String:"three"
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+## UpdateAsync, a value for the calculated column
+Result: null
+Entity after: Entity(ce_item)
+  Id: Guid:{ce:target row}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[3]
+    ce_name: String:"ce calculated"
+    ce_amount: Money
+      Value: Decimal:1.5
+    ce_quantity: Int32:2
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+## UpdateAsync, a value for the calculated column and a value of the wrong type
+Fault: XrmdFaultException 0x80040203 400 "Attribute 'ce_quantity' of entity 'ce_item' expects a value of type Int32, got Decimal."
+Entity after: Entity(ce_item)
+  Id: Guid:{ce:target row}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[3]
+    ce_total: Money
+      Value: Decimal:99
+    ce_name: String:"ce calculated wrong"
+    ce_quantity: Decimal:2.5
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+## UpdateAsync, by an alternate key of a standard table
+Fault: XrmdFaultException 0x80040203 400 "Key attributes (ce_name) are not supported for entity 'ce_item': xrmverse supports alternate keys only for elastic tables."
+Entity after: Entity(ce_item)
+  Id: Guid:{empty}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[1]
+    ce_plain: String:"ce by key"
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[1]
+    ce_name: String:"ce target"
+  RelatedEntities: RelatedEntityCollection[0]
+## UpdateAsync, by key on the elastic table
+Result: null
+Entity after: Entity(ce_elastic)
+  Id: Guid:{ce:elastic row}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[1]
+    ce_name: String:"ce by key"
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[2]
+    ce_elasticid: Guid:{ce:elastic row}
+    partitionid: String:"p1"
+  RelatedEntities: RelatedEntityCollection[0]
+## UpdateAsync, by key on the elastic table, another partition value
+Fault: XrmdFaultException 0x80040203 400 "The partitionid of a record of the elastic table 'ce_elastic' cannot be changed after it is created."
+Entity after: Entity(ce_elastic)
+  Id: Guid:{ce:elastic row}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[2]
+    ce_name: String:"ce other partition"
+    partitionid: String:"p2"
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[2]
+    ce_elasticid: Guid:{ce:elastic row}
+    partitionid: String:"p1"
+  RelatedEntities: RelatedEntityCollection[0]
+## UpdateAsync, on the elastic table with a partitionid value
+Result: null
+Entity after: Entity(ce_elastic)
+  Id: Guid:{ce:elastic row}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[2]
+    ce_name: String:"ce partition value"
+    partitionid: String:"p1"
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+## ExecuteAsync Create, valid
+Result: CreateResponse
+  ResponseName: String:"Create"
+  Results: ParameterCollection[1]
+    id: Guid:{id3}
+  id: Guid:{id3}
+Entity after: Entity(ce_item)
+  Id: Guid:{empty}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[3]
+    ce_name: String:"ce valid"
+    ce_amount: Money
+      Value: Decimal:4
+    ce_quantity: Int32:5
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+## ExecuteAsync Create, an unknown table
+Fault: XrmdFaultException 0x80040203 400 "The entity with a name = 'ce_none' with namemapping = 'Logical' was not found in the MetadataCache."
+Entity after: Entity(ce_none)
+  Id: Guid:{empty}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[1]
+    ce_name: String:"ce unknown"
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+## ExecuteAsync Create, a null table name
+Fault: XrmdFaultException 0x80040203 400 "The entity with a name = '' with namemapping = 'Logical' was not found in the MetadataCache."
+Entity after: Entity()
+  Id: Guid:{empty}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[1]
+    ce_name: String:"ce null"
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+## ExecuteAsync Create, an attribute the table lacks
+Fault: XrmdFaultException 0x80040203 400 "Attribute 'ce_nothing' not found on entity 'ce_item'."
+Entity after: Entity(ce_item)
+  Id: Guid:{empty}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[2]
+    ce_name: String:"ce lacks"
+    ce_nothing: Int32:1
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+## ExecuteAsync Create, a value of the wrong type
+Fault: XrmdFaultException 0x80040203 400 "Attribute 'ce_quantity' of entity 'ce_item' expects a value of type Int32, got String."
+Entity after: Entity(ce_item)
+  Id: Guid:{empty}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[2]
+    ce_name: String:"ce wrong"
+    ce_quantity: String:"three"
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+## ExecuteAsync Create, a value for the calculated column
+Result: CreateResponse
+  ResponseName: String:"Create"
+  Results: ParameterCollection[1]
+    id: Guid:{id4}
+  id: Guid:{id4}
+Entity after: Entity(ce_item)
+  Id: Guid:{empty}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[3]
+    ce_name: String:"ce calculated"
+    ce_amount: Money
+      Value: Decimal:1.5
+    ce_quantity: Int32:2
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+## ExecuteAsync Create, a value for the calculated column and a value of the wrong type
+Fault: XrmdFaultException 0x80040203 400 "Attribute 'ce_quantity' of entity 'ce_item' expects a value of type Int32, got Decimal."
+Entity after: Entity(ce_item)
+  Id: Guid:{empty}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[3]
+    ce_total: Money
+      Value: Decimal:99
+    ce_name: String:"ce calculated wrong"
+    ce_quantity: Decimal:2.5
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+## ExecuteAsync Create, by an alternate key of a standard table
+Fault: XrmdFaultException 0x80040203 400 "Key attributes (ce_name) are not supported for entity 'ce_item': xrmverse supports alternate keys only for elastic tables."
+Entity after: Entity(ce_item)
+  Id: Guid:{empty}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[1]
+    ce_plain: String:"ce by key"
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[1]
+    ce_name: String:"ce target"
+  RelatedEntities: RelatedEntityCollection[0]
+## ExecuteAsync Create, by key on the elastic table
+Result: CreateResponse
+  ResponseName: String:"Create"
+  Results: ParameterCollection[2]
+    id: Guid:{ce:given id 103}
+    x-ms-session-token: String:{x-ms-session-token}
+  id: Guid:{ce:given id 103}
+Entity after: Entity(ce_elastic)
+  Id: Guid:{ce:given id 103}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[2]
+    ce_name: String:"ce by key"
+    partitionid: String:"p1"
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[2]
+    ce_elasticid: Guid:{ce:given id 103}
+    partitionid: String:"p1"
+  RelatedEntities: RelatedEntityCollection[0]
+## ExecuteAsync Create, by key on the elastic table, another partition value
+Fault: XrmdFaultException 0x80040203 400 "The key attribute partitionid and the partitionid value of the new 'ce_elastic' record differ."
+Entity after: Entity(ce_elastic)
+  Id: Guid:{ce:given id 104}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[2]
+    ce_name: String:"ce other partition"
+    partitionid: String:"p2"
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[2]
+    ce_elasticid: Guid:{ce:given id 104}
+    partitionid: String:"p1"
+  RelatedEntities: RelatedEntityCollection[0]
+## ExecuteAsync Create, on the elastic table with a partitionid value
+Result: CreateResponse
+  ResponseName: String:"Create"
+  Results: ParameterCollection[2]
+    id: Guid:{ce:given id 105}
+    x-ms-session-token: String:{x-ms-session-token}
+  id: Guid:{ce:given id 105}
+Entity after: Entity(ce_elastic)
+  Id: Guid:{ce:given id 105}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[2]
+    ce_name: String:"ce partition value"
+    partitionid: String:"p1"
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+## ExecuteAsync Update, valid
+Result: UpdateResponse
+  ResponseName: String:"Update"
+  Results: ParameterCollection[0]
+Entity after: Entity(ce_item)
+  Id: Guid:{ce:target row}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[3]
+    ce_name: String:"ce valid"
+    ce_amount: Money
+      Value: Decimal:4
+    ce_quantity: Int32:5
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+## ExecuteAsync Update, an unknown table
+Fault: XrmdFaultException 0x80040203 400 "The entity with a name = 'ce_none' with namemapping = 'Logical' was not found in the MetadataCache."
+Entity after: Entity(ce_none)
+  Id: Guid:{ce:target row}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[1]
+    ce_name: String:"ce unknown"
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+## ExecuteAsync Update, a null table name
+Fault: XrmdFaultException 0x80040203 400 "The entity with a name = '' with namemapping = 'Logical' was not found in the MetadataCache."
+Entity after: Entity()
+  Id: Guid:{ce:target row}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[1]
+    ce_name: String:"ce null"
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+## ExecuteAsync Update, an attribute the table lacks
+Fault: XrmdFaultException 0x80040203 400 "Attribute 'ce_nothing' not found on entity 'ce_item'."
+Entity after: Entity(ce_item)
+  Id: Guid:{ce:target row}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[2]
+    ce_name: String:"ce lacks"
+    ce_nothing: Int32:1
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+## ExecuteAsync Update, a value of the wrong type
+Fault: XrmdFaultException 0x80040203 400 "Attribute 'ce_quantity' of entity 'ce_item' expects a value of type Int32, got String."
+Entity after: Entity(ce_item)
+  Id: Guid:{ce:target row}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[2]
+    ce_name: String:"ce wrong"
+    ce_quantity: String:"three"
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+## ExecuteAsync Update, a value for the calculated column
+Result: UpdateResponse
+  ResponseName: String:"Update"
+  Results: ParameterCollection[0]
+Entity after: Entity(ce_item)
+  Id: Guid:{ce:target row}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[3]
+    ce_name: String:"ce calculated"
+    ce_amount: Money
+      Value: Decimal:1.5
+    ce_quantity: Int32:2
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+## ExecuteAsync Update, a value for the calculated column and a value of the wrong type
+Fault: XrmdFaultException 0x80040203 400 "Attribute 'ce_quantity' of entity 'ce_item' expects a value of type Int32, got Decimal."
+Entity after: Entity(ce_item)
+  Id: Guid:{ce:target row}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[3]
+    ce_total: Money
+      Value: Decimal:99
+    ce_name: String:"ce calculated wrong"
+    ce_quantity: Decimal:2.5
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+## ExecuteAsync Update, by an alternate key of a standard table
+Fault: XrmdFaultException 0x80040203 400 "Key attributes (ce_name) are not supported for entity 'ce_item': xrmverse supports alternate keys only for elastic tables."
+Entity after: Entity(ce_item)
+  Id: Guid:{empty}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[1]
+    ce_plain: String:"ce by key"
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[1]
+    ce_name: String:"ce target"
+  RelatedEntities: RelatedEntityCollection[0]
+## ExecuteAsync Update, by key on the elastic table
+Result: UpdateResponse
+  ResponseName: String:"Update"
+  Results: ParameterCollection[1]
+    x-ms-session-token: String:{x-ms-session-token}
+Entity after: Entity(ce_elastic)
+  Id: Guid:{ce:elastic row}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[1]
+    ce_name: String:"ce by key"
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[2]
+    ce_elasticid: Guid:{ce:elastic row}
+    partitionid: String:"p1"
+  RelatedEntities: RelatedEntityCollection[0]
+## ExecuteAsync Update, by key on the elastic table, another partition value
+Fault: XrmdFaultException 0x80040203 400 "The partitionid of a record of the elastic table 'ce_elastic' cannot be changed after it is created."
+Entity after: Entity(ce_elastic)
+  Id: Guid:{ce:elastic row}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[2]
+    ce_name: String:"ce other partition"
+    partitionid: String:"p2"
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[2]
+    ce_elasticid: Guid:{ce:elastic row}
+    partitionid: String:"p1"
+  RelatedEntities: RelatedEntityCollection[0]
+## ExecuteAsync Update, on the elastic table with a partitionid value
+Result: UpdateResponse
+  ResponseName: String:"Update"
+  Results: ParameterCollection[1]
+    x-ms-session-token: String:{x-ms-session-token}
+Entity after: Entity(ce_elastic)
+  Id: Guid:{ce:elastic row}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[2]
+    ce_name: String:"ce partition value"
+    partitionid: String:"p1"
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+## ExecuteAsync Upsert, valid
+Result: UpsertResponse
+  RecordCreated: Boolean:False
+  ResponseName: String:"Upsert"
+  Results: ParameterCollection[2]
+    RecordCreated: Boolean:False
+    Target: EntityReference
+      LogicalName: String:"ce_item"
+      Id: Guid:{ce:target row}
+      Name: null
+      KeyAttributes: KeyAttributeCollection[0]
+      RowVersion: null
+  Target: EntityReference
+    LogicalName: String:"ce_item"
+    Id: Guid:{ce:target row}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+Entity after: Entity(ce_item)
+  Id: Guid:{ce:target row}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[3]
+    ce_name: String:"ce valid"
+    ce_amount: Money
+      Value: Decimal:4
+    ce_quantity: Int32:5
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+## ExecuteAsync Upsert, an unknown table
+Fault: XrmdFaultException 0x80040203 400 "The entity with a name = 'ce_none' with namemapping = 'Logical' was not found in the MetadataCache."
+Entity after: Entity(ce_none)
+  Id: Guid:{ce:target row}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[1]
+    ce_name: String:"ce unknown"
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+## ExecuteAsync Upsert, a null table name
+Fault: XrmdFaultException 0x80040203 400 "The entity with a name = '' with namemapping = 'Logical' was not found in the MetadataCache."
+Entity after: Entity()
+  Id: Guid:{ce:target row}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[1]
+    ce_name: String:"ce null"
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+## ExecuteAsync Upsert, an attribute the table lacks
+Fault: XrmdFaultException 0x80040203 400 "Attribute 'ce_nothing' not found on entity 'ce_item'."
+Entity after: Entity(ce_item)
+  Id: Guid:{ce:target row}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[2]
+    ce_name: String:"ce lacks"
+    ce_nothing: Int32:1
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+## ExecuteAsync Upsert, a value of the wrong type
+Fault: XrmdFaultException 0x80040203 400 "Attribute 'ce_quantity' of entity 'ce_item' expects a value of type Int32, got String."
+Entity after: Entity(ce_item)
+  Id: Guid:{ce:target row}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[2]
+    ce_name: String:"ce wrong"
+    ce_quantity: String:"three"
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+## ExecuteAsync Upsert, a value for the calculated column
+Result: UpsertResponse
+  RecordCreated: Boolean:False
+  ResponseName: String:"Upsert"
+  Results: ParameterCollection[2]
+    RecordCreated: Boolean:False
+    Target: EntityReference
+      LogicalName: String:"ce_item"
+      Id: Guid:{ce:target row}
+      Name: null
+      KeyAttributes: KeyAttributeCollection[0]
+      RowVersion: null
+  Target: EntityReference
+    LogicalName: String:"ce_item"
+    Id: Guid:{ce:target row}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+Entity after: Entity(ce_item)
+  Id: Guid:{ce:target row}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[4]
+    ce_name: String:"ce calculated"
+    ce_total: Money
+      Value: Decimal:99
+    ce_amount: Money
+      Value: Decimal:1.5
+    ce_quantity: Int32:2
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+## ExecuteAsync Upsert, a value for the calculated column and a value of the wrong type
+Fault: XrmdFaultException 0x80040203 400 "Attribute 'ce_quantity' of entity 'ce_item' expects a value of type Int32, got Decimal."
+Entity after: Entity(ce_item)
+  Id: Guid:{ce:target row}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[3]
+    ce_total: Money
+      Value: Decimal:99
+    ce_name: String:"ce calculated wrong"
+    ce_quantity: Decimal:2.5
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+## ExecuteAsync Upsert, by an alternate key of a standard table
+Fault: XrmdFaultException 0x80040203 400 "Key attributes (ce_name) are not supported for entity 'ce_item': xrmverse supports alternate keys only for elastic tables."
+Entity after: Entity(ce_item)
+  Id: Guid:{empty}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[1]
+    ce_plain: String:"ce by key"
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[1]
+    ce_name: String:"ce target"
+  RelatedEntities: RelatedEntityCollection[0]
+## ExecuteAsync Upsert, by key on the elastic table
+Result: UpsertResponse
+  RecordCreated: Boolean:False
+  ResponseName: String:"Upsert"
+  Results: ParameterCollection[3]
+    RecordCreated: Boolean:False
+    Target: EntityReference
+      LogicalName: String:"ce_elastic"
+      Id: Guid:{ce:elastic row}
+      Name: null
+      KeyAttributes: KeyAttributeCollection[0]
+      RowVersion: null
+    x-ms-session-token: String:{x-ms-session-token}
+  Target: EntityReference
+    LogicalName: String:"ce_elastic"
+    Id: Guid:{ce:elastic row}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+Entity after: Entity(ce_elastic)
+  Id: Guid:{ce:elastic row}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[2]
+    ce_name: String:"ce by key"
+    partitionid: String:"p1"
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[2]
+    ce_elasticid: Guid:{ce:elastic row}
+    partitionid: String:"p1"
+  RelatedEntities: RelatedEntityCollection[0]
+## ExecuteAsync Upsert, by key on the elastic table, another partition value
+Fault: XrmdFaultException 0x80040203 400 "The key attribute partitionid and the partitionid value of the new 'ce_elastic' record differ."
+Entity after: Entity(ce_elastic)
+  Id: Guid:{ce:elastic row}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[2]
+    ce_name: String:"ce other partition"
+    partitionid: String:"p2"
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[2]
+    ce_elasticid: Guid:{ce:elastic row}
+    partitionid: String:"p1"
+  RelatedEntities: RelatedEntityCollection[0]
+## ExecuteAsync Upsert, on the elastic table with a partitionid value
+Result: UpsertResponse
+  RecordCreated: Boolean:False
+  ResponseName: String:"Upsert"
+  Results: ParameterCollection[3]
+    RecordCreated: Boolean:False
+    Target: EntityReference
+      LogicalName: String:"ce_elastic"
+      Id: Guid:{ce:elastic row}
+      Name: null
+      KeyAttributes: KeyAttributeCollection[0]
+      RowVersion: null
+    x-ms-session-token: String:{x-ms-session-token}
+  Target: EntityReference
+    LogicalName: String:"ce_elastic"
+    Id: Guid:{ce:elastic row}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+Entity after: Entity(ce_elastic)
+  Id: Guid:{ce:elastic row}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[2]
+    ce_name: String:"ce partition value"
+    partitionid: String:"p1"
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+## ExecuteAsync CreateMultiple, valid
+Result: CreateMultipleResponse
+  Ids: Guid[][1]
+    [0]: Guid:{id5}
+  ResponseName: String:"CreateMultiple"
+  Results: ParameterCollection[1]
+    Ids: Guid[][1]
+      [0]: Guid:{id5}
+Entity after: Entity(ce_item)
+  Id: Guid:{empty}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[3]
+    ce_name: String:"ce valid"
+    ce_amount: Money
+      Value: Decimal:4
+    ce_quantity: Int32:5
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+## ExecuteAsync CreateMultiple, an unknown table
+Fault: XrmdFaultException 0x80040203 400 "The entity with a name = 'ce_none' with namemapping = 'Logical' was not found in the MetadataCache."
+Entity after: Entity(ce_none)
+  Id: Guid:{empty}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[1]
+    ce_name: String:"ce unknown"
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+## ExecuteAsync CreateMultiple, a null table name
+Fault: XrmdFaultException 0x80040203 400 "The entity with a name = '' with namemapping = 'Logical' was not found in the MetadataCache."
+Entity after: Entity()
+  Id: Guid:{empty}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[1]
+    ce_name: String:"ce null"
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+## ExecuteAsync CreateMultiple, an attribute the table lacks
+Fault: XrmdFaultException 0x80040203 400 "Attribute 'ce_nothing' not found on entity 'ce_item'."
+Entity after: Entity(ce_item)
+  Id: Guid:{empty}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[2]
+    ce_name: String:"ce lacks"
+    ce_nothing: Int32:1
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+## ExecuteAsync CreateMultiple, a value of the wrong type
+Fault: XrmdFaultException 0x80040203 400 "Attribute 'ce_quantity' of entity 'ce_item' expects a value of type Int32, got String."
+Entity after: Entity(ce_item)
+  Id: Guid:{empty}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[2]
+    ce_name: String:"ce wrong"
+    ce_quantity: String:"three"
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+## ExecuteAsync CreateMultiple, a value for the calculated column
+Result: CreateMultipleResponse
+  Ids: Guid[][1]
+    [0]: Guid:{id6}
+  ResponseName: String:"CreateMultiple"
+  Results: ParameterCollection[1]
+    Ids: Guid[][1]
+      [0]: Guid:{id6}
+Entity after: Entity(ce_item)
+  Id: Guid:{empty}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[3]
+    ce_name: String:"ce calculated"
+    ce_amount: Money
+      Value: Decimal:1.5
+    ce_quantity: Int32:2
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+## ExecuteAsync CreateMultiple, a value for the calculated column and a value of the wrong type
+Fault: XrmdFaultException 0x80040203 400 "Attribute 'ce_quantity' of entity 'ce_item' expects a value of type Int32, got Decimal."
+Entity after: Entity(ce_item)
+  Id: Guid:{empty}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[3]
+    ce_total: Money
+      Value: Decimal:99
+    ce_name: String:"ce calculated wrong"
+    ce_quantity: Decimal:2.5
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+## ExecuteAsync CreateMultiple, by an alternate key of a standard table
+Fault: XrmdFaultException 0x80040203 400 "Key attributes (ce_name) are not supported for entity 'ce_item': xrmverse supports alternate keys only for elastic tables."
+Entity after: Entity(ce_item)
+  Id: Guid:{empty}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[1]
+    ce_plain: String:"ce by key"
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[1]
+    ce_name: String:"ce target"
+  RelatedEntities: RelatedEntityCollection[0]
+## ExecuteAsync CreateMultiple, by key on the elastic table
+Result: CreateMultipleResponse
+  Ids: Guid[][1]
+    [0]: Guid:{ce:given id 106}
+  ResponseName: String:"CreateMultiple"
+  Results: ParameterCollection[2]
+    Ids: Guid[][1]
+      [0]: Guid:{ce:given id 106}
+    x-ms-session-token: String:{x-ms-session-token}
+Entity after: Entity(ce_elastic)
+  Id: Guid:{ce:given id 106}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[2]
+    ce_name: String:"ce by key"
+    partitionid: String:"p1"
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[2]
+    ce_elasticid: Guid:{ce:given id 106}
+    partitionid: String:"p1"
+  RelatedEntities: RelatedEntityCollection[0]
+## ExecuteAsync CreateMultiple, by key on the elastic table, another partition value
+Fault: XrmdFaultException 0x80040203 400 "The key attribute partitionid and the partitionid value of the new 'ce_elastic' record differ."
+Entity after: Entity(ce_elastic)
+  Id: Guid:{ce:given id 107}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[2]
+    ce_name: String:"ce other partition"
+    partitionid: String:"p2"
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[2]
+    ce_elasticid: Guid:{ce:given id 107}
+    partitionid: String:"p1"
+  RelatedEntities: RelatedEntityCollection[0]
+## ExecuteAsync CreateMultiple, on the elastic table with a partitionid value
+Result: CreateMultipleResponse
+  Ids: Guid[][1]
+    [0]: Guid:{ce:given id 108}
+  ResponseName: String:"CreateMultiple"
+  Results: ParameterCollection[2]
+    Ids: Guid[][1]
+      [0]: Guid:{ce:given id 108}
+    x-ms-session-token: String:{x-ms-session-token}
+Entity after: Entity(ce_elastic)
+  Id: Guid:{ce:given id 108}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[2]
+    ce_name: String:"ce partition value"
+    partitionid: String:"p1"
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+## ExecuteAsync UpdateMultiple, valid
+Result: UpdateMultipleResponse
+  ResponseName: String:"UpdateMultiple"
+  Results: ParameterCollection[0]
+Entity after: Entity(ce_item)
+  Id: Guid:{ce:target row}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[3]
+    ce_name: String:"ce valid"
+    ce_amount: Money
+      Value: Decimal:4
+    ce_quantity: Int32:5
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+## ExecuteAsync UpdateMultiple, an unknown table
+Fault: XrmdFaultException 0x80040203 400 "The entity with a name = 'ce_none' with namemapping = 'Logical' was not found in the MetadataCache."
+Entity after: Entity(ce_none)
+  Id: Guid:{ce:target row}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[1]
+    ce_name: String:"ce unknown"
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+## ExecuteAsync UpdateMultiple, a null table name
+Fault: XrmdFaultException 0x80040203 400 "The entity with a name = '' with namemapping = 'Logical' was not found in the MetadataCache."
+Entity after: Entity()
+  Id: Guid:{ce:target row}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[1]
+    ce_name: String:"ce null"
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+## ExecuteAsync UpdateMultiple, an attribute the table lacks
+Fault: XrmdFaultException 0x80040203 400 "Attribute 'ce_nothing' not found on entity 'ce_item'."
+Entity after: Entity(ce_item)
+  Id: Guid:{ce:target row}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[2]
+    ce_name: String:"ce lacks"
+    ce_nothing: Int32:1
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+## ExecuteAsync UpdateMultiple, a value of the wrong type
+Fault: XrmdFaultException 0x80040203 400 "Attribute 'ce_quantity' of entity 'ce_item' expects a value of type Int32, got String."
+Entity after: Entity(ce_item)
+  Id: Guid:{ce:target row}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[2]
+    ce_name: String:"ce wrong"
+    ce_quantity: String:"three"
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+## ExecuteAsync UpdateMultiple, a value for the calculated column
+Result: UpdateMultipleResponse
+  ResponseName: String:"UpdateMultiple"
+  Results: ParameterCollection[0]
+Entity after: Entity(ce_item)
+  Id: Guid:{ce:target row}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[3]
+    ce_name: String:"ce calculated"
+    ce_amount: Money
+      Value: Decimal:1.5
+    ce_quantity: Int32:2
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+## ExecuteAsync UpdateMultiple, a value for the calculated column and a value of the wrong type
+Fault: XrmdFaultException 0x80040203 400 "Attribute 'ce_quantity' of entity 'ce_item' expects a value of type Int32, got Decimal."
+Entity after: Entity(ce_item)
+  Id: Guid:{ce:target row}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[3]
+    ce_total: Money
+      Value: Decimal:99
+    ce_name: String:"ce calculated wrong"
+    ce_quantity: Decimal:2.5
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+## ExecuteAsync UpdateMultiple, by an alternate key of a standard table
+Fault: XrmdFaultException 0x80040203 400 "Key attributes (ce_name) are not supported for entity 'ce_item': xrmverse supports alternate keys only for elastic tables."
+Entity after: Entity(ce_item)
+  Id: Guid:{empty}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[1]
+    ce_plain: String:"ce by key"
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[1]
+    ce_name: String:"ce target"
+  RelatedEntities: RelatedEntityCollection[0]
+## ExecuteAsync UpdateMultiple, by key on the elastic table
+Result: UpdateMultipleResponse
+  ResponseName: String:"UpdateMultiple"
+  Results: ParameterCollection[1]
+    x-ms-session-token: String:{x-ms-session-token}
+Entity after: Entity(ce_elastic)
+  Id: Guid:{ce:elastic row}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[1]
+    ce_name: String:"ce by key"
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[2]
+    ce_elasticid: Guid:{ce:elastic row}
+    partitionid: String:"p1"
+  RelatedEntities: RelatedEntityCollection[0]
+## ExecuteAsync UpdateMultiple, by key on the elastic table, another partition value
+Fault: XrmdFaultException 0x80040203 400 "The partitionid of a record of the elastic table 'ce_elastic' cannot be changed after it is created."
+Entity after: Entity(ce_elastic)
+  Id: Guid:{ce:elastic row}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[2]
+    ce_name: String:"ce other partition"
+    partitionid: String:"p2"
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[2]
+    ce_elasticid: Guid:{ce:elastic row}
+    partitionid: String:"p1"
+  RelatedEntities: RelatedEntityCollection[0]
+## ExecuteAsync UpdateMultiple, on the elastic table with a partitionid value
+Result: UpdateMultipleResponse
+  ResponseName: String:"UpdateMultiple"
+  Results: ParameterCollection[1]
+    x-ms-session-token: String:{x-ms-session-token}
+Entity after: Entity(ce_elastic)
+  Id: Guid:{ce:elastic row}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[2]
+    ce_name: String:"ce partition value"
+    partitionid: String:"p1"
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+## RetrieveAsync, the read row
+Result: Entity(ce_item)
+  Id: Guid:{ce:read row}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[6]
+    ce_amount: Money
+      Value: Decimal:2.0000
+    ce_code: String:"CE-1001"
+    ce_itemid: Guid:{ce:read row}
+    ce_name: String:"ce read"
+    ce_quantity: Int32:3
+    ce_total: Money
+      Value: Decimal:6.0000
+  FormattedValues: FormattedValueCollection[3]
+    ce_amount: String:"€2.00"
+    ce_quantity: String:"3"
+    ce_total: String:"€6.00"
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+## RetrieveAsync, an unknown table
+Fault: XrmdFaultException 0x80040203 400 "The entity with a name = 'ce_none' with namemapping = 'Logical' was not found in the MetadataCache."
+## RetrieveAsync, a null table name
+Fault: XrmdFaultException 0x80040203 400 "The entity with a name = '' with namemapping = 'Logical' was not found in the MetadataCache."
+## RetrieveAsync, an unknown id
+Fault: XrmdFaultException 0x80040217 404 "ce_item With Id = {unknown} Does Not Exist"
+## RetrieveAsync, an unknown column
+Fault: XrmdFaultException 0x80040203 400 "'ce_item' entity doesn't contain attribute with Name = 'ce_nothing'."
+## RetrieveMultipleAsync, a QueryExpression
+Result: EntityCollection
+  EntityName: String:"ce_item"
+  Entities: DataCollection[1]
+    [0]: Entity(ce_item)
+      Id: Guid:{ce:read row}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[6]
+        ce_amount: Money
+          Value: Decimal:2.0000
+        ce_code: String:"CE-1001"
+        ce_itemid: Guid:{ce:read row}
+        ce_name: String:"ce read"
+        ce_quantity: Int32:3
+        ce_total: Money
+          Value: Decimal:6.0000
+      FormattedValues: FormattedValueCollection[3]
+        ce_amount: String:"€2.00"
+        ce_quantity: String:"3"
+        ce_total: String:"€6.00"
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+  MoreRecords: Boolean:False
+  PagingCookie: String:"<cookie page="1"><ce_itemid last="{{ce:read row}}" first="{{ce:read row}}" /></cookie>"
+  TotalRecordCount: Int32:-1
+  TotalRecordCountLimitExceeded: Boolean:False
+## RetrieveMultipleAsync, a QueryExpression of an unknown table
+Fault: XrmdFaultException 0x80040203 400 "The entity with a name = 'ce_none' was not found in the MetadataCache."
+## RetrieveMultipleAsync, a QueryExpression with an unknown column
+Fault: XrmdFaultException 0x80040203 400 "'ce_item' entity doesn't contain attribute with Name = 'ce_nothing'."
+## RetrieveMultipleAsync, a QueryByAttribute
+Result: EntityCollection
+  EntityName: String:"ce_item"
+  Entities: DataCollection[1]
+    [0]: Entity(ce_item)
+      Id: Guid:{ce:read row}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[6]
+        ce_amount: Money
+          Value: Decimal:2.0000
+        ce_code: String:"CE-1001"
+        ce_itemid: Guid:{ce:read row}
+        ce_name: String:"ce read"
+        ce_quantity: Int32:3
+        ce_total: Money
+          Value: Decimal:6.0000
+      FormattedValues: FormattedValueCollection[3]
+        ce_amount: String:"€2.00"
+        ce_quantity: String:"3"
+        ce_total: String:"€6.00"
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+  MoreRecords: Boolean:False
+  PagingCookie: String:"<cookie page="1"><ce_itemid last="{{ce:read row}}" first="{{ce:read row}}" /></cookie>"
+  TotalRecordCount: Int32:-1
+  TotalRecordCountLimitExceeded: Boolean:False
+## RetrieveMultipleAsync, a QueryByAttribute with more values than attributes
+Result: EntityCollection
+  EntityName: String:"ce_item"
+  Entities: DataCollection[1]
+    [0]: Entity(ce_item)
+      Id: Guid:{ce:read row}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[6]
+        ce_amount: Money
+          Value: Decimal:2.0000
+        ce_code: String:"CE-1001"
+        ce_itemid: Guid:{ce:read row}
+        ce_name: String:"ce read"
+        ce_quantity: Int32:3
+        ce_total: Money
+          Value: Decimal:6.0000
+      FormattedValues: FormattedValueCollection[3]
+        ce_amount: String:"€2.00"
+        ce_quantity: String:"3"
+        ce_total: String:"€6.00"
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+  MoreRecords: Boolean:False
+  PagingCookie: String:"<cookie page="1"><ce_itemid last="{{ce:read row}}" first="{{ce:read row}}" /></cookie>"
+  TotalRecordCount: Int32:-1
+  TotalRecordCountLimitExceeded: Boolean:False
+## RetrieveMultipleAsync, a FetchExpression
+Result: EntityCollection
+  EntityName: String:"ce_item"
+  Entities: DataCollection[1]
+    [0]: Entity(ce_item)
+      Id: Guid:{ce:read row}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[3]
+        ce_itemid: Guid:{ce:read row}
+        ce_name: String:"ce read"
+        ce_total: Money
+          Value: Decimal:6.0000
+      FormattedValues: FormattedValueCollection[1]
+        ce_total: String:"€6.00"
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+  MoreRecords: Boolean:False
+  PagingCookie: String:"<cookie page="1"><ce_itemid last="{{ce:read row}}" first="{{ce:read row}}" /></cookie>"
+  TotalRecordCount: Int32:-1
+  TotalRecordCountLimitExceeded: Boolean:False
+## RetrieveMultipleAsync, a FetchExpression of malformed XML
+Fault: XrmdFaultException 0x80040203 400 "Invalid FetchXML: The 'attribute' start tag on line 1 position 32 does not match the end tag of 'entity'. Line 1, position 59."
+## RetrieveMultipleAsync, null
+Fault: ArgumentNullException "Value cannot be null. (Parameter 'query')"
+## ExecuteAsync Retrieve, the read row, UnMaskedData true
+Fault: XrmdFaultException 0x80040203 400 "UnMaskedData is not supported: xrmverse never masks column values, so there is no masked data to reveal. Leave the parameter out."
+## ExecuteAsync RetrieveMultiple, a QueryExpression, UnMaskedData true
+Fault: XrmdFaultException 0x80040203 400 "UnMaskedData is not supported: xrmverse never masks column values, so there is no masked data to reveal. Leave the parameter out."
+## ExecuteAsync Retrieve, the read row, UnMaskedData "true"
+Fault: XrmdFaultException 0x80040203 400 "UnMaskedData is not supported: xrmverse never masks column values, so there is no masked data to reveal. Leave the parameter out."
+## ExecuteAsync RetrieveMultiple, a QueryExpression, UnMaskedData "true"
+Fault: XrmdFaultException 0x80040203 400 "UnMaskedData is not supported: xrmverse never masks column values, so there is no masked data to reveal. Leave the parameter out."
+## ExecuteAsync Retrieve, the read row, UnMaskedData " TRUE "
+Fault: XrmdFaultException 0x80040203 400 "UnMaskedData is not supported: xrmverse never masks column values, so there is no masked data to reveal. Leave the parameter out."
+## ExecuteAsync RetrieveMultiple, a QueryExpression, UnMaskedData " TRUE "
+Fault: XrmdFaultException 0x80040203 400 "UnMaskedData is not supported: xrmverse never masks column values, so there is no masked data to reveal. Leave the parameter out."
+## ExecuteAsync Retrieve, the read row, UnMaskedData false
+Result: RetrieveResponse
+  Entity: Entity(ce_item)
+    Id: Guid:{ce:read row}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[6]
+      ce_amount: Money
+        Value: Decimal:2.0000
+      ce_code: String:"CE-1001"
+      ce_itemid: Guid:{ce:read row}
+      ce_name: String:"ce read"
+      ce_quantity: Int32:3
+      ce_total: Money
+        Value: Decimal:6.0000
+    FormattedValues: FormattedValueCollection[3]
+      ce_amount: String:"€2.00"
+      ce_quantity: String:"3"
+      ce_total: String:"€6.00"
+    KeyAttributes: KeyAttributeCollection[0]
+    RelatedEntities: RelatedEntityCollection[0]
+  Notifications: null
+  ResponseName: String:"Retrieve"
+  Results: ParameterCollection[1]
+    Entity: Entity(ce_item)
+      Id: Guid:{ce:read row}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[6]
+        ce_amount: Money
+          Value: Decimal:2.0000
+        ce_code: String:"CE-1001"
+        ce_itemid: Guid:{ce:read row}
+        ce_name: String:"ce read"
+        ce_quantity: Int32:3
+        ce_total: Money
+          Value: Decimal:6.0000
+      FormattedValues: FormattedValueCollection[3]
+        ce_amount: String:"€2.00"
+        ce_quantity: String:"3"
+        ce_total: String:"€6.00"
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+## ExecuteAsync RetrieveMultiple, a QueryExpression, UnMaskedData false
+Result: RetrieveMultipleResponse
+  EntityCollection: EntityCollection
+    EntityName: String:"ce_item"
+    Entities: DataCollection[1]
+      [0]: Entity(ce_item)
+        Id: Guid:{ce:read row}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[6]
+          ce_amount: Money
+            Value: Decimal:2.0000
+          ce_code: String:"CE-1001"
+          ce_itemid: Guid:{ce:read row}
+          ce_name: String:"ce read"
+          ce_quantity: Int32:3
+          ce_total: Money
+            Value: Decimal:6.0000
+        FormattedValues: FormattedValueCollection[3]
+          ce_amount: String:"€2.00"
+          ce_quantity: String:"3"
+          ce_total: String:"€6.00"
+        KeyAttributes: KeyAttributeCollection[0]
+        RelatedEntities: RelatedEntityCollection[0]
+    MoreRecords: Boolean:False
+    PagingCookie: String:"<cookie page="1"><ce_itemid last="{{ce:read row}}" first="{{ce:read row}}" /></cookie>"
+    TotalRecordCount: Int32:-1
+    TotalRecordCountLimitExceeded: Boolean:False
+  ResponseName: String:"RetrieveMultiple"
+  Results: ParameterCollection[1]
+    EntityCollection: EntityCollection
+      EntityName: String:"ce_item"
+      Entities: DataCollection[1]
+        [0]: Entity(ce_item)
+          Id: Guid:{ce:read row}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[6]
+            ce_amount: Money
+              Value: Decimal:2.0000
+            ce_code: String:"CE-1001"
+            ce_itemid: Guid:{ce:read row}
+            ce_name: String:"ce read"
+            ce_quantity: Int32:3
+            ce_total: Money
+              Value: Decimal:6.0000
+          FormattedValues: FormattedValueCollection[3]
+            ce_amount: String:"€2.00"
+            ce_quantity: String:"3"
+            ce_total: String:"€6.00"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+      MoreRecords: Boolean:False
+      PagingCookie: String:"<cookie page="1"><ce_itemid last="{{ce:read row}}" first="{{ce:read row}}" /></cookie>"
+      TotalRecordCount: Int32:-1
+      TotalRecordCountLimitExceeded: Boolean:False
+## ExecuteAsync Retrieve, the read row, UnMaskedData "x"
+Result: RetrieveResponse
+  Entity: Entity(ce_item)
+    Id: Guid:{ce:read row}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[6]
+      ce_amount: Money
+        Value: Decimal:2.0000
+      ce_code: String:"CE-1001"
+      ce_itemid: Guid:{ce:read row}
+      ce_name: String:"ce read"
+      ce_quantity: Int32:3
+      ce_total: Money
+        Value: Decimal:6.0000
+    FormattedValues: FormattedValueCollection[3]
+      ce_amount: String:"€2.00"
+      ce_quantity: String:"3"
+      ce_total: String:"€6.00"
+    KeyAttributes: KeyAttributeCollection[0]
+    RelatedEntities: RelatedEntityCollection[0]
+  Notifications: null
+  ResponseName: String:"Retrieve"
+  Results: ParameterCollection[1]
+    Entity: Entity(ce_item)
+      Id: Guid:{ce:read row}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[6]
+        ce_amount: Money
+          Value: Decimal:2.0000
+        ce_code: String:"CE-1001"
+        ce_itemid: Guid:{ce:read row}
+        ce_name: String:"ce read"
+        ce_quantity: Int32:3
+        ce_total: Money
+          Value: Decimal:6.0000
+      FormattedValues: FormattedValueCollection[3]
+        ce_amount: String:"€2.00"
+        ce_quantity: String:"3"
+        ce_total: String:"€6.00"
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+## ExecuteAsync RetrieveMultiple, a QueryExpression, UnMaskedData "x"
+Result: RetrieveMultipleResponse
+  EntityCollection: EntityCollection
+    EntityName: String:"ce_item"
+    Entities: DataCollection[1]
+      [0]: Entity(ce_item)
+        Id: Guid:{ce:read row}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[6]
+          ce_amount: Money
+            Value: Decimal:2.0000
+          ce_code: String:"CE-1001"
+          ce_itemid: Guid:{ce:read row}
+          ce_name: String:"ce read"
+          ce_quantity: Int32:3
+          ce_total: Money
+            Value: Decimal:6.0000
+        FormattedValues: FormattedValueCollection[3]
+          ce_amount: String:"€2.00"
+          ce_quantity: String:"3"
+          ce_total: String:"€6.00"
+        KeyAttributes: KeyAttributeCollection[0]
+        RelatedEntities: RelatedEntityCollection[0]
+    MoreRecords: Boolean:False
+    PagingCookie: String:"<cookie page="1"><ce_itemid last="{{ce:read row}}" first="{{ce:read row}}" /></cookie>"
+    TotalRecordCount: Int32:-1
+    TotalRecordCountLimitExceeded: Boolean:False
+  ResponseName: String:"RetrieveMultiple"
+  Results: ParameterCollection[1]
+    EntityCollection: EntityCollection
+      EntityName: String:"ce_item"
+      Entities: DataCollection[1]
+        [0]: Entity(ce_item)
+          Id: Guid:{ce:read row}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[6]
+            ce_amount: Money
+              Value: Decimal:2.0000
+            ce_code: String:"CE-1001"
+            ce_itemid: Guid:{ce:read row}
+            ce_name: String:"ce read"
+            ce_quantity: Int32:3
+            ce_total: Money
+              Value: Decimal:6.0000
+          FormattedValues: FormattedValueCollection[3]
+            ce_amount: String:"€2.00"
+            ce_quantity: String:"3"
+            ce_total: String:"€6.00"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+      MoreRecords: Boolean:False
+      PagingCookie: String:"<cookie page="1"><ce_itemid last="{{ce:read row}}" first="{{ce:read row}}" /></cookie>"
+      TotalRecordCount: Int32:-1
+      TotalRecordCountLimitExceeded: Boolean:False
+## ExecuteAsync Retrieve, the read row, UnMaskedData 1
+Result: RetrieveResponse
+  Entity: Entity(ce_item)
+    Id: Guid:{ce:read row}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[6]
+      ce_amount: Money
+        Value: Decimal:2.0000
+      ce_code: String:"CE-1001"
+      ce_itemid: Guid:{ce:read row}
+      ce_name: String:"ce read"
+      ce_quantity: Int32:3
+      ce_total: Money
+        Value: Decimal:6.0000
+    FormattedValues: FormattedValueCollection[3]
+      ce_amount: String:"€2.00"
+      ce_quantity: String:"3"
+      ce_total: String:"€6.00"
+    KeyAttributes: KeyAttributeCollection[0]
+    RelatedEntities: RelatedEntityCollection[0]
+  Notifications: null
+  ResponseName: String:"Retrieve"
+  Results: ParameterCollection[1]
+    Entity: Entity(ce_item)
+      Id: Guid:{ce:read row}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[6]
+        ce_amount: Money
+          Value: Decimal:2.0000
+        ce_code: String:"CE-1001"
+        ce_itemid: Guid:{ce:read row}
+        ce_name: String:"ce read"
+        ce_quantity: Int32:3
+        ce_total: Money
+          Value: Decimal:6.0000
+      FormattedValues: FormattedValueCollection[3]
+        ce_amount: String:"€2.00"
+        ce_quantity: String:"3"
+        ce_total: String:"€6.00"
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+## ExecuteAsync RetrieveMultiple, a QueryExpression, UnMaskedData 1
+Result: RetrieveMultipleResponse
+  EntityCollection: EntityCollection
+    EntityName: String:"ce_item"
+    Entities: DataCollection[1]
+      [0]: Entity(ce_item)
+        Id: Guid:{ce:read row}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[6]
+          ce_amount: Money
+            Value: Decimal:2.0000
+          ce_code: String:"CE-1001"
+          ce_itemid: Guid:{ce:read row}
+          ce_name: String:"ce read"
+          ce_quantity: Int32:3
+          ce_total: Money
+            Value: Decimal:6.0000
+        FormattedValues: FormattedValueCollection[3]
+          ce_amount: String:"€2.00"
+          ce_quantity: String:"3"
+          ce_total: String:"€6.00"
+        KeyAttributes: KeyAttributeCollection[0]
+        RelatedEntities: RelatedEntityCollection[0]
+    MoreRecords: Boolean:False
+    PagingCookie: String:"<cookie page="1"><ce_itemid last="{{ce:read row}}" first="{{ce:read row}}" /></cookie>"
+    TotalRecordCount: Int32:-1
+    TotalRecordCountLimitExceeded: Boolean:False
+  ResponseName: String:"RetrieveMultiple"
+  Results: ParameterCollection[1]
+    EntityCollection: EntityCollection
+      EntityName: String:"ce_item"
+      Entities: DataCollection[1]
+        [0]: Entity(ce_item)
+          Id: Guid:{ce:read row}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[6]
+            ce_amount: Money
+              Value: Decimal:2.0000
+            ce_code: String:"CE-1001"
+            ce_itemid: Guid:{ce:read row}
+            ce_name: String:"ce read"
+            ce_quantity: Int32:3
+            ce_total: Money
+              Value: Decimal:6.0000
+          FormattedValues: FormattedValueCollection[3]
+            ce_amount: String:"€2.00"
+            ce_quantity: String:"3"
+            ce_total: String:"€6.00"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+      MoreRecords: Boolean:False
+      PagingCookie: String:"<cookie page="1"><ce_itemid last="{{ce:read row}}" first="{{ce:read row}}" /></cookie>"
+      TotalRecordCount: Int32:-1
+      TotalRecordCountLimitExceeded: Boolean:False
+## ExecuteAsync Retrieve, the read row, UnMaskedData null
+Result: RetrieveResponse
+  Entity: Entity(ce_item)
+    Id: Guid:{ce:read row}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[6]
+      ce_amount: Money
+        Value: Decimal:2.0000
+      ce_code: String:"CE-1001"
+      ce_itemid: Guid:{ce:read row}
+      ce_name: String:"ce read"
+      ce_quantity: Int32:3
+      ce_total: Money
+        Value: Decimal:6.0000
+    FormattedValues: FormattedValueCollection[3]
+      ce_amount: String:"€2.00"
+      ce_quantity: String:"3"
+      ce_total: String:"€6.00"
+    KeyAttributes: KeyAttributeCollection[0]
+    RelatedEntities: RelatedEntityCollection[0]
+  Notifications: null
+  ResponseName: String:"Retrieve"
+  Results: ParameterCollection[1]
+    Entity: Entity(ce_item)
+      Id: Guid:{ce:read row}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[6]
+        ce_amount: Money
+          Value: Decimal:2.0000
+        ce_code: String:"CE-1001"
+        ce_itemid: Guid:{ce:read row}
+        ce_name: String:"ce read"
+        ce_quantity: Int32:3
+        ce_total: Money
+          Value: Decimal:6.0000
+      FormattedValues: FormattedValueCollection[3]
+        ce_amount: String:"€2.00"
+        ce_quantity: String:"3"
+        ce_total: String:"€6.00"
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+## ExecuteAsync RetrieveMultiple, a QueryExpression, UnMaskedData null
+Result: RetrieveMultipleResponse
+  EntityCollection: EntityCollection
+    EntityName: String:"ce_item"
+    Entities: DataCollection[1]
+      [0]: Entity(ce_item)
+        Id: Guid:{ce:read row}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[6]
+          ce_amount: Money
+            Value: Decimal:2.0000
+          ce_code: String:"CE-1001"
+          ce_itemid: Guid:{ce:read row}
+          ce_name: String:"ce read"
+          ce_quantity: Int32:3
+          ce_total: Money
+            Value: Decimal:6.0000
+        FormattedValues: FormattedValueCollection[3]
+          ce_amount: String:"€2.00"
+          ce_quantity: String:"3"
+          ce_total: String:"€6.00"
+        KeyAttributes: KeyAttributeCollection[0]
+        RelatedEntities: RelatedEntityCollection[0]
+    MoreRecords: Boolean:False
+    PagingCookie: String:"<cookie page="1"><ce_itemid last="{{ce:read row}}" first="{{ce:read row}}" /></cookie>"
+    TotalRecordCount: Int32:-1
+    TotalRecordCountLimitExceeded: Boolean:False
+  ResponseName: String:"RetrieveMultiple"
+  Results: ParameterCollection[1]
+    EntityCollection: EntityCollection
+      EntityName: String:"ce_item"
+      Entities: DataCollection[1]
+        [0]: Entity(ce_item)
+          Id: Guid:{ce:read row}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[6]
+            ce_amount: Money
+              Value: Decimal:2.0000
+            ce_code: String:"CE-1001"
+            ce_itemid: Guid:{ce:read row}
+            ce_name: String:"ce read"
+            ce_quantity: Int32:3
+            ce_total: Money
+              Value: Decimal:6.0000
+          FormattedValues: FormattedValueCollection[3]
+            ce_amount: String:"€2.00"
+            ce_quantity: String:"3"
+            ce_total: String:"€6.00"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+      MoreRecords: Boolean:False
+      PagingCookie: String:"<cookie page="1"><ce_itemid last="{{ce:read row}}" first="{{ce:read row}}" /></cookie>"
+      TotalRecordCount: Int32:-1
+      TotalRecordCountLimitExceeded: Boolean:False
+## ExecuteAsync Retrieve, the read row, UnMaskedData absent
+Result: RetrieveResponse
+  Entity: Entity(ce_item)
+    Id: Guid:{ce:read row}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[6]
+      ce_amount: Money
+        Value: Decimal:2.0000
+      ce_code: String:"CE-1001"
+      ce_itemid: Guid:{ce:read row}
+      ce_name: String:"ce read"
+      ce_quantity: Int32:3
+      ce_total: Money
+        Value: Decimal:6.0000
+    FormattedValues: FormattedValueCollection[3]
+      ce_amount: String:"€2.00"
+      ce_quantity: String:"3"
+      ce_total: String:"€6.00"
+    KeyAttributes: KeyAttributeCollection[0]
+    RelatedEntities: RelatedEntityCollection[0]
+  Notifications: null
+  ResponseName: String:"Retrieve"
+  Results: ParameterCollection[1]
+    Entity: Entity(ce_item)
+      Id: Guid:{ce:read row}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[6]
+        ce_amount: Money
+          Value: Decimal:2.0000
+        ce_code: String:"CE-1001"
+        ce_itemid: Guid:{ce:read row}
+        ce_name: String:"ce read"
+        ce_quantity: Int32:3
+        ce_total: Money
+          Value: Decimal:6.0000
+      FormattedValues: FormattedValueCollection[3]
+        ce_amount: String:"€2.00"
+        ce_quantity: String:"3"
+        ce_total: String:"€6.00"
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+## ExecuteAsync RetrieveMultiple, a QueryExpression, UnMaskedData absent
+Result: RetrieveMultipleResponse
+  EntityCollection: EntityCollection
+    EntityName: String:"ce_item"
+    Entities: DataCollection[1]
+      [0]: Entity(ce_item)
+        Id: Guid:{ce:read row}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[6]
+          ce_amount: Money
+            Value: Decimal:2.0000
+          ce_code: String:"CE-1001"
+          ce_itemid: Guid:{ce:read row}
+          ce_name: String:"ce read"
+          ce_quantity: Int32:3
+          ce_total: Money
+            Value: Decimal:6.0000
+        FormattedValues: FormattedValueCollection[3]
+          ce_amount: String:"€2.00"
+          ce_quantity: String:"3"
+          ce_total: String:"€6.00"
+        KeyAttributes: KeyAttributeCollection[0]
+        RelatedEntities: RelatedEntityCollection[0]
+    MoreRecords: Boolean:False
+    PagingCookie: String:"<cookie page="1"><ce_itemid last="{{ce:read row}}" first="{{ce:read row}}" /></cookie>"
+    TotalRecordCount: Int32:-1
+    TotalRecordCountLimitExceeded: Boolean:False
+  ResponseName: String:"RetrieveMultiple"
+  Results: ParameterCollection[1]
+    EntityCollection: EntityCollection
+      EntityName: String:"ce_item"
+      Entities: DataCollection[1]
+        [0]: Entity(ce_item)
+          Id: Guid:{ce:read row}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[6]
+            ce_amount: Money
+              Value: Decimal:2.0000
+            ce_code: String:"CE-1001"
+            ce_itemid: Guid:{ce:read row}
+            ce_name: String:"ce read"
+            ce_quantity: Int32:3
+            ce_total: Money
+              Value: Decimal:6.0000
+          FormattedValues: FormattedValueCollection[3]
+            ce_amount: String:"€2.00"
+            ce_quantity: String:"3"
+            ce_total: String:"€6.00"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+      MoreRecords: Boolean:False
+      PagingCookie: String:"<cookie page="1"><ce_itemid last="{{ce:read row}}" first="{{ce:read row}}" /></cookie>"
+      TotalRecordCount: Int32:-1
+      TotalRecordCountLimitExceeded: Boolean:False
+## ExecuteAsync Retrieve, unmaskeddata true (another casing)
+Result: RetrieveResponse
+  Entity: Entity(ce_item)
+    Id: Guid:{ce:read row}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[6]
+      ce_amount: Money
+        Value: Decimal:2.0000
+      ce_code: String:"CE-1001"
+      ce_itemid: Guid:{ce:read row}
+      ce_name: String:"ce read"
+      ce_quantity: Int32:3
+      ce_total: Money
+        Value: Decimal:6.0000
+    FormattedValues: FormattedValueCollection[3]
+      ce_amount: String:"€2.00"
+      ce_quantity: String:"3"
+      ce_total: String:"€6.00"
+    KeyAttributes: KeyAttributeCollection[0]
+    RelatedEntities: RelatedEntityCollection[0]
+  Notifications: null
+  ResponseName: String:"Retrieve"
+  Results: ParameterCollection[1]
+    Entity: Entity(ce_item)
+      Id: Guid:{ce:read row}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[6]
+        ce_amount: Money
+          Value: Decimal:2.0000
+        ce_code: String:"CE-1001"
+        ce_itemid: Guid:{ce:read row}
+        ce_name: String:"ce read"
+        ce_quantity: Int32:3
+        ce_total: Money
+          Value: Decimal:6.0000
+      FormattedValues: FormattedValueCollection[3]
+        ce_amount: String:"€2.00"
+        ce_quantity: String:"3"
+        ce_total: String:"€6.00"
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+## ExecuteAsync Retrieve, an unknown table
+Fault: XrmdFaultException 0x80040203 400 "The entity with a name = 'ce_none' with namemapping = 'Logical' was not found in the MetadataCache."
+## ExecuteAsync Retrieve, by an alternate key of a standard table
+Fault: XrmdFaultException 0x80040203 400 "Key attributes (ce_name) are not supported for entity 'ce_item': xrmverse supports alternate keys only for elastic tables."
+## ExecuteAsync Retrieve, by key on the elastic table
+Result: RetrieveResponse
+  Entity: Entity(ce_elastic)
+    Id: Guid:{ce:elastic row}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[3]
+      ce_elasticid: Guid:{ce:elastic row}
+      ce_name: String:"ce partition value"
+      partitionid: String:"p1"
+    FormattedValues: FormattedValueCollection[0]
+    KeyAttributes: KeyAttributeCollection[0]
+    RelatedEntities: RelatedEntityCollection[0]
+  Notifications: null
+  ResponseName: String:"Retrieve"
+  Results: ParameterCollection[1]
+    Entity: Entity(ce_elastic)
+      Id: Guid:{ce:elastic row}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[3]
+        ce_elasticid: Guid:{ce:elastic row}
+        ce_name: String:"ce partition value"
+        partitionid: String:"p1"
+      FormattedValues: FormattedValueCollection[0]
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+## ExecuteAsync RetrieveMultiple, a QueryExpression
+Result: RetrieveMultipleResponse
+  EntityCollection: EntityCollection
+    EntityName: String:"ce_item"
+    Entities: DataCollection[1]
+      [0]: Entity(ce_item)
+        Id: Guid:{ce:read row}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[6]
+          ce_amount: Money
+            Value: Decimal:2.0000
+          ce_code: String:"CE-1001"
+          ce_itemid: Guid:{ce:read row}
+          ce_name: String:"ce read"
+          ce_quantity: Int32:3
+          ce_total: Money
+            Value: Decimal:6.0000
+        FormattedValues: FormattedValueCollection[3]
+          ce_amount: String:"€2.00"
+          ce_quantity: String:"3"
+          ce_total: String:"€6.00"
+        KeyAttributes: KeyAttributeCollection[0]
+        RelatedEntities: RelatedEntityCollection[0]
+    MoreRecords: Boolean:False
+    PagingCookie: String:"<cookie page="1"><ce_itemid last="{{ce:read row}}" first="{{ce:read row}}" /></cookie>"
+    TotalRecordCount: Int32:-1
+    TotalRecordCountLimitExceeded: Boolean:False
+  ResponseName: String:"RetrieveMultiple"
+  Results: ParameterCollection[1]
+    EntityCollection: EntityCollection
+      EntityName: String:"ce_item"
+      Entities: DataCollection[1]
+        [0]: Entity(ce_item)
+          Id: Guid:{ce:read row}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[6]
+            ce_amount: Money
+              Value: Decimal:2.0000
+            ce_code: String:"CE-1001"
+            ce_itemid: Guid:{ce:read row}
+            ce_name: String:"ce read"
+            ce_quantity: Int32:3
+            ce_total: Money
+              Value: Decimal:6.0000
+          FormattedValues: FormattedValueCollection[3]
+            ce_amount: String:"€2.00"
+            ce_quantity: String:"3"
+            ce_total: String:"€6.00"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+      MoreRecords: Boolean:False
+      PagingCookie: String:"<cookie page="1"><ce_itemid last="{{ce:read row}}" first="{{ce:read row}}" /></cookie>"
+      TotalRecordCount: Int32:-1
+      TotalRecordCountLimitExceeded: Boolean:False
+## ExecuteAsync RetrieveMultiple, a QueryExpression of an unknown table
+Fault: XrmdFaultException 0x80040203 400 "The entity with a name = 'ce_none' was not found in the MetadataCache."
+## ExecuteAsync RetrieveMultiple, a QueryExpression with an unknown column
+Fault: XrmdFaultException 0x80040203 400 "'ce_item' entity doesn't contain attribute with Name = 'ce_nothing'."
+## ExecuteAsync RetrieveMultiple, a QueryByAttribute
+Result: RetrieveMultipleResponse
+  EntityCollection: EntityCollection
+    EntityName: String:"ce_item"
+    Entities: DataCollection[1]
+      [0]: Entity(ce_item)
+        Id: Guid:{ce:read row}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[6]
+          ce_amount: Money
+            Value: Decimal:2.0000
+          ce_code: String:"CE-1001"
+          ce_itemid: Guid:{ce:read row}
+          ce_name: String:"ce read"
+          ce_quantity: Int32:3
+          ce_total: Money
+            Value: Decimal:6.0000
+        FormattedValues: FormattedValueCollection[3]
+          ce_amount: String:"€2.00"
+          ce_quantity: String:"3"
+          ce_total: String:"€6.00"
+        KeyAttributes: KeyAttributeCollection[0]
+        RelatedEntities: RelatedEntityCollection[0]
+    MoreRecords: Boolean:False
+    PagingCookie: String:"<cookie page="1"><ce_itemid last="{{ce:read row}}" first="{{ce:read row}}" /></cookie>"
+    TotalRecordCount: Int32:-1
+    TotalRecordCountLimitExceeded: Boolean:False
+  ResponseName: String:"RetrieveMultiple"
+  Results: ParameterCollection[1]
+    EntityCollection: EntityCollection
+      EntityName: String:"ce_item"
+      Entities: DataCollection[1]
+        [0]: Entity(ce_item)
+          Id: Guid:{ce:read row}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[6]
+            ce_amount: Money
+              Value: Decimal:2.0000
+            ce_code: String:"CE-1001"
+            ce_itemid: Guid:{ce:read row}
+            ce_name: String:"ce read"
+            ce_quantity: Int32:3
+            ce_total: Money
+              Value: Decimal:6.0000
+          FormattedValues: FormattedValueCollection[3]
+            ce_amount: String:"€2.00"
+            ce_quantity: String:"3"
+            ce_total: String:"€6.00"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+      MoreRecords: Boolean:False
+      PagingCookie: String:"<cookie page="1"><ce_itemid last="{{ce:read row}}" first="{{ce:read row}}" /></cookie>"
+      TotalRecordCount: Int32:-1
+      TotalRecordCountLimitExceeded: Boolean:False
+## ExecuteAsync RetrieveMultiple, a QueryByAttribute with more values than attributes
+Result: RetrieveMultipleResponse
+  EntityCollection: EntityCollection
+    EntityName: String:"ce_item"
+    Entities: DataCollection[1]
+      [0]: Entity(ce_item)
+        Id: Guid:{ce:read row}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[6]
+          ce_amount: Money
+            Value: Decimal:2.0000
+          ce_code: String:"CE-1001"
+          ce_itemid: Guid:{ce:read row}
+          ce_name: String:"ce read"
+          ce_quantity: Int32:3
+          ce_total: Money
+            Value: Decimal:6.0000
+        FormattedValues: FormattedValueCollection[3]
+          ce_amount: String:"€2.00"
+          ce_quantity: String:"3"
+          ce_total: String:"€6.00"
+        KeyAttributes: KeyAttributeCollection[0]
+        RelatedEntities: RelatedEntityCollection[0]
+    MoreRecords: Boolean:False
+    PagingCookie: String:"<cookie page="1"><ce_itemid last="{{ce:read row}}" first="{{ce:read row}}" /></cookie>"
+    TotalRecordCount: Int32:-1
+    TotalRecordCountLimitExceeded: Boolean:False
+  ResponseName: String:"RetrieveMultiple"
+  Results: ParameterCollection[1]
+    EntityCollection: EntityCollection
+      EntityName: String:"ce_item"
+      Entities: DataCollection[1]
+        [0]: Entity(ce_item)
+          Id: Guid:{ce:read row}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[6]
+            ce_amount: Money
+              Value: Decimal:2.0000
+            ce_code: String:"CE-1001"
+            ce_itemid: Guid:{ce:read row}
+            ce_name: String:"ce read"
+            ce_quantity: Int32:3
+            ce_total: Money
+              Value: Decimal:6.0000
+          FormattedValues: FormattedValueCollection[3]
+            ce_amount: String:"€2.00"
+            ce_quantity: String:"3"
+            ce_total: String:"€6.00"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+      MoreRecords: Boolean:False
+      PagingCookie: String:"<cookie page="1"><ce_itemid last="{{ce:read row}}" first="{{ce:read row}}" /></cookie>"
+      TotalRecordCount: Int32:-1
+      TotalRecordCountLimitExceeded: Boolean:False
+## ExecuteAsync RetrieveMultiple, a FetchExpression
+Result: RetrieveMultipleResponse
+  EntityCollection: EntityCollection
+    EntityName: String:"ce_item"
+    Entities: DataCollection[1]
+      [0]: Entity(ce_item)
+        Id: Guid:{ce:read row}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[3]
+          ce_itemid: Guid:{ce:read row}
+          ce_name: String:"ce read"
+          ce_total: Money
+            Value: Decimal:6.0000
+        FormattedValues: FormattedValueCollection[1]
+          ce_total: String:"€6.00"
+        KeyAttributes: KeyAttributeCollection[0]
+        RelatedEntities: RelatedEntityCollection[0]
+    MoreRecords: Boolean:False
+    PagingCookie: String:"<cookie page="1"><ce_itemid last="{{ce:read row}}" first="{{ce:read row}}" /></cookie>"
+    TotalRecordCount: Int32:-1
+    TotalRecordCountLimitExceeded: Boolean:False
+  ResponseName: String:"RetrieveMultiple"
+  Results: ParameterCollection[1]
+    EntityCollection: EntityCollection
+      EntityName: String:"ce_item"
+      Entities: DataCollection[1]
+        [0]: Entity(ce_item)
+          Id: Guid:{ce:read row}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[3]
+            ce_itemid: Guid:{ce:read row}
+            ce_name: String:"ce read"
+            ce_total: Money
+              Value: Decimal:6.0000
+          FormattedValues: FormattedValueCollection[1]
+            ce_total: String:"€6.00"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+      MoreRecords: Boolean:False
+      PagingCookie: String:"<cookie page="1"><ce_itemid last="{{ce:read row}}" first="{{ce:read row}}" /></cookie>"
+      TotalRecordCount: Int32:-1
+      TotalRecordCountLimitExceeded: Boolean:False
+## ExecuteAsync RetrieveMultiple, a FetchExpression of malformed XML
+Fault: XrmdFaultException 0x80040203 400 "Invalid FetchXML: The 'attribute' start tag on line 1 position 32 does not match the end tag of 'entity'. Line 1, position 59."
+## CreateAsync, a systemuser
+Entity after: Entity(systemuser)
+  Id: Guid:{empty}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[4]
+    fullname: String:"ce new user"
+    domainname: String:"ce.new@example.invalid"
+    azureactivedirectoryobjectid: Guid:{id7}
+    businessunitid: EntityReference
+      LogicalName: String:"businessunit"
+      Id: Guid:{businessunit}
+      Name: null
+      KeyAttributes: KeyAttributeCollection[0]
+      RowVersion: null
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+usersettings.owneridtype: Int32:8
+systemuser.queueid set: True

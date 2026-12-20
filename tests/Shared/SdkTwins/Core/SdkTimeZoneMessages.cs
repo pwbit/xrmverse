@@ -6,11 +6,9 @@ using Xrmd.Core.Errors;
 namespace Xrmd.Core;
 
 /// <summary>
-/// S.2f6c4b (Decision 2): the SDK twin of <see cref="TimeZoneMessages.Execute(Xrmd.Model.Messages.Request)"/>, with today's name and
-/// signature, for the callers still on the SDK (the organization service's SDK edge, so the CLI and MCP). Transitional: removed
-/// with its callers' moves.
+/// The test copy of the SDK twin of <see cref="TimeZoneMessages.Execute(Xrmd.Model.Messages.Request)"/> (S.2i2b, Decision 5).
 /// </summary>
-public static partial class TimeZoneMessages
+internal static class SdkTimeZoneMessages
 {
     /// <summary>
     /// Runs <paramref name="request"/>: the request read in through a mirror, the model body, then today's typed response
@@ -21,9 +19,9 @@ public static partial class TimeZoneMessages
     public static OrganizationResponse Execute(OrganizationRequest request)
     {
         ArgumentNullException.ThrowIfNull(request);
-        var response = Execute(new SdkMirror().In(request)!);
-        if (response.Name == LocalTimeFromUtcTime)
-            return new LocalTimeFromUtcTimeResponse { ResponseName = LocalTimeFromUtcTime, Results = { ["LocalTime"] = response.Results["LocalTime"] } };
-        return new UtcTimeFromLocalTimeResponse { ResponseName = UtcTimeFromLocalTime, Results = { ["UtcTime"] = response.Results["UtcTime"] } };
+        var response = TimeZoneMessages.Execute(new SdkMirror().In(request)!);
+        if (response.Name == TimeZoneMessages.LocalTimeFromUtcTime)
+            return new LocalTimeFromUtcTimeResponse { ResponseName = TimeZoneMessages.LocalTimeFromUtcTime, Results = { ["LocalTime"] = response.Results["LocalTime"] } };
+        return new UtcTimeFromLocalTimeResponse { ResponseName = TimeZoneMessages.UtcTimeFromLocalTime, Results = { ["UtcTime"] = response.Results["UtcTime"] } };
     }
 }

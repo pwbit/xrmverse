@@ -1,4 +1,3 @@
-using Microsoft.Xrm.Sdk;
 using Xrmd.Core.Errors;
 
 namespace Xrmd.Core;
@@ -15,14 +14,8 @@ public static class UnmaskedData
     /// <summary>The parameter's name (the Web API query option has the same name, matched without case).</summary>
     public const string Parameter = "UnMaskedData";
 
-    /// <exception cref="XrmdFaultException">400 when the request asks for unmasked data.</exception>
-    public static void Refuse(OrganizationRequest request)
-    {
-        ArgumentNullException.ThrowIfNull(request);
-        if (request.Parameters.TryGetValue(Parameter, out var value)) Refuse(value);
-    }
-
-    /// <summary>The model form of <see cref="Refuse(OrganizationRequest)"/> (S.2e3b: the core's Retrieve and RetrieveMultiple on the model).</summary>
+    /// <summary>The request form (S.2e3b: the core's Retrieve and RetrieveMultiple on the model; the organization service's SDK edge
+    /// checks the parameter of an SDK request itself, S.2i2b, Decision 2).</summary>
     /// <exception cref="XrmdFaultException">400 when the request asks for unmasked data.</exception>
     public static void Refuse(Xrmd.Model.Messages.Request request)
     {

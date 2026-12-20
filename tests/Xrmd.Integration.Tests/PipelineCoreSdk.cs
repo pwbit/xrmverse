@@ -11,41 +11,41 @@ namespace Xrmd.Pipeline;
 /// </summary>
 internal static class PipelineCoreSdk
 {
-    /// <summary><see cref="CoreSdkBoundary.ExecuteCoreAsync"/> without a nested pipeline.</summary>
+    /// <summary><see cref="SdkCoreSdkBoundary.ExecuteCoreAsync"/> without a nested pipeline.</summary>
     public static Task<OrganizationResponse> ExecuteCoreAsync(this IPipelineCore core, OrganizationRequest request, Caller caller,
         DataSession session, CancellationToken ct) =>
-        CoreSdkBoundary.ExecuteCoreAsync(core, request, caller, session, null, null, ct);
+        SdkCoreSdkBoundary.ExecuteCoreAsync(core, request, caller, session, null, null, ct);
 
-    /// <summary><see cref="CoreSdkBoundary.ExecuteCoreAsync"/> with <paramref name="nested"/>.</summary>
+    /// <summary><see cref="SdkCoreSdkBoundary.ExecuteCoreAsync"/> with <paramref name="nested"/>.</summary>
     public static Task<OrganizationResponse> ExecuteCoreAsync(this IPipelineCore core, OrganizationRequest request, Caller caller,
         DataSession session, SdkNestedRequest? nested, CancellationToken ct) =>
-        CoreSdkBoundary.ExecuteCoreAsync(core, request, caller, session, nested, null, ct);
+        SdkCoreSdkBoundary.ExecuteCoreAsync(core, request, caller, session, nested, null, ct);
 
-    /// <summary><see cref="CoreSdkBoundary.ExecuteCoreAsync"/> with <paramref name="nested"/> and the server values of a Create.</summary>
+    /// <summary><see cref="SdkCoreSdkBoundary.ExecuteCoreAsync"/> with <paramref name="nested"/> and the server values of a Create.</summary>
     public static Task<OrganizationResponse> ExecuteCoreAsync(this IPipelineCore core, OrganizationRequest request, Caller caller,
         DataSession session, SdkNestedRequest? nested, IReadOnlyDictionary<string, object?>? serverSetValues, CancellationToken ct) =>
-        CoreSdkBoundary.ExecuteCoreAsync(core, request, caller, session, nested, serverSetValues, ct);
+        SdkCoreSdkBoundary.ExecuteCoreAsync(core, request, caller, session, nested, serverSetValues, ct);
 
-    /// <inheritdoc cref="CoreSdkBoundary.WrittenEntities"/>
+    /// <inheritdoc cref="SdkCoreSdkBoundary.WrittenEntities"/>
     public static IReadOnlyCollection<string> WrittenEntities(this IPipelineCore core, OrganizationRequest request) =>
-        CoreSdkBoundary.WrittenEntities(core, request);
+        SdkCoreSdkBoundary.WrittenEntities(core, request);
 
     /// <inheritdoc cref="CoreSdkBoundary.ExecuteNonPipelineAsync"/>
     public static Task<OrganizationResponse> ExecuteNonPipelineAsync(this IPipelineCore core, OrganizationRequest request,
         Caller caller, DataSession session, CancellationToken ct) =>
         CoreSdkBoundary.ExecuteNonPipelineAsync(core, request, caller, session, ct);
 
-    /// <inheritdoc cref="CoreSdkBoundary.LockExistsAsync"/>
+    /// <inheritdoc cref="SdkCoreSdkBoundary.LockExistsAsync"/>
     public static Task<bool> LockExistsAsync(this IPipelineCore core, EntityReference target, DataSession session, CancellationToken ct) =>
-        CoreSdkBoundary.LockExistsAsync(core, target, session, ct);
+        SdkCoreSdkBoundary.LockExistsAsync(core, target, session, ct);
 
-    /// <inheritdoc cref="CoreSdkBoundary.RetrieveImageAsync(IPipelineCore, EntityReference, string[], DataSession, CancellationToken)"/>
+    /// <inheritdoc cref="SdkCoreSdkBoundary.RetrieveImageAsync(IPipelineCore, EntityReference, string[], DataSession, CancellationToken)"/>
     public static Task<Entity?> RetrieveImageAsync(this IPipelineCore core, EntityReference target, string[]? attributes,
         DataSession session, CancellationToken ct) =>
-        CoreSdkBoundary.RetrieveImageAsync(core, target, attributes, session, ct);
+        SdkCoreSdkBoundary.RetrieveImageAsync(core, target, attributes, session, ct);
 
-    /// <inheritdoc cref="CoreSdkBoundary.RetrieveImageAsync(IPipelineCore, EntityReference, string[], DataSession, SdkMirror, CancellationToken)"/>
+    /// <inheritdoc cref="SdkCoreSdkBoundary.RetrieveImageAsync(IPipelineCore, EntityReference, string[], DataSession, SdkMirror, CancellationToken)"/>
     internal static Task<Entity?> RetrieveImageAsync(IPipelineCore core, EntityReference target, string[]? attributes,
         DataSession session, SdkMirror mirror, CancellationToken ct) =>
-        CoreSdkBoundary.RetrieveImageAsync(core, target, attributes, session, mirror, ct);
+        SdkCoreSdkBoundary.RetrieveImageAsync(core, target, attributes, session, mirror, ct);
 }

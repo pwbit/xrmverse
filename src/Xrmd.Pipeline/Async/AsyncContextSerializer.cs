@@ -221,6 +221,23 @@ public static class AsyncContextSerializer
         return SerializeQuery(query.ToSdk());
     }
 
+    /// <summary>
+    /// The <c>asyncoperation.data</c> of a BulkDetectDuplicates job (S.2i2b, Decision 3; the body of the core's former bridge, S.2e4b):
+    /// when the request's chain mirror holds the SDK twin of <paramref name="query"/> (an SDK caller's own <see cref="QueryBase"/>), that
+    /// twin written by <see cref="SerializeQuery(QueryBase)"/>, exactly today's call on the caller's object, so a query the model writer
+    /// cannot carry is still written by the SDK serializer fallback, byte for byte; otherwise (a model caller) the model query through
+    /// <see cref="SerializeQuery(QueryDefinition)"/>.
+    /// </summary>
+    /// <exception cref="SerializationException">As the serializer.</exception>
+    internal static string SerializeJobQuery(Request request, QueryDefinition query)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        ArgumentNullException.ThrowIfNull(query);
+        return SdkMirror.For(request) is { } mirror && mirror.TryGetSdk(query, out var twin) && twin is QueryBase sdk
+            ? SerializeQuery(sdk)
+            : SerializeQuery(query);
+    }
+
     private static string SerializeQueryWithSdk(QueryBase query)
     {
         _sdkFallbacks++;

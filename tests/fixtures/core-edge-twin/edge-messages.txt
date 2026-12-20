@@ -1,0 +1,493 @@
+## RetrievePrincipalAccess, the shared row, the user, as the administrator
+Type: Microsoft.Crm.Sdk.Messages.RetrievePrincipalAccessResponse
+ResponseName: String:"RetrievePrincipalAccess"
+Results: ParameterCollection[1]
+  AccessRights: AccessRights:ReadAccess
+## RetrievePrincipalAccess, the unshared row, the user, as the administrator
+Type: Microsoft.Crm.Sdk.Messages.RetrievePrincipalAccessResponse
+ResponseName: String:"RetrievePrincipalAccess"
+Results: ParameterCollection[1]
+  AccessRights: AccessRights:None
+## RetrievePrincipalAccess, the shared row, the administrator, as the administrator
+Type: Microsoft.Crm.Sdk.Messages.RetrievePrincipalAccessResponse
+ResponseName: String:"RetrievePrincipalAccess"
+Results: ParameterCollection[1]
+  AccessRights: AccessRights:ReadAccess, WriteAccess, AppendAccess, AppendToAccess, CreateAccess, DeleteAccess, ShareAccess, AssignAccess
+## RetrievePrincipalAccess without Target, as the administrator
+Fault: XrmdFaultException 0x80040203 400 "Required parameter 'Target' of request 'RetrievePrincipalAccess' is missing or not a EntityReference."
+## RetrievePrincipalAccess without Principal, as the administrator
+Fault: XrmdFaultException 0x80040203 400 "Required parameter 'Principal' of request 'RetrievePrincipalAccess' is missing or not a EntityReference."
+## RetrievePrincipalAccess, an unknown row, as the administrator
+Fault: XrmdFaultException 0x80040217 404 "ce_item With Id = {unknown} Does Not Exist"
+## RetrievePrincipalAccess, an unknown table, as the administrator
+Fault: XrmdFaultException 0x80040203 400 "The entity with a name = 'ce_none' with namemapping = 'Logical' was not found in the MetadataCache."
+## RetrieveSharedPrincipalsAndAccess, the shared row, as the administrator
+Type: Microsoft.Crm.Sdk.Messages.RetrieveSharedPrincipalsAndAccessResponse
+ResponseName: String:"RetrieveSharedPrincipalsAndAccess"
+Results: ParameterCollection[1]
+  PrincipalAccesses: PrincipalAccess[][1]
+    [0]: PrincipalAccess
+      AccessMask: AccessRights:ReadAccess
+      Principal: EntityReference
+        LogicalName: String:"systemuser"
+        Id: Guid:{ce:crg user}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0]
+        RowVersion: null
+## RetrieveSharedPrincipalsAndAccess, the unshared row, as the administrator
+Type: Microsoft.Crm.Sdk.Messages.RetrieveSharedPrincipalsAndAccessResponse
+ResponseName: String:"RetrieveSharedPrincipalsAndAccess"
+Results: ParameterCollection[1]
+  PrincipalAccesses: PrincipalAccess[][0]
+## RetrieveSharedPrincipalsAndAccess without Target, as the administrator
+Fault: XrmdFaultException 0x80040203 400 "Required parameter 'Target' of request 'RetrieveSharedPrincipalsAndAccess' is missing or not a EntityReference."
+## retrieveprincipalaccess (another casing), the shared row, as the administrator
+Type: Microsoft.Crm.Sdk.Messages.RetrievePrincipalAccessResponse
+ResponseName: String:"RetrievePrincipalAccess"
+Results: ParameterCollection[1]
+  AccessRights: AccessRights:ReadAccess
+## RetrieveUserPrivileges, the administrator, as the administrator
+Type: Microsoft.Crm.Sdk.Messages.RetrieveUserPrivilegesResponse
+ResponseName: String:"RetrieveUserPrivileges"
+Results: ParameterCollection[1]
+  RolePrivileges: String:"516 entries, sha256:9b78371d0699f1765b162d5b3a4a9b8a307d8040acf3f52a55b3ff0629da05a3"
+## RetrieveUserPrivileges, the user, as the administrator
+Type: Microsoft.Crm.Sdk.Messages.RetrieveUserPrivilegesResponse
+ResponseName: String:"RetrieveUserPrivileges"
+Results: ParameterCollection[1]
+  RolePrivileges: String:"1 entries, sha256:4b0487de8ab2157643a3afe8035512f8dc3d2213072322385645e1cdf4cb284f"
+## RetrieveUserPrivileges, an unknown id, as the administrator
+Fault: XrmdFaultException 0x80040217 404 "systemuser With Id = {unknown} Does Not Exist"
+## RetrieveUserPrivileges without UserId, as the administrator
+Fault: XrmdFaultException 0x80040203 400 "Required parameter 'UserId' of request 'RetrieveUserPrivileges' is missing."
+## RetrieveUserPrivileges, UserId empty, as the administrator
+Fault: XrmdFaultException 0x80040203 400 "Required parameter 'UserId' of request 'RetrieveUserPrivileges' is missing."
+## GetAutoNumberSeed, the autonumber column, as the administrator
+Type: Microsoft.Crm.Sdk.Messages.GetAutoNumberSeedResponse
+ResponseName: null
+Results: ParameterCollection[1]
+  AutoNumberSeedValue: Int64:1000
+## SetAutoNumberSeed, the autonumber column, 500, as the administrator
+Type: Microsoft.Crm.Sdk.Messages.SetAutoNumberSeedResponse
+ResponseName: null
+Results: ParameterCollection[0]
+## GetAutoNumberSeed, the autonumber column, after the seed, as the administrator
+Type: Microsoft.Crm.Sdk.Messages.GetAutoNumberSeedResponse
+ResponseName: null
+Results: ParameterCollection[1]
+  AutoNumberSeedValue: Int64:500
+## GetNextAutoNumberValue, the autonumber column, as the administrator
+Type: Microsoft.Crm.Sdk.Messages.GetNextAutoNumberValueResponse
+ResponseName: null
+Results: ParameterCollection[1]
+  NextAutoNumberValue: Int64:500
+## GetAutoNumberSeed, a column without a format, as the administrator
+Fault: XrmdFaultException 0x80040203 400 "Attribute 'ce_item.ce_plain' is not an autonumber column: it has no AutoNumberFormat."
+## SetAutoNumberSeed, a column without a format, 500, as the administrator
+Fault: XrmdFaultException 0x80040203 400 "Attribute 'ce_item.ce_plain' is not an autonumber column: it has no AutoNumberFormat."
+## GetAutoNumberSeed, a column without a format, after the seed, as the administrator
+Fault: XrmdFaultException 0x80040203 400 "Attribute 'ce_item.ce_plain' is not an autonumber column: it has no AutoNumberFormat."
+## GetNextAutoNumberValue, a column without a format, as the administrator
+Fault: XrmdFaultException 0x80040203 400 "Attribute 'ce_item.ce_plain' is not an autonumber column: it has no AutoNumberFormat."
+## GetAutoNumberSeed, an unknown table, as the administrator
+Fault: XrmdFaultException 0x80040203 400 "Entity 'ce_none' does not exist."
+## SetAutoNumberSeed, an unknown table, 500, as the administrator
+Fault: XrmdFaultException 0x80040203 400 "Entity 'ce_none' does not exist."
+## GetAutoNumberSeed, an unknown table, after the seed, as the administrator
+Fault: XrmdFaultException 0x80040203 400 "Entity 'ce_none' does not exist."
+## GetNextAutoNumberValue, an unknown table, as the administrator
+Fault: XrmdFaultException 0x80040203 400 "Entity 'ce_none' does not exist."
+## GetAutoNumberSeed, an unknown column, as the administrator
+Fault: XrmdFaultException 0x80040203 400 "Attribute 'ce_nothing' does not exist on entity 'ce_item'."
+## SetAutoNumberSeed, an unknown column, 500, as the administrator
+Fault: XrmdFaultException 0x80040203 400 "Attribute 'ce_nothing' does not exist on entity 'ce_item'."
+## GetAutoNumberSeed, an unknown column, after the seed, as the administrator
+Fault: XrmdFaultException 0x80040203 400 "Attribute 'ce_nothing' does not exist on entity 'ce_item'."
+## GetNextAutoNumberValue, an unknown column, as the administrator
+Fault: XrmdFaultException 0x80040203 400 "Attribute 'ce_nothing' does not exist on entity 'ce_item'."
+## SetAutoNumberSeed, an int value, as the administrator
+Type: Microsoft.Crm.Sdk.Messages.SetAutoNumberSeedResponse
+ResponseName: null
+Results: ParameterCollection[0]
+## SetAutoNumberSeed, a negative value, as the administrator
+Fault: XrmdFaultException 0x80040203 400 "The parameter 'Value' of request 'SetAutoNumberSeed' cannot be negative (-1)."
+## SetAutoNumberSeed, a string value, as the administrator
+Fault: XrmdFaultException 0x80040203 400 "Required parameter 'Value' of request 'SetAutoNumberSeed' is missing or of the wrong type."
+## SetAutoNumberSeed without Value, as the administrator
+Fault: XrmdFaultException 0x80040203 400 "Required parameter 'Value' of request 'SetAutoNumberSeed' is missing or of the wrong type."
+## GetAutoNumberSeed without EntityName, as the administrator
+Fault: XrmdFaultException 0x80040203 400 "Required parameter 'EntityName' of request 'GetAutoNumberSeed' is missing or of the wrong type."
+## GetAutoNumberSeed without AttributeName, as the administrator
+Fault: XrmdFaultException 0x80040203 400 "Required parameter 'AttributeName' of request 'GetAutoNumberSeed' is missing or of the wrong type."
+## GetNextAutoNumberValue without parameters, as the administrator
+Fault: XrmdFaultException 0x80040203 400 "Required parameter 'EntityName' of request 'GetNextAutoNumberValue' is missing or of the wrong type."
+## getnextautonumbervalue (another casing), as the administrator
+Type: Microsoft.Crm.Sdk.Messages.GetNextAutoNumberValueResponse
+ResponseName: null
+Results: ParameterCollection[1]
+  NextAutoNumberValue: Int64:7
+## LocalTimeFromUtcTime, code 85, a UTC time, as the administrator
+Type: Microsoft.Crm.Sdk.Messages.LocalTimeFromUtcTimeResponse
+ResponseName: String:"LocalTimeFromUtcTime"
+Results: ParameterCollection[1]
+  LocalTime: DateTime:2020-06-15T13:00:00.0000000
+## LocalTimeFromUtcTime, code 85, an unspecified time, as the administrator
+Type: Microsoft.Crm.Sdk.Messages.LocalTimeFromUtcTimeResponse
+ResponseName: String:"LocalTimeFromUtcTime"
+Results: ParameterCollection[1]
+  LocalTime: DateTime:2020-06-15T13:00:00.0000000
+## LocalTimeFromUtcTime, code 85, a local time of the same instant, as the administrator
+Type: Microsoft.Crm.Sdk.Messages.LocalTimeFromUtcTimeResponse
+ResponseName: String:"LocalTimeFromUtcTime"
+Results: ParameterCollection[1]
+  LocalTime: DateTime:2020-06-15T13:00:00.0000000
+## UtcTimeFromLocalTime, code 85, an unspecified time, as the administrator
+Type: Microsoft.Crm.Sdk.Messages.UtcTimeFromLocalTimeResponse
+ResponseName: String:"UtcTimeFromLocalTime"
+Results: ParameterCollection[1]
+  UtcTime: DateTime:2020-06-15T11:00:00.0000000Z
+## UtcTimeFromLocalTime, code 85, a UTC time, as the administrator
+Type: Microsoft.Crm.Sdk.Messages.UtcTimeFromLocalTimeResponse
+ResponseName: String:"UtcTimeFromLocalTime"
+Results: ParameterCollection[1]
+  UtcTime: DateTime:2020-06-15T11:00:00.0000000Z
+## UtcTimeFromLocalTime, code 85, a local time of the same wall clock, as the administrator
+Type: Microsoft.Crm.Sdk.Messages.UtcTimeFromLocalTimeResponse
+ResponseName: String:"UtcTimeFromLocalTime"
+Results: ParameterCollection[1]
+  UtcTime: DateTime:2020-06-15T11:00:00.0000000Z
+## LocalTimeFromUtcTime, code 4, a UTC time, as the administrator
+Type: Microsoft.Crm.Sdk.Messages.LocalTimeFromUtcTimeResponse
+ResponseName: String:"LocalTimeFromUtcTime"
+Results: ParameterCollection[1]
+  LocalTime: DateTime:2020-06-15T05:00:00.0000000
+## LocalTimeFromUtcTime, code 4, an unspecified time, as the administrator
+Type: Microsoft.Crm.Sdk.Messages.LocalTimeFromUtcTimeResponse
+ResponseName: String:"LocalTimeFromUtcTime"
+Results: ParameterCollection[1]
+  LocalTime: DateTime:2020-06-15T05:00:00.0000000
+## LocalTimeFromUtcTime, code 4, a local time of the same instant, as the administrator
+Type: Microsoft.Crm.Sdk.Messages.LocalTimeFromUtcTimeResponse
+ResponseName: String:"LocalTimeFromUtcTime"
+Results: ParameterCollection[1]
+  LocalTime: DateTime:2020-06-15T05:00:00.0000000
+## UtcTimeFromLocalTime, code 4, an unspecified time, as the administrator
+Type: Microsoft.Crm.Sdk.Messages.UtcTimeFromLocalTimeResponse
+ResponseName: String:"UtcTimeFromLocalTime"
+Results: ParameterCollection[1]
+  UtcTime: DateTime:2020-06-15T19:00:00.0000000Z
+## UtcTimeFromLocalTime, code 4, a UTC time, as the administrator
+Type: Microsoft.Crm.Sdk.Messages.UtcTimeFromLocalTimeResponse
+ResponseName: String:"UtcTimeFromLocalTime"
+Results: ParameterCollection[1]
+  UtcTime: DateTime:2020-06-15T19:00:00.0000000Z
+## UtcTimeFromLocalTime, code 4, a local time of the same wall clock, as the administrator
+Type: Microsoft.Crm.Sdk.Messages.UtcTimeFromLocalTimeResponse
+ResponseName: String:"UtcTimeFromLocalTime"
+Results: ParameterCollection[1]
+  UtcTime: DateTime:2020-06-15T19:00:00.0000000Z
+## LocalTimeFromUtcTime, code 9999, a UTC time, as the administrator
+Fault: XrmdFaultException 0x80040203 400 "The time zone code 9999 is not a valid time zone code."
+## LocalTimeFromUtcTime, code 9999, an unspecified time, as the administrator
+Fault: XrmdFaultException 0x80040203 400 "The time zone code 9999 is not a valid time zone code."
+## LocalTimeFromUtcTime, code 9999, a local time of the same instant, as the administrator
+Fault: XrmdFaultException 0x80040203 400 "The time zone code 9999 is not a valid time zone code."
+## UtcTimeFromLocalTime, code 9999, an unspecified time, as the administrator
+Fault: XrmdFaultException 0x80040203 400 "The time zone code 9999 is not a valid time zone code."
+## UtcTimeFromLocalTime, code 9999, a UTC time, as the administrator
+Fault: XrmdFaultException 0x80040203 400 "The time zone code 9999 is not a valid time zone code."
+## UtcTimeFromLocalTime, code 9999, a local time of the same wall clock, as the administrator
+Fault: XrmdFaultException 0x80040203 400 "The time zone code 9999 is not a valid time zone code."
+## LocalTimeFromUtcTime without TimeZoneCode, as the administrator
+Fault: XrmdFaultException 0x80040203 400 "Required parameter 'TimeZoneCode' of request 'LocalTimeFromUtcTime' is missing or invalid."
+## LocalTimeFromUtcTime without UtcTime, as the administrator
+Fault: XrmdFaultException 0x80040203 400 "Required parameter 'UtcTime' of request 'LocalTimeFromUtcTime' is missing or invalid."
+## LocalTimeFromUtcTime, UtcTime a string, as the administrator
+Fault: XrmdFaultException 0x80040203 400 "Required parameter 'UtcTime' of request 'LocalTimeFromUtcTime' is missing or invalid."
+## UtcTimeFromLocalTime without TimeZoneCode, as the administrator
+Fault: XrmdFaultException 0x80040203 400 "Required parameter 'TimeZoneCode' of request 'UtcTimeFromLocalTime' is missing or invalid."
+## UtcTimeFromLocalTime without LocalTime, as the administrator
+Fault: XrmdFaultException 0x80040203 400 "Required parameter 'LocalTime' of request 'UtcTimeFromLocalTime' is missing or invalid."
+## UtcTimeFromLocalTime, TimeZoneCode a string, as the administrator
+Fault: XrmdFaultException 0x80040203 400 "Required parameter 'TimeZoneCode' of request 'UtcTimeFromLocalTime' is missing or invalid."
+## RetrieveAppComponents, the app, as the administrator
+Type: Microsoft.Crm.Sdk.Messages.RetrieveAppComponentsResponse
+ResponseName: String:"RetrieveAppComponents"
+Results: ParameterCollection[1]
+  AppComponents: EntityCollection
+    EntityName: String:"appmodulecomponent"
+    Entities: DataCollection[0]
+    MoreRecords: Boolean:False
+    PagingCookie: null
+    TotalRecordCount: Int32:-1
+    TotalRecordCountLimitExceeded: Boolean:False
+## RetrieveAppComponents, an unknown id, as the administrator
+Fault: XrmdFaultException 0x80040217 404 "appmodule With Id = {unknown} Does Not Exist"
+## RetrieveAppComponents without AppModuleId, as the administrator
+Fault: XrmdFaultException 0x80040203 400 "Required parameter 'AppModuleId' of request 'RetrieveAppComponents' is missing."
+## InitializeFrom, the parent row to ce_child, TargetFieldType 0, as the administrator
+Type: Microsoft.Crm.Sdk.Messages.InitializeFromResponse
+ResponseName: String:"InitializeFrom"
+Results: ParameterCollection[1]
+  Entity: Entity(ce_child)
+    Id: Guid:{empty}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[1]
+      ce_itemid: EntityReference
+        LogicalName: String:"ce_item"
+        Id: Guid:{ce:parent row}
+        Name: String:"ce parent"
+        KeyAttributes: KeyAttributeCollection[0]
+        RowVersion: null
+    FormattedValues: FormattedValueCollection[0]
+    KeyAttributes: KeyAttributeCollection[0]
+    RelatedEntities: RelatedEntityCollection[0]
+## InitializeFrom, the parent row to ce_child, TargetFieldType 1, as the administrator
+Type: Microsoft.Crm.Sdk.Messages.InitializeFromResponse
+ResponseName: String:"InitializeFrom"
+Results: ParameterCollection[1]
+  Entity: Entity(ce_child)
+    Id: Guid:{empty}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[1]
+      ce_itemid: EntityReference
+        LogicalName: String:"ce_item"
+        Id: Guid:{ce:parent row}
+        Name: String:"ce parent"
+        KeyAttributes: KeyAttributeCollection[0]
+        RowVersion: null
+    FormattedValues: FormattedValueCollection[0]
+    KeyAttributes: KeyAttributeCollection[0]
+    RelatedEntities: RelatedEntityCollection[0]
+## InitializeFrom, the parent row to ce_child, TargetFieldType 2, as the administrator
+Type: Microsoft.Crm.Sdk.Messages.InitializeFromResponse
+ResponseName: String:"InitializeFrom"
+Results: ParameterCollection[1]
+  Entity: Entity(ce_child)
+    Id: Guid:{empty}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[1]
+      ce_itemid: EntityReference
+        LogicalName: String:"ce_item"
+        Id: Guid:{ce:parent row}
+        Name: String:"ce parent"
+        KeyAttributes: KeyAttributeCollection[0]
+        RowVersion: null
+    FormattedValues: FormattedValueCollection[0]
+    KeyAttributes: KeyAttributeCollection[0]
+    RelatedEntities: RelatedEntityCollection[0]
+## InitializeFrom, the parent row to ce_child, TargetFieldType 3, as the administrator
+Type: Microsoft.Crm.Sdk.Messages.InitializeFromResponse
+ResponseName: String:"InitializeFrom"
+Results: ParameterCollection[1]
+  Entity: Entity(ce_child)
+    Id: Guid:{empty}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[1]
+      ce_itemid: EntityReference
+        LogicalName: String:"ce_item"
+        Id: Guid:{ce:parent row}
+        Name: String:"ce parent"
+        KeyAttributes: KeyAttributeCollection[0]
+        RowVersion: null
+    FormattedValues: FormattedValueCollection[0]
+    KeyAttributes: KeyAttributeCollection[0]
+    RelatedEntities: RelatedEntityCollection[0]
+## InitializeFrom, the parent row to ce_child, no TargetFieldType, as the administrator
+Fault: XrmdFaultException 0x80040203 400 "Required parameter 'TargetFieldType' of request 'InitializeFrom' is missing."
+## InitializeFrom, the parent row to ce_item, as the administrator
+Fault: XrmdFaultException 0x80040203 400 "No map exists from table 'ce_item' to table 'ce_item'."
+## InitializeFrom without EntityMoniker, as the administrator
+Fault: XrmdFaultException 0x80040203 400 "Required parameter 'EntityMoniker' of request 'InitializeFrom' is missing."
+## InitializeFrom without TargetEntityName, as the administrator
+Fault: XrmdFaultException 0x80040203 400 "Required parameter 'TargetEntityName' of request 'InitializeFrom' is missing."
+## InitializeFrom, an unknown target table, as the administrator
+Fault: XrmdFaultException 0x80040203 400 "The entity with a name = 'ce_none' with namemapping = 'Logical' was not found in the MetadataCache."
+## InitializeFrom, an unknown source table, as the administrator
+Fault: XrmdFaultException 0x80040203 400 "The entity with a name = 'ce_none' with namemapping = 'Logical' was not found in the MetadataCache."
+## InitializeFrom, an unknown row, as the administrator
+Fault: XrmdFaultException 0x80040217 404 "ce_item With Id = {unknown} Does Not Exist"
+## InitializeFrom, TargetFieldType an int, as the administrator
+Type: Microsoft.Crm.Sdk.Messages.InitializeFromResponse
+ResponseName: String:"InitializeFrom"
+Results: ParameterCollection[1]
+  Entity: Entity(ce_child)
+    Id: Guid:{empty}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[1]
+      ce_itemid: EntityReference
+        LogicalName: String:"ce_item"
+        Id: Guid:{ce:parent row}
+        Name: String:"ce parent"
+        KeyAttributes: KeyAttributeCollection[0]
+        RowVersion: null
+    FormattedValues: FormattedValueCollection[0]
+    KeyAttributes: KeyAttributeCollection[0]
+    RelatedEntities: RelatedEntityCollection[0]
+## RetrieveUnpublished, the web resource, as the administrator
+Type: Microsoft.Crm.Sdk.Messages.RetrieveUnpublishedResponse
+ResponseName: String:"RetrieveUnpublished"
+Results: ParameterCollection[1]
+  Entity: Entity(webresource)
+    Id: Guid:{ce:web resource}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[4]
+      displayname: String:"ce page"
+      name: String:"ce_/page.js"
+      webresourceid: Guid:{ce:web resource}
+      webresourcetype: OptionSetValue
+        Value: Int32:3
+    FormattedValues: FormattedValueCollection[1]
+      webresourcetype: String:"Script (JScript)"
+    KeyAttributes: KeyAttributeCollection[0]
+    RelatedEntities: RelatedEntityCollection[0]
+## RetrieveUnpublished, the web resource, all columns, as the administrator
+Type: Microsoft.Crm.Sdk.Messages.RetrieveUnpublishedResponse
+ResponseName: String:"RetrieveUnpublished"
+Results: ParameterCollection[1]
+  Entity: Entity(webresource)
+    Id: Guid:{ce:web resource}
+    EntityState: null
+    RowVersion: {rowversion}
+    Attributes: AttributeCollection[14]
+      content: String:"dmFyIGNlID0gMTs="
+      createdby: EntityReference
+        LogicalName: String:"systemuser"
+        Id: Guid:{user}
+        Name: String:"Test Admin"
+        KeyAttributes: KeyAttributeCollection[0]
+        RowVersion: null
+      createdon: DateTime:{date:Utc}
+      displayname: String:"ce page"
+      ismanaged: Boolean:False
+      modifiedby: EntityReference
+        LogicalName: String:"systemuser"
+        Id: Guid:{user}
+        Name: String:"Test Admin"
+        KeyAttributes: KeyAttributeCollection[0]
+        RowVersion: null
+      modifiedon: DateTime:{date:Utc}
+      name: String:"ce_/page.js"
+      owningbusinessunit: EntityReference
+        LogicalName: String:"businessunit"
+        Id: Guid:{businessunit}
+        Name: String:"Test Org"
+        KeyAttributes: KeyAttributeCollection[0]
+        RowVersion: null
+      statecode: OptionSetValue
+        Value: Int32:0
+      statuscode: OptionSetValue
+        Value: Int32:1
+      versionnumber: Int64:{rowversion}
+      webresourceid: Guid:{ce:web resource}
+      webresourcetype: OptionSetValue
+        Value: Int32:3
+    FormattedValues: FormattedValueCollection[9]
+      createdby: String:"Test Admin"
+      createdon: String:"{date}"
+      ismanaged: String:"No"
+      modifiedby: String:"Test Admin"
+      modifiedon: String:"{date}"
+      owningbusinessunit: String:"Test Org"
+      statecode: String:"Active"
+      statuscode: String:"Active"
+      webresourcetype: String:"Script (JScript)"
+    KeyAttributes: KeyAttributeCollection[0]
+    RelatedEntities: RelatedEntityCollection[0]
+## RetrieveUnpublished, an unknown id, as the administrator
+Fault: XrmdFaultException 0x80040217 404 "webresource With Id = {unknown} Does Not Exist"
+## RetrieveUnpublished without ColumnSet, as the administrator
+Fault: XrmdFaultException 0x80040203 400 "Required parameter 'ColumnSet' of request 'RetrieveUnpublished' is missing."
+## RetrieveUnpublished without Target, as the administrator
+Fault: XrmdFaultException 0x80040203 400 "Required parameter 'Target' of request 'RetrieveUnpublished' is missing."
+## RetrieveUnpublished, a row of ce_item, as the administrator
+Fault: XrmdFaultException 0x80040203 400 "RetrieveUnpublished is not supported for the table 'ce_item': it supports systemform, savedquery, sitemap, appmodule, webresource."
+## RetrieveEnvironmentVariableSecretValue, an unknown name, as the administrator
+Fault: XrmdFaultException 0x80040217 404 "Environment variable 'ce_nosuch' was not found."
+## RetrieveEnvironmentVariableSecretValue without EnvironmentVariableName, as the administrator
+Fault: XrmdFaultException 0x80040203 400 "Required parameter 'EnvironmentVariableName' of request 'RetrieveEnvironmentVariableSecretValue' is missing."
+## WhoAmI, as the administrator
+Type: Microsoft.Crm.Sdk.Messages.WhoAmIResponse
+ResponseName: String:"WhoAmI"
+Results: ParameterCollection[3]
+  BusinessUnitId: Guid:{businessunit}
+  OrganizationId: Guid:{organization}
+  UserId: Guid:{user}
+## RetrieveFormattedImportJobResults without ImportJobId, as the administrator
+Fault: XrmdFaultException 0x80040203 400 "Required parameter 'ImportJobId' of request 'RetrieveFormattedImportJobResults' is missing."
+## RetrieveFormattedImportJobResults, ImportJobId empty, as the administrator
+Fault: XrmdFaultException 0x80040203 400 "Required parameter 'ImportJobId' of request 'RetrieveFormattedImportJobResults' is missing."
+## RetrieveFormattedImportJobResults, an unknown id, as the administrator
+Fault: XrmdFaultException 0x80040217 404 "importjob With Id = {unknown} Does Not Exist"
+## RetrieveFormattedImportJobResults, ImportJobId a string, as the administrator
+Fault: XrmdFaultException 0x80040203 400 "Required parameter 'ImportJobId' of request 'RetrieveFormattedImportJobResults' is missing."
+## RetrieveFormattedImportJobResults, the import job, as the administrator
+Type: Microsoft.Crm.Sdk.Messages.RetrieveFormattedImportJobResultsResponse
+ResponseName: String:"RetrieveFormattedImportJobResults"
+Results: ParameterCollection[1]
+  FormattedResults: String:"[4166] sha256:4c5523362cebf124e7f06e807056d5ced52b000d1588c91a2c8082532855901b"
+## RetrievePrincipalAccess, the shared row, the user, as crg user
+Type: Microsoft.Crm.Sdk.Messages.RetrievePrincipalAccessResponse
+ResponseName: String:"RetrievePrincipalAccess"
+Results: ParameterCollection[1]
+  AccessRights: AccessRights:ReadAccess
+## RetrievePrincipalAccess, the unshared row, the user, as crg user
+Fault: XrmdFaultException 0x80048306 403 "Principal user with id {ce:crg user} does not have ReadAccess right(s) for record with id {ce:unshared row} of entity ce_item."
+## RetrievePrincipalAccess, the shared row, the administrator, as crg user
+Type: Microsoft.Crm.Sdk.Messages.RetrievePrincipalAccessResponse
+ResponseName: String:"RetrievePrincipalAccess"
+Results: ParameterCollection[1]
+  AccessRights: AccessRights:ReadAccess, WriteAccess, AppendAccess, AppendToAccess, CreateAccess, DeleteAccess, ShareAccess, AssignAccess
+## RetrievePrincipalAccess without Target, as crg user
+Fault: XrmdFaultException 0x80040203 400 "Required parameter 'Target' of request 'RetrievePrincipalAccess' is missing or not a EntityReference."
+## RetrievePrincipalAccess without Principal, as crg user
+Fault: XrmdFaultException 0x80040203 400 "Required parameter 'Principal' of request 'RetrievePrincipalAccess' is missing or not a EntityReference."
+## RetrievePrincipalAccess, an unknown row, as crg user
+Fault: XrmdFaultException 0x80040217 404 "ce_item With Id = {unknown} Does Not Exist"
+## RetrievePrincipalAccess, an unknown table, as crg user
+Fault: XrmdFaultException 0x80040203 400 "The entity with a name = 'ce_none' with namemapping = 'Logical' was not found in the MetadataCache."
+## RetrieveSharedPrincipalsAndAccess, the shared row, as crg user
+Type: Microsoft.Crm.Sdk.Messages.RetrieveSharedPrincipalsAndAccessResponse
+ResponseName: String:"RetrieveSharedPrincipalsAndAccess"
+Results: ParameterCollection[1]
+  PrincipalAccesses: PrincipalAccess[][1]
+    [0]: PrincipalAccess
+      AccessMask: AccessRights:ReadAccess
+      Principal: EntityReference
+        LogicalName: String:"systemuser"
+        Id: Guid:{ce:crg user}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0]
+        RowVersion: null
+## RetrieveSharedPrincipalsAndAccess, the unshared row, as crg user
+Fault: XrmdFaultException 0x80048306 403 "Principal user with id {ce:crg user} does not have ReadAccess right(s) for record with id {ce:unshared row} of entity ce_item."
+## RetrieveSharedPrincipalsAndAccess without Target, as crg user
+Fault: XrmdFaultException 0x80040203 400 "Required parameter 'Target' of request 'RetrieveSharedPrincipalsAndAccess' is missing or not a EntityReference."
+## retrieveprincipalaccess (another casing), the shared row, as crg user
+Type: Microsoft.Crm.Sdk.Messages.RetrievePrincipalAccessResponse
+ResponseName: String:"RetrievePrincipalAccess"
+Results: ParameterCollection[1]
+  AccessRights: AccessRights:ReadAccess
+## RetrieveUserPrivileges, the administrator, as crg user
+Fault: XrmdFaultException 0x80040220 403 "Principal user (Id={ce:crg user}, type=8) is missing {privilege} privilege (Id={id1}) on OTC=8 for entity 'systemuser'. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."
+## RetrieveUserPrivileges, the user, as crg user
+Fault: XrmdFaultException 0x80040220 403 "Principal user (Id={ce:crg user}, type=8) is missing {privilege} privilege (Id={id1}) on OTC=8 for entity 'systemuser'. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."
+## RetrieveUserPrivileges, an unknown id, as crg user
+Fault: XrmdFaultException 0x80040220 403 "Principal user (Id={ce:crg user}, type=8) is missing {privilege} privilege (Id={id1}) on OTC=8 for entity 'systemuser'. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."
+## RetrieveUserPrivileges without UserId, as crg user
+Fault: XrmdFaultException 0x80040203 400 "Required parameter 'UserId' of request 'RetrieveUserPrivileges' is missing."
+## RetrieveUserPrivileges, UserId empty, as crg user
+Fault: XrmdFaultException 0x80040203 400 "Required parameter 'UserId' of request 'RetrieveUserPrivileges' is missing."
+## WhoAmI, as crg user
+Type: Microsoft.Crm.Sdk.Messages.WhoAmIResponse
+ResponseName: String:"WhoAmI"
+Results: ParameterCollection[3]
+  BusinessUnitId: Guid:{businessunit}
+  OrganizationId: Guid:{organization}
+  UserId: Guid:{ce:crg user}

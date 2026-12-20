@@ -1484,8 +1484,10 @@ public sealed class MailEdgeProbeTests(XrmdFixture fx)
             foreach (var name in new[] { "Xrmd.Metadata.Sdk", "Xrmd.Abstractions.Sdk", "SdkView", "GetEntity(", "ToSdk(", "ToModel(", "EntityMetadata", "AttributeMetadata" })
                 text.Should().NotContain(name, $"{file} is on the model");
         }
-        var members = typeof(CoreSdkBridges)
-            .GetMembers(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)
+        // The bridge type is gone: its last member moved to the serializer (S.2i2b, Decision 3).
+        var bridges = typeof(Xrmd.Core.CoreOperations).Assembly.GetType("Xrmd.Core.CoreSdkBridges");
+        bridges.Should().BeNull("the bridges went with S.2i2b");
+        var members = (bridges?.GetMembers(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static) ?? [])
             .Select(m => m.Name).ToHashSet(StringComparer.Ordinal);
         members.Should().NotContain(["ApplyProfileRules", "DemandSupportedOrganizationColumns"]);
     }
@@ -1732,8 +1734,10 @@ public sealed class MailEdgeProbeTests(XrmdFixture fx)
         new Regex(@"\b(Entity|EntityReference|OptionSetValue)\b").IsMatch(text).Should().BeFalse($"{file} names no SDK record type");
         foreach (var name in new[] { "Xrmd.Metadata.Sdk", "Xrmd.Abstractions.Sdk", "SdkView", "GetEntity(", "ToSdk(", "ToModel(", "EntityMetadata", "AttributeMetadata" })
             text.Should().NotContain(name, $"{file} is on the model");
-        var members = typeof(CoreSdkBridges)
-            .GetMembers(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)
+        // The bridge type is gone: its last member moved to the serializer (S.2i2b, Decision 3).
+        var bridges = typeof(Xrmd.Core.CoreOperations).Assembly.GetType("Xrmd.Core.CoreSdkBridges");
+        bridges.Should().BeNull("the bridges went with S.2i2b");
+        var members = (bridges?.GetMembers(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static) ?? [])
             .Select(m => m.Name).ToHashSet(StringComparer.Ordinal);
         members.Should().NotContain(["DemandSupportedDeliveryMethods", "DemandMailboxWritable", "ApplyIncomingChangeAsync", "ApplyAddressChangeAsync",
             "ChangedDeliveryColumnsAsync", "InsertMailboxAsync", "SyncMailboxAsync", "IncomingSettingColumns"]);
@@ -1828,7 +1832,7 @@ public sealed class MailEdgeProbeTests(XrmdFixture fx)
     }
 
     /// <summary>
-    /// Decision 4: the attachment rules and the mailbox test job name no SDK type, and the mail section of <see cref="CoreSdkBridges"/>
+    /// Decision 4: the attachment rules and the mailbox test job name no SDK type, and the mail section of <c>CoreSdkBridges</c>
     /// is gone (no mail member, no mail namespace).
     /// </summary>
     [Fact]
@@ -1842,12 +1846,14 @@ public sealed class MailEdgeProbeTests(XrmdFixture fx)
             foreach (var name in new[] { "Xrmd.Metadata.Sdk", "Xrmd.Abstractions.Sdk", "SdkView", "GetEntity(", "ToSdk(", "ToModel(", "EntityMetadata", "AttributeMetadata" })
                 text.Should().NotContain(name, $"{file} is on the model");
         }
-        var members = typeof(CoreSdkBridges)
-            .GetMembers(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)
+        // The bridge type is gone: its last member moved to the serializer (S.2i2b, Decision 3).
+        var bridges = typeof(Xrmd.Core.CoreOperations).Assembly.GetType("Xrmd.Core.CoreSdkBridges");
+        bridges.Should().BeNull("the bridges went with S.2i2b");
+        var members = (bridges?.GetMembers(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static) ?? [])
             .Select(m => m.Name).ToList();
         foreach (var part in new[] { "Mail", "Profile", "Attachment", "Delivery", "IncomingChange", "AddressChange", "OrganizationColumns", "StoredEmail" })
             members.Should().NotContain(m => m.Contains(part, StringComparison.Ordinal), $"no bridge of {part} is left");
-        var bridges = File.ReadAllText(Path.Combine(RepositoryRoot(), "src", "Xrmd.Core", "Sdk", "CoreSdkBridges.cs"));
-        bridges.Should().NotContain("using Xrmd.Core.Mail;").And.NotContain("using Xrmd.Pipeline.Mail;");
+        var bridgesFile = Path.Combine(RepositoryRoot(), "src", "Xrmd.Core", "Sdk", "CoreSdkBridges.cs");
+        File.Exists(bridgesFile).Should().BeFalse("the bridge file, and with it its mail usings, is gone (S.2i2b, Decision 3)");
     }
 }

@@ -2000,8 +2000,10 @@ public sealed class ElasticEdgeProbeTests(XrmdFixture fx)
             sdk.IsMatch(text).Should().BeFalse($"{file} names no SDK namespace");
             foreach (var name in NotOnTheModel) text.Should().NotContain(name, $"{file} is on the model");
         }
-        var members = typeof(CoreSdkBridges)
-            .GetMembers(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)
+        // The bridge type is gone: its last member moved to the serializer (S.2i2b, Decision 3).
+        var bridges = typeof(Xrmd.Core.CoreOperations).Assembly.GetType("Xrmd.Core.CoreSdkBridges");
+        bridges.Should().BeNull("the bridges went with S.2i2b");
+        var members = (bridges?.GetMembers(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static) ?? [])
             .Select(m => m.Name).ToHashSet(StringComparer.Ordinal);
         members.Should().NotContain(["ElasticKeyOf", "NormalizeElasticReference", "NormalizeElasticKeys", "DemandElasticWrite"]);
     }
@@ -2224,8 +2226,10 @@ public sealed class ElasticEdgeProbeTests(XrmdFixture fx)
         var text = File.ReadAllText(Path.Combine(RepositoryRoot(), file));
         SdkNamespace.IsMatch(text).Should().BeFalse($"{file} names no SDK namespace");
         foreach (var name in NotOnTheModel) text.Should().NotContain(name, $"{file} is on the model");
-        var members = typeof(CoreSdkBridges)
-            .GetMembers(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)
+        // The bridge type is gone: its last member moved to the serializer (S.2i2b, Decision 3).
+        var bridges = typeof(Xrmd.Core.CoreOperations).Assembly.GetType("Xrmd.Core.CoreSdkBridges");
+        bridges.Should().BeNull("the bridges went with S.2i2b");
+        var members = (bridges?.GetMembers(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static) ?? [])
             .Select(m => m.Name).ToHashSet(StringComparer.Ordinal);
         members.Should().NotContain(["FindElasticAsync", "BeforeElasticUpdateAsync", "BeforeElasticDeleteAsync", "ElasticSessionTokenAsync",
             "ApplyLookupPartitionsAsync", "SdkColumns"]);
@@ -2410,7 +2414,7 @@ public sealed class ElasticEdgeProbeTests(XrmdFixture fx)
 
     /// <summary>
     /// The files Task 4 puts on the model (<c>ElasticQueryRules.cs</c>, <c>ElasticTtl.cs</c>, <c>ElasticStages.cs</c>) name no SDK type
-    /// and call no SDK view or conversion; <see cref="CoreSdkBridges"/> keeps no elastic member.
+    /// and call no SDK view or conversion; <c>CoreSdkBridges</c> keeps no elastic member.
     /// </summary>
     [Fact]
     public void Query_and_sweep_files_are_sdk_free()
@@ -2422,9 +2426,11 @@ public sealed class ElasticEdgeProbeTests(XrmdFixture fx)
             SdkNamespace.IsMatch(text).Should().BeFalse($"{file} names no SDK namespace");
             foreach (var name in NotOnTheModel) text.Should().NotContain(name, $"{file} is on the model");
         }
-        typeof(CoreSdkBridges)
-            .GetMembers(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static
-                        | System.Reflection.BindingFlags.Instance)
+        // The bridge type is gone: its last member moved to the serializer (S.2i2b, Decision 3).
+        var bridges = typeof(Xrmd.Core.CoreOperations).Assembly.GetType("Xrmd.Core.CoreSdkBridges");
+        bridges.Should().BeNull("the bridges went with S.2i2b");
+        (bridges?.GetMembers(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static
+                             | System.Reflection.BindingFlags.Instance) ?? [])
             .Select(m => m.Name)
             .Where(n => n.Contains("Elastic", StringComparison.Ordinal) || n is "PartitionParameters" or "ApplyLookupPartitionsAsync")
             .Should().BeEmpty("the elastic bridges are gone");

@@ -32,11 +32,11 @@ public sealed class ActivityValidatorTests
     public void Annotation_documentbody_is_validated_as_a_string(object? value, bool isCreate)
     {
         var attrs = Attrs("annotation", new StringAttributeMetadata { LogicalName = "documentbody", MaxLength = 1073741823 });
-        var validate = () => EntityValidator.Validate(new Entity("annotation") { ["documentbody"] = value },
+        var validate = () => SdkEntityValidator.Validate(new Entity("annotation") { ["documentbody"] = value },
             new EntityMetadata { LogicalName = "annotation" }, attrs, isCreate);
         validate.Should().NotThrow();
 
-        var wrongType = () => EntityValidator.Validate(new Entity("annotation") { ["documentbody"] = new byte[] { 1, 2 } },
+        var wrongType = () => SdkEntityValidator.Validate(new Entity("annotation") { ["documentbody"] = new byte[] { 1, 2 } },
             new EntityMetadata { LogicalName = "annotation" }, attrs, isCreate);
         wrongType.Should().Throw<XrmdFaultException>().Which.Message.Should().Contain("documentbody");
     }
@@ -64,14 +64,14 @@ public sealed class ActivityValidatorTests
 
     private static XrmdFaultException Refused(Entity e, EntityMetadata m, bool isCreate = true)
     {
-        var validate = () => EntityValidator.Validate(e, m, EmailAttrs(m.LogicalName), isCreate);
+        var validate = () => SdkEntityValidator.Validate(e, m, EmailAttrs(m.LogicalName), isCreate);
         var fault = validate.Should().Throw<XrmdFaultException>().Which;
         fault.HttpStatus.Should().Be(400);
         return fault;
     }
 
     private static void Accepted(Entity e, EntityMetadata m, bool isCreate = true) =>
-        ((Action)(() => EntityValidator.Validate(e, m, EmailAttrs(m.LogicalName), isCreate))).Should().NotThrow();
+        ((Action)(() => SdkEntityValidator.Validate(e, m, EmailAttrs(m.LogicalName), isCreate))).Should().NotThrow();
 
     [Theory]
     [InlineData(true)]

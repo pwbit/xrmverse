@@ -529,7 +529,7 @@ public sealed class RecordTeamTests(XrmdFixture fx) : IAsyncLifetime
         });
         var second = await MemberAsync();
         var request = Add(record, second.Id, template);
-        CoreSdkBoundary.MarkChecked(request,
+        SdkCoreSdkBoundary.MarkChecked(request,
             SdkAccessTeamRules.RecordTeamTarget(Store.GetEntity(Account)!, record.Id, second.Id, template, Read, _a));
         var caller = await TestServices.CallerAsync(fx.App.Services, _owner.Oid);
         await using var scope = fx.App.Services.CreateAsyncScope();

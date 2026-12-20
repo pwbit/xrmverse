@@ -13,7 +13,7 @@ namespace Xrmd.Core.Tests;
 
 /// <summary>
 /// S.2f6c4b (Decision 2): the model twin <see cref="TimeZoneMessages.Execute(ModelRequest)"/> and the SDK shim
-/// <see cref="TimeZoneMessages.Execute(OrganizationRequest)"/> answer and refuse as a written-out copy of the SDK body they replace
+/// <see cref="SdkTimeZoneMessages.Execute(OrganizationRequest)"/> answer and refuse as a written-out copy of the SDK body they replace
 /// (<see cref="TodaysExecute"/>), for both messages, the codes and times of the Web API probes and each <see cref="DateTimeKind"/>.
 /// </summary>
 public class TimeZoneTwinTests
@@ -73,7 +73,7 @@ public class TimeZoneTwinTests
         foreach (var (label, request) in Inputs())
         {
             var today = TodaysExecute(Copy(request));
-            var shim = TimeZoneMessages.Execute(request);
+            var shim = SdkTimeZoneMessages.Execute(request);
             shim.GetType().Should().Be(today.GetType(), label);
             shim.ResponseName.Should().Be(today.ResponseName, label);
             shim.Results.Keys.Should().Equal(today.Results.Keys, label);
@@ -100,7 +100,7 @@ public class TimeZoneTwinTests
     [Fact]
     public void Time_zone_twins_refuse_alike()
     {
-        Outcome(() => TodaysExecute(null!)).Should().Be(Outcome(() => TimeZoneMessages.Execute((OrganizationRequest)null!)))
+        Outcome(() => TodaysExecute(null!)).Should().Be(Outcome(() => SdkTimeZoneMessages.Execute((OrganizationRequest)null!)))
             .And.Be(Outcome(() => TimeZoneMessages.Execute((ModelRequest)null!))).And.StartWith(nameof(ArgumentNullException));
         var utc = new DateTime(2023, 3, 26, 1, 30, 0, DateTimeKind.Utc);
         foreach (var name in Names)
@@ -126,7 +126,7 @@ public class TimeZoneTwinTests
             {
                 var today = Outcome(() => TodaysExecute(Copy(request)));
                 today.Should().StartWith(nameof(XrmdFaultException), $"{name}, {label}");
-                Outcome(() => TimeZoneMessages.Execute(Copy(request))).Should().Be(today, $"{name}, {label}");
+                Outcome(() => SdkTimeZoneMessages.Execute(Copy(request))).Should().Be(today, $"{name}, {label}");
                 Outcome(() => TimeZoneMessages.Execute(new SdkMirror().In(Copy(request))!)).Should().Be(today, $"{name}, {label}");
             }
         }

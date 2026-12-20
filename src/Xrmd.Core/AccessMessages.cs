@@ -23,12 +23,12 @@ namespace Xrmd.Core;
 /// Both need the caller to read the record, as a Retrieve would (403 AccessDenied, 404 for a record that does not exist). An elastic
 /// table has no shares (ruling E9): refused with 400, not answered as if the record had none.
 /// <para>
-/// S.2e3c1 (Task 3): on the model request and model values (<see cref="PrincipalAccessValue"/>, <see cref="AccessMask"/>). The SDK
-/// twins (<c>Sdk/AccessMessages.Sdk.cs</c>) keep today's signatures for the Web API and the organization service. S.2e3c2a (Task 5): the
-/// security guard is on the model too, and is called directly.
+/// S.2e3c1 (Task 3): on the model request and model values (<see cref="PrincipalAccessValue"/>, <see cref="AccessMask"/>). S.2e3c2a
+/// (Task 5): the security guard is on the model too, and is called directly. S.2i2b (Decision 2): the SDK twins are gone; the
+/// organization service's SDK edge reads its request in and writes the model answer out itself, in a connection of its own.
 /// </para>
 /// </summary>
-public sealed partial class AccessMessages(IMetadataStore store, SecurityGuard guard, IDbConnectionFactory factory)
+public sealed class AccessMessages(IMetadataStore store, SecurityGuard guard)
 {
     /// <summary>The RetrievePrincipalAccess message.</summary>
     public const string RetrievePrincipalAccess = "RetrievePrincipalAccess";

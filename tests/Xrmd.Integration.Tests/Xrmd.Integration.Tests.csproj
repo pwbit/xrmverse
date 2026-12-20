@@ -50,6 +50,10 @@
     <Compile Include="..\Shared\CalculatedSolutionFixture.cs" Link="Shared\CalculatedSolutionFixture.cs" />
     <Compile Include="..\Xrmd.WebApi.Tests\MetadataRoutesAsBefore.cs" Link="Shared\MetadataRoutesAsBefore.cs" />
     <Compile Include="..\Shared\MappingTargetSolution.cs" Link="Shared\MappingTargetSolution.cs" />
+    <Compile Include="..\Shared\SdkTwins\Core\QueryExecutorSdk.cs" Link="Shared\SdkTwins\Core\QueryExecutorSdk.cs" />
+    <Compile Include="..\Shared\SdkTwins\Core\SdkAutoNumberMessages.cs" Link="Shared\SdkTwins\Core\SdkAutoNumberMessages.cs" />
+    <Compile Include="..\Shared\SdkTwins\Core\SdkCoreOperations.cs" Link="Shared\SdkTwins\Core\SdkCoreOperations.cs" />
+    <Compile Include="..\Shared\SdkTwins\Pipeline\CoreSdkBoundary.Sdk.cs" Link="Shared\SdkTwins\Pipeline\CoreSdkBoundary.Sdk.cs" />
     <Compile Include="..\Shared\SdkTwins\Security\SdkSecurityTwins.cs" Link="Shared\SdkTwins\Security\SdkSecurityTwins.cs" />
     <Compile Include="..\Shared\SdkTwins\Security\SdkSecurityTypes.cs" Link="Shared\SdkTwins\Security\SdkSecurityTypes.cs" />
     <Compile Include="..\Shared\SdkTwins\Security\SecurityRules.Sdk.cs" Link="Shared\SdkTwins\Security\SecurityRules.Sdk.cs" />

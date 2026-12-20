@@ -1,8 +1,6 @@
 using System.Data.Common;
-using Microsoft.Xrm.Sdk.Metadata;
 using Xrmd.Abstractions;
 using Xrmd.Metadata;
-using Xrmd.Metadata.Sdk;
 using Xrmd.Model.Metadata;
 
 namespace Xrmd.Core;
@@ -40,13 +38,6 @@ public sealed record CurrencySnapshot(Guid BaseCurrencyId, int PricingPrecision,
         if (id is not { } known || !Currencies.TryGetValue(known, out var currency)) return null;
         return new MoneyFormat(DisplayOption == 1 ? currency.IsoCode : currency.Symbol,
             CurrencyMath.EffectivePrecision(a, currency.Precision, PricingPrecision), FormatCode);
-    }
-
-    /// <summary>The SDK twin of <see cref="FormatFor(MoneyColumn, Guid?)"/>: its column read as the model.</summary>
-    public MoneyFormat? FormatFor(MoneyAttributeMetadata a, Guid? currencyId)
-    {
-        ArgumentNullException.ThrowIfNull(a);
-        return FormatFor((MoneyColumn)a.ToModel(), currencyId);
     }
 }
 
