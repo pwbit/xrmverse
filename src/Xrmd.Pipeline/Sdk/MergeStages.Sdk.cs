@@ -8,8 +8,8 @@ using Xrmd.Metadata.Sdk;
 
 // S.2e3c3a Decision 4: the SDK halves of the merge stages (standard Upsert and bulk), for the callers still on the SDK: the
 // organization service's SDK edge (S.2e3c3b, S.2f; the elastic bulk fan-out is on the model since S.2e4d2) and the pipeline's own
-// SDK edge (the primary entity of a bulk request and its typed response). The create-only mark of an Upsert is on the model
-// request only (S.2e3c3b2a, Decision 5).
+// SDK edge (the typed response of a bulk request; its primary entity is read on the model since S.2i3b1, Decision 4). The
+// create-only mark of an Upsert is on the model request only (S.2e3c3b2a, Decision 5).
 // Each member keeps its old name, signature and texts; the texts come from the internal helpers of the model half, so both halves
 // fault alike. They go with the SDK view (S.2i).
 
@@ -77,16 +77,6 @@ namespace Xrmd.Pipeline.Bulk
         {
             ArgumentNullException.ThrowIfNull(targets);
             BulkTargets.DemandOneTable(targets.Message, targets.Names, table);
-        }
-
-        /// <summary>The table a bulk request's <c>Targets</c> name (the collection's <c>EntityName</c>, else the first target's);
-        /// null when it names none. No check: <see cref="TableOf"/> validates.</summary>
-        public static string? TableNameOf(OrganizationRequest request)
-        {
-            ArgumentNullException.ThrowIfNull(request);
-            return request.Parameters.TryGetValue(BulkTargets.TargetsParameter, out var value) && value is EntityCollection targets
-                ? string.IsNullOrEmpty(targets.EntityName) ? targets.Entities.FirstOrDefault()?.LogicalName : targets.EntityName
-                : null;
         }
 
         /// <summary>

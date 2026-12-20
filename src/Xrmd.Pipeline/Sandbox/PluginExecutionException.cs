@@ -24,4 +24,17 @@ public sealed class PluginExecutionException(XrmdFaultException fault, bool unex
     /// raise it without naming the plug-in runner (S.2i3a, Decision 5).
     /// </summary>
     public static XrmdFaultException Aborted(string message, int code = ErrorCodes.ISVAborted) => new(code, message, 400);
+
+    /// <summary>
+    /// A plug-in that could not be loaded or created: unexpected 500 <c>0x80040224</c> with a message of its own (no
+    /// internal type names), traced; the trace's details are the loader's message, or the full text of any other exception. On the
+    /// model, for the plug-in step host (S.2i3b1, Decision 3).
+    /// </summary>
+    public static PluginExecutionException LoadFailure(string typeName, Exception exception)
+    {
+        ArgumentNullException.ThrowIfNull(exception);
+        var message = $"The plug-in type '{typeName}' could not be loaded: {exception.Message}";
+        return new PluginExecutionException(new XrmdFaultException(ErrorCodes.UnexpectedPluginException, message, 500), true,
+            exception is XrmdFaultException ? message : exception.ToString());
+    }
 }

@@ -111,8 +111,8 @@ public sealed class CustomActivityRunner(PluginAssemblyLoader loader, StepRegist
         {
             // (S.2h1d, Decision 9): the view of the run's parent context is lent while the activity runs (its context's bags, the parent
             // its service's calls read back and refresh); a background run has no parent.
-            result = run.Invocation is { Parent: { } parent, Mirror: { } mirror }
-                ? await PipelineExecutor.LendViewAsync(parent, mirror, _ => InvokeActivityAsync())
+            result = run.Invocation is { Parent: { } parent, Mirror: { } chain }
+                ? await PipelineExecutor.LendViewAsync(parent, (SdkMirror)chain, _ => InvokeActivityAsync())
                 : await InvokeActivityAsync();
         }
         catch (PluginExecutionException ex)

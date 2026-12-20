@@ -55,3 +55,4 @@ tests/fixtures/metadata-query-security-twin/** -text
 tests/fixtures/solution-admin-host-twin/** -text
 tests/fixtures/core-edge-twin/** -text
 tests/fixtures/sdk-halves-twin/** -text
+tests/fixtures/pipeline-engine-twin/** -text

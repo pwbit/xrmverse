@@ -96,4 +96,17 @@ public class ModelRequestChainTests
         sdk.Should().BeOfType<CreateRequest>().Subject.Target.Should().BeSameAs(e);
         FluentActions.Invoking(() => ModelRequestChain.Over(null!)).Should().Throw<ArgumentNullException>();
     }
+
+    /// <summary>
+    /// S.2i3b1 (Decision 2): the chain's mirror is an opaque handle the SDK edge reads by explicit cast, so a handle of another kind
+    /// fails there and never stands for a fresh mirror.
+    /// </summary>
+    [Fact]
+    public void CrossOut_refuses_a_chain_mirror_of_another_kind()
+    {
+        FluentActions.Invoking(() => PipelineExecutor.CrossOut(new Request { Name = "WhoAmI" }, Invocation(null) with { Mirror = new OtherMirror() }))
+            .Should().ThrowExactly<InvalidCastException>();
+    }
+
+    private sealed class OtherMirror : IChainMirror;
 }

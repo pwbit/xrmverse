@@ -1,6 +1,5 @@
 using System.Runtime.CompilerServices;
 using System.Runtime.Serialization;
-using System.Xml.Linq;
 using Microsoft.Crm.Sdk.Messages;
 using Microsoft.Extensions.Logging;
 using Microsoft.Xrm.Sdk;
@@ -211,7 +210,7 @@ public sealed partial class PipelineExecutor
     /// <exception cref="InvalidOperationException">The request is already registered with a different mirror.</exception>
     internal static (SdkMirror Mirror, OrganizationRequest Sdk) CrossOut(Request request, InvocationContext invocation)
     {
-        var mirror = invocation.Mirror ?? invocation.Chain?.Mirror ?? SdkMirror.For(request) ?? new SdkMirror();
+        var mirror = (SdkMirror?)invocation.Mirror ?? invocation.Chain?.Mirror ?? SdkMirror.For(request) ?? new SdkMirror();
         SdkMirror.Register(request, mirror);
         if (!mirror.TryGetSdk(request, out var twin) || twin is not OrganizationRequest sdk)
         {
@@ -273,7 +272,7 @@ public sealed partial class PipelineExecutor
         if (customAction && api is null && action is null && !await registry.IsCustomMessageAsync(request.RequestName, ct))
             throw new NotSupportedException($"Request '{request.RequestName}' is not supported yet.");
 
-        var mirror = invocation.Mirror;
+        var mirror = (SdkMirror?)invocation.Mirror;
         if (mirror is null)
         {
             mirror = new SdkMirror();
@@ -322,14 +321,13 @@ public sealed partial class PipelineExecutor
     }
 
     /// <summary>
-    /// Runs the stages of one message. For a custom API (<paramref name="api"/> set), before anything of the message runs:
-    /// the request is checked against the definition (<see cref="CustomApiValidator.Validate"/>), then the caller must hold the
-    /// API's execute privilege; stage 30 runs its plug-in type (<see cref="RunMainOperationAsync"/>), and the outputs are brought
-    /// to the declared response properties after stage 30 and again after the synchronous PostOperation steps.
+    /// Runs the stages of one message. For a custom API (<paramref name="api"/> set), the request is validated against the definition
+    /// (<see cref="CustomApiRequests.Validate"/>), stage 30 runs its plug-in type (<see cref="RunMainOperationAsync"/>), and the outputs
+    /// are brought to the declared response properties after stage 30 and again after the synchronous PostOperation steps.
     /// </summary>
     /// <remarks>
-    /// For a XAML action (<paramref name="action"/> set, plan 2.14, W14) the request is checked against its arguments with the same
-    /// rules before stage 10 (400 <c>0x80040203</c>), and stage 30 runs its process (<see cref="IWorkflowPipelineHook.RunActionAsync"/>),
+    /// For a XAML action (<paramref name="action"/> set, plan 2.14, W14) the request is validated against its arguments with the same
+    /// rules (400 <c>0x80040203</c>), and stage 30 runs its process (<see cref="IWorkflowPipelineHook.RunActionAsync"/>),
     /// whose output arguments are the response. <c>ExecuteWorkflow</c>'s stage 30 is <see cref="IWorkflowPipelineHook.ExecuteWorkflowAsync"/> (W21).
     /// </remarks>
     private async Task<OrganizationResponse> RunAsync(OrganizationRequest request, InvocationContext invocation,
@@ -344,7 +342,7 @@ public sealed partial class PipelineExecutor
         // (a record team mark it leaves there is found by the core; a cascade mark the core left on a request it issues is read there).
         // From here to the boundary, only the guard (written out below), the views of the steps and hooks (each read back) and the
         // process-write check (read back after it) change the SDK request.
-        var mirror = invocation.Mirror!;
+        var mirror = (SdkMirror)invocation.Mirror!;
         // S.2e3c3b2a (Decision 3): a request that crossed already (the model entry) is the model request, not read in again.
         var model = crossed ?? mirror.In(request)!;
         // S.2e3b (Decision 6): the audit action is a mark on the SDK request; the core on the model reads it on the model request.
@@ -377,20 +375,24 @@ public sealed partial class PipelineExecutor
         // (the Target of a field share Create gets its objectid, objecttypecode and access flags) is written out into the SDK request
         // the steps and the caller see, on a refusal after the fill too (ruling 4a).
         if (!customAction) await AuthorizeCrossedAsync(guard, model, mirror, invocation.Caller, session, ct);
+        // The rules read the model request; a refused value is named by the type the caller sent (SdkEntryRules).
         if (api is not null)
         {
-            CustomApiValidator.Validate(api, request);
+            CustomApiRequests.ValidateValues(api.BindingType == 1 ? api.BoundEntity : null, api.RequestParameters, [.. model.Parameters],
+                problem => XrmdFaultException.CustomApiInvalidArgument(api.UniqueName, problem), SdkEntryRules(mirror));
             if (api.ExecutePrivilegeName is { } privilege)
                 await guard.DemandPrivilegeAsync(invocation.Caller, privilege, api.BoundEntity ?? NoEntity, ct);
         }
         if (action is not null)
-            CustomApiValidator.ValidateRequest(action.BoundEntity, action.Inputs, request,
-                problem => XrmdFaultException.InvalidArgument($"Request to action '{action.Message}' is invalid: {problem}"));
+            CustomApiRequests.ValidateValues(action.BoundEntity, action.Inputs, [.. model.Parameters],
+                problem => XrmdFaultException.InvalidArgument($"Request to action '{action.Message}' is invalid: {problem}"),
+                SdkEntryRules(mirror));
 
         var message = request.RequestName;
-        var (entityName, entityId) = api is not null ? CustomApiPrimaryEntity(api, request)
-            : action is not null ? ActionPrimaryEntity(action, request)
-            : PrimaryEntity(request);
+        // The primary entity is read on the model request (S.2i3b1, Decision 4).
+        var (entityName, entityId) = api is not null ? MessagePrimaryEntity.OfCustomApi(api, model)
+            : action is not null ? MessagePrimaryEntity.OfAction(action, model)
+            : MessagePrimaryEntity.Of(model);
         var context = await NewContextAsync(model, invocation, session, entityName, entityId, ct);
         // #76, ruling B10: Upsert is not an event on a standard table; its stage 30 runs an inner Create or Update.
         // The model table, not its SDK view (S.2i1, Decision 4).
@@ -411,7 +413,7 @@ public sealed partial class PipelineExecutor
             Request = model,
             Invocation = invocation,
             Session = session,
-            Mirror = invocation.Mirror!,
+            Mirror = (SdkMirror)invocation.Mirror!,
             Context = context,
             Message = message,
             EntityName = entityName,
@@ -432,6 +434,16 @@ public sealed partial class PipelineExecutor
         await RunStagesAsync(run, ct);
         return FinishResponse(run);
     }
+
+    /// <summary>
+    /// The request rules of a custom API or a XAML action on the model twin of an SDK request: <see cref="CustomApiValueRules.Model"/>,
+    /// with a refused value named by its SDK twin in <paramref name="mirror"/>, the value the caller sent (an early-bound subclass
+    /// keeps its own name, as on the SDK request); a value with no twin by <see cref="SdkTypeNames.Of"/>.
+    /// </summary>
+    internal static CustomApiValueRules SdkEntryRules(SdkMirror mirror) => CustomApiValueRules.Model with
+    {
+        TypeName = value => mirror.TryGetSdk(value, out var sdk) && sdk is not null ? sdk.GetType().Name : SdkTypeNames.Of(value.GetType()),
+    };
 
     /// <summary>
     /// <see cref="SecurityGuard.AuthorizeAsync(Request, Caller, DataSession, CancellationToken)"/> on the model request
@@ -639,12 +651,21 @@ public sealed partial class PipelineExecutor
     /// The <c>beforeLevel</c> of a lend (<see cref="PluginContextAdapter.Lend"/>, <see cref="PluginContextAdapter.Refresh"/>): a level
     /// whose SDK request the core holds is read from it right before the level is written into its view. The adapter lends a parent
     /// level only when the plug-in reads it, so a step that never reads its parent converts nothing of the held request (a bulk
-    /// message's inner steps stay linear in the targets).
+    /// message's inner steps stay linear in the targets). Internal for the plug-in step host (S.2i3b1, Decision 3).
     /// </summary>
-    private static Action<StepContext> HeldLevels(SdkMirror mirror) => level =>
+    internal static Action<StepContext> HeldLevels(SdkMirror mirror) => level =>
     {
         if (AtCore.TryGetValue(level.InputParameters, out var held)) mirror.In(held);
     };
+
+    /// <summary>
+    /// After a real-time workflow ran on a stage's bag (S.2h1d, Decision 5): what the run wrote in <paramref name="parameters"/> reaches
+    /// the caller's SDK parameters (its Target in place) once, as the lent view did (S.2i3b1, Decision 2).
+    /// </summary>
+    private static void WriteOutParameters(Run run, ParameterBag parameters)
+    {
+        if (run.Mirror.TryGetSdk(parameters, out _)) run.Mirror.Out(parameters);
+    }
 
     /// <summary>
     /// Stage 30: the custom API's plug-in type, the XAML action, <c>ExecuteWorkflow</c>, the bulk inner executions or the Upsert's inner
@@ -1090,102 +1111,6 @@ public sealed partial class PipelineExecutor
         }
     }
 
-    // ---- the primary entity ------------------------------------------------------------------------------------------------------
-
-    /// <summary>
-    /// The primary entity of a custom API call (plan 15, C3): the bound table (none for a global API), and the id of
-    /// <c>Target</c> for an entity-bound API (empty otherwise).
-    /// </summary>
-    private static (string? Name, Guid Id) CustomApiPrimaryEntity(CustomApiDefinition api, OrganizationRequest request) =>
-        (api.BindingType == 0 ? null : api.BoundEntity,
-            api.BindingType == 1 && request.Parameters.TryGetValue(Target, out var t) && t is EntityReference r ? r.Id : Guid.Empty);
-
-    /// <summary>
-    /// The primary entity of a XAML action call (plan 2.14, W14): the bound table (none for a global action), and the id of
-    /// <c>Target</c> for a bound action (empty otherwise).
-    /// </summary>
-    private static (string? Name, Guid Id) ActionPrimaryEntity(ActionDefinition action, OrganizationRequest request) =>
-        (action.BoundEntity,
-            action.BoundEntity is not null && request.Parameters.TryGetValue(Target, out var t) && t is EntityReference r ? r.Id : Guid.Empty);
-
-    /// <summary>The primary entity of a message: from <c>Targets</c> (a bulk message), <c>Target</c> (entity or reference), <c>EntityName</c> (RetrieveEntityChanges),
-    /// <c>EmailId</c> (SendEmail), <c>TransactionCurrencyId</c> (RetrieveExchangeRate), <c>QueueItemId</c> (RouteTo, RemoveFromQueue,
-    /// PickFromQueue, ReleaseToQueue), <c>QueueId</c> (AddPrincipalToQueue), <c>UserId</c> (RetrieveUserQueues) or <c>Query</c>.</summary>
-    private static (string? Name, Guid Id) PrimaryEntity(OrganizationRequest request)
-    {
-        var parameters = request.Parameters;
-        // A bulk message (#76): the table of Targets, no id.
-        if (BulkTargets.MessageOf(request.RequestName) is not null) return (BulkTargetsSdk.TableNameOf(request), Guid.Empty);
-        // Plan 4.1a: RouteTo and RemoveFromQueue act on a queue item (RouteTo's Target is where it goes), AddPrincipalToQueue on a queue.
-        if (string.Equals(request.RequestName, QueueSchema.RouteTo, StringComparison.OrdinalIgnoreCase)
-            || string.Equals(request.RequestName, QueueSchema.RemoveFromQueue, StringComparison.OrdinalIgnoreCase)
-            || string.Equals(request.RequestName, QueueSchema.PickFromQueue, StringComparison.OrdinalIgnoreCase)
-            || string.Equals(request.RequestName, QueueSchema.ReleaseToQueue, StringComparison.OrdinalIgnoreCase))
-            return (QueueSchema.QueueItem, parameters.TryGetValue("QueueItemId", out var item) && item is Guid itemId ? itemId : Guid.Empty);
-        if (string.Equals(request.RequestName, QueueSchema.AddPrincipalToQueue, StringComparison.OrdinalIgnoreCase))
-            return (QueueSchema.Queue, parameters.TryGetValue("QueueId", out var queue) && queue is Guid queueId ? queueId : Guid.Empty);
-        // RetrieveUserQueues: the user whose queues are read (the Web API binds it to systemuser; from memory for the plug-in context).
-        if (string.Equals(request.RequestName, QueueSchema.RetrieveUserQueues, StringComparison.OrdinalIgnoreCase))
-            return ("systemuser", parameters.TryGetValue("UserId", out var user) && user is Guid userId ? userId : Guid.Empty);
-        if (parameters.TryGetValue(Target, out var target))
-        {
-            switch (target)
-            {
-                case Entity e:
-                    var id = e.Id != Guid.Empty ? e.Id
-                        : e.LogicalName is not null && e.Attributes.TryGetValue(e.LogicalName + "id", out var pk) && pk is Guid g ? g
-                        : Guid.Empty;
-                    return (e.LogicalName, id);
-                case EntityReference r:
-                    return (r.LogicalName, r.Id);
-            }
-        }
-
-        // RetrieveEntityChanges (plan 2.13): the tracked table.
-        if (string.Equals(request.RequestName, "RetrieveEntityChanges", StringComparison.OrdinalIgnoreCase)
-            && parameters.TryGetValue("EntityName", out var tracked) && tracked is string trackedName)
-            return (trackedName, Guid.Empty);
-
-        // ExecuteCosmosSqlQuery (plan #78, ruling J9): the queried table.
-        if (string.Equals(request.RequestName, "ExecuteCosmosSqlQuery", StringComparison.OrdinalIgnoreCase)
-            && parameters.TryGetValue("EntityLogicalName", out var cosmosTable) && cosmosTable is string cosmosTableName)
-            return (cosmosTableName.ToLowerInvariant(), Guid.Empty); // logical names are lower case: a plug-in sees the canonical one
-
-        // SendEmail (plan 2.11, A17): the email.
-        if (string.Equals(request.RequestName, ActivitySchema.SendEmailMessage, StringComparison.OrdinalIgnoreCase))
-            return (ActivitySchema.Email, parameters.TryGetValue("EmailId", out var email) && email is Guid emailId ? emailId : Guid.Empty);
-
-        // RetrieveExchangeRate (plan 2.10): the currency.
-        if (string.Equals(request.RequestName, "RetrieveExchangeRate", StringComparison.OrdinalIgnoreCase)
-            && parameters.TryGetValue("TransactionCurrencyId", out var currency) && currency is Guid currencyId)
-            return ("transactioncurrency", currencyId);
-
-        if (parameters.TryGetValue("Query", out var query))
-        {
-            switch (query)
-            {
-                case QueryExpression q: return (q.EntityName, Guid.Empty);
-                case QueryByAttribute q: return (q.EntityName, Guid.Empty);
-                case FetchExpression f: return (FetchEntityName(f.Query), Guid.Empty);
-            }
-        }
-
-        return (null, Guid.Empty);
-    }
-
-    private static string? FetchEntityName(string? fetchXml)
-    {
-        if (string.IsNullOrWhiteSpace(fetchXml)) return null;
-        try
-        {
-            return XDocument.Parse(fetchXml).Root?.Element("entity")?.Attribute("name")?.Value;
-        }
-        catch (System.Xml.XmlException)
-        {
-            return null; // the core operation reports the invalid query
-        }
-    }
-
     // ---- images --------------------------------------------------------------------------------------------------------------------
 
     /// <summary>
@@ -1393,11 +1318,13 @@ public sealed partial class PipelineExecutor
     /// does not know is written as itself). Either way the levels the core holds are read first. No trace is written (Dataverse writes
     /// none for a webhook). A context that cannot be serialized
     /// (<see cref="SerializationException"/> or <see cref="InvalidDataContractException"/>) fails as a final 500 <c>0x80040224</c>
-    /// whose message names the endpoint only (never the value that could not be serialized).
+    /// whose message names the endpoint only (never the value that could not be serialized). <paramref name="chain"/> is read with an
+    /// explicit cast (S.2i3b1, Decision 2).
     /// </summary>
     /// <exception cref="PluginExecutionException">The delivery failed (<see cref="WebhookSender.SendAsync"/>).</exception>
-    private async Task SendWebhookAsync(WebhookEndpoint endpoint, StepContext context, SdkMirror mirror, CancellationToken ct)
+    private async Task SendWebhookAsync(WebhookEndpoint endpoint, StepContext context, IChainMirror chain, CancellationToken ct)
     {
+        var mirror = (SdkMirror)chain;
         try
         {
             SyncBoundaries(context, mirror);
@@ -1427,15 +1354,6 @@ public sealed partial class PipelineExecutor
                 $"Endpoint unavailable: webhook '{endpoint.Name}' could not be sent the context: it holds a value that cannot be serialized.",
                 500), unexpected: false);
         }
-    }
-
-    private async Task<IPlugin> InstantiateAsync(PluginStep step, CancellationToken ct)
-    {
-        // The content is read only when this version is not loaded yet, and never inside the loader's lock.
-        var type = loader.TryResolvePluginType(step.AssemblyId, step.AssemblyVersion, null, step.TypeName)
-                   ?? loader.TryResolvePluginType(step.AssemblyId, step.AssemblyVersion,
-                       await registry.GetAssemblyContentAsync(step.AssemblyId, ct), step.TypeName)!;
-        return runner.CreateInstance(type, step.UnsecureConfiguration, step.SecureConfiguration);
     }
 }
 

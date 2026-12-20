@@ -103,8 +103,11 @@ namespace Xrmd.Abstractions.Sdk;
 /// One lock per mirror serializes every crossing. <see cref="SyncCount"/> counts the objects written so far (an object
 /// written twice in two crossings counts twice) and backs the plug-in view's overhead test.
 /// </para>
+/// <para>
+/// The model carries it as an <see cref="IChainMirror"/> (S.2i3b1, Decision 2); the SDK edge reads it back by explicit cast.
+/// </para>
 /// </summary>
-public sealed class SdkMirror
+public sealed class SdkMirror : IChainMirror
 {
     private readonly object _gate = new();
     private readonly ConditionalWeakTable<object, object> _toSdk = new();

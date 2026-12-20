@@ -1,0 +1,117 @@
+Create, a Target with an id (Create, step filter String "pb_pipe")
+  sdk: PrimaryEntityId: Guid:{id1}, PrimaryEntityName: String:"pb_pipe" | fault 400 0x80040265 String "pe stop at stage 10"
+  model: PrimaryEntityId: Guid:{id1}, PrimaryEntityName: String:"pb_pipe" | fault 400 0x80040265 String "pe stop at stage 10"
+Create, a Target without an id, its pb_pipeid a Guid (Create, step filter String "pb_pipe")
+  sdk: PrimaryEntityId: Guid:{id2}, PrimaryEntityName: String:"pb_pipe" | fault 400 0x80040265 String "pe stop at stage 10"
+  model: PrimaryEntityId: Guid:{id2}, PrimaryEntityName: String:"pb_pipe" | fault 400 0x80040265 String "pe stop at stage 10"
+Create, a Target without an id, its pb_pipeid a String (Create, step filter String "pb_pipe")
+  sdk: stage 10 not reached | fault 400 0x80040203 String "Attribute 'pb_pipeid' of entity 'pb_pipe' expects a value of type Guid, got String."
+  model: stage 10 not reached | fault 400 0x80040203 String "Attribute 'pb_pipeid' of entity 'pb_pipe' expects a value of type Guid, got String."
+Create, a Target with neither (Create, step filter String "pb_pipe")
+  sdk: PrimaryEntityId: Guid:{empty}, PrimaryEntityName: String:"pb_pipe" | fault 400 0x80040265 String "pe stop at stage 10"
+  model: PrimaryEntityId: Guid:{empty}, PrimaryEntityName: String:"pb_pipe" | fault 400 0x80040265 String "pe stop at stage 10"
+Update (Update, step filter null)
+  sdk: PrimaryEntityId: Guid:{target}, PrimaryEntityName: String:"pb_pipe" | fault 400 0x80040265 String "pe stop at stage 10"
+  model: PrimaryEntityId: Guid:{target}, PrimaryEntityName: String:"pb_pipe" | fault 400 0x80040265 String "pe stop at stage 10"
+Delete (Delete, step filter null)
+  sdk: PrimaryEntityId: Guid:{target}, PrimaryEntityName: String:"pb_pipe" | fault 400 0x80040265 String "pe stop at stage 10"
+  model: PrimaryEntityId: Guid:{target}, PrimaryEntityName: String:"pb_pipe" | fault 400 0x80040265 String "pe stop at stage 10"
+Retrieve (Retrieve, step filter null)
+  sdk: PrimaryEntityId: Guid:{target}, PrimaryEntityName: String:"pb_pipe" | fault 400 0x80040265 String "pe stop at stage 10"
+  model: PrimaryEntityId: Guid:{target}, PrimaryEntityName: String:"pb_pipe" | fault 400 0x80040265 String "pe stop at stage 10"
+RetrieveMultiple, a QueryExpression (RetrieveMultiple, step filter null)
+  sdk: PrimaryEntityId: Guid:{empty}, PrimaryEntityName: String:"pb_pipe" | fault 400 0x80040265 String "pe stop at stage 10"
+  model: stage 10 not reached | exception System.NotSupportedException String "The model door of the organization service does not take 'RetrieveMultiple' yet: use the SDK member."
+RetrieveMultiple, a QueryByAttribute (RetrieveMultiple, step filter null)
+  sdk: PrimaryEntityId: Guid:{empty}, PrimaryEntityName: String:"pb_pipe" | fault 400 0x80040265 String "pe stop at stage 10"
+  model: stage 10 not reached | exception System.NotSupportedException String "The model door of the organization service does not take 'RetrieveMultiple' yet: use the SDK member."
+RetrieveMultiple, a FetchExpression (RetrieveMultiple, step filter null)
+  sdk: PrimaryEntityId: Guid:{empty}, PrimaryEntityName: String:"pb_pipe" | fault 400 0x80040265 String "pe stop at stage 10"
+  model: stage 10 not reached | exception System.NotSupportedException String "The model door of the organization service does not take 'RetrieveMultiple' yet: use the SDK member."
+RetrieveMultiple, a malformed FetchExpression (RetrieveMultiple, step filter null)
+  sdk: stage 10 not reached | fault 400 0x80040203 String "Invalid FetchXML: Unexpected end of file has occurred. The following elements are not closed: entity, fetch. Line 1, position 31."
+  model: stage 10 not reached | exception System.NotSupportedException String "The model door of the organization service does not take 'RetrieveMultiple' yet: use the SDK member."
+CreateMultiple, Targets with EntityName (CreateMultiple, step filter String "pb_pipe")
+  sdk: PrimaryEntityId: Guid:{empty}, PrimaryEntityName: String:"pb_pipe" | fault 400 0x80040265 String "pe stop at stage 10"
+  model: PrimaryEntityId: Guid:{empty}, PrimaryEntityName: String:"pb_pipe" | fault 400 0x80040265 String "pe stop at stage 10"
+CreateMultiple, Targets without EntityName (CreateMultiple, step filter String "pb_pipe")
+  sdk: PrimaryEntityId: Guid:{empty}, PrimaryEntityName: String:"pb_pipe" | fault 400 0x80040265 String "pe stop at stage 10"
+  model: PrimaryEntityId: Guid:{empty}, PrimaryEntityName: String:"pb_pipe" | fault 400 0x80040265 String "pe stop at stage 10"
+RouteTo (RouteTo, step filter null)
+  sdk: PrimaryEntityId: Guid:{queueitem}, PrimaryEntityName: String:"queueitem" | fault 400 0x80040265 String "pe stop at stage 10"
+  model: PrimaryEntityId: Guid:{queueitem}, PrimaryEntityName: String:"queueitem" | fault 400 0x80040265 String "pe stop at stage 10"
+RemoveFromQueue (RemoveFromQueue, step filter null)
+  sdk: PrimaryEntityId: Guid:{queueitem}, PrimaryEntityName: String:"queueitem" | fault 400 0x80040265 String "pe stop at stage 10"
+  model: PrimaryEntityId: Guid:{queueitem}, PrimaryEntityName: String:"queueitem" | fault 400 0x80040265 String "pe stop at stage 10"
+PickFromQueue (PickFromQueue, step filter null)
+  sdk: PrimaryEntityId: Guid:{queueitem}, PrimaryEntityName: String:"queueitem" | fault 400 0x80040265 String "pe stop at stage 10"
+  model: PrimaryEntityId: Guid:{queueitem}, PrimaryEntityName: String:"queueitem" | fault 400 0x80040265 String "pe stop at stage 10"
+ReleaseToQueue (ReleaseToQueue, step filter null)
+  sdk: PrimaryEntityId: Guid:{queueitem}, PrimaryEntityName: String:"queueitem" | fault 400 0x80040265 String "pe stop at stage 10"
+  model: PrimaryEntityId: Guid:{queueitem}, PrimaryEntityName: String:"queueitem" | fault 400 0x80040265 String "pe stop at stage 10"
+AddPrincipalToQueue (AddPrincipalToQueue, step filter null)
+  sdk: PrimaryEntityId: Guid:{queue}, PrimaryEntityName: String:"queue" | fault 400 0x80040265 String "pe stop at stage 10"
+  model: PrimaryEntityId: Guid:{queue}, PrimaryEntityName: String:"queue" | fault 400 0x80040265 String "pe stop at stage 10"
+RetrieveUserQueues (RetrieveUserQueues, step filter null)
+  sdk: PrimaryEntityId: Guid:{user}, PrimaryEntityName: String:"systemuser" | fault 400 0x80040265 String "pe stop at stage 10"
+  model: PrimaryEntityId: Guid:{user}, PrimaryEntityName: String:"systemuser" | fault 400 0x80040265 String "pe stop at stage 10"
+RetrieveEntityChanges (RetrieveEntityChanges, step filter null)
+  sdk: PrimaryEntityId: Guid:{empty}, PrimaryEntityName: String:"pb_pipe" | fault 400 0x80040265 String "pe stop at stage 10"
+  model: PrimaryEntityId: Guid:{empty}, PrimaryEntityName: String:"pb_pipe" | fault 400 0x80040265 String "pe stop at stage 10"
+ExecuteCosmosSqlQuery, its table in mixed case (ExecuteCosmosSqlQuery, step filter null)
+  sdk: PrimaryEntityId: Guid:{empty}, PrimaryEntityName: String:"pb_pipe" | fault 400 0x80040265 String "pe stop at stage 10"
+  model: PrimaryEntityId: Guid:{empty}, PrimaryEntityName: String:"pb_pipe" | fault 400 0x80040265 String "pe stop at stage 10"
+SendEmail (SendEmail, step filter null)
+  sdk: PrimaryEntityId: Guid:{email}, PrimaryEntityName: String:"email" | fault 400 0x80040265 String "pe stop at stage 10"
+  model: PrimaryEntityId: Guid:{email}, PrimaryEntityName: String:"email" | fault 400 0x80040265 String "pe stop at stage 10"
+RetrieveExchangeRate (RetrieveExchangeRate, step filter null)
+  sdk: PrimaryEntityId: Guid:{currency}, PrimaryEntityName: String:"transactioncurrency" | fault 400 0x80040265 String "pe stop at stage 10"
+  model: PrimaryEntityId: Guid:{currency}, PrimaryEntityName: String:"transactioncurrency" | fault 400 0x80040265 String "pe stop at stage 10"
+a custom API bound to a table (binding 1) (new_peBoundApi, step filter null)
+  sdk: PrimaryEntityId: Guid:{id3}, PrimaryEntityName: String:"account" | fault 400 0x80040265 String "pe stop at stage 10"
+  model: PrimaryEntityId: Guid:{id3}, PrimaryEntityName: String:"account" | fault 400 0x80040265 String "pe stop at stage 10"
+a custom API bound to a collection (binding 2) (new_peManyApi, step filter null)
+  sdk: PrimaryEntityId: Guid:{empty}, PrimaryEntityName: String:"account" | fault 400 0x80040265 String "pe stop at stage 10"
+  model: PrimaryEntityId: Guid:{empty}, PrimaryEntityName: String:"account" | fault 400 0x80040265 String "pe stop at stage 10"
+an unbound custom API (binding 0) (new_peGlobalApi, step filter null)
+  sdk: PrimaryEntityId: Guid:{empty}, PrimaryEntityName: String:"none" | fault 400 0x80040265 String "pe stop at stage 10"
+  model: PrimaryEntityId: Guid:{empty}, PrimaryEntityName: String:"none" | fault 400 0x80040265 String "pe stop at stage 10"
+a bound XAML action (new_peBoundAction, step filter null)
+  sdk: PrimaryEntityId: Guid:{id3}, PrimaryEntityName: String:"account" | fault 400 0x80040265 String "pe stop at stage 10"
+  model: PrimaryEntityId: Guid:{id3}, PrimaryEntityName: String:"account" | fault 400 0x80040265 String "pe stop at stage 10"
+an unbound XAML action (new_peGlobalAction, step filter null)
+  sdk: PrimaryEntityId: Guid:{empty}, PrimaryEntityName: String:"none" | fault 400 0x80040265 String "pe stop at stage 10"
+  model: PrimaryEntityId: Guid:{empty}, PrimaryEntityName: String:"none" | fault 400 0x80040265 String "pe stop at stage 10"
+a custom message with no Target (new_peCustomMessage, step filter null)
+  sdk: PrimaryEntityId: Guid:{empty}, PrimaryEntityName: String:"none" | fault 400 0x80040265 String "pe stop at stage 10"
+  model: stage 10 not reached | exception System.NotSupportedException String "The model door of the organization service does not take 'new_peCustomMessage' yet: use the SDK member."
+a custom message, a Target reference (new_peCustomMessage, step filter null)
+  sdk: PrimaryEntityId: Guid:{target}, PrimaryEntityName: String:"pb_pipe" | fault 400 0x80040265 String "pe stop at stage 10"
+  model: stage 10 not reached | exception System.NotSupportedException String "The model door of the organization service does not take 'new_peCustomMessage' yet: use the SDK member."
+a custom message, a Target record with an id (new_peCustomMessage, step filter null)
+  sdk: PrimaryEntityId: Guid:{target}, PrimaryEntityName: String:"pb_pipe" | fault 400 0x80040265 String "pe stop at stage 10"
+  model: stage 10 not reached | exception System.NotSupportedException String "The model door of the organization service does not take 'new_peCustomMessage' yet: use the SDK member."
+a custom message, a Target record without an id, its pb_pipeid a Guid (new_peCustomMessage, step filter null)
+  sdk: PrimaryEntityId: Guid:{id2}, PrimaryEntityName: String:"pb_pipe" | fault 400 0x80040265 String "pe stop at stage 10"
+  model: stage 10 not reached | exception System.NotSupportedException String "The model door of the organization service does not take 'new_peCustomMessage' yet: use the SDK member."
+a custom message, a Target record without an id, its pb_pipeid a String (new_peCustomMessage, step filter null)
+  sdk: PrimaryEntityId: Guid:{empty}, PrimaryEntityName: String:"pb_pipe" | fault 400 0x80040265 String "pe stop at stage 10"
+  model: stage 10 not reached | exception System.NotSupportedException String "The model door of the organization service does not take 'new_peCustomMessage' yet: use the SDK member."
+a custom message, a Target record with neither (new_peCustomMessage, step filter null)
+  sdk: PrimaryEntityId: Guid:{empty}, PrimaryEntityName: String:"pb_pipe" | fault 400 0x80040265 String "pe stop at stage 10"
+  model: stage 10 not reached | exception System.NotSupportedException String "The model door of the organization service does not take 'new_peCustomMessage' yet: use the SDK member."
+a custom message, a QueryExpression (new_peCustomMessage, step filter null)
+  sdk: PrimaryEntityId: Guid:{empty}, PrimaryEntityName: String:"pb_pipe" | fault 400 0x80040265 String "pe stop at stage 10"
+  model: stage 10 not reached | exception System.NotSupportedException String "The model door of the organization service does not take 'new_peCustomMessage' yet: use the SDK member."
+a custom message, a QueryByAttribute (new_peCustomMessage, step filter null)
+  sdk: PrimaryEntityId: Guid:{empty}, PrimaryEntityName: String:"pb_pipe" | fault 400 0x80040265 String "pe stop at stage 10"
+  model: stage 10 not reached | exception System.NotSupportedException String "The model door of the organization service does not take 'new_peCustomMessage' yet: use the SDK member."
+a custom message, a FetchExpression (new_peCustomMessage, step filter null)
+  sdk: PrimaryEntityId: Guid:{empty}, PrimaryEntityName: String:"pb_pipe" | fault 400 0x80040265 String "pe stop at stage 10"
+  model: stage 10 not reached | exception System.NotSupportedException String "The model door of the organization service does not take 'new_peCustomMessage' yet: use the SDK member."
+a custom message, a malformed FetchExpression (new_peCustomMessage, step filter null)
+  sdk: PrimaryEntityId: Guid:{empty}, PrimaryEntityName: String:"none" | fault 400 0x80040265 String "pe stop at stage 10"
+  model: stage 10 not reached | exception System.NotSupportedException String "The model door of the organization service does not take 'new_peCustomMessage' yet: use the SDK member."
+a custom message, a FetchExpression without an entity (new_peCustomMessage, step filter null)
+  sdk: PrimaryEntityId: Guid:{empty}, PrimaryEntityName: String:"none" | fault 400 0x80040265 String "pe stop at stage 10"
+  model: stage 10 not reached | exception System.NotSupportedException String "The model door of the organization service does not take 'new_peCustomMessage' yet: use the SDK member."

@@ -264,6 +264,8 @@ public static class XrmdHost
             sp.GetRequiredService<Xrmd.Workflows.Background.WorkflowWaits>(), sp.GetRequiredService<Xrmd.Workflows.Background.WorkflowJobs>,
             sp.GetRequiredService<Xrmd.Workflows.Actions.ActionMessages>));
         services.AddScoped<PipelineExecutor>();
+        // S.2i3b1 (Decision 3): the run of a plug-in step; one SDK step host in every organization.
+        services.AddScoped<IPluginStepHost, SdkPluginStepHost>();
         services.AddSingleton<Xrmd.Solution.Layers.ComponentLayerStore>();
         services.AddSingleton<SolutionComponentTracker>();
         services.AddSingleton<PublisherPrefixRule>();

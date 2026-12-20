@@ -5,7 +5,6 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Xrmd.Abstractions;
-using Xrmd.Abstractions.Sdk;
 using Xrmd.Audit;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
@@ -33,11 +32,12 @@ public sealed record InvocationContext(Caller Caller, Guid InitiatingUserId, int
     DataSession? Session, Guid CorrelationId)
 {
     /// <summary>
-    /// The <see cref="SdkMirror"/> of the execution chain: the twins of the SDK objects of every level, which the plug-in views of
-    /// the chain lend and read back. Null at the first SDK entry, which creates one; every nested invocation inherits it (through
-    /// <c>with</c>), so a request crossing into the model again finds the twins its plug-in already holds.
+    /// The mirror of the execution chain: the twins of the SDK objects of every level, which the plug-in views of the chain lend and
+    /// read back. Null at the first SDK entry, which creates one; every nested invocation inherits it (through <c>with</c>), so a
+    /// request crossing into the model again finds the twins its plug-in already holds. Opaque to the model (S.2i3b1, Decision 2):
+    /// only the SDK edge reads it.
     /// </summary>
-    public SdkMirror? Mirror { get; init; }
+    public IChainMirror? Mirror { get; init; }
 
     /// <summary>
     /// The <see cref="ModelRequestChain"/> a model request runs on (<see cref="PipelineExecutor.ExecuteModelAsync"/>): requests of one
@@ -86,14 +86,13 @@ public sealed record InvocationContext(Caller Caller, Guid InitiatingUserId, int
 /// SetState of one activates or deactivates it at the internal check of stage 20 (<see cref="IWorkflowPipelineHook.OnSetStateAsync"/>). A Create/Update of a
 /// registration entity is checked by the <see cref="RegistrationValidator"/> right before the core operation (after the PreOperation plug-ins, so it sees their changes). SetState runs as an Update of
 /// <c>statecode</c>/<c>statuscode</c> (marked with the Set State audit action, <see cref="AuditActionHint"/>); a custom <c>sdkmessage</c> (custom action) runs its steps without a core operation.
-/// A custom API (<see cref="CustomApiRegistry"/>) runs its plug-in type as the main operation, its request checked by the
-/// <see cref="CustomApiValidator"/> and its execute privilege demanded before stage 10, its response completed after stage 30 and 40.
+/// A custom API (<see cref="CustomApiRegistry"/>) runs its plug-in type as the main operation, its request validated by
+/// <see cref="CustomApiRequests"/>, its response completed after stage 30 and 40.
 /// A Create, Update or Delete of the custom API tables by a caller other than <see cref="Caller.Internal"/> goes through the
 /// <see cref="CustomApiAuthoring"/> rules right before the core operation (and, for the Delete of an API, right after it).
-/// Before stage 10, at every depth, the <see cref="SecurityGuard"/> checks the caller's privileges and access for the
-/// message (not for custom actions and custom APIs): a denied message runs no plug-in, and a denied nested call dooms the transaction.
+/// The executor calls the <see cref="SecurityGuard"/> for a message at every depth.
 /// </summary>
-public sealed partial class PipelineExecutor(IPipelineCore core, StepRegistry registry, PluginAssemblyLoader loader, PluginRunner runner,
+public sealed partial class PipelineExecutor(IPipelineCore core, StepRegistry registry, IPluginStepHost steps,
     PluginTraceWriter traces, AsyncOperationQueue asyncQueue, IDbConnectionFactory factory, IOptions<PipelineOptions> options,
     RegistrationValidator validator, SecurityCache security, SecurityGuard guard, PublisherPrefixRule publisherPrefixes,
     AuditSettings auditSettings, CustomApiRegistry customApis, CustomApiAuthoring customApiAuthoring,
@@ -116,9 +115,6 @@ public sealed partial class PipelineExecutor(IPipelineCore core, StepRegistry re
     private const int Asynchronous = 1;
     private const int TraceException = 1;
     private const int TraceAll = 2;
-
-    /// <summary>How long a step waits for a cancelled nested call of its (ended) plug-in before going on.</summary>
-    private static readonly TimeSpan RevocationDrainTimeout = TimeSpan.FromSeconds(30);
 
     // SendEmail (plan 2.11, review I2): the images of the email named by EmailId (its primary entity).
     private static readonly HashSet<string> PreImageMessages = new(StringComparer.OrdinalIgnoreCase)
@@ -585,7 +581,7 @@ public sealed partial class PipelineExecutor(IPipelineCore core, StepRegistry re
             {
                 // (S.2h1d, Decision 5): what the run wrote in the stage's model bag reaches the caller's SDK parameters (its Target in
                 // place) once, as the lent view did, also when no later step writes the stage out.
-                if (run.Mirror.TryGetSdk(workflowContext.InputParameters, out _)) run.Mirror.Out(workflowContext.InputParameters);
+                WriteOutParameters(run, workflowContext.InputParameters);
             }
             ReservedSharedVariables.DemandKept(workflowContext, $"The real-time workflow '{item.Workflow.Name}'");
         }
@@ -624,7 +620,7 @@ public sealed partial class PipelineExecutor(IPipelineCore core, StepRegistry re
     /// <paramref name="mirror"/> already holds the twins of the job's context (the worker's, which adopted the deserialized values).
     /// </summary>
     /// <exception cref="PluginExecutionException">The plug-in failed (also when it could not be loaded or created).</exception>
-    internal Task RunAsyncStepAsync(PluginStep step, StepContext context, SdkMirror mirror, DataSession session, CancellationToken ct)
+    internal Task RunAsyncStepAsync(PluginStep step, StepContext context, IChainMirror mirror, DataSession session, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(step);
         ArgumentNullException.ThrowIfNull(context);
@@ -637,13 +633,12 @@ public sealed partial class PipelineExecutor(IPipelineCore core, StepRegistry re
     /// The per-step core shared by synchronous and asynchronous steps: impersonation, the plug-in's services, the run,
     /// the trace (per the organization setting) and the failure. A step with an impersonating user runs as that user (its
     /// <c>UserId</c> and business unit), whose security then applies to the plug-in's calls; no plug-in runs when that user
-    /// does not exist (404) or is disabled (403 <c>0x80040225</c>). The plug-in gets the view <see cref="PluginContextAdapter.Lend"/>
-    /// gives of <paramref name="context"/>, read back into the model (<see cref="PluginContextAdapter.Return"/>) once its nested calls
-    /// are drained, whether it succeeded or not.
+    /// does not exist (404) or is disabled (403 <c>0x80040225</c>). A webhook step sends the context; any other step runs its plug-in
+    /// through the plug-in step host (<see cref="IPluginStepHost"/>, S.2i3b1, Decision 3), which returns the trace and the failure.
     /// </summary>
     /// <exception cref="PluginExecutionException">The plug-in failed (also when it could not be loaded or created).</exception>
     /// <exception cref="XrmdFaultException">The impersonating user does not exist or is disabled.</exception>
-    private async Task ExecuteStepAsync(PluginStep step, StepContext context, Caller caller, DataSession session, SdkMirror mirror,
+    private async Task ExecuteStepAsync(PluginStep step, StepContext context, Caller caller, DataSession session, IChainMirror mirror,
         ExecutionState execution, CancellationToken ct)
     {
         // A layer operation (plan 2.6, ruling R2) calls the core operations outside the pipeline: no step may run inside one,
@@ -664,47 +659,14 @@ public sealed partial class PipelineExecutor(IPipelineCore core, StepRegistry re
 
         // Read before the first plug-in runs (a failing plug-in may doom the transaction), once per execution.
         var setting = execution.TraceSetting ??= await core.PluginTraceLogSettingAsync(session, ct);
-        var tracing = new TracingService();
-        // The plug-in's organization service works only while this execution runs: revoked when the plug-in returns,
-        // times out (its thread may live on) or the request is cancelled, before the transaction is rolled back.
-        using var revocation = CancellationTokenSource.CreateLinkedTokenSource(ct);
-        var factory = new PluginOrganizationServiceFactory(this, core, context, mirror, session, revocation.Token);
-        var view = PluginContextAdapter.Lend(context, mirror, HeldLevels(mirror));
-        var services = new PluginServiceProvider(view, tracing, factory, new PluginLogger(tracing, _logger));
-
-        var start = DateTime.UtcNow;
-        var watch = Stopwatch.StartNew();
-        PluginExecutionException? failure = null;
-        try
-        {
-            var plugin = await InstantiateAsync(step, ct);
-            await runner.RunAsync(plugin, services, step.TypeName, ct);
-        }
-        catch (PluginExecutionException ex)
-        {
-            failure = ex;
-        }
-        catch (Exception ex) when (ex is not OperationCanceledException)
-        {
-            // The plug-in could not be loaded or created (bad assembly, missing type or dependency, no constructor...).
-            failure = LoadFailure(step, ex);
-        }
-        finally
-        {
-            await revocation.CancelAsync();
-            if (!await factory.RevokeAsync(RevocationDrainTimeout))
-                _logger.LogWarning("A nested call of step {StepId} ({StepName}) was still running {Seconds} s after its plug-in ended.",
-                    step.Id, step.Name, RevocationDrainTimeout.TotalSeconds);
-            PluginContextAdapter.Return(view, mirror);
-        }
-
-        watch.Stop();
+        var outcome = await steps.RunAsync(this, step, context, session, mirror, ct);
+        var failure = outcome.Failure;
         if (setting == TraceAll || (failure is not null && (setting == TraceException || failure.Unexpected)))
         {
             try
             {
-                await traces.WriteAsync(step, context, tracing.Text, failure is null ? null : failure.Detail ?? failure.Message,
-                    start, (int)Math.Min(int.MaxValue, watch.ElapsedMilliseconds), ct);
+                await traces.WriteAsync(step, context, outcome.TraceText, failure is null ? null : failure.Detail ?? failure.Message,
+                    outcome.Start, outcome.DurationMilliseconds, ct);
             }
             catch (Exception ex) when (ex is DbException or InvalidOperationException)
             {
@@ -713,16 +675,5 @@ public sealed partial class PipelineExecutor(IPipelineCore core, StepRegistry re
         }
 
         if (failure is not null) throw failure;
-    }
-
-    /// <summary>
-    /// A plug-in that could not be loaded or created: unexpected 500 <c>0x80040224</c> with a message of its own (no
-    /// internal type names), traced; the trace's details are the loader's message, or the full text of any other exception.
-    /// </summary>
-    private static PluginExecutionException LoadFailure(PluginStep step, Exception ex)
-    {
-        var message = $"The plug-in type '{step.TypeName}' could not be loaded: {ex.Message}";
-        return new PluginExecutionException(new XrmdFaultException(ErrorCodes.UnexpectedPluginException, message, 500), true,
-            ex is XrmdFaultException ? message : ex.ToString());
     }
 }

@@ -1,0 +1,1497 @@
+# new_peTypesApi
+pe_p0 (CustomApiType Boolean)
+  bool
+    sdk: Boolean | ok
+    model: Boolean | ok
+  DateTime
+    sdk: DateTime | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p0' takes a value of type Boolean (Boolean), not DateTime."
+    model: DateTime | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p0' takes a value of type Boolean (Boolean), not DateTime."
+  decimal
+    sdk: Decimal | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p0' takes a value of type Boolean (Boolean), not Decimal."
+    model: Decimal | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p0' takes a value of type Boolean (Boolean), not Decimal."
+  Entity account
+    sdk: Entity | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p0' takes a value of type Boolean (Boolean), not Entity."
+    model: Record | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p0' takes a value of type Boolean (Boolean), not Entity."
+  Entity contact
+    sdk: Entity | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p0' takes a value of type Boolean (Boolean), not Entity."
+    model: Record | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p0' takes a value of type Boolean (Boolean), not Entity."
+  EntityCollection of accounts
+    sdk: EntityCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p0' takes a value of type Boolean (Boolean), not EntityCollection."
+    model: RecordCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p0' takes a value of type Boolean (Boolean), not EntityCollection."
+  EntityCollection of an account and a contact
+    sdk: EntityCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p0' takes a value of type Boolean (Boolean), not EntityCollection."
+    model: RecordCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p0' takes a value of type Boolean (Boolean), not EntityCollection."
+  EntityReference account
+    sdk: EntityReference | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p0' takes a value of type Boolean (Boolean), not EntityReference."
+    model: RecordReference | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p0' takes a value of type Boolean (Boolean), not EntityReference."
+  EntityReference contact
+    sdk: EntityReference | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p0' takes a value of type Boolean (Boolean), not EntityReference."
+    model: RecordReference | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p0' takes a value of type Boolean (Boolean), not EntityReference."
+  double
+    sdk: Double | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p0' takes a value of type Boolean (Boolean), not Double."
+    model: Double | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p0' takes a value of type Boolean (Boolean), not Double."
+  int
+    sdk: Int32 | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p0' takes a value of type Boolean (Boolean), not Int32."
+    model: Int32 | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p0' takes a value of type Boolean (Boolean), not Int32."
+  long
+    sdk: Int64 | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p0' takes a value of type Boolean (Boolean), not Int64."
+    model: Int64 | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p0' takes a value of type Boolean (Boolean), not Int64."
+  Money
+    sdk: Money | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p0' takes a value of type Boolean (Boolean), not Money."
+    model: MoneyValue | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p0' takes a value of type Boolean (Boolean), not Money."
+  OptionSetValue
+    sdk: OptionSetValue | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p0' takes a value of type Boolean (Boolean), not OptionSetValue."
+    model: ChoiceValue | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p0' takes a value of type Boolean (Boolean), not OptionSetValue."
+  OptionSetValueCollection
+    sdk: OptionSetValueCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p0' takes a value of type Boolean (Boolean), not OptionSetValueCollection."
+    model: ChoiceValues | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p0' takes a value of type Boolean (Boolean), not OptionSetValueCollection."
+  EntityReferenceCollection
+    sdk: EntityReferenceCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p0' takes a value of type Boolean (Boolean), not EntityReferenceCollection."
+    model: RecordReferenceCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p0' takes a value of type Boolean (Boolean), not EntityReferenceCollection."
+  string
+    sdk: String | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p0' takes a value of type Boolean (Boolean), not String."
+    model: String | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p0' takes a value of type Boolean (Boolean), not String."
+  string[]
+    sdk: String[] | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p0' takes a value of type Boolean (Boolean), not String[]."
+    model: String[] | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p0' takes a value of type Boolean (Boolean), not String[]."
+  Guid
+    sdk: Guid | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p0' takes a value of type Boolean (Boolean), not Guid."
+    model: Guid | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p0' takes a value of type Boolean (Boolean), not Guid."
+pe_p1 (CustomApiType DateTime)
+  bool
+    sdk: Boolean | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p1' takes a value of type DateTime (DateTime), not Boolean."
+    model: Boolean | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p1' takes a value of type DateTime (DateTime), not Boolean."
+  DateTime
+    sdk: DateTime | ok
+    model: DateTime | ok
+  decimal
+    sdk: Decimal | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p1' takes a value of type DateTime (DateTime), not Decimal."
+    model: Decimal | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p1' takes a value of type DateTime (DateTime), not Decimal."
+  Entity account
+    sdk: Entity | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p1' takes a value of type DateTime (DateTime), not Entity."
+    model: Record | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p1' takes a value of type DateTime (DateTime), not Entity."
+  Entity contact
+    sdk: Entity | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p1' takes a value of type DateTime (DateTime), not Entity."
+    model: Record | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p1' takes a value of type DateTime (DateTime), not Entity."
+  EntityCollection of accounts
+    sdk: EntityCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p1' takes a value of type DateTime (DateTime), not EntityCollection."
+    model: RecordCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p1' takes a value of type DateTime (DateTime), not EntityCollection."
+  EntityCollection of an account and a contact
+    sdk: EntityCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p1' takes a value of type DateTime (DateTime), not EntityCollection."
+    model: RecordCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p1' takes a value of type DateTime (DateTime), not EntityCollection."
+  EntityReference account
+    sdk: EntityReference | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p1' takes a value of type DateTime (DateTime), not EntityReference."
+    model: RecordReference | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p1' takes a value of type DateTime (DateTime), not EntityReference."
+  EntityReference contact
+    sdk: EntityReference | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p1' takes a value of type DateTime (DateTime), not EntityReference."
+    model: RecordReference | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p1' takes a value of type DateTime (DateTime), not EntityReference."
+  double
+    sdk: Double | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p1' takes a value of type DateTime (DateTime), not Double."
+    model: Double | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p1' takes a value of type DateTime (DateTime), not Double."
+  int
+    sdk: Int32 | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p1' takes a value of type DateTime (DateTime), not Int32."
+    model: Int32 | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p1' takes a value of type DateTime (DateTime), not Int32."
+  long
+    sdk: Int64 | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p1' takes a value of type DateTime (DateTime), not Int64."
+    model: Int64 | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p1' takes a value of type DateTime (DateTime), not Int64."
+  Money
+    sdk: Money | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p1' takes a value of type DateTime (DateTime), not Money."
+    model: MoneyValue | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p1' takes a value of type DateTime (DateTime), not Money."
+  OptionSetValue
+    sdk: OptionSetValue | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p1' takes a value of type DateTime (DateTime), not OptionSetValue."
+    model: ChoiceValue | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p1' takes a value of type DateTime (DateTime), not OptionSetValue."
+  OptionSetValueCollection
+    sdk: OptionSetValueCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p1' takes a value of type DateTime (DateTime), not OptionSetValueCollection."
+    model: ChoiceValues | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p1' takes a value of type DateTime (DateTime), not OptionSetValueCollection."
+  EntityReferenceCollection
+    sdk: EntityReferenceCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p1' takes a value of type DateTime (DateTime), not EntityReferenceCollection."
+    model: RecordReferenceCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p1' takes a value of type DateTime (DateTime), not EntityReferenceCollection."
+  string
+    sdk: String | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p1' takes a value of type DateTime (DateTime), not String."
+    model: String | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p1' takes a value of type DateTime (DateTime), not String."
+  string[]
+    sdk: String[] | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p1' takes a value of type DateTime (DateTime), not String[]."
+    model: String[] | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p1' takes a value of type DateTime (DateTime), not String[]."
+  Guid
+    sdk: Guid | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p1' takes a value of type DateTime (DateTime), not Guid."
+    model: Guid | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p1' takes a value of type DateTime (DateTime), not Guid."
+pe_p2 (CustomApiType Decimal)
+  bool
+    sdk: Boolean | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p2' takes a value of type Decimal (Decimal), not Boolean."
+    model: Boolean | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p2' takes a value of type Decimal (Decimal), not Boolean."
+  DateTime
+    sdk: DateTime | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p2' takes a value of type Decimal (Decimal), not DateTime."
+    model: DateTime | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p2' takes a value of type Decimal (Decimal), not DateTime."
+  decimal
+    sdk: Decimal | ok
+    model: Decimal | ok
+  Entity account
+    sdk: Entity | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p2' takes a value of type Decimal (Decimal), not Entity."
+    model: Record | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p2' takes a value of type Decimal (Decimal), not Entity."
+  Entity contact
+    sdk: Entity | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p2' takes a value of type Decimal (Decimal), not Entity."
+    model: Record | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p2' takes a value of type Decimal (Decimal), not Entity."
+  EntityCollection of accounts
+    sdk: EntityCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p2' takes a value of type Decimal (Decimal), not EntityCollection."
+    model: RecordCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p2' takes a value of type Decimal (Decimal), not EntityCollection."
+  EntityCollection of an account and a contact
+    sdk: EntityCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p2' takes a value of type Decimal (Decimal), not EntityCollection."
+    model: RecordCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p2' takes a value of type Decimal (Decimal), not EntityCollection."
+  EntityReference account
+    sdk: EntityReference | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p2' takes a value of type Decimal (Decimal), not EntityReference."
+    model: RecordReference | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p2' takes a value of type Decimal (Decimal), not EntityReference."
+  EntityReference contact
+    sdk: EntityReference | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p2' takes a value of type Decimal (Decimal), not EntityReference."
+    model: RecordReference | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p2' takes a value of type Decimal (Decimal), not EntityReference."
+  double
+    sdk: Double | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p2' takes a value of type Decimal (Decimal), not Double."
+    model: Double | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p2' takes a value of type Decimal (Decimal), not Double."
+  int
+    sdk: Int32 | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p2' takes a value of type Decimal (Decimal), not Int32."
+    model: Int32 | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p2' takes a value of type Decimal (Decimal), not Int32."
+  long
+    sdk: Int64 | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p2' takes a value of type Decimal (Decimal), not Int64."
+    model: Int64 | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p2' takes a value of type Decimal (Decimal), not Int64."
+  Money
+    sdk: Money | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p2' takes a value of type Decimal (Decimal), not Money."
+    model: MoneyValue | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p2' takes a value of type Decimal (Decimal), not Money."
+  OptionSetValue
+    sdk: OptionSetValue | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p2' takes a value of type Decimal (Decimal), not OptionSetValue."
+    model: ChoiceValue | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p2' takes a value of type Decimal (Decimal), not OptionSetValue."
+  OptionSetValueCollection
+    sdk: OptionSetValueCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p2' takes a value of type Decimal (Decimal), not OptionSetValueCollection."
+    model: ChoiceValues | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p2' takes a value of type Decimal (Decimal), not OptionSetValueCollection."
+  EntityReferenceCollection
+    sdk: EntityReferenceCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p2' takes a value of type Decimal (Decimal), not EntityReferenceCollection."
+    model: RecordReferenceCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p2' takes a value of type Decimal (Decimal), not EntityReferenceCollection."
+  string
+    sdk: String | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p2' takes a value of type Decimal (Decimal), not String."
+    model: String | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p2' takes a value of type Decimal (Decimal), not String."
+  string[]
+    sdk: String[] | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p2' takes a value of type Decimal (Decimal), not String[]."
+    model: String[] | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p2' takes a value of type Decimal (Decimal), not String[]."
+  Guid
+    sdk: Guid | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p2' takes a value of type Decimal (Decimal), not Guid."
+    model: Guid | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p2' takes a value of type Decimal (Decimal), not Guid."
+pe_p3 (CustomApiType Entity, of account)
+  bool
+    sdk: Boolean | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p3' takes a value of type Entity (Entity), not Boolean."
+    model: Boolean | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p3' takes a value of type Entity (Entity), not Boolean."
+  DateTime
+    sdk: DateTime | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p3' takes a value of type Entity (Entity), not DateTime."
+    model: DateTime | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p3' takes a value of type Entity (Entity), not DateTime."
+  decimal
+    sdk: Decimal | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p3' takes a value of type Entity (Entity), not Decimal."
+    model: Decimal | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p3' takes a value of type Entity (Entity), not Decimal."
+  Entity account
+    sdk: Entity | ok
+    model: Record | ok
+  Entity contact
+    sdk: Entity | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p3' takes 'account' records only, not a 'contact' record."
+    model: Record | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p3' takes 'account' records only, not a 'contact' record."
+  EntityCollection of accounts
+    sdk: EntityCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p3' takes a value of type Entity (Entity), not EntityCollection."
+    model: RecordCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p3' takes a value of type Entity (Entity), not EntityCollection."
+  EntityCollection of an account and a contact
+    sdk: EntityCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p3' takes a value of type Entity (Entity), not EntityCollection."
+    model: RecordCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p3' takes a value of type Entity (Entity), not EntityCollection."
+  EntityReference account
+    sdk: EntityReference | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p3' takes a value of type Entity (Entity), not EntityReference."
+    model: RecordReference | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p3' takes a value of type Entity (Entity), not EntityReference."
+  EntityReference contact
+    sdk: EntityReference | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p3' takes a value of type Entity (Entity), not EntityReference."
+    model: RecordReference | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p3' takes a value of type Entity (Entity), not EntityReference."
+  double
+    sdk: Double | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p3' takes a value of type Entity (Entity), not Double."
+    model: Double | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p3' takes a value of type Entity (Entity), not Double."
+  int
+    sdk: Int32 | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p3' takes a value of type Entity (Entity), not Int32."
+    model: Int32 | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p3' takes a value of type Entity (Entity), not Int32."
+  long
+    sdk: Int64 | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p3' takes a value of type Entity (Entity), not Int64."
+    model: Int64 | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p3' takes a value of type Entity (Entity), not Int64."
+  Money
+    sdk: Money | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p3' takes a value of type Entity (Entity), not Money."
+    model: MoneyValue | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p3' takes a value of type Entity (Entity), not Money."
+  OptionSetValue
+    sdk: OptionSetValue | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p3' takes a value of type Entity (Entity), not OptionSetValue."
+    model: ChoiceValue | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p3' takes a value of type Entity (Entity), not OptionSetValue."
+  OptionSetValueCollection
+    sdk: OptionSetValueCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p3' takes a value of type Entity (Entity), not OptionSetValueCollection."
+    model: ChoiceValues | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p3' takes a value of type Entity (Entity), not OptionSetValueCollection."
+  EntityReferenceCollection
+    sdk: EntityReferenceCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p3' takes a value of type Entity (Entity), not EntityReferenceCollection."
+    model: RecordReferenceCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p3' takes a value of type Entity (Entity), not EntityReferenceCollection."
+  string
+    sdk: String | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p3' takes a value of type Entity (Entity), not String."
+    model: String | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p3' takes a value of type Entity (Entity), not String."
+  string[]
+    sdk: String[] | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p3' takes a value of type Entity (Entity), not String[]."
+    model: String[] | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p3' takes a value of type Entity (Entity), not String[]."
+  Guid
+    sdk: Guid | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p3' takes a value of type Entity (Entity), not Guid."
+    model: Guid | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p3' takes a value of type Entity (Entity), not Guid."
+pe_p4 (CustomApiType EntityCollection, of account)
+  bool
+    sdk: Boolean | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p4' takes a value of type EntityCollection (EntityCollection), not Boolean."
+    model: Boolean | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p4' takes a value of type EntityCollection (EntityCollection), not Boolean."
+  DateTime
+    sdk: DateTime | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p4' takes a value of type EntityCollection (EntityCollection), not DateTime."
+    model: DateTime | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p4' takes a value of type EntityCollection (EntityCollection), not DateTime."
+  decimal
+    sdk: Decimal | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p4' takes a value of type EntityCollection (EntityCollection), not Decimal."
+    model: Decimal | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p4' takes a value of type EntityCollection (EntityCollection), not Decimal."
+  Entity account
+    sdk: Entity | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p4' takes a value of type EntityCollection (EntityCollection), not Entity."
+    model: Record | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p4' takes a value of type EntityCollection (EntityCollection), not Entity."
+  Entity contact
+    sdk: Entity | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p4' takes a value of type EntityCollection (EntityCollection), not Entity."
+    model: Record | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p4' takes a value of type EntityCollection (EntityCollection), not Entity."
+  EntityCollection of accounts
+    sdk: EntityCollection | ok
+    model: RecordCollection | ok
+  EntityCollection of an account and a contact
+    sdk: EntityCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p4' takes 'account' records only, not a 'contact' record."
+    model: RecordCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p4' takes 'account' records only, not a 'contact' record."
+  EntityReference account
+    sdk: EntityReference | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p4' takes a value of type EntityCollection (EntityCollection), not EntityReference."
+    model: RecordReference | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p4' takes a value of type EntityCollection (EntityCollection), not EntityReference."
+  EntityReference contact
+    sdk: EntityReference | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p4' takes a value of type EntityCollection (EntityCollection), not EntityReference."
+    model: RecordReference | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p4' takes a value of type EntityCollection (EntityCollection), not EntityReference."
+  double
+    sdk: Double | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p4' takes a value of type EntityCollection (EntityCollection), not Double."
+    model: Double | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p4' takes a value of type EntityCollection (EntityCollection), not Double."
+  int
+    sdk: Int32 | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p4' takes a value of type EntityCollection (EntityCollection), not Int32."
+    model: Int32 | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p4' takes a value of type EntityCollection (EntityCollection), not Int32."
+  long
+    sdk: Int64 | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p4' takes a value of type EntityCollection (EntityCollection), not Int64."
+    model: Int64 | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p4' takes a value of type EntityCollection (EntityCollection), not Int64."
+  Money
+    sdk: Money | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p4' takes a value of type EntityCollection (EntityCollection), not Money."
+    model: MoneyValue | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p4' takes a value of type EntityCollection (EntityCollection), not Money."
+  OptionSetValue
+    sdk: OptionSetValue | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p4' takes a value of type EntityCollection (EntityCollection), not OptionSetValue."
+    model: ChoiceValue | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p4' takes a value of type EntityCollection (EntityCollection), not OptionSetValue."
+  OptionSetValueCollection
+    sdk: OptionSetValueCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p4' takes a value of type EntityCollection (EntityCollection), not OptionSetValueCollection."
+    model: ChoiceValues | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p4' takes a value of type EntityCollection (EntityCollection), not OptionSetValueCollection."
+  EntityReferenceCollection
+    sdk: EntityReferenceCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p4' takes a value of type EntityCollection (EntityCollection), not EntityReferenceCollection."
+    model: RecordReferenceCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p4' takes a value of type EntityCollection (EntityCollection), not EntityReferenceCollection."
+  string
+    sdk: String | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p4' takes a value of type EntityCollection (EntityCollection), not String."
+    model: String | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p4' takes a value of type EntityCollection (EntityCollection), not String."
+  string[]
+    sdk: String[] | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p4' takes a value of type EntityCollection (EntityCollection), not String[]."
+    model: String[] | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p4' takes a value of type EntityCollection (EntityCollection), not String[]."
+  Guid
+    sdk: Guid | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p4' takes a value of type EntityCollection (EntityCollection), not Guid."
+    model: Guid | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p4' takes a value of type EntityCollection (EntityCollection), not Guid."
+pe_p5 (CustomApiType EntityReference, of account)
+  bool
+    sdk: Boolean | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p5' takes a value of type EntityReference (EntityReference), not Boolean."
+    model: Boolean | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p5' takes a value of type EntityReference (EntityReference), not Boolean."
+  DateTime
+    sdk: DateTime | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p5' takes a value of type EntityReference (EntityReference), not DateTime."
+    model: DateTime | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p5' takes a value of type EntityReference (EntityReference), not DateTime."
+  decimal
+    sdk: Decimal | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p5' takes a value of type EntityReference (EntityReference), not Decimal."
+    model: Decimal | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p5' takes a value of type EntityReference (EntityReference), not Decimal."
+  Entity account
+    sdk: Entity | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p5' takes a value of type EntityReference (EntityReference), not Entity."
+    model: Record | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p5' takes a value of type EntityReference (EntityReference), not Entity."
+  Entity contact
+    sdk: Entity | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p5' takes a value of type EntityReference (EntityReference), not Entity."
+    model: Record | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p5' takes a value of type EntityReference (EntityReference), not Entity."
+  EntityCollection of accounts
+    sdk: EntityCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p5' takes a value of type EntityReference (EntityReference), not EntityCollection."
+    model: RecordCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p5' takes a value of type EntityReference (EntityReference), not EntityCollection."
+  EntityCollection of an account and a contact
+    sdk: EntityCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p5' takes a value of type EntityReference (EntityReference), not EntityCollection."
+    model: RecordCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p5' takes a value of type EntityReference (EntityReference), not EntityCollection."
+  EntityReference account
+    sdk: EntityReference | ok
+    model: RecordReference | ok
+  EntityReference contact
+    sdk: EntityReference | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p5' takes 'account' records only, not a 'contact' record."
+    model: RecordReference | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p5' takes 'account' records only, not a 'contact' record."
+  double
+    sdk: Double | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p5' takes a value of type EntityReference (EntityReference), not Double."
+    model: Double | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p5' takes a value of type EntityReference (EntityReference), not Double."
+  int
+    sdk: Int32 | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p5' takes a value of type EntityReference (EntityReference), not Int32."
+    model: Int32 | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p5' takes a value of type EntityReference (EntityReference), not Int32."
+  long
+    sdk: Int64 | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p5' takes a value of type EntityReference (EntityReference), not Int64."
+    model: Int64 | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p5' takes a value of type EntityReference (EntityReference), not Int64."
+  Money
+    sdk: Money | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p5' takes a value of type EntityReference (EntityReference), not Money."
+    model: MoneyValue | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p5' takes a value of type EntityReference (EntityReference), not Money."
+  OptionSetValue
+    sdk: OptionSetValue | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p5' takes a value of type EntityReference (EntityReference), not OptionSetValue."
+    model: ChoiceValue | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p5' takes a value of type EntityReference (EntityReference), not OptionSetValue."
+  OptionSetValueCollection
+    sdk: OptionSetValueCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p5' takes a value of type EntityReference (EntityReference), not OptionSetValueCollection."
+    model: ChoiceValues | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p5' takes a value of type EntityReference (EntityReference), not OptionSetValueCollection."
+  EntityReferenceCollection
+    sdk: EntityReferenceCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p5' takes a value of type EntityReference (EntityReference), not EntityReferenceCollection."
+    model: RecordReferenceCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p5' takes a value of type EntityReference (EntityReference), not EntityReferenceCollection."
+  string
+    sdk: String | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p5' takes a value of type EntityReference (EntityReference), not String."
+    model: String | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p5' takes a value of type EntityReference (EntityReference), not String."
+  string[]
+    sdk: String[] | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p5' takes a value of type EntityReference (EntityReference), not String[]."
+    model: String[] | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p5' takes a value of type EntityReference (EntityReference), not String[]."
+  Guid
+    sdk: Guid | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p5' takes a value of type EntityReference (EntityReference), not Guid."
+    model: Guid | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p5' takes a value of type EntityReference (EntityReference), not Guid."
+pe_p6 (CustomApiType Float)
+  bool
+    sdk: Boolean | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p6' takes a value of type Float (Double), not Boolean."
+    model: Boolean | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p6' takes a value of type Float (Double), not Boolean."
+  DateTime
+    sdk: DateTime | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p6' takes a value of type Float (Double), not DateTime."
+    model: DateTime | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p6' takes a value of type Float (Double), not DateTime."
+  decimal
+    sdk: Decimal | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p6' takes a value of type Float (Double), not Decimal."
+    model: Decimal | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p6' takes a value of type Float (Double), not Decimal."
+  Entity account
+    sdk: Entity | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p6' takes a value of type Float (Double), not Entity."
+    model: Record | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p6' takes a value of type Float (Double), not Entity."
+  Entity contact
+    sdk: Entity | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p6' takes a value of type Float (Double), not Entity."
+    model: Record | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p6' takes a value of type Float (Double), not Entity."
+  EntityCollection of accounts
+    sdk: EntityCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p6' takes a value of type Float (Double), not EntityCollection."
+    model: RecordCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p6' takes a value of type Float (Double), not EntityCollection."
+  EntityCollection of an account and a contact
+    sdk: EntityCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p6' takes a value of type Float (Double), not EntityCollection."
+    model: RecordCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p6' takes a value of type Float (Double), not EntityCollection."
+  EntityReference account
+    sdk: EntityReference | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p6' takes a value of type Float (Double), not EntityReference."
+    model: RecordReference | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p6' takes a value of type Float (Double), not EntityReference."
+  EntityReference contact
+    sdk: EntityReference | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p6' takes a value of type Float (Double), not EntityReference."
+    model: RecordReference | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p6' takes a value of type Float (Double), not EntityReference."
+  double
+    sdk: Double | ok
+    model: Double | ok
+  int
+    sdk: Int32 | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p6' takes a value of type Float (Double), not Int32."
+    model: Int32 | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p6' takes a value of type Float (Double), not Int32."
+  long
+    sdk: Int64 | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p6' takes a value of type Float (Double), not Int64."
+    model: Int64 | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p6' takes a value of type Float (Double), not Int64."
+  Money
+    sdk: Money | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p6' takes a value of type Float (Double), not Money."
+    model: MoneyValue | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p6' takes a value of type Float (Double), not Money."
+  OptionSetValue
+    sdk: OptionSetValue | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p6' takes a value of type Float (Double), not OptionSetValue."
+    model: ChoiceValue | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p6' takes a value of type Float (Double), not OptionSetValue."
+  OptionSetValueCollection
+    sdk: OptionSetValueCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p6' takes a value of type Float (Double), not OptionSetValueCollection."
+    model: ChoiceValues | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p6' takes a value of type Float (Double), not OptionSetValueCollection."
+  EntityReferenceCollection
+    sdk: EntityReferenceCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p6' takes a value of type Float (Double), not EntityReferenceCollection."
+    model: RecordReferenceCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p6' takes a value of type Float (Double), not EntityReferenceCollection."
+  string
+    sdk: String | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p6' takes a value of type Float (Double), not String."
+    model: String | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p6' takes a value of type Float (Double), not String."
+  string[]
+    sdk: String[] | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p6' takes a value of type Float (Double), not String[]."
+    model: String[] | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p6' takes a value of type Float (Double), not String[]."
+  Guid
+    sdk: Guid | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p6' takes a value of type Float (Double), not Guid."
+    model: Guid | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p6' takes a value of type Float (Double), not Guid."
+pe_p7 (CustomApiType Integer)
+  bool
+    sdk: Boolean | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p7' takes a value of type Integer (Int32), not Boolean."
+    model: Boolean | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p7' takes a value of type Integer (Int32), not Boolean."
+  DateTime
+    sdk: DateTime | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p7' takes a value of type Integer (Int32), not DateTime."
+    model: DateTime | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p7' takes a value of type Integer (Int32), not DateTime."
+  decimal
+    sdk: Decimal | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p7' takes a value of type Integer (Int32), not Decimal."
+    model: Decimal | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p7' takes a value of type Integer (Int32), not Decimal."
+  Entity account
+    sdk: Entity | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p7' takes a value of type Integer (Int32), not Entity."
+    model: Record | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p7' takes a value of type Integer (Int32), not Entity."
+  Entity contact
+    sdk: Entity | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p7' takes a value of type Integer (Int32), not Entity."
+    model: Record | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p7' takes a value of type Integer (Int32), not Entity."
+  EntityCollection of accounts
+    sdk: EntityCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p7' takes a value of type Integer (Int32), not EntityCollection."
+    model: RecordCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p7' takes a value of type Integer (Int32), not EntityCollection."
+  EntityCollection of an account and a contact
+    sdk: EntityCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p7' takes a value of type Integer (Int32), not EntityCollection."
+    model: RecordCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p7' takes a value of type Integer (Int32), not EntityCollection."
+  EntityReference account
+    sdk: EntityReference | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p7' takes a value of type Integer (Int32), not EntityReference."
+    model: RecordReference | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p7' takes a value of type Integer (Int32), not EntityReference."
+  EntityReference contact
+    sdk: EntityReference | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p7' takes a value of type Integer (Int32), not EntityReference."
+    model: RecordReference | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p7' takes a value of type Integer (Int32), not EntityReference."
+  double
+    sdk: Double | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p7' takes a value of type Integer (Int32), not Double."
+    model: Double | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p7' takes a value of type Integer (Int32), not Double."
+  int
+    sdk: Int32 | ok
+    model: Int32 | ok
+  long
+    sdk: Int64 | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p7' takes a value of type Integer (Int32), not Int64."
+    model: Int64 | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p7' takes a value of type Integer (Int32), not Int64."
+  Money
+    sdk: Money | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p7' takes a value of type Integer (Int32), not Money."
+    model: MoneyValue | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p7' takes a value of type Integer (Int32), not Money."
+  OptionSetValue
+    sdk: OptionSetValue | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p7' takes a value of type Integer (Int32), not OptionSetValue."
+    model: ChoiceValue | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p7' takes a value of type Integer (Int32), not OptionSetValue."
+  OptionSetValueCollection
+    sdk: OptionSetValueCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p7' takes a value of type Integer (Int32), not OptionSetValueCollection."
+    model: ChoiceValues | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p7' takes a value of type Integer (Int32), not OptionSetValueCollection."
+  EntityReferenceCollection
+    sdk: EntityReferenceCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p7' takes a value of type Integer (Int32), not EntityReferenceCollection."
+    model: RecordReferenceCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p7' takes a value of type Integer (Int32), not EntityReferenceCollection."
+  string
+    sdk: String | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p7' takes a value of type Integer (Int32), not String."
+    model: String | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p7' takes a value of type Integer (Int32), not String."
+  string[]
+    sdk: String[] | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p7' takes a value of type Integer (Int32), not String[]."
+    model: String[] | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p7' takes a value of type Integer (Int32), not String[]."
+  Guid
+    sdk: Guid | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p7' takes a value of type Integer (Int32), not Guid."
+    model: Guid | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p7' takes a value of type Integer (Int32), not Guid."
+pe_p8 (CustomApiType Money)
+  bool
+    sdk: Boolean | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p8' takes a value of type Money (Money), not Boolean."
+    model: Boolean | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p8' takes a value of type Money (Money), not Boolean."
+  DateTime
+    sdk: DateTime | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p8' takes a value of type Money (Money), not DateTime."
+    model: DateTime | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p8' takes a value of type Money (Money), not DateTime."
+  decimal
+    sdk: Decimal | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p8' takes a value of type Money (Money), not Decimal."
+    model: Decimal | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p8' takes a value of type Money (Money), not Decimal."
+  Entity account
+    sdk: Entity | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p8' takes a value of type Money (Money), not Entity."
+    model: Record | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p8' takes a value of type Money (Money), not Entity."
+  Entity contact
+    sdk: Entity | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p8' takes a value of type Money (Money), not Entity."
+    model: Record | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p8' takes a value of type Money (Money), not Entity."
+  EntityCollection of accounts
+    sdk: EntityCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p8' takes a value of type Money (Money), not EntityCollection."
+    model: RecordCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p8' takes a value of type Money (Money), not EntityCollection."
+  EntityCollection of an account and a contact
+    sdk: EntityCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p8' takes a value of type Money (Money), not EntityCollection."
+    model: RecordCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p8' takes a value of type Money (Money), not EntityCollection."
+  EntityReference account
+    sdk: EntityReference | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p8' takes a value of type Money (Money), not EntityReference."
+    model: RecordReference | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p8' takes a value of type Money (Money), not EntityReference."
+  EntityReference contact
+    sdk: EntityReference | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p8' takes a value of type Money (Money), not EntityReference."
+    model: RecordReference | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p8' takes a value of type Money (Money), not EntityReference."
+  double
+    sdk: Double | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p8' takes a value of type Money (Money), not Double."
+    model: Double | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p8' takes a value of type Money (Money), not Double."
+  int
+    sdk: Int32 | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p8' takes a value of type Money (Money), not Int32."
+    model: Int32 | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p8' takes a value of type Money (Money), not Int32."
+  long
+    sdk: Int64 | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p8' takes a value of type Money (Money), not Int64."
+    model: Int64 | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p8' takes a value of type Money (Money), not Int64."
+  Money
+    sdk: Money | ok
+    model: MoneyValue | ok
+  OptionSetValue
+    sdk: OptionSetValue | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p8' takes a value of type Money (Money), not OptionSetValue."
+    model: ChoiceValue | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p8' takes a value of type Money (Money), not OptionSetValue."
+  OptionSetValueCollection
+    sdk: OptionSetValueCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p8' takes a value of type Money (Money), not OptionSetValueCollection."
+    model: ChoiceValues | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p8' takes a value of type Money (Money), not OptionSetValueCollection."
+  EntityReferenceCollection
+    sdk: EntityReferenceCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p8' takes a value of type Money (Money), not EntityReferenceCollection."
+    model: RecordReferenceCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p8' takes a value of type Money (Money), not EntityReferenceCollection."
+  string
+    sdk: String | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p8' takes a value of type Money (Money), not String."
+    model: String | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p8' takes a value of type Money (Money), not String."
+  string[]
+    sdk: String[] | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p8' takes a value of type Money (Money), not String[]."
+    model: String[] | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p8' takes a value of type Money (Money), not String[]."
+  Guid
+    sdk: Guid | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p8' takes a value of type Money (Money), not Guid."
+    model: Guid | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p8' takes a value of type Money (Money), not Guid."
+pe_p9 (CustomApiType Picklist)
+  bool
+    sdk: Boolean | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p9' takes a value of type Picklist (OptionSetValue), not Boolean."
+    model: Boolean | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p9' takes a value of type Picklist (OptionSetValue), not Boolean."
+  DateTime
+    sdk: DateTime | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p9' takes a value of type Picklist (OptionSetValue), not DateTime."
+    model: DateTime | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p9' takes a value of type Picklist (OptionSetValue), not DateTime."
+  decimal
+    sdk: Decimal | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p9' takes a value of type Picklist (OptionSetValue), not Decimal."
+    model: Decimal | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p9' takes a value of type Picklist (OptionSetValue), not Decimal."
+  Entity account
+    sdk: Entity | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p9' takes a value of type Picklist (OptionSetValue), not Entity."
+    model: Record | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p9' takes a value of type Picklist (OptionSetValue), not Entity."
+  Entity contact
+    sdk: Entity | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p9' takes a value of type Picklist (OptionSetValue), not Entity."
+    model: Record | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p9' takes a value of type Picklist (OptionSetValue), not Entity."
+  EntityCollection of accounts
+    sdk: EntityCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p9' takes a value of type Picklist (OptionSetValue), not EntityCollection."
+    model: RecordCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p9' takes a value of type Picklist (OptionSetValue), not EntityCollection."
+  EntityCollection of an account and a contact
+    sdk: EntityCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p9' takes a value of type Picklist (OptionSetValue), not EntityCollection."
+    model: RecordCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p9' takes a value of type Picklist (OptionSetValue), not EntityCollection."
+  EntityReference account
+    sdk: EntityReference | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p9' takes a value of type Picklist (OptionSetValue), not EntityReference."
+    model: RecordReference | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p9' takes a value of type Picklist (OptionSetValue), not EntityReference."
+  EntityReference contact
+    sdk: EntityReference | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p9' takes a value of type Picklist (OptionSetValue), not EntityReference."
+    model: RecordReference | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p9' takes a value of type Picklist (OptionSetValue), not EntityReference."
+  double
+    sdk: Double | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p9' takes a value of type Picklist (OptionSetValue), not Double."
+    model: Double | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p9' takes a value of type Picklist (OptionSetValue), not Double."
+  int
+    sdk: Int32 | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p9' takes a value of type Picklist (OptionSetValue), not Int32."
+    model: Int32 | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p9' takes a value of type Picklist (OptionSetValue), not Int32."
+  long
+    sdk: Int64 | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p9' takes a value of type Picklist (OptionSetValue), not Int64."
+    model: Int64 | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p9' takes a value of type Picklist (OptionSetValue), not Int64."
+  Money
+    sdk: Money | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p9' takes a value of type Picklist (OptionSetValue), not Money."
+    model: MoneyValue | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p9' takes a value of type Picklist (OptionSetValue), not Money."
+  OptionSetValue
+    sdk: OptionSetValue | ok
+    model: ChoiceValue | ok
+  OptionSetValueCollection
+    sdk: OptionSetValueCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p9' takes a value of type Picklist (OptionSetValue), not OptionSetValueCollection."
+    model: ChoiceValues | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p9' takes a value of type Picklist (OptionSetValue), not OptionSetValueCollection."
+  EntityReferenceCollection
+    sdk: EntityReferenceCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p9' takes a value of type Picklist (OptionSetValue), not EntityReferenceCollection."
+    model: RecordReferenceCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p9' takes a value of type Picklist (OptionSetValue), not EntityReferenceCollection."
+  string
+    sdk: String | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p9' takes a value of type Picklist (OptionSetValue), not String."
+    model: String | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p9' takes a value of type Picklist (OptionSetValue), not String."
+  string[]
+    sdk: String[] | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p9' takes a value of type Picklist (OptionSetValue), not String[]."
+    model: String[] | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p9' takes a value of type Picklist (OptionSetValue), not String[]."
+  Guid
+    sdk: Guid | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p9' takes a value of type Picklist (OptionSetValue), not Guid."
+    model: Guid | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p9' takes a value of type Picklist (OptionSetValue), not Guid."
+pe_p10 (CustomApiType String)
+  bool
+    sdk: Boolean | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p10' takes a value of type String (String), not Boolean."
+    model: Boolean | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p10' takes a value of type String (String), not Boolean."
+  DateTime
+    sdk: DateTime | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p10' takes a value of type String (String), not DateTime."
+    model: DateTime | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p10' takes a value of type String (String), not DateTime."
+  decimal
+    sdk: Decimal | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p10' takes a value of type String (String), not Decimal."
+    model: Decimal | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p10' takes a value of type String (String), not Decimal."
+  Entity account
+    sdk: Entity | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p10' takes a value of type String (String), not Entity."
+    model: Record | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p10' takes a value of type String (String), not Entity."
+  Entity contact
+    sdk: Entity | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p10' takes a value of type String (String), not Entity."
+    model: Record | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p10' takes a value of type String (String), not Entity."
+  EntityCollection of accounts
+    sdk: EntityCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p10' takes a value of type String (String), not EntityCollection."
+    model: RecordCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p10' takes a value of type String (String), not EntityCollection."
+  EntityCollection of an account and a contact
+    sdk: EntityCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p10' takes a value of type String (String), not EntityCollection."
+    model: RecordCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p10' takes a value of type String (String), not EntityCollection."
+  EntityReference account
+    sdk: EntityReference | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p10' takes a value of type String (String), not EntityReference."
+    model: RecordReference | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p10' takes a value of type String (String), not EntityReference."
+  EntityReference contact
+    sdk: EntityReference | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p10' takes a value of type String (String), not EntityReference."
+    model: RecordReference | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p10' takes a value of type String (String), not EntityReference."
+  double
+    sdk: Double | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p10' takes a value of type String (String), not Double."
+    model: Double | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p10' takes a value of type String (String), not Double."
+  int
+    sdk: Int32 | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p10' takes a value of type String (String), not Int32."
+    model: Int32 | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p10' takes a value of type String (String), not Int32."
+  long
+    sdk: Int64 | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p10' takes a value of type String (String), not Int64."
+    model: Int64 | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p10' takes a value of type String (String), not Int64."
+  Money
+    sdk: Money | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p10' takes a value of type String (String), not Money."
+    model: MoneyValue | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p10' takes a value of type String (String), not Money."
+  OptionSetValue
+    sdk: OptionSetValue | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p10' takes a value of type String (String), not OptionSetValue."
+    model: ChoiceValue | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p10' takes a value of type String (String), not OptionSetValue."
+  OptionSetValueCollection
+    sdk: OptionSetValueCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p10' takes a value of type String (String), not OptionSetValueCollection."
+    model: ChoiceValues | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p10' takes a value of type String (String), not OptionSetValueCollection."
+  EntityReferenceCollection
+    sdk: EntityReferenceCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p10' takes a value of type String (String), not EntityReferenceCollection."
+    model: RecordReferenceCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p10' takes a value of type String (String), not EntityReferenceCollection."
+  string
+    sdk: String | ok
+    model: String | ok
+  string[]
+    sdk: String[] | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p10' takes a value of type String (String), not String[]."
+    model: String[] | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p10' takes a value of type String (String), not String[]."
+  Guid
+    sdk: Guid | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p10' takes a value of type String (String), not Guid."
+    model: Guid | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p10' takes a value of type String (String), not Guid."
+pe_p11 (CustomApiType StringArray)
+  bool
+    sdk: Boolean | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p11' takes a value of type StringArray (String[]), not Boolean."
+    model: Boolean | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p11' takes a value of type StringArray (String[]), not Boolean."
+  DateTime
+    sdk: DateTime | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p11' takes a value of type StringArray (String[]), not DateTime."
+    model: DateTime | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p11' takes a value of type StringArray (String[]), not DateTime."
+  decimal
+    sdk: Decimal | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p11' takes a value of type StringArray (String[]), not Decimal."
+    model: Decimal | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p11' takes a value of type StringArray (String[]), not Decimal."
+  Entity account
+    sdk: Entity | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p11' takes a value of type StringArray (String[]), not Entity."
+    model: Record | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p11' takes a value of type StringArray (String[]), not Entity."
+  Entity contact
+    sdk: Entity | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p11' takes a value of type StringArray (String[]), not Entity."
+    model: Record | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p11' takes a value of type StringArray (String[]), not Entity."
+  EntityCollection of accounts
+    sdk: EntityCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p11' takes a value of type StringArray (String[]), not EntityCollection."
+    model: RecordCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p11' takes a value of type StringArray (String[]), not EntityCollection."
+  EntityCollection of an account and a contact
+    sdk: EntityCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p11' takes a value of type StringArray (String[]), not EntityCollection."
+    model: RecordCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p11' takes a value of type StringArray (String[]), not EntityCollection."
+  EntityReference account
+    sdk: EntityReference | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p11' takes a value of type StringArray (String[]), not EntityReference."
+    model: RecordReference | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p11' takes a value of type StringArray (String[]), not EntityReference."
+  EntityReference contact
+    sdk: EntityReference | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p11' takes a value of type StringArray (String[]), not EntityReference."
+    model: RecordReference | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p11' takes a value of type StringArray (String[]), not EntityReference."
+  double
+    sdk: Double | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p11' takes a value of type StringArray (String[]), not Double."
+    model: Double | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p11' takes a value of type StringArray (String[]), not Double."
+  int
+    sdk: Int32 | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p11' takes a value of type StringArray (String[]), not Int32."
+    model: Int32 | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p11' takes a value of type StringArray (String[]), not Int32."
+  long
+    sdk: Int64 | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p11' takes a value of type StringArray (String[]), not Int64."
+    model: Int64 | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p11' takes a value of type StringArray (String[]), not Int64."
+  Money
+    sdk: Money | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p11' takes a value of type StringArray (String[]), not Money."
+    model: MoneyValue | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p11' takes a value of type StringArray (String[]), not Money."
+  OptionSetValue
+    sdk: OptionSetValue | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p11' takes a value of type StringArray (String[]), not OptionSetValue."
+    model: ChoiceValue | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p11' takes a value of type StringArray (String[]), not OptionSetValue."
+  OptionSetValueCollection
+    sdk: OptionSetValueCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p11' takes a value of type StringArray (String[]), not OptionSetValueCollection."
+    model: ChoiceValues | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p11' takes a value of type StringArray (String[]), not OptionSetValueCollection."
+  EntityReferenceCollection
+    sdk: EntityReferenceCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p11' takes a value of type StringArray (String[]), not EntityReferenceCollection."
+    model: RecordReferenceCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p11' takes a value of type StringArray (String[]), not EntityReferenceCollection."
+  string
+    sdk: String | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p11' takes a value of type StringArray (String[]), not String."
+    model: String | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p11' takes a value of type StringArray (String[]), not String."
+  string[]
+    sdk: String[] | ok
+    model: String[] | ok
+  Guid
+    sdk: Guid | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p11' takes a value of type StringArray (String[]), not Guid."
+    model: Guid | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p11' takes a value of type StringArray (String[]), not Guid."
+pe_p12 (CustomApiType Guid)
+  bool
+    sdk: Boolean | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p12' takes a value of type Guid (Guid), not Boolean."
+    model: Boolean | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p12' takes a value of type Guid (Guid), not Boolean."
+  DateTime
+    sdk: DateTime | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p12' takes a value of type Guid (Guid), not DateTime."
+    model: DateTime | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p12' takes a value of type Guid (Guid), not DateTime."
+  decimal
+    sdk: Decimal | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p12' takes a value of type Guid (Guid), not Decimal."
+    model: Decimal | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p12' takes a value of type Guid (Guid), not Decimal."
+  Entity account
+    sdk: Entity | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p12' takes a value of type Guid (Guid), not Entity."
+    model: Record | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p12' takes a value of type Guid (Guid), not Entity."
+  Entity contact
+    sdk: Entity | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p12' takes a value of type Guid (Guid), not Entity."
+    model: Record | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p12' takes a value of type Guid (Guid), not Entity."
+  EntityCollection of accounts
+    sdk: EntityCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p12' takes a value of type Guid (Guid), not EntityCollection."
+    model: RecordCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p12' takes a value of type Guid (Guid), not EntityCollection."
+  EntityCollection of an account and a contact
+    sdk: EntityCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p12' takes a value of type Guid (Guid), not EntityCollection."
+    model: RecordCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p12' takes a value of type Guid (Guid), not EntityCollection."
+  EntityReference account
+    sdk: EntityReference | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p12' takes a value of type Guid (Guid), not EntityReference."
+    model: RecordReference | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p12' takes a value of type Guid (Guid), not EntityReference."
+  EntityReference contact
+    sdk: EntityReference | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p12' takes a value of type Guid (Guid), not EntityReference."
+    model: RecordReference | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p12' takes a value of type Guid (Guid), not EntityReference."
+  double
+    sdk: Double | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p12' takes a value of type Guid (Guid), not Double."
+    model: Double | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p12' takes a value of type Guid (Guid), not Double."
+  int
+    sdk: Int32 | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p12' takes a value of type Guid (Guid), not Int32."
+    model: Int32 | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p12' takes a value of type Guid (Guid), not Int32."
+  long
+    sdk: Int64 | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p12' takes a value of type Guid (Guid), not Int64."
+    model: Int64 | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p12' takes a value of type Guid (Guid), not Int64."
+  Money
+    sdk: Money | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p12' takes a value of type Guid (Guid), not Money."
+    model: MoneyValue | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p12' takes a value of type Guid (Guid), not Money."
+  OptionSetValue
+    sdk: OptionSetValue | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p12' takes a value of type Guid (Guid), not OptionSetValue."
+    model: ChoiceValue | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p12' takes a value of type Guid (Guid), not OptionSetValue."
+  OptionSetValueCollection
+    sdk: OptionSetValueCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p12' takes a value of type Guid (Guid), not OptionSetValueCollection."
+    model: ChoiceValues | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p12' takes a value of type Guid (Guid), not OptionSetValueCollection."
+  EntityReferenceCollection
+    sdk: EntityReferenceCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p12' takes a value of type Guid (Guid), not EntityReferenceCollection."
+    model: RecordReferenceCollection | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p12' takes a value of type Guid (Guid), not EntityReferenceCollection."
+  string
+    sdk: String | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p12' takes a value of type Guid (Guid), not String."
+    model: String | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p12' takes a value of type Guid (Guid), not String."
+  string[]
+    sdk: String[] | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p12' takes a value of type Guid (Guid), not String[]."
+    model: String[] | fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the parameter 'pe_p12' takes a value of type Guid (Guid), not String[]."
+  Guid
+    sdk: Guid | ok
+    model: Guid | ok
+the request
+  only the required parameter and the Target
+    sdk: ok
+    model: ok
+  no Target
+    sdk: fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: it is bound to the table 'account', so it needs a 'Target' parameter holding an EntityReference to a 'account' record."
+    model: fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: it is bound to the table 'account', so it needs a 'Target' parameter holding an EntityReference to a 'account' record."
+  a Target of contact
+    sdk: fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: its 'Target' must reference a 'account' record, not a 'contact' record."
+    model: fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: its 'Target' must reference a 'account' record, not a 'contact' record."
+  a Target that is a record
+    sdk: fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: it is bound to the table 'account', so it needs a 'Target' parameter holding an EntityReference to a 'account' record."
+    model: fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: it is bound to the table 'account', so it needs a 'Target' parameter holding an EntityReference to a 'account' record."
+  no pe_required
+    sdk: fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the required parameter 'pe_required' has no value."
+    model: fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: the required parameter 'pe_required' has no value."
+  two unknown parameters, pe_zz then pe_aa
+    sdk: fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: it has no request parameter named 'pe_zz'."
+    model: fault 400 0x80040203 String "Request to custom API 'new_peTypesApi' is invalid: it has no request parameter named 'pe_zz'."
+  a tag
+    sdk: ok
+    model: ok
+
+# new_peTypesAction
+pe_p0 (CustomApiType Boolean)
+  bool
+    sdk: Boolean | ok
+    model: Boolean | ok
+  DateTime
+    sdk: DateTime | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p0' takes a value of type Boolean (Boolean), not DateTime."
+    model: DateTime | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p0' takes a value of type Boolean (Boolean), not DateTime."
+  decimal
+    sdk: Decimal | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p0' takes a value of type Boolean (Boolean), not Decimal."
+    model: Decimal | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p0' takes a value of type Boolean (Boolean), not Decimal."
+  Entity account
+    sdk: Entity | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p0' takes a value of type Boolean (Boolean), not Entity."
+    model: Record | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p0' takes a value of type Boolean (Boolean), not Entity."
+  Entity contact
+    sdk: Entity | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p0' takes a value of type Boolean (Boolean), not Entity."
+    model: Record | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p0' takes a value of type Boolean (Boolean), not Entity."
+  EntityCollection of accounts
+    sdk: EntityCollection | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p0' takes a value of type Boolean (Boolean), not EntityCollection."
+    model: RecordCollection | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p0' takes a value of type Boolean (Boolean), not EntityCollection."
+  EntityCollection of an account and a contact
+    sdk: EntityCollection | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p0' takes a value of type Boolean (Boolean), not EntityCollection."
+    model: RecordCollection | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p0' takes a value of type Boolean (Boolean), not EntityCollection."
+  EntityReference account
+    sdk: EntityReference | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p0' takes a value of type Boolean (Boolean), not EntityReference."
+    model: RecordReference | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p0' takes a value of type Boolean (Boolean), not EntityReference."
+  EntityReference contact
+    sdk: EntityReference | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p0' takes a value of type Boolean (Boolean), not EntityReference."
+    model: RecordReference | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p0' takes a value of type Boolean (Boolean), not EntityReference."
+  double
+    sdk: Double | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p0' takes a value of type Boolean (Boolean), not Double."
+    model: Double | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p0' takes a value of type Boolean (Boolean), not Double."
+  int
+    sdk: Int32 | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p0' takes a value of type Boolean (Boolean), not Int32."
+    model: Int32 | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p0' takes a value of type Boolean (Boolean), not Int32."
+  long
+    sdk: Int64 | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p0' takes a value of type Boolean (Boolean), not Int64."
+    model: Int64 | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p0' takes a value of type Boolean (Boolean), not Int64."
+  Money
+    sdk: Money | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p0' takes a value of type Boolean (Boolean), not Money."
+    model: MoneyValue | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p0' takes a value of type Boolean (Boolean), not Money."
+  OptionSetValue
+    sdk: OptionSetValue | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p0' takes a value of type Boolean (Boolean), not OptionSetValue."
+    model: ChoiceValue | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p0' takes a value of type Boolean (Boolean), not OptionSetValue."
+  OptionSetValueCollection
+    sdk: OptionSetValueCollection | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p0' takes a value of type Boolean (Boolean), not OptionSetValueCollection."
+    model: ChoiceValues | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p0' takes a value of type Boolean (Boolean), not OptionSetValueCollection."
+  EntityReferenceCollection
+    sdk: EntityReferenceCollection | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p0' takes a value of type Boolean (Boolean), not EntityReferenceCollection."
+    model: RecordReferenceCollection | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p0' takes a value of type Boolean (Boolean), not EntityReferenceCollection."
+  string
+    sdk: String | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p0' takes a value of type Boolean (Boolean), not String."
+    model: String | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p0' takes a value of type Boolean (Boolean), not String."
+  string[]
+    sdk: String[] | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p0' takes a value of type Boolean (Boolean), not String[]."
+    model: String[] | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p0' takes a value of type Boolean (Boolean), not String[]."
+  Guid
+    sdk: Guid | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p0' takes a value of type Boolean (Boolean), not Guid."
+    model: Guid | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p0' takes a value of type Boolean (Boolean), not Guid."
+pe_p1 (CustomApiType DateTime)
+  bool
+    sdk: Boolean | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p1' takes a value of type DateTime (DateTime), not Boolean."
+    model: Boolean | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p1' takes a value of type DateTime (DateTime), not Boolean."
+  DateTime
+    sdk: DateTime | ok
+    model: DateTime | ok
+  decimal
+    sdk: Decimal | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p1' takes a value of type DateTime (DateTime), not Decimal."
+    model: Decimal | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p1' takes a value of type DateTime (DateTime), not Decimal."
+  Entity account
+    sdk: Entity | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p1' takes a value of type DateTime (DateTime), not Entity."
+    model: Record | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p1' takes a value of type DateTime (DateTime), not Entity."
+  Entity contact
+    sdk: Entity | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p1' takes a value of type DateTime (DateTime), not Entity."
+    model: Record | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p1' takes a value of type DateTime (DateTime), not Entity."
+  EntityCollection of accounts
+    sdk: EntityCollection | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p1' takes a value of type DateTime (DateTime), not EntityCollection."
+    model: RecordCollection | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p1' takes a value of type DateTime (DateTime), not EntityCollection."
+  EntityCollection of an account and a contact
+    sdk: EntityCollection | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p1' takes a value of type DateTime (DateTime), not EntityCollection."
+    model: RecordCollection | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p1' takes a value of type DateTime (DateTime), not EntityCollection."
+  EntityReference account
+    sdk: EntityReference | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p1' takes a value of type DateTime (DateTime), not EntityReference."
+    model: RecordReference | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p1' takes a value of type DateTime (DateTime), not EntityReference."
+  EntityReference contact
+    sdk: EntityReference | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p1' takes a value of type DateTime (DateTime), not EntityReference."
+    model: RecordReference | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p1' takes a value of type DateTime (DateTime), not EntityReference."
+  double
+    sdk: Double | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p1' takes a value of type DateTime (DateTime), not Double."
+    model: Double | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p1' takes a value of type DateTime (DateTime), not Double."
+  int
+    sdk: Int32 | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p1' takes a value of type DateTime (DateTime), not Int32."
+    model: Int32 | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p1' takes a value of type DateTime (DateTime), not Int32."
+  long
+    sdk: Int64 | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p1' takes a value of type DateTime (DateTime), not Int64."
+    model: Int64 | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p1' takes a value of type DateTime (DateTime), not Int64."
+  Money
+    sdk: Money | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p1' takes a value of type DateTime (DateTime), not Money."
+    model: MoneyValue | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p1' takes a value of type DateTime (DateTime), not Money."
+  OptionSetValue
+    sdk: OptionSetValue | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p1' takes a value of type DateTime (DateTime), not OptionSetValue."
+    model: ChoiceValue | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p1' takes a value of type DateTime (DateTime), not OptionSetValue."
+  OptionSetValueCollection
+    sdk: OptionSetValueCollection | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p1' takes a value of type DateTime (DateTime), not OptionSetValueCollection."
+    model: ChoiceValues | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p1' takes a value of type DateTime (DateTime), not OptionSetValueCollection."
+  EntityReferenceCollection
+    sdk: EntityReferenceCollection | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p1' takes a value of type DateTime (DateTime), not EntityReferenceCollection."
+    model: RecordReferenceCollection | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p1' takes a value of type DateTime (DateTime), not EntityReferenceCollection."
+  string
+    sdk: String | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p1' takes a value of type DateTime (DateTime), not String."
+    model: String | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p1' takes a value of type DateTime (DateTime), not String."
+  string[]
+    sdk: String[] | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p1' takes a value of type DateTime (DateTime), not String[]."
+    model: String[] | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p1' takes a value of type DateTime (DateTime), not String[]."
+  Guid
+    sdk: Guid | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p1' takes a value of type DateTime (DateTime), not Guid."
+    model: Guid | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p1' takes a value of type DateTime (DateTime), not Guid."
+pe_p2 (CustomApiType Decimal)
+  bool
+    sdk: Boolean | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p2' takes a value of type Decimal (Decimal), not Boolean."
+    model: Boolean | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p2' takes a value of type Decimal (Decimal), not Boolean."
+  DateTime
+    sdk: DateTime | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p2' takes a value of type Decimal (Decimal), not DateTime."
+    model: DateTime | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p2' takes a value of type Decimal (Decimal), not DateTime."
+  decimal
+    sdk: Decimal | ok
+    model: Decimal | ok
+  Entity account
+    sdk: Entity | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p2' takes a value of type Decimal (Decimal), not Entity."
+    model: Record | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p2' takes a value of type Decimal (Decimal), not Entity."
+  Entity contact
+    sdk: Entity | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p2' takes a value of type Decimal (Decimal), not Entity."
+    model: Record | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p2' takes a value of type Decimal (Decimal), not Entity."
+  EntityCollection of accounts
+    sdk: EntityCollection | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p2' takes a value of type Decimal (Decimal), not EntityCollection."
+    model: RecordCollection | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p2' takes a value of type Decimal (Decimal), not EntityCollection."
+  EntityCollection of an account and a contact
+    sdk: EntityCollection | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p2' takes a value of type Decimal (Decimal), not EntityCollection."
+    model: RecordCollection | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p2' takes a value of type Decimal (Decimal), not EntityCollection."
+  EntityReference account
+    sdk: EntityReference | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p2' takes a value of type Decimal (Decimal), not EntityReference."
+    model: RecordReference | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p2' takes a value of type Decimal (Decimal), not EntityReference."
+  EntityReference contact
+    sdk: EntityReference | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p2' takes a value of type Decimal (Decimal), not EntityReference."
+    model: RecordReference | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p2' takes a value of type Decimal (Decimal), not EntityReference."
+  double
+    sdk: Double | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p2' takes a value of type Decimal (Decimal), not Double."
+    model: Double | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p2' takes a value of type Decimal (Decimal), not Double."
+  int
+    sdk: Int32 | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p2' takes a value of type Decimal (Decimal), not Int32."
+    model: Int32 | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p2' takes a value of type Decimal (Decimal), not Int32."
+  long
+    sdk: Int64 | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p2' takes a value of type Decimal (Decimal), not Int64."
+    model: Int64 | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p2' takes a value of type Decimal (Decimal), not Int64."
+  Money
+    sdk: Money | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p2' takes a value of type Decimal (Decimal), not Money."
+    model: MoneyValue | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p2' takes a value of type Decimal (Decimal), not Money."
+  OptionSetValue
+    sdk: OptionSetValue | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p2' takes a value of type Decimal (Decimal), not OptionSetValue."
+    model: ChoiceValue | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p2' takes a value of type Decimal (Decimal), not OptionSetValue."
+  OptionSetValueCollection
+    sdk: OptionSetValueCollection | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p2' takes a value of type Decimal (Decimal), not OptionSetValueCollection."
+    model: ChoiceValues | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p2' takes a value of type Decimal (Decimal), not OptionSetValueCollection."
+  EntityReferenceCollection
+    sdk: EntityReferenceCollection | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p2' takes a value of type Decimal (Decimal), not EntityReferenceCollection."
+    model: RecordReferenceCollection | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p2' takes a value of type Decimal (Decimal), not EntityReferenceCollection."
+  string
+    sdk: String | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p2' takes a value of type Decimal (Decimal), not String."
+    model: String | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p2' takes a value of type Decimal (Decimal), not String."
+  string[]
+    sdk: String[] | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p2' takes a value of type Decimal (Decimal), not String[]."
+    model: String[] | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p2' takes a value of type Decimal (Decimal), not String[]."
+  Guid
+    sdk: Guid | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p2' takes a value of type Decimal (Decimal), not Guid."
+    model: Guid | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p2' takes a value of type Decimal (Decimal), not Guid."
+pe_p3 (CustomApiType Entity, of account)
+  bool
+    sdk: Boolean | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p3' takes a value of type Entity (Entity), not Boolean."
+    model: Boolean | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p3' takes a value of type Entity (Entity), not Boolean."
+  DateTime
+    sdk: DateTime | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p3' takes a value of type Entity (Entity), not DateTime."
+    model: DateTime | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p3' takes a value of type Entity (Entity), not DateTime."
+  decimal
+    sdk: Decimal | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p3' takes a value of type Entity (Entity), not Decimal."
+    model: Decimal | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p3' takes a value of type Entity (Entity), not Decimal."
+  Entity account
+    sdk: Entity | ok
+    model: Record | ok
+  Entity contact
+    sdk: Entity | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p3' takes 'account' records only, not a 'contact' record."
+    model: Record | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p3' takes 'account' records only, not a 'contact' record."
+  EntityCollection of accounts
+    sdk: EntityCollection | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p3' takes a value of type Entity (Entity), not EntityCollection."
+    model: RecordCollection | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p3' takes a value of type Entity (Entity), not EntityCollection."
+  EntityCollection of an account and a contact
+    sdk: EntityCollection | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p3' takes a value of type Entity (Entity), not EntityCollection."
+    model: RecordCollection | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p3' takes a value of type Entity (Entity), not EntityCollection."
+  EntityReference account
+    sdk: EntityReference | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p3' takes a value of type Entity (Entity), not EntityReference."
+    model: RecordReference | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p3' takes a value of type Entity (Entity), not EntityReference."
+  EntityReference contact
+    sdk: EntityReference | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p3' takes a value of type Entity (Entity), not EntityReference."
+    model: RecordReference | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p3' takes a value of type Entity (Entity), not EntityReference."
+  double
+    sdk: Double | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p3' takes a value of type Entity (Entity), not Double."
+    model: Double | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p3' takes a value of type Entity (Entity), not Double."
+  int
+    sdk: Int32 | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p3' takes a value of type Entity (Entity), not Int32."
+    model: Int32 | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p3' takes a value of type Entity (Entity), not Int32."
+  long
+    sdk: Int64 | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p3' takes a value of type Entity (Entity), not Int64."
+    model: Int64 | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p3' takes a value of type Entity (Entity), not Int64."
+  Money
+    sdk: Money | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p3' takes a value of type Entity (Entity), not Money."
+    model: MoneyValue | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p3' takes a value of type Entity (Entity), not Money."
+  OptionSetValue
+    sdk: OptionSetValue | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p3' takes a value of type Entity (Entity), not OptionSetValue."
+    model: ChoiceValue | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p3' takes a value of type Entity (Entity), not OptionSetValue."
+  OptionSetValueCollection
+    sdk: OptionSetValueCollection | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p3' takes a value of type Entity (Entity), not OptionSetValueCollection."
+    model: ChoiceValues | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p3' takes a value of type Entity (Entity), not OptionSetValueCollection."
+  EntityReferenceCollection
+    sdk: EntityReferenceCollection | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p3' takes a value of type Entity (Entity), not EntityReferenceCollection."
+    model: RecordReferenceCollection | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p3' takes a value of type Entity (Entity), not EntityReferenceCollection."
+  string
+    sdk: String | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p3' takes a value of type Entity (Entity), not String."
+    model: String | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p3' takes a value of type Entity (Entity), not String."
+  string[]
+    sdk: String[] | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p3' takes a value of type Entity (Entity), not String[]."
+    model: String[] | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p3' takes a value of type Entity (Entity), not String[]."
+  Guid
+    sdk: Guid | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p3' takes a value of type Entity (Entity), not Guid."
+    model: Guid | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p3' takes a value of type Entity (Entity), not Guid."
+pe_p4 (CustomApiType EntityCollection, of account)
+  bool
+    sdk: Boolean | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p4' takes a value of type EntityCollection (EntityCollection), not Boolean."
+    model: Boolean | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p4' takes a value of type EntityCollection (EntityCollection), not Boolean."
+  DateTime
+    sdk: DateTime | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p4' takes a value of type EntityCollection (EntityCollection), not DateTime."
+    model: DateTime | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p4' takes a value of type EntityCollection (EntityCollection), not DateTime."
+  decimal
+    sdk: Decimal | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p4' takes a value of type EntityCollection (EntityCollection), not Decimal."
+    model: Decimal | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p4' takes a value of type EntityCollection (EntityCollection), not Decimal."
+  Entity account
+    sdk: Entity | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p4' takes a value of type EntityCollection (EntityCollection), not Entity."
+    model: Record | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p4' takes a value of type EntityCollection (EntityCollection), not Entity."
+  Entity contact
+    sdk: Entity | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p4' takes a value of type EntityCollection (EntityCollection), not Entity."
+    model: Record | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p4' takes a value of type EntityCollection (EntityCollection), not Entity."
+  EntityCollection of accounts
+    sdk: EntityCollection | ok
+    model: RecordCollection | ok
+  EntityCollection of an account and a contact
+    sdk: EntityCollection | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p4' takes 'account' records only, not a 'contact' record."
+    model: RecordCollection | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p4' takes 'account' records only, not a 'contact' record."
+  EntityReference account
+    sdk: EntityReference | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p4' takes a value of type EntityCollection (EntityCollection), not EntityReference."
+    model: RecordReference | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p4' takes a value of type EntityCollection (EntityCollection), not EntityReference."
+  EntityReference contact
+    sdk: EntityReference | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p4' takes a value of type EntityCollection (EntityCollection), not EntityReference."
+    model: RecordReference | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p4' takes a value of type EntityCollection (EntityCollection), not EntityReference."
+  double
+    sdk: Double | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p4' takes a value of type EntityCollection (EntityCollection), not Double."
+    model: Double | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p4' takes a value of type EntityCollection (EntityCollection), not Double."
+  int
+    sdk: Int32 | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p4' takes a value of type EntityCollection (EntityCollection), not Int32."
+    model: Int32 | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p4' takes a value of type EntityCollection (EntityCollection), not Int32."
+  long
+    sdk: Int64 | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p4' takes a value of type EntityCollection (EntityCollection), not Int64."
+    model: Int64 | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p4' takes a value of type EntityCollection (EntityCollection), not Int64."
+  Money
+    sdk: Money | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p4' takes a value of type EntityCollection (EntityCollection), not Money."
+    model: MoneyValue | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p4' takes a value of type EntityCollection (EntityCollection), not Money."
+  OptionSetValue
+    sdk: OptionSetValue | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p4' takes a value of type EntityCollection (EntityCollection), not OptionSetValue."
+    model: ChoiceValue | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p4' takes a value of type EntityCollection (EntityCollection), not OptionSetValue."
+  OptionSetValueCollection
+    sdk: OptionSetValueCollection | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p4' takes a value of type EntityCollection (EntityCollection), not OptionSetValueCollection."
+    model: ChoiceValues | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p4' takes a value of type EntityCollection (EntityCollection), not OptionSetValueCollection."
+  EntityReferenceCollection
+    sdk: EntityReferenceCollection | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p4' takes a value of type EntityCollection (EntityCollection), not EntityReferenceCollection."
+    model: RecordReferenceCollection | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p4' takes a value of type EntityCollection (EntityCollection), not EntityReferenceCollection."
+  string
+    sdk: String | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p4' takes a value of type EntityCollection (EntityCollection), not String."
+    model: String | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p4' takes a value of type EntityCollection (EntityCollection), not String."
+  string[]
+    sdk: String[] | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p4' takes a value of type EntityCollection (EntityCollection), not String[]."
+    model: String[] | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p4' takes a value of type EntityCollection (EntityCollection), not String[]."
+  Guid
+    sdk: Guid | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p4' takes a value of type EntityCollection (EntityCollection), not Guid."
+    model: Guid | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p4' takes a value of type EntityCollection (EntityCollection), not Guid."
+pe_p5 (CustomApiType EntityReference, of account)
+  bool
+    sdk: Boolean | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p5' takes a value of type EntityReference (EntityReference), not Boolean."
+    model: Boolean | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p5' takes a value of type EntityReference (EntityReference), not Boolean."
+  DateTime
+    sdk: DateTime | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p5' takes a value of type EntityReference (EntityReference), not DateTime."
+    model: DateTime | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p5' takes a value of type EntityReference (EntityReference), not DateTime."
+  decimal
+    sdk: Decimal | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p5' takes a value of type EntityReference (EntityReference), not Decimal."
+    model: Decimal | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p5' takes a value of type EntityReference (EntityReference), not Decimal."
+  Entity account
+    sdk: Entity | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p5' takes a value of type EntityReference (EntityReference), not Entity."
+    model: Record | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p5' takes a value of type EntityReference (EntityReference), not Entity."
+  Entity contact
+    sdk: Entity | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p5' takes a value of type EntityReference (EntityReference), not Entity."
+    model: Record | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p5' takes a value of type EntityReference (EntityReference), not Entity."
+  EntityCollection of accounts
+    sdk: EntityCollection | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p5' takes a value of type EntityReference (EntityReference), not EntityCollection."
+    model: RecordCollection | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p5' takes a value of type EntityReference (EntityReference), not EntityCollection."
+  EntityCollection of an account and a contact
+    sdk: EntityCollection | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p5' takes a value of type EntityReference (EntityReference), not EntityCollection."
+    model: RecordCollection | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p5' takes a value of type EntityReference (EntityReference), not EntityCollection."
+  EntityReference account
+    sdk: EntityReference | ok
+    model: RecordReference | ok
+  EntityReference contact
+    sdk: EntityReference | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p5' takes 'account' records only, not a 'contact' record."
+    model: RecordReference | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p5' takes 'account' records only, not a 'contact' record."
+  double
+    sdk: Double | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p5' takes a value of type EntityReference (EntityReference), not Double."
+    model: Double | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p5' takes a value of type EntityReference (EntityReference), not Double."
+  int
+    sdk: Int32 | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p5' takes a value of type EntityReference (EntityReference), not Int32."
+    model: Int32 | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p5' takes a value of type EntityReference (EntityReference), not Int32."
+  long
+    sdk: Int64 | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p5' takes a value of type EntityReference (EntityReference), not Int64."
+    model: Int64 | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p5' takes a value of type EntityReference (EntityReference), not Int64."
+  Money
+    sdk: Money | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p5' takes a value of type EntityReference (EntityReference), not Money."
+    model: MoneyValue | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p5' takes a value of type EntityReference (EntityReference), not Money."
+  OptionSetValue
+    sdk: OptionSetValue | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p5' takes a value of type EntityReference (EntityReference), not OptionSetValue."
+    model: ChoiceValue | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p5' takes a value of type EntityReference (EntityReference), not OptionSetValue."
+  OptionSetValueCollection
+    sdk: OptionSetValueCollection | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p5' takes a value of type EntityReference (EntityReference), not OptionSetValueCollection."
+    model: ChoiceValues | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p5' takes a value of type EntityReference (EntityReference), not OptionSetValueCollection."
+  EntityReferenceCollection
+    sdk: EntityReferenceCollection | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p5' takes a value of type EntityReference (EntityReference), not EntityReferenceCollection."
+    model: RecordReferenceCollection | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p5' takes a value of type EntityReference (EntityReference), not EntityReferenceCollection."
+  string
+    sdk: String | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p5' takes a value of type EntityReference (EntityReference), not String."
+    model: String | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p5' takes a value of type EntityReference (EntityReference), not String."
+  string[]
+    sdk: String[] | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p5' takes a value of type EntityReference (EntityReference), not String[]."
+    model: String[] | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p5' takes a value of type EntityReference (EntityReference), not String[]."
+  Guid
+    sdk: Guid | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p5' takes a value of type EntityReference (EntityReference), not Guid."
+    model: Guid | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p5' takes a value of type EntityReference (EntityReference), not Guid."
+pe_p6 (CustomApiType Float)
+  bool
+    sdk: Boolean | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p6' takes a value of type Float (Double), not Boolean."
+    model: Boolean | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p6' takes a value of type Float (Double), not Boolean."
+  DateTime
+    sdk: DateTime | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p6' takes a value of type Float (Double), not DateTime."
+    model: DateTime | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p6' takes a value of type Float (Double), not DateTime."
+  decimal
+    sdk: Decimal | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p6' takes a value of type Float (Double), not Decimal."
+    model: Decimal | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p6' takes a value of type Float (Double), not Decimal."
+  Entity account
+    sdk: Entity | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p6' takes a value of type Float (Double), not Entity."
+    model: Record | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p6' takes a value of type Float (Double), not Entity."
+  Entity contact
+    sdk: Entity | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p6' takes a value of type Float (Double), not Entity."
+    model: Record | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p6' takes a value of type Float (Double), not Entity."
+  EntityCollection of accounts
+    sdk: EntityCollection | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p6' takes a value of type Float (Double), not EntityCollection."
+    model: RecordCollection | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p6' takes a value of type Float (Double), not EntityCollection."
+  EntityCollection of an account and a contact
+    sdk: EntityCollection | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p6' takes a value of type Float (Double), not EntityCollection."
+    model: RecordCollection | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p6' takes a value of type Float (Double), not EntityCollection."
+  EntityReference account
+    sdk: EntityReference | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p6' takes a value of type Float (Double), not EntityReference."
+    model: RecordReference | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p6' takes a value of type Float (Double), not EntityReference."
+  EntityReference contact
+    sdk: EntityReference | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p6' takes a value of type Float (Double), not EntityReference."
+    model: RecordReference | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p6' takes a value of type Float (Double), not EntityReference."
+  double
+    sdk: Double | ok
+    model: Double | ok
+  int
+    sdk: Int32 | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p6' takes a value of type Float (Double), not Int32."
+    model: Int32 | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p6' takes a value of type Float (Double), not Int32."
+  long
+    sdk: Int64 | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p6' takes a value of type Float (Double), not Int64."
+    model: Int64 | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p6' takes a value of type Float (Double), not Int64."
+  Money
+    sdk: Money | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p6' takes a value of type Float (Double), not Money."
+    model: MoneyValue | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p6' takes a value of type Float (Double), not Money."
+  OptionSetValue
+    sdk: OptionSetValue | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p6' takes a value of type Float (Double), not OptionSetValue."
+    model: ChoiceValue | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p6' takes a value of type Float (Double), not OptionSetValue."
+  OptionSetValueCollection
+    sdk: OptionSetValueCollection | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p6' takes a value of type Float (Double), not OptionSetValueCollection."
+    model: ChoiceValues | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p6' takes a value of type Float (Double), not OptionSetValueCollection."
+  EntityReferenceCollection
+    sdk: EntityReferenceCollection | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p6' takes a value of type Float (Double), not EntityReferenceCollection."
+    model: RecordReferenceCollection | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p6' takes a value of type Float (Double), not EntityReferenceCollection."
+  string
+    sdk: String | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p6' takes a value of type Float (Double), not String."
+    model: String | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p6' takes a value of type Float (Double), not String."
+  string[]
+    sdk: String[] | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p6' takes a value of type Float (Double), not String[]."
+    model: String[] | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p6' takes a value of type Float (Double), not String[]."
+  Guid
+    sdk: Guid | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p6' takes a value of type Float (Double), not Guid."
+    model: Guid | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p6' takes a value of type Float (Double), not Guid."
+pe_p7 (CustomApiType Integer)
+  bool
+    sdk: Boolean | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p7' takes a value of type Integer (Int32), not Boolean."
+    model: Boolean | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p7' takes a value of type Integer (Int32), not Boolean."
+  DateTime
+    sdk: DateTime | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p7' takes a value of type Integer (Int32), not DateTime."
+    model: DateTime | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p7' takes a value of type Integer (Int32), not DateTime."
+  decimal
+    sdk: Decimal | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p7' takes a value of type Integer (Int32), not Decimal."
+    model: Decimal | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p7' takes a value of type Integer (Int32), not Decimal."
+  Entity account
+    sdk: Entity | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p7' takes a value of type Integer (Int32), not Entity."
+    model: Record | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p7' takes a value of type Integer (Int32), not Entity."
+  Entity contact
+    sdk: Entity | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p7' takes a value of type Integer (Int32), not Entity."
+    model: Record | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p7' takes a value of type Integer (Int32), not Entity."
+  EntityCollection of accounts
+    sdk: EntityCollection | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p7' takes a value of type Integer (Int32), not EntityCollection."
+    model: RecordCollection | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p7' takes a value of type Integer (Int32), not EntityCollection."
+  EntityCollection of an account and a contact
+    sdk: EntityCollection | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p7' takes a value of type Integer (Int32), not EntityCollection."
+    model: RecordCollection | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p7' takes a value of type Integer (Int32), not EntityCollection."
+  EntityReference account
+    sdk: EntityReference | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p7' takes a value of type Integer (Int32), not EntityReference."
+    model: RecordReference | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p7' takes a value of type Integer (Int32), not EntityReference."
+  EntityReference contact
+    sdk: EntityReference | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p7' takes a value of type Integer (Int32), not EntityReference."
+    model: RecordReference | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p7' takes a value of type Integer (Int32), not EntityReference."
+  double
+    sdk: Double | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p7' takes a value of type Integer (Int32), not Double."
+    model: Double | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p7' takes a value of type Integer (Int32), not Double."
+  int
+    sdk: Int32 | ok
+    model: Int32 | ok
+  long
+    sdk: Int64 | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p7' takes a value of type Integer (Int32), not Int64."
+    model: Int64 | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p7' takes a value of type Integer (Int32), not Int64."
+  Money
+    sdk: Money | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p7' takes a value of type Integer (Int32), not Money."
+    model: MoneyValue | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p7' takes a value of type Integer (Int32), not Money."
+  OptionSetValue
+    sdk: OptionSetValue | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p7' takes a value of type Integer (Int32), not OptionSetValue."
+    model: ChoiceValue | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p7' takes a value of type Integer (Int32), not OptionSetValue."
+  OptionSetValueCollection
+    sdk: OptionSetValueCollection | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p7' takes a value of type Integer (Int32), not OptionSetValueCollection."
+    model: ChoiceValues | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p7' takes a value of type Integer (Int32), not OptionSetValueCollection."
+  EntityReferenceCollection
+    sdk: EntityReferenceCollection | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p7' takes a value of type Integer (Int32), not EntityReferenceCollection."
+    model: RecordReferenceCollection | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p7' takes a value of type Integer (Int32), not EntityReferenceCollection."
+  string
+    sdk: String | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p7' takes a value of type Integer (Int32), not String."
+    model: String | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p7' takes a value of type Integer (Int32), not String."
+  string[]
+    sdk: String[] | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p7' takes a value of type Integer (Int32), not String[]."
+    model: String[] | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p7' takes a value of type Integer (Int32), not String[]."
+  Guid
+    sdk: Guid | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p7' takes a value of type Integer (Int32), not Guid."
+    model: Guid | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p7' takes a value of type Integer (Int32), not Guid."
+pe_p8 (CustomApiType Money)
+  bool
+    sdk: Boolean | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p8' takes a value of type Money (Money), not Boolean."
+    model: Boolean | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p8' takes a value of type Money (Money), not Boolean."
+  DateTime
+    sdk: DateTime | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p8' takes a value of type Money (Money), not DateTime."
+    model: DateTime | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p8' takes a value of type Money (Money), not DateTime."
+  decimal
+    sdk: Decimal | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p8' takes a value of type Money (Money), not Decimal."
+    model: Decimal | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p8' takes a value of type Money (Money), not Decimal."
+  Entity account
+    sdk: Entity | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p8' takes a value of type Money (Money), not Entity."
+    model: Record | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p8' takes a value of type Money (Money), not Entity."
+  Entity contact
+    sdk: Entity | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p8' takes a value of type Money (Money), not Entity."
+    model: Record | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p8' takes a value of type Money (Money), not Entity."
+  EntityCollection of accounts
+    sdk: EntityCollection | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p8' takes a value of type Money (Money), not EntityCollection."
+    model: RecordCollection | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p8' takes a value of type Money (Money), not EntityCollection."
+  EntityCollection of an account and a contact
+    sdk: EntityCollection | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p8' takes a value of type Money (Money), not EntityCollection."
+    model: RecordCollection | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p8' takes a value of type Money (Money), not EntityCollection."
+  EntityReference account
+    sdk: EntityReference | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p8' takes a value of type Money (Money), not EntityReference."
+    model: RecordReference | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p8' takes a value of type Money (Money), not EntityReference."
+  EntityReference contact
+    sdk: EntityReference | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p8' takes a value of type Money (Money), not EntityReference."
+    model: RecordReference | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p8' takes a value of type Money (Money), not EntityReference."
+  double
+    sdk: Double | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p8' takes a value of type Money (Money), not Double."
+    model: Double | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p8' takes a value of type Money (Money), not Double."
+  int
+    sdk: Int32 | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p8' takes a value of type Money (Money), not Int32."
+    model: Int32 | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p8' takes a value of type Money (Money), not Int32."
+  long
+    sdk: Int64 | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p8' takes a value of type Money (Money), not Int64."
+    model: Int64 | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p8' takes a value of type Money (Money), not Int64."
+  Money
+    sdk: Money | ok
+    model: MoneyValue | ok
+  OptionSetValue
+    sdk: OptionSetValue | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p8' takes a value of type Money (Money), not OptionSetValue."
+    model: ChoiceValue | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p8' takes a value of type Money (Money), not OptionSetValue."
+  OptionSetValueCollection
+    sdk: OptionSetValueCollection | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p8' takes a value of type Money (Money), not OptionSetValueCollection."
+    model: ChoiceValues | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p8' takes a value of type Money (Money), not OptionSetValueCollection."
+  EntityReferenceCollection
+    sdk: EntityReferenceCollection | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p8' takes a value of type Money (Money), not EntityReferenceCollection."
+    model: RecordReferenceCollection | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p8' takes a value of type Money (Money), not EntityReferenceCollection."
+  string
+    sdk: String | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p8' takes a value of type Money (Money), not String."
+    model: String | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p8' takes a value of type Money (Money), not String."
+  string[]
+    sdk: String[] | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p8' takes a value of type Money (Money), not String[]."
+    model: String[] | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p8' takes a value of type Money (Money), not String[]."
+  Guid
+    sdk: Guid | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p8' takes a value of type Money (Money), not Guid."
+    model: Guid | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p8' takes a value of type Money (Money), not Guid."
+pe_p9 (CustomApiType Picklist)
+  bool
+    sdk: Boolean | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p9' takes a value of type Picklist (OptionSetValue), not Boolean."
+    model: Boolean | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p9' takes a value of type Picklist (OptionSetValue), not Boolean."
+  DateTime
+    sdk: DateTime | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p9' takes a value of type Picklist (OptionSetValue), not DateTime."
+    model: DateTime | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p9' takes a value of type Picklist (OptionSetValue), not DateTime."
+  decimal
+    sdk: Decimal | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p9' takes a value of type Picklist (OptionSetValue), not Decimal."
+    model: Decimal | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p9' takes a value of type Picklist (OptionSetValue), not Decimal."
+  Entity account
+    sdk: Entity | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p9' takes a value of type Picklist (OptionSetValue), not Entity."
+    model: Record | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p9' takes a value of type Picklist (OptionSetValue), not Entity."
+  Entity contact
+    sdk: Entity | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p9' takes a value of type Picklist (OptionSetValue), not Entity."
+    model: Record | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p9' takes a value of type Picklist (OptionSetValue), not Entity."
+  EntityCollection of accounts
+    sdk: EntityCollection | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p9' takes a value of type Picklist (OptionSetValue), not EntityCollection."
+    model: RecordCollection | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p9' takes a value of type Picklist (OptionSetValue), not EntityCollection."
+  EntityCollection of an account and a contact
+    sdk: EntityCollection | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p9' takes a value of type Picklist (OptionSetValue), not EntityCollection."
+    model: RecordCollection | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p9' takes a value of type Picklist (OptionSetValue), not EntityCollection."
+  EntityReference account
+    sdk: EntityReference | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p9' takes a value of type Picklist (OptionSetValue), not EntityReference."
+    model: RecordReference | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p9' takes a value of type Picklist (OptionSetValue), not EntityReference."
+  EntityReference contact
+    sdk: EntityReference | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p9' takes a value of type Picklist (OptionSetValue), not EntityReference."
+    model: RecordReference | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p9' takes a value of type Picklist (OptionSetValue), not EntityReference."
+  double
+    sdk: Double | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p9' takes a value of type Picklist (OptionSetValue), not Double."
+    model: Double | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p9' takes a value of type Picklist (OptionSetValue), not Double."
+  int
+    sdk: Int32 | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p9' takes a value of type Picklist (OptionSetValue), not Int32."
+    model: Int32 | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p9' takes a value of type Picklist (OptionSetValue), not Int32."
+  long
+    sdk: Int64 | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p9' takes a value of type Picklist (OptionSetValue), not Int64."
+    model: Int64 | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p9' takes a value of type Picklist (OptionSetValue), not Int64."
+  Money
+    sdk: Money | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p9' takes a value of type Picklist (OptionSetValue), not Money."
+    model: MoneyValue | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p9' takes a value of type Picklist (OptionSetValue), not Money."
+  OptionSetValue
+    sdk: OptionSetValue | ok
+    model: ChoiceValue | ok
+  OptionSetValueCollection
+    sdk: OptionSetValueCollection | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p9' takes a value of type Picklist (OptionSetValue), not OptionSetValueCollection."
+    model: ChoiceValues | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p9' takes a value of type Picklist (OptionSetValue), not OptionSetValueCollection."
+  EntityReferenceCollection
+    sdk: EntityReferenceCollection | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p9' takes a value of type Picklist (OptionSetValue), not EntityReferenceCollection."
+    model: RecordReferenceCollection | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p9' takes a value of type Picklist (OptionSetValue), not EntityReferenceCollection."
+  string
+    sdk: String | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p9' takes a value of type Picklist (OptionSetValue), not String."
+    model: String | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p9' takes a value of type Picklist (OptionSetValue), not String."
+  string[]
+    sdk: String[] | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p9' takes a value of type Picklist (OptionSetValue), not String[]."
+    model: String[] | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p9' takes a value of type Picklist (OptionSetValue), not String[]."
+  Guid
+    sdk: Guid | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p9' takes a value of type Picklist (OptionSetValue), not Guid."
+    model: Guid | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p9' takes a value of type Picklist (OptionSetValue), not Guid."
+pe_p10 (CustomApiType String)
+  bool
+    sdk: Boolean | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p10' takes a value of type String (String), not Boolean."
+    model: Boolean | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p10' takes a value of type String (String), not Boolean."
+  DateTime
+    sdk: DateTime | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p10' takes a value of type String (String), not DateTime."
+    model: DateTime | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p10' takes a value of type String (String), not DateTime."
+  decimal
+    sdk: Decimal | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p10' takes a value of type String (String), not Decimal."
+    model: Decimal | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p10' takes a value of type String (String), not Decimal."
+  Entity account
+    sdk: Entity | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p10' takes a value of type String (String), not Entity."
+    model: Record | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p10' takes a value of type String (String), not Entity."
+  Entity contact
+    sdk: Entity | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p10' takes a value of type String (String), not Entity."
+    model: Record | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p10' takes a value of type String (String), not Entity."
+  EntityCollection of accounts
+    sdk: EntityCollection | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p10' takes a value of type String (String), not EntityCollection."
+    model: RecordCollection | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p10' takes a value of type String (String), not EntityCollection."
+  EntityCollection of an account and a contact
+    sdk: EntityCollection | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p10' takes a value of type String (String), not EntityCollection."
+    model: RecordCollection | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p10' takes a value of type String (String), not EntityCollection."
+  EntityReference account
+    sdk: EntityReference | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p10' takes a value of type String (String), not EntityReference."
+    model: RecordReference | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p10' takes a value of type String (String), not EntityReference."
+  EntityReference contact
+    sdk: EntityReference | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p10' takes a value of type String (String), not EntityReference."
+    model: RecordReference | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p10' takes a value of type String (String), not EntityReference."
+  double
+    sdk: Double | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p10' takes a value of type String (String), not Double."
+    model: Double | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p10' takes a value of type String (String), not Double."
+  int
+    sdk: Int32 | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p10' takes a value of type String (String), not Int32."
+    model: Int32 | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p10' takes a value of type String (String), not Int32."
+  long
+    sdk: Int64 | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p10' takes a value of type String (String), not Int64."
+    model: Int64 | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p10' takes a value of type String (String), not Int64."
+  Money
+    sdk: Money | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p10' takes a value of type String (String), not Money."
+    model: MoneyValue | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p10' takes a value of type String (String), not Money."
+  OptionSetValue
+    sdk: OptionSetValue | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p10' takes a value of type String (String), not OptionSetValue."
+    model: ChoiceValue | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p10' takes a value of type String (String), not OptionSetValue."
+  OptionSetValueCollection
+    sdk: OptionSetValueCollection | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p10' takes a value of type String (String), not OptionSetValueCollection."
+    model: ChoiceValues | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p10' takes a value of type String (String), not OptionSetValueCollection."
+  EntityReferenceCollection
+    sdk: EntityReferenceCollection | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p10' takes a value of type String (String), not EntityReferenceCollection."
+    model: RecordReferenceCollection | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p10' takes a value of type String (String), not EntityReferenceCollection."
+  string
+    sdk: String | ok
+    model: String | ok
+  string[]
+    sdk: String[] | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p10' takes a value of type String (String), not String[]."
+    model: String[] | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p10' takes a value of type String (String), not String[]."
+  Guid
+    sdk: Guid | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p10' takes a value of type String (String), not Guid."
+    model: Guid | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p10' takes a value of type String (String), not Guid."
+pe_p12 (CustomApiType Guid)
+  bool
+    sdk: Boolean | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p12' takes a value of type Guid (Guid), not Boolean."
+    model: Boolean | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p12' takes a value of type Guid (Guid), not Boolean."
+  DateTime
+    sdk: DateTime | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p12' takes a value of type Guid (Guid), not DateTime."
+    model: DateTime | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p12' takes a value of type Guid (Guid), not DateTime."
+  decimal
+    sdk: Decimal | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p12' takes a value of type Guid (Guid), not Decimal."
+    model: Decimal | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p12' takes a value of type Guid (Guid), not Decimal."
+  Entity account
+    sdk: Entity | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p12' takes a value of type Guid (Guid), not Entity."
+    model: Record | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p12' takes a value of type Guid (Guid), not Entity."
+  Entity contact
+    sdk: Entity | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p12' takes a value of type Guid (Guid), not Entity."
+    model: Record | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p12' takes a value of type Guid (Guid), not Entity."
+  EntityCollection of accounts
+    sdk: EntityCollection | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p12' takes a value of type Guid (Guid), not EntityCollection."
+    model: RecordCollection | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p12' takes a value of type Guid (Guid), not EntityCollection."
+  EntityCollection of an account and a contact
+    sdk: EntityCollection | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p12' takes a value of type Guid (Guid), not EntityCollection."
+    model: RecordCollection | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p12' takes a value of type Guid (Guid), not EntityCollection."
+  EntityReference account
+    sdk: EntityReference | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p12' takes a value of type Guid (Guid), not EntityReference."
+    model: RecordReference | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p12' takes a value of type Guid (Guid), not EntityReference."
+  EntityReference contact
+    sdk: EntityReference | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p12' takes a value of type Guid (Guid), not EntityReference."
+    model: RecordReference | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p12' takes a value of type Guid (Guid), not EntityReference."
+  double
+    sdk: Double | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p12' takes a value of type Guid (Guid), not Double."
+    model: Double | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p12' takes a value of type Guid (Guid), not Double."
+  int
+    sdk: Int32 | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p12' takes a value of type Guid (Guid), not Int32."
+    model: Int32 | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p12' takes a value of type Guid (Guid), not Int32."
+  long
+    sdk: Int64 | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p12' takes a value of type Guid (Guid), not Int64."
+    model: Int64 | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p12' takes a value of type Guid (Guid), not Int64."
+  Money
+    sdk: Money | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p12' takes a value of type Guid (Guid), not Money."
+    model: MoneyValue | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p12' takes a value of type Guid (Guid), not Money."
+  OptionSetValue
+    sdk: OptionSetValue | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p12' takes a value of type Guid (Guid), not OptionSetValue."
+    model: ChoiceValue | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p12' takes a value of type Guid (Guid), not OptionSetValue."
+  OptionSetValueCollection
+    sdk: OptionSetValueCollection | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p12' takes a value of type Guid (Guid), not OptionSetValueCollection."
+    model: ChoiceValues | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p12' takes a value of type Guid (Guid), not OptionSetValueCollection."
+  EntityReferenceCollection
+    sdk: EntityReferenceCollection | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p12' takes a value of type Guid (Guid), not EntityReferenceCollection."
+    model: RecordReferenceCollection | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p12' takes a value of type Guid (Guid), not EntityReferenceCollection."
+  string
+    sdk: String | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p12' takes a value of type Guid (Guid), not String."
+    model: String | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p12' takes a value of type Guid (Guid), not String."
+  string[]
+    sdk: String[] | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p12' takes a value of type Guid (Guid), not String[]."
+    model: String[] | fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the parameter 'pe_p12' takes a value of type Guid (Guid), not String[]."
+  Guid
+    sdk: Guid | ok
+    model: Guid | ok
+the request
+  only the required parameter and the Target
+    sdk: ok
+    model: ok
+  no Target
+    sdk: fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: it is bound to the table 'account', so it needs a 'Target' parameter holding an EntityReference to a 'account' record."
+    model: fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: it is bound to the table 'account', so it needs a 'Target' parameter holding an EntityReference to a 'account' record."
+  a Target of contact
+    sdk: fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: its 'Target' must reference a 'account' record, not a 'contact' record."
+    model: fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: its 'Target' must reference a 'account' record, not a 'contact' record."
+  a Target that is a record
+    sdk: fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: it is bound to the table 'account', so it needs a 'Target' parameter holding an EntityReference to a 'account' record."
+    model: fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: it is bound to the table 'account', so it needs a 'Target' parameter holding an EntityReference to a 'account' record."
+  no pe_required
+    sdk: fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the required parameter 'pe_required' has no value."
+    model: fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: the required parameter 'pe_required' has no value."
+  two unknown parameters, pe_zz then pe_aa
+    sdk: fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: it has no request parameter named 'pe_zz'."
+    model: fault 400 0x80040203 String "Request to action 'new_peTypesAction' is invalid: it has no request parameter named 'pe_zz'."
+  a tag
+    sdk: ok
+    model: ok

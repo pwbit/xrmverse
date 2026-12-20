@@ -104,6 +104,16 @@ public static class BulkTargets
         DemandOneTable(targets.Message, targets.Names, table);
     }
 
+    /// <summary>The table a model bulk request's <c>Targets</c> name (the collection's <c>EntityName</c>, else the first target's);
+    /// null when it names none. No check: <see cref="TableOf"/> validates (S.2i3b1, Decision 4).</summary>
+    public static string? TableNameOf(Request request)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return request.Parameters.TryGetValue(TargetsParameter, out var value) && value is RecordCollection targets
+            ? string.IsNullOrEmpty(targets.EntityName) ? targets.Records.FirstOrDefault()?.LogicalName : targets.EntityName
+            : null;
+    }
+
     /// <summary>
     /// The id a target names: <see cref="Record.Id"/> (<see cref="RecordReference.Id"/>), else the primary id in its key
     /// attributes, else (a record) its primary id attribute; empty when none.

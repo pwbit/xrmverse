@@ -300,9 +300,9 @@ public sealed class NestedModelEntryTests(XrmdFixture fx)
             if (w.Name == Workflow && state.Take() is var entry and not Entry.None)
             {
                 invocation.Mirror.Should().NotBeNull("the stage's invocation carries the chain's mirror");
-                state.Mirror = invocation.Mirror;
+                state.Mirror = (SdkMirror?)invocation.Mirror;
                 // The hook gets the model context (S.2h1d, Decision 5): the spy lends itself the running view the calls come from.
-                await PipelineExecutor.LendViewAsync(model, invocation.Mirror!, context => CallsAsync(executor, entry, context, model, invocation, s, ct));
+                await PipelineExecutor.LendViewAsync(model, (SdkMirror)invocation.Mirror!, context => CallsAsync(executor, entry, context, model, invocation, s, ct));
             }
             await inner.RunRealtimeAsync(executor, w, model, invocation, s, ct);
         }

@@ -166,8 +166,9 @@ public static class TestServices
             sp.GetService<Xrmd.Core.Secrets.SecretProtectorHolder>(),
             // X.18: the caller checks of RetrieveEnvironmentVariableSecretValue.
             sp.GetRequiredService<SecurityGuard>());
-        var executor = new PipelineExecutor(ops, sp.GetRequiredService<StepRegistry>(), sp.GetRequiredService<PluginAssemblyLoader>(),
-            runner ?? sp.GetRequiredService<PluginRunner>(), sp.GetRequiredService<PluginTraceWriter>(), sp.GetRequiredService<AsyncOperationQueue>(),
+        var executor = new PipelineExecutor(ops, sp.GetRequiredService<StepRegistry>(),
+            new SdkPluginStepHost(sp.GetRequiredService<PluginAssemblyLoader>(), runner ?? sp.GetRequiredService<PluginRunner>(),
+                sp.GetRequiredService<StepRegistry>(), ops, logger), sp.GetRequiredService<PluginTraceWriter>(), sp.GetRequiredService<AsyncOperationQueue>(),
             factory, sp.GetRequiredService<IOptions<PipelineOptions>>(),
             sp.GetRequiredService<RegistrationValidator>(), sp.GetRequiredService<SecurityCache>(), sp.GetRequiredService<SecurityGuard>(),
             sp.GetRequiredService<Xrmd.Metadata.PublisherPrefixRule>(), sp.GetRequiredService<Xrmd.Audit.AuditSettings>(),

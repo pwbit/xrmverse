@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Reflection;
 using Microsoft.Xrm.Sdk;
+using Xrmd.Abstractions.Sdk;
 using Xrmd.Model.Messages;
 using Xrmd.Pipeline;
 using Xrmd.Workflows.Engine;
@@ -60,7 +61,7 @@ public static class WorkflowContextProxy
         ArgumentNullException.ThrowIfNull(run);
         var background = run.Stage == 0;
         // The bags of the parent's plug-in view (lent while the run goes on), as the steps of the run see them.
-        var parent = run.Invocation is { Parent: { } model, Mirror: { } mirror } ? PluginContextAdapter.ViewOf(model, mirror) : null;
+        var parent = run.Invocation is { Parent: { } model, Mirror: { } chain } ? PluginContextAdapter.ViewOf(model, (SdkMirror)chain) : null;
         return new XrmdPluginExecutionContext
         {
             Mode = background ? 1 : 0,

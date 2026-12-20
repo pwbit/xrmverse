@@ -48,19 +48,16 @@ public sealed record WorkflowSummary(Guid Id, string Name, string Kind, string E
 /// </summary>
 public interface IAuthoringSolutionComponents
 {
-    /// <exception cref="XrmdFaultException">403 without <c>prvWriteSolution</c>; 400 for a managed solution; 404 for an unknown one.</exception>
+    /// <exception cref="XrmdFaultException">400 for a managed solution; 404 for an unknown one; 403 for a refused one.</exception>
     Task AddWorkflowAsync(Caller caller, string solution, Guid workflowId, DataSession s, CancellationToken ct);
 }
 
 /// <summary>
 /// Workflow authoring as code (plan 2.21, A13–A15, A18, A19): applies a workflow document to the organization, exports a definition as
 /// YAML or XAML, lists the definitions and activates or deactivates one, always as the resolved caller. Every write is a request through
-/// the <see cref="PipelineExecutor"/> (its privileges, plug-in steps, real-time workflows and the A16 validation of process writes run as
-/// for any client), never a <see cref="WorkflowStore"/> write. An apply demands <c>prvReadWorkflow</c> first (dry runs included). Before
-/// anything else is computed, the process the document's id (or its name-based id) names is retrieved as the caller (final review I1):
-/// one the caller cannot read refuses the apply with one generic error. The records a lookup literal names, the A13 name clashes and the
-/// child workflows are those the caller may read (each retrieved as the caller); the other reads that decide what to write (the
-/// stored columns of a readable definition, actions) are made without security, as the writes that follow are checked.
+/// the <see cref="PipelineExecutor"/> (its plug-in steps, real-time workflows and the A16 validation of process writes run as for any
+/// client), never a <see cref="WorkflowStore"/> write. The process the document's id (or its name-based id) names, the records a lookup
+/// literal names, the A13 name clashes and the child workflows are each retrieved as the caller through the pipeline.
 /// </summary>
 /// <remarks>
 /// <para>An apply compiles the document, resolves its identity (A13: the document's <c>id</c>, else the name-based id; another definition
@@ -76,7 +73,7 @@ public interface IAuthoringSolutionComponents
 /// </list>
 /// All of it runs in one transaction (A19): a failure of any request rolls everything back. A dry run computes the same outcome and
 /// writes nothing. Errors of the document (compile errors, identity refusals) are returned in <see cref="ApplyResult.Errors"/>; the faults
-/// of the requests (403 privileges, 400 refusals) are thrown.</para>
+/// of the requests (403, 400) are thrown.</para>
 /// <para>The <c>introducedversion</c> is written on Create only (the version a process was introduced in), and the owner is the caller's
 /// on Create (the core's default).</para>
 /// </remarks>
@@ -84,7 +81,7 @@ public sealed class WorkflowAuthoring(IDbConnectionFactory factory, PipelineExec
     CustomApiRegistry apis, StepRegistry steps, ICustomActivityHost activities, WorkflowRegistry workflows, AsyncOperationQueue queue,
     IAuthoringSolutionComponents solutions, SecurityGuard guard, IMigrationLock? migrationLock = null)
 {
-    /// <summary>The privilege an apply demands first, dry runs included (fix round 1): the compile reads process definitions globally.</summary>
+    /// <summary>The name <see cref="ApplyAsync(Caller, string, ApplyOptions, CancellationToken)"/> passes to the guard.</summary>
     public const string ReadPrivilege = "prvReadWorkflow";
 
     public const string DraftState = "draft", ActivatedState = "activated";
@@ -100,7 +97,7 @@ public sealed class WorkflowAuthoring(IDbConnectionFactory factory, PipelineExec
     // ---- apply (A13, A14, A15, A19) ---------------------------------------------------------------------------------------------
 
     /// <summary>Applies the workflow document <paramref name="yaml"/> as <paramref name="caller"/> (see the remarks of the class).</summary>
-    /// <exception cref="XrmdFaultException">The fault of a request: 403 for a missing privilege (nothing is written), 400 for a refused write.</exception>
+    /// <exception cref="XrmdFaultException">The fault of a request (403 or 400; nothing is written).</exception>
     public async Task<ApplyResult> ApplyAsync(Caller caller, string yaml, ApplyOptions options, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(caller);
@@ -150,8 +147,8 @@ public sealed class WorkflowAuthoring(IDbConnectionFactory factory, PipelineExec
 
     private async Task<ApplyResult> ApplyAsync(DataSession s, Caller caller, string yaml, ApplyOptions options, CancellationToken ct)
     {
-        // Final review I1: the process the document's id (or its name-based id) names is retrieved as the caller before anything else
-        // is computed, dry run or not: one the caller cannot read is a single generic refusal, which tells nothing of it.
+        // The process the document's id (or its name-based id) names is retrieved as the caller, dry run or not; when that fails,
+        // the apply returns one generic error.
         var (identified, identifiedName) = Identify(yaml);
         if (!await ReadableAsync(s, caller, identified, ct)) return Unreadable(identified, identifiedName);
 
@@ -208,7 +205,7 @@ public sealed class WorkflowAuthoring(IDbConnectionFactory factory, PipelineExec
     }
 
     /// <summary>
-    /// Plan 2.21, Task 8 (fix round): an authored action has its message from its write, whatever its state, as the solution import gives
+    /// Plan 2.21, Task 8: an authored action has its message from its write, whatever its state, as the solution import gives
     /// one to an imported Draft action (2.14 W14, <c>SolutionImporter.WriteWorkflowAsync</c>): the same <see cref="ActionMessages.EnsureAsync"/>,
     /// with the prefix of the solution that now holds the process (<see cref="ActionMessages.PrefixAsync"/>, which the compile checked,
     /// A15) and the id derived from the message name, as the activation would create it. So the solution export of a Draft action writes
@@ -249,8 +246,8 @@ public sealed class WorkflowAuthoring(IDbConnectionFactory factory, PipelineExec
     }
 
     /// <summary>
-    /// Whether <paramref name="caller"/> may read the process <paramref name="id"/>: true when no row has that id (or the id is empty),
-    /// else a Retrieve as the caller through the pipeline (final review I1, <see cref="AuthoringEnvironment.CanReadProcessAsync"/>).
+    /// True when no row has the id <paramref name="id"/> (or the id is empty), else whether a Retrieve of the process as
+    /// <paramref name="caller"/> through the pipeline returns it (<see cref="AuthoringEnvironment.CanReadProcessAsync"/>).
     /// </summary>
     private async Task<bool> ReadableAsync(DataSession s, Caller caller, Guid id, CancellationToken ct)
     {
@@ -263,17 +260,17 @@ public sealed class WorkflowAuthoring(IDbConnectionFactory factory, PipelineExec
         return await AuthoringEnvironment.CanReadProcessAsync(executor, caller, s, id, ct);
     }
 
-    /// <summary>The error of an apply whose id names a process the caller cannot read (final review I1): no stored column in it.</summary>
+    /// <summary>The error of an apply whose id names a process <see cref="ReadableAsync"/> is false for: no stored column in it.</summary>
     internal static string UnreadableMessage(Guid id) => $"The process with id {id:D} cannot be read or changed by you.";
 
     /// <summary>
-    /// The refused apply of a process the caller cannot read: the document's id and name, and constants for the rest (no change, Draft,
-    /// no assumed shape), so nothing of the stored process (its name, state or category) reaches the result.
+    /// The refused apply of a process <see cref="ReadableAsync"/> is false for: the document's id and name, and constants for the rest
+    /// (no change, Draft, no assumed shape); nothing of the stored process (its name, state or category) is in the result.
     /// </summary>
     private static ApplyResult Unreadable(Guid id, string name) =>
         new(id, name, ApplyAction.Unchanged, DraftState, false, [], [new CompileError(null, UnreadableMessage(id))]);
 
-    /// <summary>A refused apply: nothing is written; the state is the stored definition's (one the caller may read: <see cref="ReadableAsync"/>).</summary>
+    /// <summary>A refused apply: nothing is written; the state is the stored definition's.</summary>
     private async Task<ApplyResult> RefusedAsync(DataSession s, Guid id, string name, IReadOnlyList<CompileError> errors, CancellationToken ct)
     {
         var existing = id == Guid.Empty ? null : await ReadAsync(s, id, lockRow: false, ct);
@@ -282,9 +279,9 @@ public sealed class WorkflowAuthoring(IDbConnectionFactory factory, PipelineExec
     }
 
     /// <summary>
-    /// A13: another definition of the same category and table with the same name (and another id) refuses a new one. A clash the caller
-    /// may read names its id (final review I1: each is retrieved as the caller); one the caller cannot read refuses without it, only
-    /// when no readable clash does.
+    /// A13: another definition of the same category and table with the same name (and another id) refuses a new one. Each clash is
+    /// retrieved as the caller through the pipeline: one it returns is named with its id; when it returns none, one error without an
+    /// id is given.
     /// </summary>
     private async Task<List<CompileError>> NameClashesAsync(DataSession s, Caller caller, WorkflowRow row, CancellationToken ct)
     {
@@ -452,10 +449,10 @@ public sealed class WorkflowAuthoring(IDbConnectionFactory factory, PipelineExec
 
     /// <summary>
     /// The definition <paramref name="nameOrId"/> as YAML (<paramref name="format"/> <c>yaml</c>: the decompiled canonical document, which
-    /// always has its <c>id</c>) or its stored XAML (<c>xaml</c>), read as <paramref name="caller"/> (<c>prvReadWorkflow</c>).
+    /// always has its <c>id</c>) or its stored XAML (<c>xaml</c>), read as <paramref name="caller"/>.
     /// </summary>
     /// <exception cref="XrmdFaultException">404 for an unknown name or id; 400 for a name of several definitions, an unknown format or a
-    /// definition with no YAML form ("not representable", with every reason); 403 without Read.</exception>
+    /// definition with no YAML form ("not representable", with every reason); 403 for a refused read.</exception>
     public async Task<string> ExportAsync(Caller caller, string nameOrId, string format, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(caller);
@@ -481,9 +478,9 @@ public sealed class WorkflowAuthoring(IDbConnectionFactory factory, PipelineExec
 
     /// <summary>
     /// The definitions of <paramref name="kind"/> (<c>workflow</c>, <c>businessRule</c>, <c>action</c>; null for all three) on
-    /// <paramref name="entity"/> (null for any table) that <paramref name="caller"/> may read, by name.
+    /// <paramref name="entity"/> (null for any table) that a RetrieveMultiple as <paramref name="caller"/> returns, by name.
     /// </summary>
-    /// <exception cref="XrmdFaultException">400 for an unknown kind; 403 without <c>prvReadWorkflow</c>.</exception>
+    /// <exception cref="XrmdFaultException">400 for an unknown kind; 403 for a refused read.</exception>
     public async Task<IReadOnlyList<WorkflowSummary>> ListAsync(Caller caller, string? kind, string? entity, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(caller);
@@ -517,7 +514,7 @@ public sealed class WorkflowAuthoring(IDbConnectionFactory factory, PipelineExec
 
     /// <summary>Activates or deactivates the definition <paramref name="nameOrId"/> as <paramref name="caller"/> (A17); nothing when it is already in that state.</summary>
     /// <exception cref="XrmdFaultException">404 for an unknown name or id; 400 for a name of several definitions or a definition that cannot
-    /// be activated; 403 for a missing privilege.</exception>
+    /// be activated; 403 for a refused request.</exception>
     public async Task<WorkflowSummary> SetStateAsync(Caller caller, string nameOrId, bool activate, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(caller);
@@ -534,12 +531,11 @@ public sealed class WorkflowAuthoring(IDbConnectionFactory factory, PipelineExec
     }
 
     /// <summary>
-    /// The definition (<c>type</c> 1) <paramref name="nameOrId"/> names, read as <paramref name="caller"/> through the pipeline (fix
-    /// round 1, minor 1): an id is retrieved (Read on that process); a name is looked up by a RetrieveMultiple, so only the definitions
-    /// the caller may read are found, and matched exactly (the column's collation ignores case).
+    /// The definition (<c>type</c> 1) <paramref name="nameOrId"/> names, read as <paramref name="caller"/> through the pipeline: an id
+    /// is retrieved; a name is looked up by a RetrieveMultiple and matched exactly (the column's collation ignores case).
     /// </summary>
-    /// <exception cref="XrmdFaultException">404 <c>0x80040217</c> when there is none (a process the caller cannot read by its name is
-    /// none); 400 when several definitions have the name, listing their ids; 403 without Read on the process an id names.</exception>
+    /// <exception cref="XrmdFaultException">404 <c>0x80040217</c> when the RetrieveMultiple returns none; 400 when several definitions
+    /// have the name, listing their ids; the Retrieve's fault for an id.</exception>
     public async Task<WorkflowRow> DefinitionAsync(DataSession s, Caller caller, string nameOrId, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(s);
@@ -580,7 +576,7 @@ public sealed class WorkflowAuthoring(IDbConnectionFactory factory, PipelineExec
         };
     }
 
-    /// <summary>The definition, retrieved as <paramref name="caller"/> through the pipeline (Read on it).</summary>
+    /// <summary>The definition, retrieved as <paramref name="caller"/> through the pipeline.</summary>
     private async Task<WorkflowRow> RetrieveAsync(DataSession s, Caller caller, Guid id, CancellationToken ct)
     {
         var response = await executor.ExecuteModelAsync(new Request

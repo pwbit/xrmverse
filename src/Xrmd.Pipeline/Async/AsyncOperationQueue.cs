@@ -147,7 +147,7 @@ public sealed class AsyncOperationQueue
     /// </remarks>
     /// <exception cref="XrmdFaultException">500 when the context cannot be serialized (e.g. a shared variable of a type that
     /// is not a known data contract or is outside the <see cref="Serialization.SdkTypeAllowlist"/>).</exception>
-    internal async Task EnqueueAsync(DataSession session, PluginStep step, StepContext context, SdkMirror mirror, CancellationToken ct)
+    internal async Task EnqueueAsync(DataSession session, PluginStep step, StepContext context, IChainMirror mirror, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(session);
         ArgumentNullException.ThrowIfNull(step);
@@ -159,7 +159,7 @@ public sealed class AsyncOperationQueue
         string data;
         try
         {
-            data = AsyncContextSerializer.Serialize(context, mirror);
+            data = AsyncContextSerializer.Serialize(context, (SdkMirror)mirror);
         }
         catch (Exception ex) when (ex is SerializationException or InvalidDataContractException)
         {

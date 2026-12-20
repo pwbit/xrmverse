@@ -13,11 +13,6 @@ namespace Xrmd.Pipeline.CustomApis;
 /// </summary>
 public static class CustomApiValidator
 {
-    private const string Target = "Target";
-
-    /// <summary>The request parameter every message accepts (it travels to the plug-ins as <c>tag</c>).</summary>
-    private const string Tag = "tag";
-
     /// <summary>
     /// Checks <paramref name="request"/> against <paramref name="api"/>, in this order: the <c>Target</c> of an entity-bound
     /// API (an <see cref="EntityReference"/> to a record of the bound table; the record itself is not read); every required
@@ -44,38 +39,9 @@ public static class CustomApiValidator
         ArgumentNullException.ThrowIfNull(parameters);
         ArgumentNullException.ThrowIfNull(request);
         ArgumentNullException.ThrowIfNull(invalid);
-        var given = request.Parameters;
-        var entityBound = boundEntity is not null;
-
-        if (entityBound)
-        {
-            if (!given.TryGetValue(Target, out var target) || target is not EntityReference reference)
-                throw invalid($"it is bound to the table '{boundEntity}', so it needs a '{Target}' parameter holding an "
-                              + $"EntityReference to a '{boundEntity}' record.");
-            if (!string.Equals(reference.LogicalName, boundEntity, StringComparison.OrdinalIgnoreCase))
-                throw invalid($"its '{Target}' must reference a '{boundEntity}' record, not a '{reference.LogicalName}' record.");
-        }
-
-        foreach (var field in parameters)
-            if (!field.IsOptional && (!given.TryGetValue(field.UniqueName, out var value) || value is null))
-                throw invalid($"the required parameter '{field.UniqueName}' has no value.");
-
-        foreach (var field in parameters)
-        {
-            if (!given.TryGetValue(field.UniqueName, out var value) || value is null) continue;
-            if (!Fits(field, value))
-                throw invalid($"the parameter '{field.UniqueName}' takes a value of type {Describe(field.Type)}, not {value.GetType().Name}.");
-            if (field.LogicalEntityName is { Length: > 0 } table && OtherTable(value, table) is { } other)
-                throw invalid($"the parameter '{field.UniqueName}' takes '{table}' records only, not a '{other}' record.");
-        }
-
-        foreach (var name in given.Keys)
-        {
-            if (string.Equals(name, Tag, StringComparison.Ordinal) || (entityBound && string.Equals(name, Target, StringComparison.Ordinal)))
-                continue;
-            if (!parameters.Any(f => string.Equals(f.UniqueName, name, StringComparison.Ordinal)))
-                throw invalid($"it has no request parameter named '{name}'.");
-        }
+        // The one rule body, shared with the model request's (S.2i3b1, Decision 5).
+        CustomApiRequests.ValidateValues(boundEntity, parameters,
+            [.. request.Parameters.Select(p => new KeyValuePair<string, object?>(p.Key, p.Value))], invalid, Sdk);
     }
 
     /// <summary>True when <paramref name="value"/> (not null) is of the SDK type of <paramref name="field"/>, with no conversion.</summary>
@@ -162,18 +128,19 @@ public static class CustomApiValidator
     private static XrmdFaultException Invalid(CustomApiDefinition api, string problem) =>
         XrmdFaultException.CustomApiInvalidArgument(api.UniqueName, problem);
 
-    /// <summary>The table of the first record in <paramref name="value"/> that is not of <paramref name="table"/>; null when all are.</summary>
-    private static string? OtherTable(object value, string table)
-    {
-        static string? Check(string? name, string table) =>
-            string.Equals(name, table, StringComparison.OrdinalIgnoreCase) ? null : name ?? "(none)";
+    /// <summary>The rules of SDK values: their SDK types, their own type names, <see cref="EntityReference"/> (S.2i3b1, Decision 5).</summary>
+    private static readonly CustomApiValueRules Sdk = new(
+        (type, value) => SdkTypeOf(type).IsInstanceOfType(value),
+        value => value.GetType().Name,
+        target => target is EntityReference reference ? (true, reference.LogicalName) : (false, null),
+        OtherTable);
 
-        return value switch
-        {
-            EntityReference r => Check(r.LogicalName, table),
-            Entity e => Check(e.LogicalName, table),
-            EntityCollection c => c.Entities.Select(e => Check(e.LogicalName, table)).FirstOrDefault(n => n is not null),
-            _ => null,
-        };
-    }
+    /// <summary>The table of the first record in <paramref name="value"/> that is not of <paramref name="table"/>; null when all are.</summary>
+    private static string? OtherTable(object value, string table) => value switch
+    {
+        EntityReference r => CustomApiValueRules.Check(r.LogicalName, table),
+        Entity e => CustomApiValueRules.Check(e.LogicalName, table),
+        EntityCollection c => c.Entities.Select(e => CustomApiValueRules.Check(e.LogicalName, table)).FirstOrDefault(n => n is not null),
+        _ => null,
+    };
 }

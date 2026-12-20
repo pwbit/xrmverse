@@ -21,7 +21,6 @@
     "src/Xrmd.Metadata/SystemSeed.cs",
     "src/Xrmd.Pipeline/Async/AsyncOperationQueue.cs",
     "src/Xrmd.Pipeline/Async/AsyncOperationWorker.cs",
-    "src/Xrmd.Pipeline/PipelineExecutor.cs",
     "src/Xrmd.Pipeline/Registration/PluginAssemblyInspection.cs",
     "src/Xrmd.Pipeline/Registration/RegistrationValidator.cs",
     "src/Xrmd.Pipeline/Sdk/ModelRequestChain.Sdk.cs",

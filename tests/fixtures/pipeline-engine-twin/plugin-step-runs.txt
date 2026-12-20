@@ -1,0 +1,126 @@
+# plug-in trace setting All (Int32 2)
+a plug-in that traces and succeeds (config String "sleep:0")
+  sdk: ok
+    trace: typename String "Xrmd.TestPlugins.ThrowPlugin", messagename String "Create", primaryentity String "pb_pipe", mode Int32 0, depth Int32 1, operationtype Int32 1, createdby Guid {user}, pluginstepid Guid {step}, performanceexecutionstarttime DateTime {time}, performanceexecutionduration Int32 {duration}
+      messageblock String "ThrowPlugin start"
+      exceptiondetails, first line null
+    log: none
+  model: ok
+    trace: typename String "Xrmd.TestPlugins.ThrowPlugin", messagename String "Create", primaryentity String "pb_pipe", mode Int32 0, depth Int32 1, operationtype Int32 1, createdby Guid {user}, pluginstepid Guid {step}, performanceexecutionstarttime DateTime {time}, performanceexecutionduration Int32 {duration}
+      messageblock String "ThrowPlugin start"
+      exceptiondetails, first line null
+    log: none
+a plug-in that throws InvalidPluginExecutionException (config String "invalid:pe invalid")
+  sdk: fault 400 0x80040265 String "pe invalid"
+    trace: typename String "Xrmd.TestPlugins.ThrowPlugin", messagename String "Create", primaryentity String "pb_pipe", mode Int32 0, depth Int32 1, operationtype Int32 1, createdby Guid {user}, pluginstepid Guid {step}, performanceexecutionstarttime DateTime {time}, performanceexecutionduration Int32 {duration}
+      messageblock String "ThrowPlugin start"
+      exceptiondetails, first line String "Microsoft.Xrm.Sdk.InvalidPluginExecutionException: pe invalid"
+    log: none
+  model: fault 400 0x80040265 String "pe invalid"
+    trace: typename String "Xrmd.TestPlugins.ThrowPlugin", messagename String "Create", primaryentity String "pb_pipe", mode Int32 0, depth Int32 1, operationtype Int32 1, createdby Guid {user}, pluginstepid Guid {step}, performanceexecutionstarttime DateTime {time}, performanceexecutionduration Int32 {duration}
+      messageblock String "ThrowPlugin start"
+      exceptiondetails, first line String "Microsoft.Xrm.Sdk.InvalidPluginExecutionException: pe invalid"
+    log: none
+a plug-in that throws another exception (config String "crash:pe crash")
+  sdk: fault 500 0x80040224 String "Unexpected exception from plug-in (Execute): Xrmd.TestPlugins.ThrowPlugin: System.InvalidOperationException: pe crash"
+    trace: typename String "Xrmd.TestPlugins.ThrowPlugin", messagename String "Create", primaryentity String "pb_pipe", mode Int32 0, depth Int32 1, operationtype Int32 1, createdby Guid {user}, pluginstepid Guid {step}, performanceexecutionstarttime DateTime {time}, performanceexecutionduration Int32 {duration}
+      messageblock String "ThrowPlugin start"
+      exceptiondetails, first line String "System.InvalidOperationException: pe crash"
+    log: none
+  model: fault 500 0x80040224 String "Unexpected exception from plug-in (Execute): Xrmd.TestPlugins.ThrowPlugin: System.InvalidOperationException: pe crash"
+    trace: typename String "Xrmd.TestPlugins.ThrowPlugin", messagename String "Create", primaryentity String "pb_pipe", mode Int32 0, depth Int32 1, operationtype Int32 1, createdby Guid {user}, pluginstepid Guid {step}, performanceexecutionstarttime DateTime {time}, performanceexecutionduration Int32 {duration}
+      messageblock String "ThrowPlugin start"
+      exceptiondetails, first line String "System.InvalidOperationException: pe crash"
+    log: none
+a type the assembly lacks (config null)
+  sdk: fault 500 0x80040224 String "The plug-in type 'Xrmd.TestPlugins.PeMissingPlugin' could not be loaded: Type 'Xrmd.TestPlugins.PeMissingPlugin' was not found in the plug-in assembly."
+    trace: typename String "Xrmd.TestPlugins.PeMissingPlugin", messagename String "Create", primaryentity String "pb_pipe", mode Int32 0, depth Int32 1, operationtype Int32 1, createdby Guid {user}, pluginstepid Guid {step}, performanceexecutionstarttime DateTime {time}, performanceexecutionduration Int32 {duration}
+      messageblock String ""
+      exceptiondetails, first line String "The plug-in type 'Xrmd.TestPlugins.PeMissingPlugin' could not be loaded: Type 'Xrmd.TestPlugins.PeMissingPlugin' was not found in the plug-in assembly."
+    log: none
+  model: fault 500 0x80040224 String "The plug-in type 'Xrmd.TestPlugins.PeMissingPlugin' could not be loaded: Type 'Xrmd.TestPlugins.PeMissingPlugin' was not found in the plug-in assembly."
+    trace: typename String "Xrmd.TestPlugins.PeMissingPlugin", messagename String "Create", primaryentity String "pb_pipe", mode Int32 0, depth Int32 1, operationtype Int32 1, createdby Guid {user}, pluginstepid Guid {step}, performanceexecutionstarttime DateTime {time}, performanceexecutionduration Int32 {duration}
+      messageblock String ""
+      exceptiondetails, first line String "The plug-in type 'Xrmd.TestPlugins.PeMissingPlugin' could not be loaded: Type 'Xrmd.TestPlugins.PeMissingPlugin' was not found in the plug-in assembly."
+    log: none
+a plug-in whose dependency is not deployed (config null)
+  sdk: fault 500 0x80040224 String "Unexpected exception from plug-in (Execute): Xrmd.TestPlugins.MissingDependencyPlugin: System.IO.FileNotFoundException: Could not load file or assembly 'Xrmd.TestPlugins.Dependency, Version=1.0.0.0, Culture=neutral, PublicKeyToken=a15f04ad73430aaf'. The system cannot find the file specified.\n"
+    trace: typename String "Xrmd.TestPlugins.MissingDependencyPlugin", messagename String "Create", primaryentity String "pb_pipe", mode Int32 0, depth Int32 1, operationtype Int32 1, createdby Guid {user}, pluginstepid Guid {step}, performanceexecutionstarttime DateTime {time}, performanceexecutionduration Int32 {duration}
+      messageblock String ""
+      exceptiondetails, first line String "System.IO.FileNotFoundException: Could not load file or assembly 'Xrmd.TestPlugins.Dependency, Version=1.0.0.0, Culture=neutral, PublicKeyToken=a15f04ad73430aaf'. The system cannot find the file specified."
+    log: none
+  model: fault 500 0x80040224 String "Unexpected exception from plug-in (Execute): Xrmd.TestPlugins.MissingDependencyPlugin: System.IO.FileNotFoundException: Could not load file or assembly 'Xrmd.TestPlugins.Dependency, Version=1.0.0.0, Culture=neutral, PublicKeyToken=a15f04ad73430aaf'. The system cannot find the file specified.\n"
+    trace: typename String "Xrmd.TestPlugins.MissingDependencyPlugin", messagename String "Create", primaryentity String "pb_pipe", mode Int32 0, depth Int32 1, operationtype Int32 1, createdby Guid {user}, pluginstepid Guid {step}, performanceexecutionstarttime DateTime {time}, performanceexecutionduration Int32 {duration}
+      messageblock String ""
+      exceptiondetails, first line String "System.IO.FileNotFoundException: Could not load file or assembly 'Xrmd.TestPlugins.Dependency, Version=1.0.0.0, Culture=neutral, PublicKeyToken=a15f04ad73430aaf'. The system cannot find the file specified."
+    log: none
+an impersonating step (config String "sleep:0")
+  sdk: ok
+    trace: typename String "Xrmd.TestPlugins.ThrowPlugin", messagename String "Create", primaryentity String "pb_pipe", mode Int32 0, depth Int32 1, operationtype Int32 1, createdby Guid {runas}, pluginstepid Guid {step}, performanceexecutionstarttime DateTime {time}, performanceexecutionduration Int32 {duration}
+      messageblock String "ThrowPlugin start"
+      exceptiondetails, first line null
+    log: none
+  model: ok
+    trace: typename String "Xrmd.TestPlugins.ThrowPlugin", messagename String "Create", primaryentity String "pb_pipe", mode Int32 0, depth Int32 1, operationtype Int32 1, createdby Guid {runas}, pluginstepid Guid {step}, performanceexecutionstarttime DateTime {time}, performanceexecutionduration Int32 {duration}
+      messageblock String "ThrowPlugin start"
+      exceptiondetails, first line null
+    log: none
+# plug-in trace setting Exception (Int32 1)
+a plug-in that traces and succeeds (config String "sleep:0")
+  sdk: ok
+    trace: none
+    log: none
+  model: ok
+    trace: none
+    log: none
+a plug-in that throws InvalidPluginExecutionException (config String "invalid:pe invalid")
+  sdk: fault 400 0x80040265 String "pe invalid"
+    trace: typename String "Xrmd.TestPlugins.ThrowPlugin", messagename String "Create", primaryentity String "pb_pipe", mode Int32 0, depth Int32 1, operationtype Int32 1, createdby Guid {user}, pluginstepid Guid {step}, performanceexecutionstarttime DateTime {time}, performanceexecutionduration Int32 {duration}
+      messageblock String "ThrowPlugin start"
+      exceptiondetails, first line String "Microsoft.Xrm.Sdk.InvalidPluginExecutionException: pe invalid"
+    log: none
+  model: fault 400 0x80040265 String "pe invalid"
+    trace: typename String "Xrmd.TestPlugins.ThrowPlugin", messagename String "Create", primaryentity String "pb_pipe", mode Int32 0, depth Int32 1, operationtype Int32 1, createdby Guid {user}, pluginstepid Guid {step}, performanceexecutionstarttime DateTime {time}, performanceexecutionduration Int32 {duration}
+      messageblock String "ThrowPlugin start"
+      exceptiondetails, first line String "Microsoft.Xrm.Sdk.InvalidPluginExecutionException: pe invalid"
+    log: none
+a plug-in that throws another exception (config String "crash:pe crash")
+  sdk: fault 500 0x80040224 String "Unexpected exception from plug-in (Execute): Xrmd.TestPlugins.ThrowPlugin: System.InvalidOperationException: pe crash"
+    trace: typename String "Xrmd.TestPlugins.ThrowPlugin", messagename String "Create", primaryentity String "pb_pipe", mode Int32 0, depth Int32 1, operationtype Int32 1, createdby Guid {user}, pluginstepid Guid {step}, performanceexecutionstarttime DateTime {time}, performanceexecutionduration Int32 {duration}
+      messageblock String "ThrowPlugin start"
+      exceptiondetails, first line String "System.InvalidOperationException: pe crash"
+    log: none
+  model: fault 500 0x80040224 String "Unexpected exception from plug-in (Execute): Xrmd.TestPlugins.ThrowPlugin: System.InvalidOperationException: pe crash"
+    trace: typename String "Xrmd.TestPlugins.ThrowPlugin", messagename String "Create", primaryentity String "pb_pipe", mode Int32 0, depth Int32 1, operationtype Int32 1, createdby Guid {user}, pluginstepid Guid {step}, performanceexecutionstarttime DateTime {time}, performanceexecutionduration Int32 {duration}
+      messageblock String "ThrowPlugin start"
+      exceptiondetails, first line String "System.InvalidOperationException: pe crash"
+    log: none
+a type the assembly lacks (config null)
+  sdk: fault 500 0x80040224 String "The plug-in type 'Xrmd.TestPlugins.PeMissingPlugin' could not be loaded: Type 'Xrmd.TestPlugins.PeMissingPlugin' was not found in the plug-in assembly."
+    trace: typename String "Xrmd.TestPlugins.PeMissingPlugin", messagename String "Create", primaryentity String "pb_pipe", mode Int32 0, depth Int32 1, operationtype Int32 1, createdby Guid {user}, pluginstepid Guid {step}, performanceexecutionstarttime DateTime {time}, performanceexecutionduration Int32 {duration}
+      messageblock String ""
+      exceptiondetails, first line String "The plug-in type 'Xrmd.TestPlugins.PeMissingPlugin' could not be loaded: Type 'Xrmd.TestPlugins.PeMissingPlugin' was not found in the plug-in assembly."
+    log: none
+  model: fault 500 0x80040224 String "The plug-in type 'Xrmd.TestPlugins.PeMissingPlugin' could not be loaded: Type 'Xrmd.TestPlugins.PeMissingPlugin' was not found in the plug-in assembly."
+    trace: typename String "Xrmd.TestPlugins.PeMissingPlugin", messagename String "Create", primaryentity String "pb_pipe", mode Int32 0, depth Int32 1, operationtype Int32 1, createdby Guid {user}, pluginstepid Guid {step}, performanceexecutionstarttime DateTime {time}, performanceexecutionduration Int32 {duration}
+      messageblock String ""
+      exceptiondetails, first line String "The plug-in type 'Xrmd.TestPlugins.PeMissingPlugin' could not be loaded: Type 'Xrmd.TestPlugins.PeMissingPlugin' was not found in the plug-in assembly."
+    log: none
+a plug-in whose dependency is not deployed (config null)
+  sdk: fault 500 0x80040224 String "Unexpected exception from plug-in (Execute): Xrmd.TestPlugins.MissingDependencyPlugin: System.IO.FileNotFoundException: Could not load file or assembly 'Xrmd.TestPlugins.Dependency, Version=1.0.0.0, Culture=neutral, PublicKeyToken=a15f04ad73430aaf'. The system cannot find the file specified.\n"
+    trace: typename String "Xrmd.TestPlugins.MissingDependencyPlugin", messagename String "Create", primaryentity String "pb_pipe", mode Int32 0, depth Int32 1, operationtype Int32 1, createdby Guid {user}, pluginstepid Guid {step}, performanceexecutionstarttime DateTime {time}, performanceexecutionduration Int32 {duration}
+      messageblock String ""
+      exceptiondetails, first line String "System.IO.FileNotFoundException: Could not load file or assembly 'Xrmd.TestPlugins.Dependency, Version=1.0.0.0, Culture=neutral, PublicKeyToken=a15f04ad73430aaf'. The system cannot find the file specified."
+    log: none
+  model: fault 500 0x80040224 String "Unexpected exception from plug-in (Execute): Xrmd.TestPlugins.MissingDependencyPlugin: System.IO.FileNotFoundException: Could not load file or assembly 'Xrmd.TestPlugins.Dependency, Version=1.0.0.0, Culture=neutral, PublicKeyToken=a15f04ad73430aaf'. The system cannot find the file specified.\n"
+    trace: typename String "Xrmd.TestPlugins.MissingDependencyPlugin", messagename String "Create", primaryentity String "pb_pipe", mode Int32 0, depth Int32 1, operationtype Int32 1, createdby Guid {user}, pluginstepid Guid {step}, performanceexecutionstarttime DateTime {time}, performanceexecutionduration Int32 {duration}
+      messageblock String ""
+      exceptiondetails, first line String "System.IO.FileNotFoundException: Could not load file or assembly 'Xrmd.TestPlugins.Dependency, Version=1.0.0.0, Culture=neutral, PublicKeyToken=a15f04ad73430aaf'. The system cannot find the file specified."
+    log: none
+an impersonating step (config String "sleep:0")
+  sdk: ok
+    trace: none
+    log: none
+  model: ok
+    trace: none
+    log: none

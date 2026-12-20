@@ -20,11 +20,10 @@ namespace Xrmd.Workflows.Authoring;
 
 /// <summary>
 /// The organization as the workflow compiler sees it on the server (plan 2.21, A11, Task 6): the published metadata
-/// (<see cref="IMetadataStore"/>), the records a lookup literal names, retrieved as the caller through the pipeline (a record the
-/// caller cannot read is reported as a missing one: fix round 1), the process definitions a child workflow step names, found in a
-/// data session and kept when the caller may read them (final review I1), and the solutions and actions read in a data session without
-/// any security check (the caller holds <c>prvReadWorkflow</c>, demanded before every compile, and the writes that
-/// follow a compile are the caller's requests, checked by the pipeline). Built per apply or export by
+/// (<see cref="IMetadataStore"/>), the records a lookup literal names, retrieved as the caller through the pipeline, the process
+/// definitions a child workflow step names, found in a data session and each retrieved as the caller through the pipeline, and the
+/// solutions and actions read in a data session. Built
+/// per apply or export by
 /// <see cref="CreateAsync"/>, which reads the registered custom workflow activities once: their arguments are read with the BYO workflow SDK
 /// by the custom activity host (<see cref="ICustomActivityHost.ArgumentsAsync"/>, S.2i3a, Decision 6).
 /// </summary>
@@ -106,10 +105,8 @@ public sealed class AuthoringEnvironment : IAuthoringEnvironment
     public TableDefinition? GetTable(string logicalName) => _metadata.GetTable(logicalName);
 
     /// <summary>
-    /// The primary name of the record, retrieved as the caller through the pipeline (Read on the record, and on its primary name column
-    /// when it is secured). A record the caller cannot read (403) is null, as a missing one (404): the compile's error is the same
-    /// text, so it cannot tell which records exist, and no name the caller cannot read reaches the XAML (fix round 1). The Retrieve
-    /// goes through the pipeline's model entry (S.2h1b, Decision 3).
+    /// The primary name of the record, retrieved as the caller through the pipeline's model entry (S.2h1b, Decision 3). Null when the
+    /// Retrieve faults with status 403 or 404, as for a missing record.
     /// </summary>
     public async Task<string?> PrimaryNameAsync(string entity, Guid id, CancellationToken ct)
     {
@@ -137,9 +134,8 @@ public sealed class AuthoringEnvironment : IAuthoringEnvironment
     }
 
     /// <summary>
-    /// The definitions of that id, or of exactly that name, that the caller may read: each row found is retrieved as the caller through
-    /// the pipeline, and one the caller cannot read is left out, as a missing one (final review I1), so neither its name nor its id,
-    /// table or child flag reaches an error or the XAML.
+    /// The definitions of that id, or of exactly that name: each row found is retrieved as the caller through the pipeline
+    /// (<see cref="CanReadProcessAsync"/>), and one for which that returns false is left out, as a missing one.
     /// </summary>
     public async Task<IReadOnlyList<(Guid Id, string Name, bool Subprocess, string? Entity)>> FindDefinitionsAsync(string nameOrId, CancellationToken ct)
     {
@@ -170,9 +166,8 @@ public sealed class AuthoringEnvironment : IAuthoringEnvironment
     }
 
     /// <summary>
-    /// Whether <paramref name="caller"/> may read the process <paramref name="id"/>: a Retrieve of it as the caller through the pipeline
-    /// (Read access, no column), in <paramref name="s"/>, through the pipeline's model entry (S.2h1b, Decision 3). False for a 403 (and a
-    /// 404: a process that is gone).
+    /// Whether a Retrieve of the process <paramref name="id"/> (no column) as <paramref name="caller"/>, in <paramref name="s"/>, through
+    /// the pipeline's model entry (S.2h1b, Decision 3), returns it. False when it faults with status 403 or 404 (a process that is gone).
     /// </summary>
     internal static async Task<bool> CanReadProcessAsync(PipelineExecutor executor, Caller caller, DataSession s, Guid id, CancellationToken ct)
     {

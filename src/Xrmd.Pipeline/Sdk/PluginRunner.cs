@@ -1,7 +1,14 @@
+using System.Diagnostics;
 using System.Reflection;
 using System.ServiceModel;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Xrm.Sdk;
+using Xrmd.Abstractions;
+using Xrmd.Abstractions.Sdk;
 using Xrmd.Core.Errors;
+using Xrmd.Model.Messages;
+using Xrmd.Pipeline.Registration;
 
 namespace Xrmd.Pipeline.Sandbox;
 
@@ -96,5 +103,78 @@ public sealed class PluginRunner(PipelineOptions options)
                 return new PluginExecutionException(new XrmdFaultException(ErrorCodes.UnexpectedPluginException,
                     $"Unexpected exception from plug-in (Execute): {typeName}: {ex.GetType().FullName}: {ex.Message}", 500), true, detail);
         }
+    }
+}
+
+/// <summary>
+/// The plug-in step host of SDK plug-ins (S.2i3b1, Decision 3): loads and creates the step's <see cref="IPlugin"/>, lends it the view
+/// <see cref="PluginContextAdapter.Lend"/> gives of the step's context with its services (tracing, the organization service factory,
+/// the logger), runs it, and reads the view back (<see cref="PluginContextAdapter.Return"/>) once its nested calls are drained, whether
+/// it succeeded or not. The logger keeps the <see cref="PipelineExecutor"/> category.
+/// </summary>
+public sealed class SdkPluginStepHost(PluginAssemblyLoader loader, PluginRunner runner, StepRegistry registry, IPipelineCore core,
+    ILogger<PipelineExecutor>? logger = null) : IPluginStepHost
+{
+    /// <summary>How long a step waits for a cancelled nested call of its (ended) plug-in before going on.</summary>
+    private static readonly TimeSpan RevocationDrainTimeout = TimeSpan.FromSeconds(30);
+
+    private readonly ILogger _logger = (ILogger?)logger ?? NullLogger<PipelineExecutor>.Instance;
+
+    /// <inheritdoc/>
+    /// <remarks><paramref name="mirror"/> is read with an explicit cast (S.2i3b1, Decision 2): a handle of another kind fails with
+    /// <see cref="InvalidCastException"/>.</remarks>
+    public async Task<PluginStepOutcome> RunAsync(PipelineExecutor executor, PluginStep step, StepContext context, DataSession session,
+        IChainMirror mirror, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(executor);
+        ArgumentNullException.ThrowIfNull(step);
+        ArgumentNullException.ThrowIfNull(context);
+        ArgumentNullException.ThrowIfNull(session);
+        var twins = (SdkMirror)mirror;
+        var tracing = new TracingService();
+        // The plug-in's organization service works only while this execution runs: revoked when the plug-in returns,
+        // times out (its thread may live on) or the request is cancelled, before the transaction is rolled back.
+        using var revocation = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        var factory = new PluginOrganizationServiceFactory(executor, core, context, twins, session, revocation.Token);
+        var view = PluginContextAdapter.Lend(context, twins, PipelineExecutor.HeldLevels(twins));
+        var services = new PluginServiceProvider(view, tracing, factory, new PluginLogger(tracing, _logger));
+
+        var start = DateTime.UtcNow;
+        var watch = Stopwatch.StartNew();
+        PluginExecutionException? failure = null;
+        try
+        {
+            var plugin = await InstantiateAsync(step, ct);
+            await runner.RunAsync(plugin, services, step.TypeName, ct);
+        }
+        catch (PluginExecutionException ex)
+        {
+            failure = ex;
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            // The plug-in could not be loaded or created (bad assembly, missing type or dependency, no constructor...).
+            failure = PluginExecutionException.LoadFailure(step.TypeName, ex);
+        }
+        finally
+        {
+            await revocation.CancelAsync();
+            if (!await factory.RevokeAsync(RevocationDrainTimeout))
+                _logger.LogWarning("A nested call of step {StepId} ({StepName}) was still running {Seconds} s after its plug-in ended.",
+                    step.Id, step.Name, RevocationDrainTimeout.TotalSeconds);
+            PluginContextAdapter.Return(view, twins);
+        }
+
+        watch.Stop();
+        return new PluginStepOutcome(tracing.Text, failure, start, (int)Math.Min(int.MaxValue, watch.ElapsedMilliseconds));
+    }
+
+    private async Task<IPlugin> InstantiateAsync(PluginStep step, CancellationToken ct)
+    {
+        // The content is read only when this version is not loaded yet, and never inside the loader's lock.
+        var type = loader.TryResolvePluginType(step.AssemblyId, step.AssemblyVersion, null, step.TypeName)
+                   ?? loader.TryResolvePluginType(step.AssemblyId, step.AssemblyVersion,
+                       await registry.GetAssemblyContentAsync(step.AssemblyId, ct), step.TypeName)!;
+        return runner.CreateInstance(type, step.UnsecureConfiguration, step.SecureConfiguration);
     }
 }
