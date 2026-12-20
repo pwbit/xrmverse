@@ -49,10 +49,10 @@ public sealed class ExportedSettingsOutcomeTests
 
         var file = new StringBuilder();
         Outcomes(file, store, "entity", typeof(EntityMetadata), UnmodelledXml.EntityKey(table.LogicalName),
-            () => ExportedSettings.Entity(store, table, attributes: false));
+            () => SdkExportedSettings.Entity(store, table, attributes: false));
         foreach (var column in table.Attributes)
             Outcomes(file, store, "attribute", column.GetType(), UnmodelledXml.AttributeKey(table.LogicalName, column.LogicalName),
-                () => ExportedSettings.Attribute(store, table.LogicalName, column));
+                () => SdkExportedSettings.Attribute(store, table.LogicalName, column));
 
         AssertGolden(file.ToString());
     }
@@ -97,7 +97,7 @@ public sealed class ExportedSettingsOutcomeTests
         var defaults = ExportedSettings.AttributeDefaults(column);
 
         defaults.Should().NotBeEmpty();
-        defaults.Should().Equal(ExportedSettings.AttributeDefaults(SdkMetadataBridge.ToSdk(column)));
+        defaults.Should().Equal(SdkExportedSettings.AttributeDefaults(SdkMetadataBridge.ToSdk(column)));
     }
 
     /// <summary>

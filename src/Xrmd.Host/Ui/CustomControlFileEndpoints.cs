@@ -1,16 +1,17 @@
-using Microsoft.Xrm.Sdk;
-using Microsoft.Xrm.Sdk.Query;
 using Xrmd.Core;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
+using Xrmd.Model.Query;
+using Xrmd.Model.Records;
 
 namespace Xrmd.Host.Ui;
 
 /// <summary>
 /// <c>GET /Controls/{name}/{*path}</c> (plan 3.5 UI-1d, task 3, ruling R5): serves one file of the custom control whose <c>name</c>
 /// is <c>{name}</c> (case-insensitive), at <c>{path}</c> relative to its manifest folder as the manifest writes it (e.g.
-/// <c>bundle.js</c>, <c>strings/Name.1033.resx</c>, <c>ControlManifest.xml</c>). The <c>customcontrol</c> row is read through
-/// <see cref="OrganizationService"/> as the caller (403 without read on <c>customcontrol</c>), the file from
+/// <c>bundle.js</c>, <c>strings/Name.1033.resx</c>, <c>ControlManifest.xml</c>). The <c>customcontrol</c> row is read through the
+/// model door of <see cref="OrganizationService"/> as the caller (S.2i2a, Decision 2; 403 without read on <c>customcontrol</c>), the
+/// file from
 /// <see cref="ICustomControlFiles"/>; an unknown control or path, or a path that tries to leave the folder, is a 404. The ETag is the
 /// SHA-256 of the content, so a re-imported bundle gets a new one.
 /// </summary>
@@ -53,13 +54,14 @@ internal static class CustomControlFileEndpoints
         if (!IsSafePath(path)) return Results.NotFound();
         var ct = context.RequestAborted;
 
-        Entity? row;
+        Record? row;
         try
         {
-            var query = new QueryExpression("customcontrol") { ColumnSet = new ColumnSet("name"), TopCount = 2 };
-            query.Criteria.AddCondition("name", ConditionOperator.Equal, name);
-            row = (await service.RetrieveMultipleAsync(query, ct)).Entities
-                .FirstOrDefault(e => string.Equals(e.GetAttributeValue<string>("name"), name, StringComparison.OrdinalIgnoreCase));
+            // The model door (S.2i2a, Decision 2): the same query as a RecordQuery, its rows the core's own records.
+            var query = new RecordQuery { EntityName = "customcontrol", Columns = new ColumnSelection { Columns = ["name"] }, TopCount = 2 };
+            query.Criteria!.Conditions.Add(new QueryCondition { AttributeName = "name", Operator = FilterOperator.Equal, Values = [name] });
+            row = (await service.RetrieveRecordsAsync(query, ct)).Records
+                .FirstOrDefault(e => string.Equals(e.GetValue<string>("name"), name, StringComparison.OrdinalIgnoreCase));
         }
         catch (XrmdFaultException ex) when (ex.HttpStatus == 403)
         {

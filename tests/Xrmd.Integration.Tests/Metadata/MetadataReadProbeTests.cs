@@ -77,14 +77,14 @@ public sealed class MetadataReadProbeTests(XrmdFixture fx, Xunit.Abstractions.IT
 
         foreach (var e in store.GetAllEntities())
         {
-            var whole = ExportedSettings.Entity(store, e);
+            var whole = SdkExportedSettings.Entity(store, e);
             whole.SetRelationships(store.GetOneToManyRelationships(), store.GetManyToManyRelationships());
             Compare($"table {e.LogicalName}", whole, SdkMetadataBridge.ToSdk(SdkMetadataBridge.ToModel(whole)));
-            var bare = ExportedSettings.Entity(store, e, attributes: false);
+            var bare = SdkExportedSettings.Entity(store, e, attributes: false);
             Compare($"table {e.LogicalName} (no attributes)", bare, SdkMetadataBridge.ToSdk(SdkMetadataBridge.ToModel(bare)));
             foreach (var a in e.Attributes ?? [])
             {
-                var column = ExportedSettings.Attribute(store, e.LogicalName, a);
+                var column = SdkExportedSettings.Attribute(store, e.LogicalName, a);
                 Compare($"column {e.LogicalName}.{a.LogicalName}", column, SdkMetadataBridge.ToSdk(SdkMetadataBridge.ToModel(column)));
             }
         }
@@ -419,7 +419,7 @@ public sealed class MetadataReadProbeTests(XrmdFixture fx, Xunit.Abstractions.IT
         SdkMetadataBridge.ToSdk(model).AttributeType.Should().BeNull("the mark carries the emptied setting through the bridge");
         SdkMetadataBridge.ToSdk(ModelMetadata.MetadataJson.Clone(model)).AttributeType.Should().NotBeNull("a copy without the mark takes the constructor's default");
         // Today's answer: the SDK twin.
-        var twin = ExportedSettings.Attribute(store, Tracked, store.GetEntity(Tracked)!.Attributes.Single(a => a.LogicalName == "new_name"));
+        var twin = SdkExportedSettings.Attribute(store, Tracked, store.GetEntity(Tracked)!.Attributes.Single(a => a.LogicalName == "new_name"));
         twin.AttributeType.Should().BeNull();
         twin.AttributeTypeName.Should().BeNull();
 

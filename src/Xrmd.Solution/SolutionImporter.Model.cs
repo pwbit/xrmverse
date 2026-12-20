@@ -14,7 +14,8 @@ public sealed partial class SolutionImporter
     /// <see cref="Request.Name"/> stands for the SDK's <c>RequestName</c>; a non-empty <c>ComponentParameters</c> is a
     /// <see cref="RecordCollection"/> holding a record; a <c>SolutionParameters</c> (a <see cref="SolutionStagingValue"/>) is read by the
     /// same rule as the SDK value (a value whose public properties all hold their default or an empty collection is not set);
-    /// <c>LayerDesiredOrder</c> is refused when it holds any value (an <see cref="OpaqueValue"/>). A change to one twin goes to both.
+    /// <c>LayerDesiredOrder</c> is refused when it holds any value (an <see cref="OpaqueValue"/>). The SDK edge reads an SDK request in with
+    /// a mirror and calls this reader (S.2i2a, Decision 4).
     /// </summary>
     /// <exception cref="XrmdFaultException">400 for a missing file or a refused option; 400
     /// <see cref="ErrorCodes.ImportFileTooLargeToUpload"/> for a file over <see cref="MaxCustomizationFileBytes"/>.</exception>

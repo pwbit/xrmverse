@@ -423,7 +423,7 @@ public sealed class MetadataRequestRulesTwinTests
         foreach (var (givenName, given) in labels)
         foreach (var (currentName, current) in labels)
         {
-            var sdk = ManagedProperties.Renamed(given, current);
+            var sdk = SdkManagedProperties.Renamed(given, current);
             var model = ManagedProperties.Renamed(ModelLabel(given), ModelLabel(current));
             if (sdk != model) differences.Add($"given {givenName}, current {currentName}: sdk {sdk}, model {model}");
         }

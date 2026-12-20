@@ -47,7 +47,7 @@ public sealed record RollupCommand(string Sql, IReadOnlyList<DbParameter> Parame
 /// metadata; constants of the definition are written by <see cref="ComputedSql"/> (texts and dates as parameters), the rest
 /// (time, ids, ranges) as parameters.
 /// </summary>
-public sealed partial class RollupSql(IMetadataStore store, ISqlDialect dialect, IComputedColumns? computed)
+public sealed class RollupSql(IMetadataStore store, ISqlDialect dialect, IComputedColumns? computed)
 {
     /// <summary>The most hierarchy levels below a row a job walks (R6); deeper gives state 5.</summary>
     public const int MaxJobDepth = 100;

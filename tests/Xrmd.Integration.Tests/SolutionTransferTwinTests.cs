@@ -43,13 +43,24 @@ public sealed class SolutionTransferTwinTests(XrmdFixture fx)
         SolutionSource("ComponentType.cs").Should().NotContain("Microsoft.Xrm").And.NotContain("OptionSetValue");
     }
 
+    /// <summary>
+    /// The SDK readers of the solution requests are in no source file of <c>Xrmd.Solution</c> (S.2i2a, Decision 4): the SDK edge reads
+    /// a request in with a mirror and calls the model readers, and their test copies are under <c>tests/Shared/SdkTwins/Solution</c>.
+    /// </summary>
     [Fact]
     public void Sdk_readers_are_in_their_file()
     {
-        var sdk = SolutionSource("Sdk", "SolutionRequests.Sdk.cs");
-        sdk.Should().Contain("public static (byte[] File, ImportOptions Options) ReadRequest(OrganizationRequest request)")
-            .And.Contain("public static string ReadRequest(OrganizationRequest request)")
-            .And.Contain("public async Task<byte[]> ExportAsync(Caller caller, OrganizationRequest request, CancellationToken ct)");
+        File.Exists(SolutionPath("Sdk", "SolutionRequests.Sdk.cs")).Should().BeFalse();
+        var root = SolutionPath();
+        var declaring = Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories)
+            .Select(f => Path.GetRelativePath(root, f).Replace('\\', '/'))
+            .Where(f => !f.StartsWith("bin/", StringComparison.Ordinal) && !f.StartsWith("obj/", StringComparison.Ordinal))
+            .Where(f => File.ReadAllText(Path.Combine(root, f)) is var text
+                        && (text.Contains("ReadRequest(OrganizationRequest request", StringComparison.Ordinal)
+                            || text.Contains("Caller caller, OrganizationRequest", StringComparison.Ordinal)))
+            .Order(StringComparer.Ordinal)
+            .ToList();
+        declaring.Should().BeEmpty();
         SolutionSource("SolutionImporter.cs").Should().NotContain("ReadRequest(OrganizationRequest request");
         var exporter = SolutionSource("SolutionExporter.cs");
         exporter.Should().NotContain("ReadRequest(OrganizationRequest request").And.NotContain("Caller caller, OrganizationRequest");
@@ -201,7 +212,7 @@ public sealed class SolutionTransferTwinTests(XrmdFixture fx)
     /// outside comments and string literals, a using directive of an SDK namespace (<c>Microsoft.Xrm.Sdk</c>, <c>Microsoft.Crm.Sdk</c>,
     /// <c>Microsoft.PowerPlatform.Dataverse</c>, <c>Xrmd.Metadata.Sdk</c>, whose extension methods return SDK views without naming a
     /// type) or a name qualified by one (the rule of <c>SdkUsageTests</c>); and <c>Sdk/</c> holds
-    /// exactly the files kept until S.2i.
+    /// exactly the file kept until S.2i3 (S.2i2a, Decision 4).
     /// </summary>
     [Fact]
     public void Solution_sdk_use_is_under_sdk()
@@ -224,16 +235,14 @@ public sealed class SolutionTransferTwinTests(XrmdFixture fx)
             })
             .ToList();
         outside.Should().BeEmpty();
-        files.Where(f => f.StartsWith("Sdk/", StringComparison.Ordinal)).Should().BeEquivalentTo(
-            "Sdk/ExportedSettings.Sdk.cs", "Sdk/ManagedProperties.Sdk.cs", "Sdk/MetadataRequestRules.Sdk.cs",
-            "Sdk/SolutionRequests.Sdk.cs");
+        files.Where(f => f.StartsWith("Sdk/", StringComparison.Ordinal)).Should().BeEquivalentTo("Sdk/MetadataRequestRules.Sdk.cs");
     }
 
     /// <summary>
     /// The exporter on the model (S.2g2b, Decision 7): the members of <see cref="SolutionExporter"/>, its nested types included, name no
-    /// SDK type but the request reader and the request export of <c>Sdk/SolutionRequests.Sdk.cs</c> (<c>ReadRequest(OrganizationRequest)</c>,
-    /// <c>ExportAsync(Caller, OrganizationRequest, CancellationToken)</c>). <c>Exports_are_todays</c> (<see cref="SolutionExportProbeTests"/>)
-    /// is the behaviour check.
+    /// SDK type. The members named <c>ReadRequest</c> and <c>ExportAsync</c> are not read: their SDK forms left the product
+    /// (S.2i2a, Decision 4) and only their model forms remain. <c>Exports_are_todays</c> (<see cref="SolutionExportProbeTests"/>) is the
+    /// behaviour check.
     /// </summary>
     [Fact]
     public void Exporter_names_no_sdk_type()
@@ -344,13 +353,92 @@ public sealed class SolutionTransferTwinTests(XrmdFixture fx)
             org.Cache.Invalidate();
         }
 
-        var held = new Dictionary<object, (string Name, Func<object, string> Serialize, string Json)>(ReferenceEqualityComparer.Instance);
-        void Hold<T>(string kind, T item, Func<T, string> name, Func<T, string> serialize) where T : class
+        var held = new HeldDefinitions(kit);
+
+        held.HoldAll();
+        var seeded = held.Count;
+        seeded.Should().BeGreaterThan(0, "the organization starts with its seeded metadata");
+        await ImportAsync(0);
+        held.HoldAll();
+        held.Count.Should().BeGreaterThan(seeded, "s2g2unmanaged publishes definitions the store did not hold");
+        held.Names.Should().Contain("table new_s2g2item");
+        await ImportAsync(1);
+
+        held.Changed().Should().BeEmpty("an import never changes a definition object the store had published");
+    }
+
+    /// <summary>
+    /// A managed solution's upgrade and uninstall leave the definitions the store had published as they were (S.2i2a, Decision 7): on
+    /// an organization database of its own, the store's objects are held as <see cref="Import_leaves_the_published_definitions_as_they_were"/>
+    /// holds them; <c>s2g2managed</c> 1.0.0.0 is imported, <c>StageAndUpgrade</c> runs with 2.0.0.0, then the solution is uninstalled
+    /// (its job run); after each step the objects the store publishes are held too, and each held object, serialized again, has the
+    /// JSON it was held with.
+    /// </summary>
+    [Fact]
+    public async Task Published_definitions_hold_across_a_managed_upgrade_and_uninstall()
+    {
+        const string api = "/api/data/v9.2/";
+        await using var kit = await CoreScenarioKit.StartAsync(fx, ownDatabase: true);
+        using var client = kit.CreateClient();
+        var org = new SolutionImportProbeTests.Org(fx, kit.Services, kit.ConnectionString, client, 2000, 2999);
+        await org.StartAsync();
+        async Task PostAsync(string action, JsonObject body)
         {
-            if (held.ContainsKey(item)) return;
-            held[item] = ($"{kind} {name(item)}", o => serialize((T)o), serialize(item));
+            using var request = new HttpRequestMessage(HttpMethod.Post, api + action)
+            {
+                Content = new StringContent(body.ToJsonString(), Encoding.UTF8, "application/json"),
+            };
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", DevTokenFactory.Create(fx.AdminObjectId, fx.BaseUrl));
+            using var response = await client.SendAsync(request);
+            var text = await response.Content.ReadAsStringAsync();
+            response.StatusCode.Should().BeOneOf([HttpStatusCode.OK, HttpStatusCode.NoContent], text);
+            org.Cache.Invalidate();
         }
-        void HoldAll()
+        Task ImportAsync(string action, string version, int n) => PostAsync(action, new JsonObject
+        {
+            ["CustomizationFile"] = Convert.ToBase64String(SolutionImportProbeTests.ManagedFile(version)),
+            ["ImportJobId"] = new Guid(string.Create(CultureInfo.InvariantCulture, $"d0d0d0d0-0000-4000-8000-000052c5{n:D4}")).ToString("D"),
+        });
+
+        var held = new HeldDefinitions(kit);
+        void Unchanged(string step) =>
+            held.Changed().Should().BeEmpty($"{step} never changes a definition object the store had published");
+
+        held.HoldAll();
+        var seeded = held.Count;
+        seeded.Should().BeGreaterThan(0, "the organization starts with its seeded metadata");
+        await ImportAsync("ImportSolution", "1.0.0.0", 0);
+        held.HoldAll();
+        held.Count.Should().BeGreaterThan(seeded, "s2g2managed publishes definitions the store did not hold");
+        held.Names.Should().Contain("table new_s2g2mitem");
+        Unchanged("an import of s2g2managed 1.0.0.0");
+        await ImportAsync("StageAndUpgrade", "2.0.0.0", 1);
+        held.HoldAll();
+        Unchanged("StageAndUpgrade to s2g2managed 2.0.0.0");
+        await PostAsync("UninstallSolutionAsync", new JsonObject { ["SolutionUniqueName"] = SolutionImportProbeTests.Managed });
+        (await org.RunJobsAsync()).Should().BeGreaterThan(0, "the uninstall runs as a job");
+        held.HoldAll();
+        Unchanged("the uninstall of s2g2managed");
+    }
+
+    /// <summary>
+    /// The definition objects a store has published, each held with its name and its model JSON at the time it was first held: every
+    /// table (and each of its columns), one-to-many and many-to-many relationship and choice set. An object held twice keeps the first
+    /// JSON; the objects are compared by reference, so a definition object changed in place shows in <see cref="Changed"/>.
+    /// </summary>
+    private sealed class HeldDefinitions(CoreScenarioKit kit)
+    {
+        private readonly Dictionary<object, (string Name, Func<object, string> Serialize, string Json)> held =
+            new(ReferenceEqualityComparer.Instance);
+
+        /// <summary>The number of objects held.</summary>
+        public int Count => held.Count;
+
+        /// <summary>The names of the objects held, as <c>kind name</c>.</summary>
+        public IEnumerable<string> Names => held.Values.Select(h => h.Name);
+
+        /// <summary>Holds every definition object the store publishes now that is not held yet.</summary>
+        public void HoldAll()
         {
             var store = kit.Store;
             foreach (var table in store.GetAllTables())
@@ -367,17 +455,15 @@ public sealed class SolutionTransferTwinTests(XrmdFixture fx)
                 Hold("choice set", choiceSet, c => c.Name!, MetadataJson.SerializeChoiceSet);
         }
 
-        HoldAll();
-        var seeded = held.Count;
-        seeded.Should().BeGreaterThan(0, "the organization starts with its seeded metadata");
-        await ImportAsync(0);
-        HoldAll();
-        held.Count.Should().BeGreaterThan(seeded, "s2g2unmanaged publishes definitions the store did not hold");
-        held.Values.Select(h => h.Name).Should().Contain("table new_s2g2item");
-        await ImportAsync(1);
+        /// <summary>The names of the held objects whose model JSON, serialized again, is not the JSON they were held with.</summary>
+        public IEnumerable<string> Changed() =>
+            held.Where(h => h.Value.Serialize(h.Key) != h.Value.Json).Select(h => h.Value.Name);
 
-        held.Where(h => h.Value.Serialize(h.Key) != h.Value.Json).Select(h => h.Value.Name).Should()
-            .BeEmpty("an import never changes a definition object the store had published");
+        private void Hold<T>(string kind, T item, Func<T, string> name, Func<T, string> serialize) where T : class
+        {
+            if (held.ContainsKey(item)) return;
+            held[item] = ($"{kind} {name(item)}", o => serialize((T)o), serialize(item));
+        }
     }
 
     /// <summary>

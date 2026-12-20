@@ -3,7 +3,6 @@ using Xrmd.Abstractions;
 using Xrmd.Abstractions.Storage;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
-using Xrmd.Metadata.Sdk;
 using Xrmd.Model.Messages;
 using Xrmd.Model.Records;
 using Xrmd.Pipeline;
@@ -145,7 +144,7 @@ public sealed class ActionMessages(IPipelineCore core, IMetadataStore metadata)
         if (PipelineExecutor.IsReservedMessageName(core, name))
             throw Clash(process, name, "it is the name of a message xrmverse handles itself");
         var d = s.Dialect;
-        if (metadata.GetEntity(s, CustomApiTables.Api) is not null)
+        if (metadata.GetTable(s, CustomApiTables.Api) is not null)
         {
             // Plan 2.7b, Task 7: the key locks of the names (nothing on SQL Server, whose range locks do it) in the order the
             // custom API checks take them: the API's name, then the message's.

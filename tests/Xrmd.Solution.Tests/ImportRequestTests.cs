@@ -16,7 +16,7 @@ public class ImportRequestTests
     {
         var request = new ImportSolutionRequest { CustomizationFile = new byte[SolutionImporter.MaxCustomizationFileBytes + 1] };
 
-        var act = () => SolutionImporter.ReadRequest(request);
+        var act = () => SdkSolutionImporter.ReadRequest(request);
 
         var fault = act.Should().Throw<XrmdFaultException>().Which;
         fault.ErrorCode.Should().Be(unchecked((int)0x80040375));
@@ -29,6 +29,6 @@ public class ImportRequestTests
     {
         var file = new byte[SolutionImporter.MaxCustomizationFileBytes];
 
-        SolutionImporter.ReadRequest(new ImportSolutionRequest { CustomizationFile = file }).File.Should().BeSameAs(file);
+        SdkSolutionImporter.ReadRequest(new ImportSolutionRequest { CustomizationFile = file }).File.Should().BeSameAs(file);
     }
 }

@@ -157,6 +157,8 @@ public static class CustomApiValidator
             CustomApiType.String => typeof(string),
             CustomApiType.StringArray => typeof(string[]),
             CustomApiType.Guid => typeof(Guid),
+            // Reached only when CustomApiTypes.ModelType accepts a value this table lacks: the arms above must list every value
+            // that CustomApiTypes.ModelType lists (S.2i2a, Decision 7).
             _ => throw new System.Diagnostics.UnreachableException($"The custom API type {type} has no SDK type."),
         };
     }

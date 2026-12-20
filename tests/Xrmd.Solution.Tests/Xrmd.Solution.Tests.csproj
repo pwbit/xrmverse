@@ -46,6 +46,13 @@
     <None Include="..\fixtures\metadata-golden\full\*.json" LinkBase="fixtures\metadata-golden\full" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
+  <!-- S.2i2a (Decision 6): the test copies of the solution SDK twins. -->
+  <ItemGroup>
+    <Compile Include="..\Shared\SdkTwins\Solution\ExportedSettings.Sdk.cs" Link="Shared\SdkTwins\Solution\ExportedSettings.Sdk.cs" />
+    <Compile Include="..\Shared\SdkTwins\Solution\ManagedProperties.Sdk.cs" Link="Shared\SdkTwins\Solution\ManagedProperties.Sdk.cs" />
+    <Compile Include="..\Shared\SdkTwins\Solution\SolutionRequests.Sdk.cs" Link="Shared\SdkTwins\Solution\SolutionRequests.Sdk.cs" />
+  </ItemGroup>
+
   <Import Project="..\TestPlugins.props" />
 
 </Project>

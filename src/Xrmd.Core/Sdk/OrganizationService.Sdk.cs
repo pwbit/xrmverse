@@ -375,6 +375,19 @@ public sealed partial class OrganizationService : IOrganizationService
         return mirror.Out(response)!;
     }
 
+    /// <summary>
+    /// A model request that holds the parameters of an ExportSolution SDK request as sent, in their order, unread (S.2i2a, Decision 4):
+    /// the model reader's 400 for a boolean option of another type names the CLR type of the value, and the mirror reads some SDK values
+    /// in as model values (an <see cref="EntityCollection"/> as a <see cref="RecordCollection"/>), so the options are read on the values
+    /// as sent first, and the 400 names the SDK type as before; the request is then read in with a mirror for the export.
+    /// </summary>
+    private static Request ExportOptionsAsSent(OrganizationRequest request)
+    {
+        var sent = new Request { Name = request.RequestName };
+        foreach (var (name, value) in request.Parameters) sent.Parameters[name] = value;
+        return sent;
+    }
+
     private void RefuseOutsideChangeSet(OrganizationRequest request) => RefuseOutsideChangeSet(request.RequestName);
 
     /// <summary>
@@ -558,15 +571,19 @@ public sealed partial class OrganizationService : IOrganizationService
                 return await ReadMetadataSdkAsync(request, ct);
             case "ImportSolution":
                 // Outside the pipeline, in a transaction of its own (metadata before data); prvImportCustomization is demanded first.
-                var (file, options) = SolutionImporter.ReadRequest(request);
+                // The request read in with a mirror of its own and read by the model reader (S.2i2a, Decision 4).
+                var (file, options) = SolutionImporter.ReadRequest(new SdkMirror().In(request)!);
                 await importer.ImportInOwnTransactionAsync(await callerResolver.ResolveAsync(ct), file, options, ct);
                 return new ImportSolutionResponse { ResponseName = "ImportSolution" };
             case "ExportSolution":
                 // A plain data read outside the pipeline; the options are checked and prvExportCustomization demanded first.
-                var exported = await exporter.ExportAsync(await callerResolver.ResolveAsync(ct), request, ct);
+                // The options checked on the values as sent, then the request read in with a mirror of its own (S.2i2a, Decision 4).
+                var exportCaller = await callerResolver.ResolveAsync(ct);
+                SolutionExporter.ReadRequest(ExportOptionsAsSent(request));
+                var exported = await exporter.ExportAsync(exportCaller, new SdkMirror().In(request)!, ct);
                 return new ExportSolutionResponse { ResponseName = "ExportSolution", Results = { ["ExportSolutionFile"] = exported } };
             case "ImportSolutionAsync":
-                var (queuedFile, queuedOptions) = SolutionImporter.ReadRequest(request);
+                var (queuedFile, queuedOptions) = SolutionImporter.ReadRequest(new SdkMirror().In(request)!);
                 var (operationId, importJobId) = await importer.EnqueueAsync(await callerResolver.ResolveAsync(ct), queuedFile, queuedOptions, ct);
                 return new ImportSolutionAsyncResponse
                 {
@@ -584,11 +601,11 @@ public sealed partial class OrganizationService : IOrganizationService
                 return new UninstallSolutionAsyncResponse { ResponseName = "UninstallSolutionAsync", Results = { ["AsyncOperationId"] = uninstallJob } };
             case "StageAndUpgrade":
                 // Staged and promoted in one transaction (plan 2.6, ruling M11); a solution that is not installed is installed.
-                var (upgradeFile, upgradeOptions) = SolutionImporter.ReadRequest(request);
+                var (upgradeFile, upgradeOptions) = SolutionImporter.ReadRequest(new SdkMirror().In(request)!);
                 var upgraded = await promoter.StageAndUpgradeAsync(await callerResolver.ResolveAsync(ct), upgradeFile, upgradeOptions, ct);
                 return new StageAndUpgradeResponse { ResponseName = "StageAndUpgrade", Results = { ["SolutionId"] = upgraded.SolutionId } };
             case "StageAndUpgradeAsync":
-                var (queuedUpgradeFile, queuedUpgradeOptions) = SolutionImporter.ReadRequest(request);
+                var (queuedUpgradeFile, queuedUpgradeOptions) = SolutionImporter.ReadRequest(new SdkMirror().In(request)!);
                 var (upgradeJob, upgradeImportJob) = await promoter.EnqueueStageAndUpgradeAsync(await callerResolver.ResolveAsync(ct),
                     queuedUpgradeFile, queuedUpgradeOptions, ct);
                 return new StageAndUpgradeAsyncResponse
@@ -664,11 +681,12 @@ public sealed partial class OrganizationService : IOrganizationService
         switch (inner.RequestName)
         {
             case "ImportSolution":
-                var (file, options) = SolutionImporter.ReadRequest(inner);
+                // The inner request read in with a mirror of its own and read by the model reader (S.2i2a, Decision 4).
+                var (file, options) = SolutionImporter.ReadRequest(new SdkMirror().In(inner)!);
                 (operationId, _) = await importer.EnqueueAsync(await callerResolver.ResolveAsync(ct), file, options, ct);
                 break;
             case "StageAndUpgrade":
-                var (upgradeFile, upgradeOptions) = SolutionImporter.ReadRequest(inner);
+                var (upgradeFile, upgradeOptions) = SolutionImporter.ReadRequest(new SdkMirror().In(inner)!);
                 (operationId, _) = await promoter.EnqueueStageAndUpgradeAsync(await callerResolver.ResolveAsync(ct), upgradeFile, upgradeOptions, ct);
                 break;
             case "DeleteAndPromote":

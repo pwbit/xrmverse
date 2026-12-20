@@ -182,9 +182,9 @@ public sealed class CalculatedMetadataTests(XrmdFixture fx) : IAsyncLifetime
         (await ScalarTextAsync("SELECT definition FROM meta.attribute WHERE entity_logical_name = N'xrmv_t' AND logical_name = N'xrmv_total'"))
             .Should().NotContain("\"SourceTypeMask\":0");
 
-        var readSimple = ExportedSettings.Attribute(reloaded, "xrmv_t", reloaded.GetEntity("xrmv_t")!.Attributes.Single(x => x.LogicalName == "xrmv_total"));
+        var readSimple = SdkExportedSettings.Attribute(reloaded, "xrmv_t", reloaded.GetEntity("xrmv_t")!.Attributes.Single(x => x.LogicalName == "xrmv_total"));
         ComputedColumnRules.MaskOf(readSimple).Should().Be(0);
-        var read = ExportedSettings.Attribute(reloaded, "xrmv_t", reloaded.GetEntity("xrmv_t")!.Attributes.Single(a => a.LogicalName == "xrmv_calc"));
+        var read = SdkExportedSettings.Attribute(reloaded, "xrmv_t", reloaded.GetEntity("xrmv_t")!.Attributes.Single(a => a.LogicalName == "xrmv_calc"));
         read.SourceType.Should().Be(1);
         SdkComputedColumnRules.FormulaOf(read).Should().Be("<xaml>text</xaml>");
         ComputedColumnRules.MaskOf(read).Should().Be(3);

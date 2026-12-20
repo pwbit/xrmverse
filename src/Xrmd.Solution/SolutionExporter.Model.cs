@@ -13,8 +13,8 @@ public sealed partial class SolutionExporter
     /// The solution's unique name of an <c>ExportSolution</c> model request, after checking every option: the model twin of
     /// <c>ReadRequest(OrganizationRequest)</c>, today's body on the model request, every check in the same
     /// order with the same text (S.2f6c5c, Decision 4). <c>ExportComponentsParams</c> is refused when it holds any value (an
-    /// <see cref="OpaqueValue"/>); a boolean option of another type is refused naming the value's CLR type, as the SDK twin names it. A
-    /// change to one twin goes to both.
+    /// <see cref="OpaqueValue"/>); a boolean option of another type is refused naming the value's CLR type, as the SDK twin named it. The
+    /// SDK edge reads an SDK request's options on the values as sent, then the request in with a mirror (S.2i2a, Decision 4).
     /// </summary>
     /// <exception cref="XrmdFaultException">400 naming the option xrmverse cannot honor or the missing name.</exception>
     public static string ReadRequest(Request request)
@@ -58,7 +58,7 @@ public sealed partial class SolutionExporter
     /// ExportSolution of a model request for <paramref name="caller"/>: the model twin of
     /// <c>ExportAsync(Caller, OrganizationRequest, CancellationToken)</c> (S.2f6c5c, Decision 4): the same checks and the same run as its
     /// SDK twin, on the model request (its options read by <see cref="ReadRequest(Request)"/>); the export runs on a connection of its own
-    /// with no transaction (a plain data read). A change to one twin goes to both.
+    /// with no transaction (a plain data read). The SDK edge calls it on an SDK request read in with a mirror (S.2i2a, Decision 4).
     /// </summary>
     /// <exception cref="XrmdFaultException">As the SDK twin.</exception>
     public async Task<byte[]> ExportAsync(Caller caller, Request request, CancellationToken ct)

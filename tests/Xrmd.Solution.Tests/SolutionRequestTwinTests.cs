@@ -226,10 +226,10 @@ public sealed class SolutionRequestTwinTests
                          Plain(action, ("CustomizationFile", new byte[SolutionImporter.MaxCustomizationFileBytes + 1])))))
             {
                 var twin = ModelTwin(request);
-                Compare($"{action}, {label}", Outcome(() => FileRead(SolutionImporter.ReadRequest(request))), Outcome(() => FileRead(SolutionImporter.ReadRequest(twin))));
-                if (Outcome(() => FileRead(SolutionImporter.ReadRequest(request))).StartsWith("file ", StringComparison.Ordinal))
+                Compare($"{action}, {label}", Outcome(() => FileRead(SdkSolutionImporter.ReadRequest(request))), Outcome(() => FileRead(SolutionImporter.ReadRequest(twin))));
+                if (Outcome(() => FileRead(SdkSolutionImporter.ReadRequest(request))).StartsWith("file ", StringComparison.Ordinal))
                 {
-                    var (sdkFile, sdkOptions) = SolutionImporter.ReadRequest(request);
+                    var (sdkFile, sdkOptions) = SdkSolutionImporter.ReadRequest(request);
                     var (modelFile, modelOptions) = SolutionImporter.ReadRequest(twin);
                     modelFile.Should().Equal(sdkFile, $"{action}, {label}");
                     modelOptions.Should().Be(sdkOptions, $"{action}, {label}");
@@ -239,12 +239,12 @@ public sealed class SolutionRequestTwinTests
         {
             var twin = ModelTwin(request);
             twin.Name.Should().Be(action, label);
-            Compare(label, Outcome(() => FileRead(SolutionImporter.ReadRequest(request))), Outcome(() => FileRead(SolutionImporter.ReadRequest(twin))));
+            Compare(label, Outcome(() => FileRead(SdkSolutionImporter.ReadRequest(request))), Outcome(() => FileRead(SolutionImporter.ReadRequest(twin))));
         }
         foreach (var (label, request) in ExportCases())
         {
             var twin = ModelTwin(request);
-            Compare("ExportSolution, " + label, Outcome(() => "solution " + SolutionExporter.ReadRequest(request)),
+            Compare("ExportSolution, " + label, Outcome(() => "solution " + SdkSolutionExporter.ReadRequest(request)),
                 Outcome(() => "solution " + SolutionExporter.ReadRequest(twin)));
         }
         differences.ToString().Should().BeEmpty();
@@ -272,7 +272,7 @@ public sealed class SolutionRequestTwinTests
         {
             var modelRead = Outcome(() => FileRead(SolutionImporter.ReadRequest(new Request
                 { Name = "ImportSolution", Parameters = { ["CustomizationFile"] = new byte[] { 1 }, ["SolutionParameters"] = model } })));
-            var sdkRead = Outcome(() => FileRead(SolutionImporter.ReadRequest(Plain("ImportSolution", ("CustomizationFile", new byte[] { 1 }), ("SolutionParameters", sdk)))));
+            var sdkRead = Outcome(() => FileRead(SdkSolutionImporter.ReadRequest(Plain("ImportSolution", ("CustomizationFile", new byte[] { 1 }), ("SolutionParameters", sdk)))));
             modelRead.Should().Be(sdkRead, label);
             if (refused) modelRead.Should().EndWith(SolutionImporter.SolutionParametersNotSupported, label);
             else modelRead.Should().StartWith("file ", label);

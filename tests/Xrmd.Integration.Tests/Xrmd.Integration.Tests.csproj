@@ -53,6 +53,8 @@
     <Compile Include="..\Shared\SdkTwins\Security\SdkSecurityTwins.cs" Link="Shared\SdkTwins\Security\SdkSecurityTwins.cs" />
     <Compile Include="..\Shared\SdkTwins\Security\SdkSecurityTypes.cs" Link="Shared\SdkTwins\Security\SdkSecurityTypes.cs" />
     <Compile Include="..\Shared\SdkTwins\Security\SecurityRules.Sdk.cs" Link="Shared\SdkTwins\Security\SecurityRules.Sdk.cs" />
+    <Compile Include="..\Shared\SdkTwins\Solution\ExportedSettings.Sdk.cs" Link="Shared\SdkTwins\Solution\ExportedSettings.Sdk.cs" />
+    <Compile Include="..\Shared\SdkTwins\Solution\SolutionRequests.Sdk.cs" Link="Shared\SdkTwins\Solution\SolutionRequests.Sdk.cs" />
     <Compile Include="..\Shared\SdkTwins\Metadata\SdkActivitySchema.cs" Link="Shared\SdkTwins\Metadata\SdkActivitySchema.cs" />
     <Compile Include="..\Shared\SdkTwins\Metadata\SdkAuditDefaults.cs" Link="Shared\SdkTwins\Metadata\SdkAuditDefaults.cs" />
     <Compile Include="..\Shared\SdkTwins\Metadata\SdkAutoNumber.cs" Link="Shared\SdkTwins\Metadata\SdkAutoNumber.cs" />

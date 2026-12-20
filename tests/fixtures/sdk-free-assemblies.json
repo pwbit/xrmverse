@@ -1,7 +1,6 @@
 {
   "referenceSdk": [
     "Xrmd.Abstractions",
-    "Xrmd.Admin",
     "Xrmd.Core",
     "Xrmd.Host",
     "Xrmd.Metadata",

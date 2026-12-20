@@ -41,7 +41,7 @@ public enum ResultKind
 /// <param name="Unreadable">A secured column the caller cannot read through its profiles
 /// (<see cref="IQuerySecurity.UnreadableColumns"/>): its value is returned only on the rows a field share grants it on, null
 /// elsewhere. In a distinct query it is not read at all (<c>NULL</c>).</param>
-public sealed partial record ResultColumn(string SqlAlias, string? EntityAlias, string EntityName,
+public sealed record ResultColumn(string SqlAlias, string? EntityAlias, string EntityName,
     ColumnDefinition? Column, ResultKind Kind, string ResultName, bool Unreadable = false);
 
 /// <summary>
@@ -61,5 +61,5 @@ public sealed partial record ResultColumn(string SqlAlias, string? EntityAlias, 
 /// <param name="CountSql">Scalar query run with the same <see cref="Parameters"/> (unused ones are harmless).
 /// Aggregate queries: the <c>TOP 50001</c> record-limit probe over the base rows (compare with 50,000). Other
 /// queries: the total record count when it cannot be a window column (keyset paging or distinct); null otherwise.</param>
-public sealed partial record CompiledQuery(string Sql, IReadOnlyList<DbParameter> Parameters, IReadOnlyList<ResultColumn> Columns,
+public sealed record CompiledQuery(string Sql, IReadOnlyList<DbParameter> Parameters, IReadOnlyList<ResultColumn> Columns,
     TableDefinition Table, int PageSize, int PageNumber, bool UsesKeyset, string? CountSql);

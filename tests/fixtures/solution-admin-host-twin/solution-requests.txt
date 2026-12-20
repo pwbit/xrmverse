@@ -1,0 +1,709 @@
+=== ImportSolution ===
+--- ImportSolution, the file
+  ImportSolutionResponse
+  importjob of the given id: exists, solutionname "syexport"
+  importjob rows added: 1
+--- ImportSolution, no CustomizationFile
+  XrmdFaultException 0x80040203 400 "Required parameter 'CustomizationFile' of request 'ImportSolution' is missing or empty."
+  importjob of the given id: none
+  importjob rows added: 0
+--- ImportSolution, CustomizationFile empty
+  XrmdFaultException 0x80040203 400 "Required parameter 'CustomizationFile' of request 'ImportSolution' is missing or empty."
+  importjob of the given id: none
+  importjob rows added: 0
+--- ImportSolution, CustomizationFile a string
+  XrmdFaultException 0x80040203 400 "Required parameter 'CustomizationFile' of request 'ImportSolution' is missing or empty."
+  importjob of the given id: none
+  importjob rows added: 0
+--- ImportSolution, CustomizationFile of MaxCustomizationFileBytes + 1 bytes
+  XrmdFaultException 0x80040375 400 "The import file is too large to upload."
+  importjob of the given id: none
+  importjob rows added: 0
+--- ImportSolution, ConvertToManaged true
+  XrmdFaultException 0x80040203 400 "ConvertToManaged is not supported: the option is deprecated, and xrmverse does not convert unmanaged components to managed."
+  importjob of the given id: none
+  importjob rows added: 0
+--- ImportSolution, ConvertToManaged false
+  ImportSolutionResponse
+  importjob of the given id: exists, solutionname "syexport"
+  importjob rows added: 1
+--- ImportSolution, ComponentParameters an empty EntityCollection
+  ImportSolutionResponse
+  importjob of the given id: exists, solutionname "syexport"
+  importjob rows added: 1
+--- ImportSolution, ComponentParameters an EntityCollection of one entity
+  XrmdFaultException 0x80040203 400 "ComponentParameters is not supported: xrmverse does not override component values (connection references, environment variables) on import."
+  importjob of the given id: none
+  importjob rows added: 0
+--- ImportSolution, ComponentParameters an entity, not a collection
+  ImportSolutionResponse
+  importjob of the given id: exists, solutionname "syexport"
+  importjob rows added: 1
+--- ImportSolution, SolutionParameters null
+  ImportSolutionResponse
+  importjob of the given id: exists, solutionname "syexport"
+  importjob rows added: 1
+--- ImportSolution, SolutionParameters an empty SolutionParameters
+  ImportSolutionResponse
+  importjob of the given id: exists, solutionname "syexport"
+  importjob rows added: 1
+--- ImportSolution, SolutionParameters a SolutionParameters with an upload id
+  XrmdFaultException 0x80040203 400 "SolutionParameters is not supported: xrmverse has no staged solution uploads nor solution component options."
+  importjob of the given id: none
+  importjob rows added: 0
+--- ImportSolution, SolutionParameters a SolutionParameters with an option
+  XrmdFaultException 0x80040203 400 "SolutionParameters is not supported: xrmverse has no staged solution uploads nor solution component options."
+  importjob of the given id: none
+  importjob rows added: 0
+--- ImportSolution, IsTemplateMode true
+  XrmdFaultException 0x80040203 400 "IsTemplateMode is not supported: xrmverse has no solution templates."
+  importjob of the given id: none
+  importjob rows added: 0
+--- ImportSolution, TemplateSuffix ""
+  ImportSolutionResponse
+  importjob of the given id: exists, solutionname "syexport"
+  importjob rows added: 1
+--- ImportSolution, TemplateSuffix "sy"
+  XrmdFaultException 0x80040203 400 "TemplateSuffix is not supported: xrmverse has no solution templates."
+  importjob of the given id: none
+  importjob rows added: 0
+--- ImportSolution, TemplateDisplayNamePrefix ""
+  ImportSolutionResponse
+  importjob of the given id: exists, solutionname "syexport"
+  importjob rows added: 1
+--- ImportSolution, TemplateDisplayNamePrefix "sy"
+  XrmdFaultException 0x80040203 400 "TemplateDisplayNamePrefix is not supported: xrmverse has no solution templates."
+  importjob of the given id: none
+  importjob rows added: 0
+--- ImportSolution, LayerDesiredOrder set
+  XrmdFaultException 0x80040203 400 "LayerDesiredOrder is not supported: xrmverse places a managed solution's layers by install order only."
+  importjob of the given id: none
+  importjob rows added: 0
+--- ImportSolution, no ImportJobId
+  ImportSolutionResponse
+  importjob rows added: 1
+--- ImportSolution, ImportJobId empty
+  ImportSolutionResponse
+  importjob rows added: 1
+--- ImportSolution, ImportJobId a string
+  ImportSolutionResponse
+  importjob rows added: 1
+--- ImportSolution, OverwriteUnmanagedCustomizations true
+  ImportSolutionResponse
+  importjob of the given id: exists, solutionname "syexport"
+  importjob rows added: 1
+--- ImportSolution, PublishWorkflows true
+  ImportSolutionResponse
+  importjob of the given id: exists, solutionname "syexport"
+  importjob rows added: 1
+--- ImportSolution, HoldingSolution true with a file that is not a solution
+  XrmdFaultException 0x80040203 400 "The solution file is not a valid zip archive."
+  importjob of the given id: none
+  importjob rows added: 1
+=== ImportSolutionAsync ===
+--- ImportSolutionAsync, the file
+  ImportSolutionAsyncResponse; AsyncOperationId {id}; ImportJobKey String {the given import job id}
+  importjob of the given id: none
+  importjob rows added: 0
+--- ImportSolutionAsync, no CustomizationFile
+  XrmdFaultException 0x80040203 400 "Required parameter 'CustomizationFile' of request 'ImportSolutionAsync' is missing or empty."
+  importjob of the given id: none
+  importjob rows added: 0
+--- ImportSolutionAsync, CustomizationFile empty
+  XrmdFaultException 0x80040203 400 "Required parameter 'CustomizationFile' of request 'ImportSolutionAsync' is missing or empty."
+  importjob of the given id: none
+  importjob rows added: 0
+--- ImportSolutionAsync, CustomizationFile a string
+  XrmdFaultException 0x80040203 400 "Required parameter 'CustomizationFile' of request 'ImportSolutionAsync' is missing or empty."
+  importjob of the given id: none
+  importjob rows added: 0
+--- ImportSolutionAsync, CustomizationFile of MaxCustomizationFileBytes + 1 bytes
+  XrmdFaultException 0x80040375 400 "The import file is too large to upload."
+  importjob of the given id: none
+  importjob rows added: 0
+--- ImportSolutionAsync, ConvertToManaged true
+  XrmdFaultException 0x80040203 400 "ConvertToManaged is not supported: the option is deprecated, and xrmverse does not convert unmanaged components to managed."
+  importjob of the given id: none
+  importjob rows added: 0
+--- ImportSolutionAsync, ConvertToManaged false
+  ImportSolutionAsyncResponse; AsyncOperationId {id}; ImportJobKey String {the given import job id}
+  importjob of the given id: none
+  importjob rows added: 0
+--- ImportSolutionAsync, ComponentParameters an empty EntityCollection
+  ImportSolutionAsyncResponse; AsyncOperationId {id}; ImportJobKey String {the given import job id}
+  importjob of the given id: none
+  importjob rows added: 0
+--- ImportSolutionAsync, ComponentParameters an EntityCollection of one entity
+  XrmdFaultException 0x80040203 400 "ComponentParameters is not supported: xrmverse does not override component values (connection references, environment variables) on import."
+  importjob of the given id: none
+  importjob rows added: 0
+--- ImportSolutionAsync, ComponentParameters an entity, not a collection
+  ImportSolutionAsyncResponse; AsyncOperationId {id}; ImportJobKey String {the given import job id}
+  importjob of the given id: none
+  importjob rows added: 0
+--- ImportSolutionAsync, SolutionParameters null
+  ImportSolutionAsyncResponse; AsyncOperationId {id}; ImportJobKey String {the given import job id}
+  importjob of the given id: none
+  importjob rows added: 0
+--- ImportSolutionAsync, SolutionParameters an empty SolutionParameters
+  ImportSolutionAsyncResponse; AsyncOperationId {id}; ImportJobKey String {the given import job id}
+  importjob of the given id: none
+  importjob rows added: 0
+--- ImportSolutionAsync, SolutionParameters a SolutionParameters with an upload id
+  XrmdFaultException 0x80040203 400 "SolutionParameters is not supported: xrmverse has no staged solution uploads nor solution component options."
+  importjob of the given id: none
+  importjob rows added: 0
+--- ImportSolutionAsync, SolutionParameters a SolutionParameters with an option
+  XrmdFaultException 0x80040203 400 "SolutionParameters is not supported: xrmverse has no staged solution uploads nor solution component options."
+  importjob of the given id: none
+  importjob rows added: 0
+--- ImportSolutionAsync, IsTemplateMode true
+  XrmdFaultException 0x80040203 400 "IsTemplateMode is not supported: xrmverse has no solution templates."
+  importjob of the given id: none
+  importjob rows added: 0
+--- ImportSolutionAsync, TemplateSuffix ""
+  ImportSolutionAsyncResponse; AsyncOperationId {id}; ImportJobKey String {the given import job id}
+  importjob of the given id: none
+  importjob rows added: 0
+--- ImportSolutionAsync, TemplateSuffix "sy"
+  XrmdFaultException 0x80040203 400 "TemplateSuffix is not supported: xrmverse has no solution templates."
+  importjob of the given id: none
+  importjob rows added: 0
+--- ImportSolutionAsync, TemplateDisplayNamePrefix ""
+  ImportSolutionAsyncResponse; AsyncOperationId {id}; ImportJobKey String {the given import job id}
+  importjob of the given id: none
+  importjob rows added: 0
+--- ImportSolutionAsync, TemplateDisplayNamePrefix "sy"
+  XrmdFaultException 0x80040203 400 "TemplateDisplayNamePrefix is not supported: xrmverse has no solution templates."
+  importjob of the given id: none
+  importjob rows added: 0
+--- ImportSolutionAsync, LayerDesiredOrder set
+  XrmdFaultException 0x80040203 400 "LayerDesiredOrder is not supported: xrmverse places a managed solution's layers by install order only."
+  importjob of the given id: none
+  importjob rows added: 0
+--- ImportSolutionAsync, no ImportJobId
+  ImportSolutionAsyncResponse; AsyncOperationId {id}; ImportJobKey String {id}
+  importjob rows added: 0
+--- ImportSolutionAsync, ImportJobId empty
+  ImportSolutionAsyncResponse; AsyncOperationId {id}; ImportJobKey String {id}
+  importjob rows added: 0
+--- ImportSolutionAsync, ImportJobId a string
+  ImportSolutionAsyncResponse; AsyncOperationId {id}; ImportJobKey String {id}
+  importjob rows added: 0
+--- ImportSolutionAsync, OverwriteUnmanagedCustomizations true
+  ImportSolutionAsyncResponse; AsyncOperationId {id}; ImportJobKey String {the given import job id}
+  importjob of the given id: none
+  importjob rows added: 0
+--- ImportSolutionAsync, PublishWorkflows true
+  ImportSolutionAsyncResponse; AsyncOperationId {id}; ImportJobKey String {the given import job id}
+  importjob of the given id: none
+  importjob rows added: 0
+--- ImportSolutionAsync, HoldingSolution true with a file that is not a solution
+  ImportSolutionAsyncResponse; AsyncOperationId {id}; ImportJobKey String {the given import job id}
+  importjob of the given id: none
+  importjob rows added: 0
+=== StageAndUpgrade ===
+--- StageAndUpgrade, the file
+  XrmdFaultException 0x80040203 400 "StageAndUpgrade applies to managed solutions only: the file of 'syexport' is unmanaged."
+  importjob of the given id: exists, solutionname "syexport"
+  importjob rows added: 1
+--- StageAndUpgrade, no CustomizationFile
+  XrmdFaultException 0x80040203 400 "Required parameter 'CustomizationFile' of request 'StageAndUpgrade' is missing or empty."
+  importjob of the given id: none
+  importjob rows added: 0
+--- StageAndUpgrade, CustomizationFile empty
+  XrmdFaultException 0x80040203 400 "Required parameter 'CustomizationFile' of request 'StageAndUpgrade' is missing or empty."
+  importjob of the given id: none
+  importjob rows added: 0
+--- StageAndUpgrade, CustomizationFile a string
+  XrmdFaultException 0x80040203 400 "Required parameter 'CustomizationFile' of request 'StageAndUpgrade' is missing or empty."
+  importjob of the given id: none
+  importjob rows added: 0
+--- StageAndUpgrade, CustomizationFile of MaxCustomizationFileBytes + 1 bytes
+  XrmdFaultException 0x80040375 400 "The import file is too large to upload."
+  importjob of the given id: none
+  importjob rows added: 0
+--- StageAndUpgrade, ConvertToManaged true
+  XrmdFaultException 0x80040203 400 "ConvertToManaged is not supported: the option is deprecated, and xrmverse does not convert unmanaged components to managed."
+  importjob of the given id: none
+  importjob rows added: 0
+--- StageAndUpgrade, ConvertToManaged false
+  XrmdFaultException 0x80040203 400 "StageAndUpgrade applies to managed solutions only: the file of 'syexport' is unmanaged."
+  importjob of the given id: exists, solutionname "syexport"
+  importjob rows added: 1
+--- StageAndUpgrade, ComponentParameters an empty EntityCollection
+  XrmdFaultException 0x80040203 400 "StageAndUpgrade applies to managed solutions only: the file of 'syexport' is unmanaged."
+  importjob of the given id: exists, solutionname "syexport"
+  importjob rows added: 1
+--- StageAndUpgrade, ComponentParameters an EntityCollection of one entity
+  XrmdFaultException 0x80040203 400 "ComponentParameters is not supported: xrmverse does not override component values (connection references, environment variables) on import."
+  importjob of the given id: none
+  importjob rows added: 0
+--- StageAndUpgrade, ComponentParameters an entity, not a collection
+  XrmdFaultException 0x80040203 400 "StageAndUpgrade applies to managed solutions only: the file of 'syexport' is unmanaged."
+  importjob of the given id: exists, solutionname "syexport"
+  importjob rows added: 1
+--- StageAndUpgrade, SolutionParameters null
+  XrmdFaultException 0x80040203 400 "StageAndUpgrade applies to managed solutions only: the file of 'syexport' is unmanaged."
+  importjob of the given id: exists, solutionname "syexport"
+  importjob rows added: 1
+--- StageAndUpgrade, SolutionParameters an empty SolutionParameters
+  XrmdFaultException 0x80040203 400 "StageAndUpgrade applies to managed solutions only: the file of 'syexport' is unmanaged."
+  importjob of the given id: exists, solutionname "syexport"
+  importjob rows added: 1
+--- StageAndUpgrade, SolutionParameters a SolutionParameters with an upload id
+  XrmdFaultException 0x80040203 400 "SolutionParameters is not supported: xrmverse has no staged solution uploads nor solution component options."
+  importjob of the given id: none
+  importjob rows added: 0
+--- StageAndUpgrade, SolutionParameters a SolutionParameters with an option
+  XrmdFaultException 0x80040203 400 "SolutionParameters is not supported: xrmverse has no staged solution uploads nor solution component options."
+  importjob of the given id: none
+  importjob rows added: 0
+--- StageAndUpgrade, IsTemplateMode true
+  XrmdFaultException 0x80040203 400 "IsTemplateMode is not supported: xrmverse has no solution templates."
+  importjob of the given id: none
+  importjob rows added: 0
+--- StageAndUpgrade, TemplateSuffix ""
+  XrmdFaultException 0x80040203 400 "StageAndUpgrade applies to managed solutions only: the file of 'syexport' is unmanaged."
+  importjob of the given id: exists, solutionname "syexport"
+  importjob rows added: 1
+--- StageAndUpgrade, TemplateSuffix "sy"
+  XrmdFaultException 0x80040203 400 "TemplateSuffix is not supported: xrmverse has no solution templates."
+  importjob of the given id: none
+  importjob rows added: 0
+--- StageAndUpgrade, TemplateDisplayNamePrefix ""
+  XrmdFaultException 0x80040203 400 "StageAndUpgrade applies to managed solutions only: the file of 'syexport' is unmanaged."
+  importjob of the given id: exists, solutionname "syexport"
+  importjob rows added: 1
+--- StageAndUpgrade, TemplateDisplayNamePrefix "sy"
+  XrmdFaultException 0x80040203 400 "TemplateDisplayNamePrefix is not supported: xrmverse has no solution templates."
+  importjob of the given id: none
+  importjob rows added: 0
+--- StageAndUpgrade, LayerDesiredOrder set
+  XrmdFaultException 0x80040203 400 "LayerDesiredOrder is not supported: xrmverse places a managed solution's layers by install order only."
+  importjob of the given id: none
+  importjob rows added: 0
+--- StageAndUpgrade, no ImportJobId
+  XrmdFaultException 0x80040203 400 "StageAndUpgrade applies to managed solutions only: the file of 'syexport' is unmanaged."
+  importjob rows added: 1
+--- StageAndUpgrade, ImportJobId empty
+  XrmdFaultException 0x80040203 400 "StageAndUpgrade applies to managed solutions only: the file of 'syexport' is unmanaged."
+  importjob rows added: 1
+--- StageAndUpgrade, ImportJobId a string
+  XrmdFaultException 0x80040203 400 "StageAndUpgrade applies to managed solutions only: the file of 'syexport' is unmanaged."
+  importjob rows added: 1
+--- StageAndUpgrade, OverwriteUnmanagedCustomizations true
+  XrmdFaultException 0x80040203 400 "StageAndUpgrade applies to managed solutions only: the file of 'syexport' is unmanaged."
+  importjob of the given id: exists, solutionname "syexport"
+  importjob rows added: 1
+--- StageAndUpgrade, PublishWorkflows true
+  XrmdFaultException 0x80040203 400 "StageAndUpgrade applies to managed solutions only: the file of 'syexport' is unmanaged."
+  importjob of the given id: exists, solutionname "syexport"
+  importjob rows added: 1
+--- StageAndUpgrade, HoldingSolution true with a file that is not a solution
+  XrmdFaultException 0x80040203 400 "The solution file is not a valid zip archive."
+  importjob of the given id: none
+  importjob rows added: 1
+=== StageAndUpgradeAsync ===
+--- StageAndUpgradeAsync, the file
+  XrmdFaultException 0x80040203 400 "StageAndUpgrade applies to managed solutions only: the file of 'syexport' is unmanaged."
+  importjob of the given id: none
+  importjob rows added: 0
+--- StageAndUpgradeAsync, no CustomizationFile
+  XrmdFaultException 0x80040203 400 "Required parameter 'CustomizationFile' of request 'StageAndUpgradeAsync' is missing or empty."
+  importjob of the given id: none
+  importjob rows added: 0
+--- StageAndUpgradeAsync, CustomizationFile empty
+  XrmdFaultException 0x80040203 400 "Required parameter 'CustomizationFile' of request 'StageAndUpgradeAsync' is missing or empty."
+  importjob of the given id: none
+  importjob rows added: 0
+--- StageAndUpgradeAsync, CustomizationFile a string
+  XrmdFaultException 0x80040203 400 "Required parameter 'CustomizationFile' of request 'StageAndUpgradeAsync' is missing or empty."
+  importjob of the given id: none
+  importjob rows added: 0
+--- StageAndUpgradeAsync, CustomizationFile of MaxCustomizationFileBytes + 1 bytes
+  XrmdFaultException 0x80040375 400 "The import file is too large to upload."
+  importjob of the given id: none
+  importjob rows added: 0
+--- StageAndUpgradeAsync, ConvertToManaged true
+  XrmdFaultException 0x80040203 400 "ConvertToManaged is not supported: the option is deprecated, and xrmverse does not convert unmanaged components to managed."
+  importjob of the given id: none
+  importjob rows added: 0
+--- StageAndUpgradeAsync, ConvertToManaged false
+  XrmdFaultException 0x80040203 400 "StageAndUpgrade applies to managed solutions only: the file of 'syexport' is unmanaged."
+  importjob of the given id: none
+  importjob rows added: 0
+--- StageAndUpgradeAsync, ComponentParameters an empty EntityCollection
+  XrmdFaultException 0x80040203 400 "StageAndUpgrade applies to managed solutions only: the file of 'syexport' is unmanaged."
+  importjob of the given id: none
+  importjob rows added: 0
+--- StageAndUpgradeAsync, ComponentParameters an EntityCollection of one entity
+  XrmdFaultException 0x80040203 400 "ComponentParameters is not supported: xrmverse does not override component values (connection references, environment variables) on import."
+  importjob of the given id: none
+  importjob rows added: 0
+--- StageAndUpgradeAsync, ComponentParameters an entity, not a collection
+  XrmdFaultException 0x80040203 400 "StageAndUpgrade applies to managed solutions only: the file of 'syexport' is unmanaged."
+  importjob of the given id: none
+  importjob rows added: 0
+--- StageAndUpgradeAsync, SolutionParameters null
+  XrmdFaultException 0x80040203 400 "StageAndUpgrade applies to managed solutions only: the file of 'syexport' is unmanaged."
+  importjob of the given id: none
+  importjob rows added: 0
+--- StageAndUpgradeAsync, SolutionParameters an empty SolutionParameters
+  XrmdFaultException 0x80040203 400 "StageAndUpgrade applies to managed solutions only: the file of 'syexport' is unmanaged."
+  importjob of the given id: none
+  importjob rows added: 0
+--- StageAndUpgradeAsync, SolutionParameters a SolutionParameters with an upload id
+  XrmdFaultException 0x80040203 400 "SolutionParameters is not supported: xrmverse has no staged solution uploads nor solution component options."
+  importjob of the given id: none
+  importjob rows added: 0
+--- StageAndUpgradeAsync, SolutionParameters a SolutionParameters with an option
+  XrmdFaultException 0x80040203 400 "SolutionParameters is not supported: xrmverse has no staged solution uploads nor solution component options."
+  importjob of the given id: none
+  importjob rows added: 0
+--- StageAndUpgradeAsync, IsTemplateMode true
+  XrmdFaultException 0x80040203 400 "IsTemplateMode is not supported: xrmverse has no solution templates."
+  importjob of the given id: none
+  importjob rows added: 0
+--- StageAndUpgradeAsync, TemplateSuffix ""
+  XrmdFaultException 0x80040203 400 "StageAndUpgrade applies to managed solutions only: the file of 'syexport' is unmanaged."
+  importjob of the given id: none
+  importjob rows added: 0
+--- StageAndUpgradeAsync, TemplateSuffix "sy"
+  XrmdFaultException 0x80040203 400 "TemplateSuffix is not supported: xrmverse has no solution templates."
+  importjob of the given id: none
+  importjob rows added: 0
+--- StageAndUpgradeAsync, TemplateDisplayNamePrefix ""
+  XrmdFaultException 0x80040203 400 "StageAndUpgrade applies to managed solutions only: the file of 'syexport' is unmanaged."
+  importjob of the given id: none
+  importjob rows added: 0
+--- StageAndUpgradeAsync, TemplateDisplayNamePrefix "sy"
+  XrmdFaultException 0x80040203 400 "TemplateDisplayNamePrefix is not supported: xrmverse has no solution templates."
+  importjob of the given id: none
+  importjob rows added: 0
+--- StageAndUpgradeAsync, LayerDesiredOrder set
+  XrmdFaultException 0x80040203 400 "LayerDesiredOrder is not supported: xrmverse places a managed solution's layers by install order only."
+  importjob of the given id: none
+  importjob rows added: 0
+--- StageAndUpgradeAsync, no ImportJobId
+  XrmdFaultException 0x80040203 400 "StageAndUpgrade applies to managed solutions only: the file of 'syexport' is unmanaged."
+  importjob rows added: 0
+--- StageAndUpgradeAsync, ImportJobId empty
+  XrmdFaultException 0x80040203 400 "StageAndUpgrade applies to managed solutions only: the file of 'syexport' is unmanaged."
+  importjob rows added: 0
+--- StageAndUpgradeAsync, ImportJobId a string
+  XrmdFaultException 0x80040203 400 "StageAndUpgrade applies to managed solutions only: the file of 'syexport' is unmanaged."
+  importjob rows added: 0
+--- StageAndUpgradeAsync, OverwriteUnmanagedCustomizations true
+  XrmdFaultException 0x80040203 400 "StageAndUpgrade applies to managed solutions only: the file of 'syexport' is unmanaged."
+  importjob of the given id: none
+  importjob rows added: 0
+--- StageAndUpgradeAsync, PublishWorkflows true
+  XrmdFaultException 0x80040203 400 "StageAndUpgrade applies to managed solutions only: the file of 'syexport' is unmanaged."
+  importjob of the given id: none
+  importjob rows added: 0
+--- StageAndUpgradeAsync, HoldingSolution true with a file that is not a solution
+  XrmdFaultException 0x80040203 400 "The solution file is not a valid zip archive."
+  importjob of the given id: none
+  importjob rows added: 0
+=== ExecuteAsync of ImportSolution ===
+--- ExecuteAsync of ImportSolution, the file
+  ExecuteAsyncResponse; AsyncJobId {id}
+  importjob of the given id: none
+  importjob rows added: 0
+--- ExecuteAsync of ImportSolution, no CustomizationFile
+  XrmdFaultException 0x80040203 400 "Required parameter 'CustomizationFile' of request 'ImportSolution' is missing or empty."
+  importjob of the given id: none
+  importjob rows added: 0
+--- ExecuteAsync of ImportSolution, CustomizationFile empty
+  XrmdFaultException 0x80040203 400 "Required parameter 'CustomizationFile' of request 'ImportSolution' is missing or empty."
+  importjob of the given id: none
+  importjob rows added: 0
+--- ExecuteAsync of ImportSolution, CustomizationFile a string
+  XrmdFaultException 0x80040203 400 "Required parameter 'CustomizationFile' of request 'ImportSolution' is missing or empty."
+  importjob of the given id: none
+  importjob rows added: 0
+--- ExecuteAsync of ImportSolution, CustomizationFile of MaxCustomizationFileBytes + 1 bytes
+  XrmdFaultException 0x80040375 400 "The import file is too large to upload."
+  importjob of the given id: none
+  importjob rows added: 0
+--- ExecuteAsync of ImportSolution, ConvertToManaged true
+  XrmdFaultException 0x80040203 400 "ConvertToManaged is not supported: the option is deprecated, and xrmverse does not convert unmanaged components to managed."
+  importjob of the given id: none
+  importjob rows added: 0
+--- ExecuteAsync of ImportSolution, ConvertToManaged false
+  ExecuteAsyncResponse; AsyncJobId {id}
+  importjob of the given id: none
+  importjob rows added: 0
+--- ExecuteAsync of ImportSolution, ComponentParameters an empty EntityCollection
+  ExecuteAsyncResponse; AsyncJobId {id}
+  importjob of the given id: none
+  importjob rows added: 0
+--- ExecuteAsync of ImportSolution, ComponentParameters an EntityCollection of one entity
+  XrmdFaultException 0x80040203 400 "ComponentParameters is not supported: xrmverse does not override component values (connection references, environment variables) on import."
+  importjob of the given id: none
+  importjob rows added: 0
+--- ExecuteAsync of ImportSolution, ComponentParameters an entity, not a collection
+  ExecuteAsyncResponse; AsyncJobId {id}
+  importjob of the given id: none
+  importjob rows added: 0
+--- ExecuteAsync of ImportSolution, SolutionParameters null
+  ExecuteAsyncResponse; AsyncJobId {id}
+  importjob of the given id: none
+  importjob rows added: 0
+--- ExecuteAsync of ImportSolution, SolutionParameters an empty SolutionParameters
+  ExecuteAsyncResponse; AsyncJobId {id}
+  importjob of the given id: none
+  importjob rows added: 0
+--- ExecuteAsync of ImportSolution, SolutionParameters a SolutionParameters with an upload id
+  XrmdFaultException 0x80040203 400 "SolutionParameters is not supported: xrmverse has no staged solution uploads nor solution component options."
+  importjob of the given id: none
+  importjob rows added: 0
+--- ExecuteAsync of ImportSolution, SolutionParameters a SolutionParameters with an option
+  XrmdFaultException 0x80040203 400 "SolutionParameters is not supported: xrmverse has no staged solution uploads nor solution component options."
+  importjob of the given id: none
+  importjob rows added: 0
+--- ExecuteAsync of ImportSolution, IsTemplateMode true
+  XrmdFaultException 0x80040203 400 "IsTemplateMode is not supported: xrmverse has no solution templates."
+  importjob of the given id: none
+  importjob rows added: 0
+--- ExecuteAsync of ImportSolution, TemplateSuffix ""
+  ExecuteAsyncResponse; AsyncJobId {id}
+  importjob of the given id: none
+  importjob rows added: 0
+--- ExecuteAsync of ImportSolution, TemplateSuffix "sy"
+  XrmdFaultException 0x80040203 400 "TemplateSuffix is not supported: xrmverse has no solution templates."
+  importjob of the given id: none
+  importjob rows added: 0
+--- ExecuteAsync of ImportSolution, TemplateDisplayNamePrefix ""
+  ExecuteAsyncResponse; AsyncJobId {id}
+  importjob of the given id: none
+  importjob rows added: 0
+--- ExecuteAsync of ImportSolution, TemplateDisplayNamePrefix "sy"
+  XrmdFaultException 0x80040203 400 "TemplateDisplayNamePrefix is not supported: xrmverse has no solution templates."
+  importjob of the given id: none
+  importjob rows added: 0
+--- ExecuteAsync of ImportSolution, LayerDesiredOrder set
+  XrmdFaultException 0x80040203 400 "LayerDesiredOrder is not supported: xrmverse places a managed solution's layers by install order only."
+  importjob of the given id: none
+  importjob rows added: 0
+--- ExecuteAsync of ImportSolution, no ImportJobId
+  ExecuteAsyncResponse; AsyncJobId {id}
+  importjob rows added: 0
+--- ExecuteAsync of ImportSolution, ImportJobId empty
+  ExecuteAsyncResponse; AsyncJobId {id}
+  importjob rows added: 0
+--- ExecuteAsync of ImportSolution, ImportJobId a string
+  ExecuteAsyncResponse; AsyncJobId {id}
+  importjob rows added: 0
+--- ExecuteAsync of ImportSolution, OverwriteUnmanagedCustomizations true
+  ExecuteAsyncResponse; AsyncJobId {id}
+  importjob of the given id: none
+  importjob rows added: 0
+--- ExecuteAsync of ImportSolution, PublishWorkflows true
+  ExecuteAsyncResponse; AsyncJobId {id}
+  importjob of the given id: none
+  importjob rows added: 0
+--- ExecuteAsync of ImportSolution, HoldingSolution true with a file that is not a solution
+  ExecuteAsyncResponse; AsyncJobId {id}
+  importjob of the given id: none
+  importjob rows added: 0
+=== ExecuteAsync of StageAndUpgrade ===
+--- ExecuteAsync of StageAndUpgrade, the file
+  XrmdFaultException 0x80040203 400 "StageAndUpgrade applies to managed solutions only: the file of 'syexport' is unmanaged."
+  importjob of the given id: none
+  importjob rows added: 0
+--- ExecuteAsync of StageAndUpgrade, no CustomizationFile
+  XrmdFaultException 0x80040203 400 "Required parameter 'CustomizationFile' of request 'StageAndUpgrade' is missing or empty."
+  importjob of the given id: none
+  importjob rows added: 0
+--- ExecuteAsync of StageAndUpgrade, CustomizationFile empty
+  XrmdFaultException 0x80040203 400 "Required parameter 'CustomizationFile' of request 'StageAndUpgrade' is missing or empty."
+  importjob of the given id: none
+  importjob rows added: 0
+--- ExecuteAsync of StageAndUpgrade, CustomizationFile a string
+  XrmdFaultException 0x80040203 400 "Required parameter 'CustomizationFile' of request 'StageAndUpgrade' is missing or empty."
+  importjob of the given id: none
+  importjob rows added: 0
+--- ExecuteAsync of StageAndUpgrade, CustomizationFile of MaxCustomizationFileBytes + 1 bytes
+  XrmdFaultException 0x80040375 400 "The import file is too large to upload."
+  importjob of the given id: none
+  importjob rows added: 0
+--- ExecuteAsync of StageAndUpgrade, ConvertToManaged true
+  XrmdFaultException 0x80040203 400 "ConvertToManaged is not supported: the option is deprecated, and xrmverse does not convert unmanaged components to managed."
+  importjob of the given id: none
+  importjob rows added: 0
+--- ExecuteAsync of StageAndUpgrade, ConvertToManaged false
+  XrmdFaultException 0x80040203 400 "StageAndUpgrade applies to managed solutions only: the file of 'syexport' is unmanaged."
+  importjob of the given id: none
+  importjob rows added: 0
+--- ExecuteAsync of StageAndUpgrade, ComponentParameters an empty EntityCollection
+  XrmdFaultException 0x80040203 400 "StageAndUpgrade applies to managed solutions only: the file of 'syexport' is unmanaged."
+  importjob of the given id: none
+  importjob rows added: 0
+--- ExecuteAsync of StageAndUpgrade, ComponentParameters an EntityCollection of one entity
+  XrmdFaultException 0x80040203 400 "ComponentParameters is not supported: xrmverse does not override component values (connection references, environment variables) on import."
+  importjob of the given id: none
+  importjob rows added: 0
+--- ExecuteAsync of StageAndUpgrade, ComponentParameters an entity, not a collection
+  XrmdFaultException 0x80040203 400 "StageAndUpgrade applies to managed solutions only: the file of 'syexport' is unmanaged."
+  importjob of the given id: none
+  importjob rows added: 0
+--- ExecuteAsync of StageAndUpgrade, SolutionParameters null
+  XrmdFaultException 0x80040203 400 "StageAndUpgrade applies to managed solutions only: the file of 'syexport' is unmanaged."
+  importjob of the given id: none
+  importjob rows added: 0
+--- ExecuteAsync of StageAndUpgrade, SolutionParameters an empty SolutionParameters
+  XrmdFaultException 0x80040203 400 "StageAndUpgrade applies to managed solutions only: the file of 'syexport' is unmanaged."
+  importjob of the given id: none
+  importjob rows added: 0
+--- ExecuteAsync of StageAndUpgrade, SolutionParameters a SolutionParameters with an upload id
+  XrmdFaultException 0x80040203 400 "SolutionParameters is not supported: xrmverse has no staged solution uploads nor solution component options."
+  importjob of the given id: none
+  importjob rows added: 0
+--- ExecuteAsync of StageAndUpgrade, SolutionParameters a SolutionParameters with an option
+  XrmdFaultException 0x80040203 400 "SolutionParameters is not supported: xrmverse has no staged solution uploads nor solution component options."
+  importjob of the given id: none
+  importjob rows added: 0
+--- ExecuteAsync of StageAndUpgrade, IsTemplateMode true
+  XrmdFaultException 0x80040203 400 "IsTemplateMode is not supported: xrmverse has no solution templates."
+  importjob of the given id: none
+  importjob rows added: 0
+--- ExecuteAsync of StageAndUpgrade, TemplateSuffix ""
+  XrmdFaultException 0x80040203 400 "StageAndUpgrade applies to managed solutions only: the file of 'syexport' is unmanaged."
+  importjob of the given id: none
+  importjob rows added: 0
+--- ExecuteAsync of StageAndUpgrade, TemplateSuffix "sy"
+  XrmdFaultException 0x80040203 400 "TemplateSuffix is not supported: xrmverse has no solution templates."
+  importjob of the given id: none
+  importjob rows added: 0
+--- ExecuteAsync of StageAndUpgrade, TemplateDisplayNamePrefix ""
+  XrmdFaultException 0x80040203 400 "StageAndUpgrade applies to managed solutions only: the file of 'syexport' is unmanaged."
+  importjob of the given id: none
+  importjob rows added: 0
+--- ExecuteAsync of StageAndUpgrade, TemplateDisplayNamePrefix "sy"
+  XrmdFaultException 0x80040203 400 "TemplateDisplayNamePrefix is not supported: xrmverse has no solution templates."
+  importjob of the given id: none
+  importjob rows added: 0
+--- ExecuteAsync of StageAndUpgrade, LayerDesiredOrder set
+  XrmdFaultException 0x80040203 400 "LayerDesiredOrder is not supported: xrmverse places a managed solution's layers by install order only."
+  importjob of the given id: none
+  importjob rows added: 0
+--- ExecuteAsync of StageAndUpgrade, no ImportJobId
+  XrmdFaultException 0x80040203 400 "StageAndUpgrade applies to managed solutions only: the file of 'syexport' is unmanaged."
+  importjob rows added: 0
+--- ExecuteAsync of StageAndUpgrade, ImportJobId empty
+  XrmdFaultException 0x80040203 400 "StageAndUpgrade applies to managed solutions only: the file of 'syexport' is unmanaged."
+  importjob rows added: 0
+--- ExecuteAsync of StageAndUpgrade, ImportJobId a string
+  XrmdFaultException 0x80040203 400 "StageAndUpgrade applies to managed solutions only: the file of 'syexport' is unmanaged."
+  importjob rows added: 0
+--- ExecuteAsync of StageAndUpgrade, OverwriteUnmanagedCustomizations true
+  XrmdFaultException 0x80040203 400 "StageAndUpgrade applies to managed solutions only: the file of 'syexport' is unmanaged."
+  importjob of the given id: none
+  importjob rows added: 0
+--- ExecuteAsync of StageAndUpgrade, PublishWorkflows true
+  XrmdFaultException 0x80040203 400 "StageAndUpgrade applies to managed solutions only: the file of 'syexport' is unmanaged."
+  importjob of the given id: none
+  importjob rows added: 0
+--- ExecuteAsync of StageAndUpgrade, HoldingSolution true with a file that is not a solution
+  XrmdFaultException 0x80040203 400 "The solution file is not a valid zip archive."
+  importjob of the given id: none
+  importjob rows added: 0
+=== ExportSolution ===
+--- ExportSolution, syexport
+  ExportSolutionResponse; ExportSolutionFile byte[], a zip of entries [Content_Types].xml (265 bytes), customizations.xml (509 bytes), solution.xml (1060 bytes)
+--- ExportSolution, no SolutionName
+  XrmdFaultException 0x80040203 400 "Required parameter 'SolutionName' of request 'ExportSolution' is missing or empty."
+--- ExportSolution, SolutionName empty
+  XrmdFaultException 0x80040203 400 "Required parameter 'SolutionName' of request 'ExportSolution' is missing or empty."
+--- ExportSolution, SolutionName unknown
+  XrmdFaultException 0x80040217 404 "The solution with unique name 'synosuch' does not exist."
+--- ExportSolution, Managed true
+  XrmdFaultException 0x80040203 400 "Managed is not supported: xrmverse exports unmanaged solutions only."
+--- ExportSolution, ExportAutoNumberingSettings true
+  XrmdFaultException 0x80040203 400 "ExportAutoNumberingSettings is not supported: xrmverse has no such organization settings to export."
+--- ExportSolution, ExportCalendarSettings true
+  XrmdFaultException 0x80040203 400 "ExportCalendarSettings is not supported: xrmverse has no such organization settings to export."
+--- ExportSolution, ExportCustomizationSettings true
+  XrmdFaultException 0x80040203 400 "ExportCustomizationSettings is not supported: xrmverse has no such organization settings to export."
+--- ExportSolution, ExportEmailTrackingSettings true
+  XrmdFaultException 0x80040203 400 "ExportEmailTrackingSettings is not supported: xrmverse has no such organization settings to export."
+--- ExportSolution, ExportGeneralSettings true
+  XrmdFaultException 0x80040203 400 "ExportGeneralSettings is not supported: xrmverse has no such organization settings to export."
+--- ExportSolution, ExportMarketingSettings true
+  XrmdFaultException 0x80040203 400 "ExportMarketingSettings is not supported: xrmverse has no such organization settings to export."
+--- ExportSolution, ExportOutlookSynchronizationSettings true
+  XrmdFaultException 0x80040203 400 "ExportOutlookSynchronizationSettings is not supported: xrmverse has no such organization settings to export."
+--- ExportSolution, ExportRelationshipRoles true
+  XrmdFaultException 0x80040203 400 "ExportRelationshipRoles is not supported: xrmverse has no such organization settings to export."
+--- ExportSolution, ExportIsvConfig true
+  XrmdFaultException 0x80040203 400 "ExportIsvConfig is not supported: xrmverse has no such organization settings to export."
+--- ExportSolution, ExportSales true
+  XrmdFaultException 0x80040203 400 "ExportSales is not supported: xrmverse has no such organization settings to export."
+--- ExportSolution, ExportExternalApplications true
+  XrmdFaultException 0x80040203 400 "ExportExternalApplications is not supported: xrmverse has no such organization settings to export."
+--- ExportSolution, Managed false
+  ExportSolutionResponse; ExportSolutionFile byte[], a zip of entries [Content_Types].xml (265 bytes), customizations.xml (509 bytes), solution.xml (1060 bytes)
+--- ExportSolution, ExportAutoNumberingSettings false
+  ExportSolutionResponse; ExportSolutionFile byte[], a zip of entries [Content_Types].xml (265 bytes), customizations.xml (509 bytes), solution.xml (1060 bytes)
+--- ExportSolution, ExportCalendarSettings false
+  ExportSolutionResponse; ExportSolutionFile byte[], a zip of entries [Content_Types].xml (265 bytes), customizations.xml (509 bytes), solution.xml (1060 bytes)
+--- ExportSolution, ExportCustomizationSettings false
+  ExportSolutionResponse; ExportSolutionFile byte[], a zip of entries [Content_Types].xml (265 bytes), customizations.xml (509 bytes), solution.xml (1060 bytes)
+--- ExportSolution, ExportEmailTrackingSettings false
+  ExportSolutionResponse; ExportSolutionFile byte[], a zip of entries [Content_Types].xml (265 bytes), customizations.xml (509 bytes), solution.xml (1060 bytes)
+--- ExportSolution, ExportGeneralSettings false
+  ExportSolutionResponse; ExportSolutionFile byte[], a zip of entries [Content_Types].xml (265 bytes), customizations.xml (509 bytes), solution.xml (1060 bytes)
+--- ExportSolution, ExportMarketingSettings false
+  ExportSolutionResponse; ExportSolutionFile byte[], a zip of entries [Content_Types].xml (265 bytes), customizations.xml (509 bytes), solution.xml (1060 bytes)
+--- ExportSolution, ExportOutlookSynchronizationSettings false
+  ExportSolutionResponse; ExportSolutionFile byte[], a zip of entries [Content_Types].xml (265 bytes), customizations.xml (509 bytes), solution.xml (1060 bytes)
+--- ExportSolution, ExportRelationshipRoles false
+  ExportSolutionResponse; ExportSolutionFile byte[], a zip of entries [Content_Types].xml (265 bytes), customizations.xml (509 bytes), solution.xml (1060 bytes)
+--- ExportSolution, ExportIsvConfig false
+  ExportSolutionResponse; ExportSolutionFile byte[], a zip of entries [Content_Types].xml (265 bytes), customizations.xml (509 bytes), solution.xml (1060 bytes)
+--- ExportSolution, ExportSales false
+  ExportSolutionResponse; ExportSolutionFile byte[], a zip of entries [Content_Types].xml (265 bytes), customizations.xml (509 bytes), solution.xml (1060 bytes)
+--- ExportSolution, ExportExternalApplications false
+  ExportSolutionResponse; ExportSolutionFile byte[], a zip of entries [Content_Types].xml (265 bytes), customizations.xml (509 bytes), solution.xml (1060 bytes)
+--- ExportSolution, Managed an EntityCollection
+  XrmdFaultException 0x80040203 400 "The parameter 'Managed' of ExportSolution must be a Boolean, not EntityCollection ('Microsoft.Xrm.Sdk.EntityCollection')."
+--- ExportSolution, ExportCalendarSettings an EntityCollection
+  XrmdFaultException 0x80040203 400 "The parameter 'ExportCalendarSettings' of ExportSolution must be a Boolean, not EntityCollection ('Microsoft.Xrm.Sdk.EntityCollection')."
+--- ExportSolution, Managed an Entity
+  XrmdFaultException 0x80040203 400 "The parameter 'Managed' of ExportSolution must be a Boolean, not Entity ('Microsoft.Xrm.Sdk.Entity')."
+--- ExportSolution, ExportCalendarSettings an Entity
+  XrmdFaultException 0x80040203 400 "The parameter 'ExportCalendarSettings' of ExportSolution must be a Boolean, not Entity ('Microsoft.Xrm.Sdk.Entity')."
+--- ExportSolution, Managed an EntityReference
+  XrmdFaultException 0x80040203 400 "The parameter 'Managed' of ExportSolution must be a Boolean, not EntityReference ('Microsoft.Xrm.Sdk.EntityReference')."
+--- ExportSolution, ExportCalendarSettings an EntityReference
+  XrmdFaultException 0x80040203 400 "The parameter 'ExportCalendarSettings' of ExportSolution must be a Boolean, not EntityReference ('Microsoft.Xrm.Sdk.EntityReference')."
+--- ExportSolution, Managed an OptionSetValue
+  XrmdFaultException 0x80040203 400 "The parameter 'Managed' of ExportSolution must be a Boolean, not OptionSetValue ('Microsoft.Xrm.Sdk.OptionSetValue')."
+--- ExportSolution, ExportCalendarSettings an OptionSetValue
+  XrmdFaultException 0x80040203 400 "The parameter 'ExportCalendarSettings' of ExportSolution must be a Boolean, not OptionSetValue ('Microsoft.Xrm.Sdk.OptionSetValue')."
+--- ExportSolution, Managed a Money
+  XrmdFaultException 0x80040203 400 "The parameter 'Managed' of ExportSolution must be a Boolean, not Money ('Microsoft.Xrm.Sdk.Money')."
+--- ExportSolution, ExportCalendarSettings a Money
+  XrmdFaultException 0x80040203 400 "The parameter 'ExportCalendarSettings' of ExportSolution must be a Boolean, not Money ('Microsoft.Xrm.Sdk.Money')."
+--- ExportSolution, Managed an AttributeAuditDetail
+  XrmdFaultException 0x80040203 400 "The parameter 'Managed' of ExportSolution must be a Boolean, not AttributeAuditDetail ('Microsoft.Crm.Sdk.Messages.AttributeAuditDetail')."
+--- ExportSolution, ExportCalendarSettings an AttributeAuditDetail
+  XrmdFaultException 0x80040203 400 "The parameter 'ExportCalendarSettings' of ExportSolution must be a Boolean, not AttributeAuditDetail ('Microsoft.Crm.Sdk.Messages.AttributeAuditDetail')."
+--- ExportSolution, Managed a string
+  XrmdFaultException 0x80040203 400 "The parameter 'Managed' of ExportSolution must be a Boolean, not String ('true')."
+--- ExportSolution, ExportCalendarSettings a string
+  XrmdFaultException 0x80040203 400 "The parameter 'ExportCalendarSettings' of ExportSolution must be a Boolean, not String ('true')."
+--- ExportSolution, Managed an Int32
+  XrmdFaultException 0x80040203 400 "The parameter 'Managed' of ExportSolution must be a Boolean, not Int32 ('1')."
+--- ExportSolution, ExportCalendarSettings an Int32
+  XrmdFaultException 0x80040203 400 "The parameter 'ExportCalendarSettings' of ExportSolution must be a Boolean, not Int32 ('1')."
+--- ExportSolution, TargetVersion empty
+  ExportSolutionResponse; ExportSolutionFile byte[], a zip of entries [Content_Types].xml (265 bytes), customizations.xml (509 bytes), solution.xml (1060 bytes)
+--- ExportSolution, TargetVersion set
+  XrmdFaultException 0x80040203 400 "TargetVersion is not supported: xrmverse writes one solution format, not one for version '9.2.0.0'."
+--- ExportSolution, ExportComponentsParams set
+  XrmdFaultException 0x80040203 400 "ExportComponentsParams is not supported: xrmverse exports every component of the solution."
+--- ExportSolution, an unknown parameter
+  XrmdFaultException 0x80040203 400 "The parameter 'SyUnknown' of ExportSolution is not supported by xrmverse."

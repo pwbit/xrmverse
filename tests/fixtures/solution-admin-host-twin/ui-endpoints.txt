@@ -1,0 +1,1084 @@
+=== setup ===
+web resource sy_/CASE.js next to sy_/Case.js: created
+=== Test Admin ===
+--- GET /WebResources/sy_/page.html
+  status 200
+  Content-Type "text/html; charset=utf-8"
+  Cache-Control "no-cache, private"
+  X-Content-Type-Options "nosniff"
+  ETag the expected one
+  body "<!DOCTYPE html><html><body>sy page</body></html>"
+--- GET /WebResources/sy_/page.html, If-None-Match the returned ETag
+  status 304
+  Content-Type none
+  Cache-Control "no-cache, private"
+  X-Content-Type-Options "nosniff"
+  ETag the expected one
+  body empty
+--- GET /WebResources/sy_/page.html, If-None-Match another ETag
+  status 200
+  Content-Type "text/html; charset=utf-8"
+  Cache-Control "no-cache, private"
+  X-Content-Type-Options "nosniff"
+  ETag the expected one
+  body "<!DOCTYPE html><html><body>sy page</body></html>"
+--- GET /WebResources/sy_/style.css
+  status 200
+  Content-Type "text/css; charset=utf-8"
+  Cache-Control "no-cache, private"
+  X-Content-Type-Options "nosniff"
+  ETag the expected one
+  body "body { color: black; }"
+--- GET /WebResources/sy_/script.js
+  status 200
+  Content-Type "application/javascript; charset=utf-8"
+  Cache-Control "no-cache, private"
+  X-Content-Type-Options "nosniff"
+  ETag the expected one
+  body "function syLoad() { return 1; }"
+--- GET /WebResources/sy_/data.xml
+  status 200
+  Content-Type "text/xml; charset=utf-8"
+  Cache-Control "no-cache, private"
+  X-Content-Type-Options "nosniff"
+  ETag the expected one
+  body "<sy><item/></sy>"
+--- GET /WebResources/sy_/Img/Logo.PNG
+  status 200
+  Content-Type "image/png"
+  Cache-Control "no-cache, private"
+  X-Content-Type-Options "nosniff"
+  ETag the expected one
+  body 11 bytes, sha256 7f47b756761a46e6d4a4d96f0d8a4448f8449235009d1f3ad1493f5c773c19e8
+--- GET /WebResources/sy_/photo.jpg
+  status 200
+  Content-Type "image/jpeg"
+  Cache-Control "no-cache, private"
+  X-Content-Type-Options "nosniff"
+  ETag the expected one
+  body 7 bytes, sha256 11b2b778c9beb4b70adcdba641f434393bf8a513ca0b11115d0b244d8bd8744e
+--- GET /WebResources/sy_/anim.gif
+  status 200
+  Content-Type "image/gif"
+  Cache-Control "no-cache, private"
+  X-Content-Type-Options "nosniff"
+  ETag the expected one
+  body 8 bytes, sha256 679cf36a3e06c4090afd38e508a7e3e724e9545ed62ef13497dcb2cbf6ecc4b4
+--- GET /WebResources/sy_/a.xap
+  status 415
+  Content-Type "application/problem+json"
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body "{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.16","title":"Unsupported Media Type","status":415,"detail":"Web resources of type 8 are not served."}"
+--- GET /WebResources/sy_/sheet.xsl
+  status 200
+  Content-Type "text/xml; charset=utf-8"
+  Cache-Control "no-cache, private"
+  X-Content-Type-Options "nosniff"
+  ETag the expected one
+  body "<xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="1.0"/>"
+--- GET /WebResources/sy_/icon.ico
+  status 200
+  Content-Type "image/x-icon"
+  Cache-Control "no-cache, private"
+  X-Content-Type-Options "nosniff"
+  ETag the expected one
+  body 5 bytes, sha256 1b8690d10928f9f67ad9aff261106fb69085b3f8145a657ec7eaed5c2d1100eb
+--- GET /WebResources/sy_/vector.svg
+  status 200
+  Content-Type "image/svg+xml; charset=utf-8"
+  Cache-Control "no-cache, private"
+  X-Content-Type-Options "nosniff"
+  ETag the expected one
+  body "<svg xmlns="http://www.w3.org/2000/svg"/>"
+--- GET /WebResources/sy_/strings.resx
+  status 200
+  Content-Type "text/xml; charset=utf-8"
+  Cache-Control "no-cache, private"
+  X-Content-Type-Options "nosniff"
+  ETag the expected one
+  body "<root><data name="sy"><value>sy</value></data></root>"
+--- GET /WebResources/sy_/empty.js
+  status 200
+  Content-Type "application/javascript; charset=utf-8"
+  Cache-Control "no-cache, private"
+  X-Content-Type-Options "nosniff"
+  ETag the expected one
+  body empty
+--- GET /WebResources/sy_/blank.html
+  status 200
+  Content-Type "text/html; charset=utf-8"
+  Cache-Control "no-cache, private"
+  X-Content-Type-Options "nosniff"
+  ETag the expected one
+  body empty
+--- GET /WebResources/SY_/PAGE.HTML
+  status 200
+  Content-Type "text/html; charset=utf-8"
+  Cache-Control "no-cache, private"
+  X-Content-Type-Options "nosniff"
+  ETag the expected one
+  body "<!DOCTYPE html><html><body>sy page</body></html>"
+--- GET /WebResources/sy_/img/logo.png
+  status 200
+  Content-Type "image/png"
+  Cache-Control "no-cache, private"
+  X-Content-Type-Options "nosniff"
+  ETag the expected one
+  body 11 bytes, sha256 7f47b756761a46e6d4a4d96f0d8a4448f8449235009d1f3ad1493f5c773c19e8
+--- GET /WebResources/sy_/case.js
+  status 200
+  Content-Type "application/javascript; charset=utf-8"
+  Cache-Control "no-cache, private"
+  X-Content-Type-Options "nosniff"
+  ETag the expected one
+  body "var first = 1;"
+--- GET /WebResources/sy_/Case.js
+  status 200
+  Content-Type "application/javascript; charset=utf-8"
+  Cache-Control "no-cache, private"
+  X-Content-Type-Options "nosniff"
+  ETag the expected one
+  body "var first = 1;"
+--- GET /WebResources/sy_/CASE.js
+  status 200
+  Content-Type "application/javascript; charset=utf-8"
+  Cache-Control "no-cache, private"
+  X-Content-Type-Options "nosniff"
+  ETag the expected one
+  body "var first = 1;"
+--- GET /%7b123%7d/WebResources/sy_/page.html
+  status 200
+  Content-Type "text/html; charset=utf-8"
+  Cache-Control "no-cache, private"
+  X-Content-Type-Options "nosniff"
+  ETag the expected one
+  body "<!DOCTYPE html><html><body>sy page</body></html>"
+--- GET /{x}/WebResources/sy_/page.html
+  status 200
+  Content-Type "text/html; charset=utf-8"
+  Cache-Control "no-cache, private"
+  X-Content-Type-Options "nosniff"
+  ETag the expected one
+  body "<!DOCTYPE html><html><body>sy page</body></html>"
+--- GET /x/WebResources/sy_/page.html
+  status 404
+  Content-Type none
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body empty
+--- GET /WebResources/sy_/nosuch.html
+  status 404
+  Content-Type none
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body empty
+--- GET /Ribbon/account
+  status 200
+  Content-Type "application/json"
+  Cache-Control "must-revalidate, max-age=0, private"
+  X-Content-Type-Options "nosniff"
+  ETag the expected one
+  body "{"entity":"account","diffs":[{"solution":"syribbon","xml":"\\u003CRibbonDiffXml\\u003E\\u003CCustomActions\\u003E\\u003CCustomAction Id=\\u0022sy.account.Button.CustomAction\\u0022 Location=\\u0022Mscrm.Form.account.MainTab.Actions.Controls._children\\u0022 Sequence=\\u002210\\u0022\\u003E\\u003CCommandUIDefinition\\u003E\\u003CButton Id=\\u0022sy.account.Button\\u0022 Command=\\u0022sy.account.Command\\u0022 LabelText=\\u0022sy\\u0022 Sequence=\\u002210\\u0022 /\\u003E\\u003C/CommandUIDefinition\\u003E\\u003C/CustomAction\\u003E\\u003C/CustomActions\\u003E\\u003CTemplates\\u003E\\u003CRibbonTemplates Id=\\u0022Mscrm.Templates\\u0022 /\\u003E\\u003C/Templates\\u003E\\u003CCommandDefinitions\\u003E\\u003CCommandDefinition Id=\\u0022sy.account.Command\\u0022\\u003E\\u003CEnableRules /\\u003E\\u003CDisplayRules /\\u003E\\u003CActions\\u003E\\u003CJavaScriptFunction FunctionName=\\u0022syRun\\u0022 Library=\\u0022$webresource:sy_/script.js\\u0022 /\\u003E\\u003C/Actions\\u003E\\u003C/CommandDefinition\\u003E\\u003C/CommandDefinitions\\u003E\\u003CRuleDefinitions\\u003E\\u003CTabDisplayRules /\\u003E\\u003CDisplayRules /\\u003E\\u003CEnableRules /\\u003E\\u003C/RuleDefinitions\\u003E\\u003CLocLabels /\\u003E\\u003C/RibbonDiffXml\\u003E"}]}"
+--- GET /Ribbon/account, If-None-Match the returned ETag
+  status 304
+  Content-Type none
+  Cache-Control "must-revalidate, max-age=0, private"
+  X-Content-Type-Options "nosniff"
+  ETag the expected one
+  body empty
+--- GET /Ribbon/account, If-None-Match the returned ETag, weak
+  status 304
+  Content-Type none
+  Cache-Control "must-revalidate, max-age=0, private"
+  X-Content-Type-Options "nosniff"
+  ETag the expected one
+  body empty
+--- GET /Ribbon/account, If-None-Match another ETag
+  status 200
+  Content-Type "application/json"
+  Cache-Control "must-revalidate, max-age=0, private"
+  X-Content-Type-Options "nosniff"
+  ETag the expected one
+  body "{"entity":"account","diffs":[{"solution":"syribbon","xml":"\\u003CRibbonDiffXml\\u003E\\u003CCustomActions\\u003E\\u003CCustomAction Id=\\u0022sy.account.Button.CustomAction\\u0022 Location=\\u0022Mscrm.Form.account.MainTab.Actions.Controls._children\\u0022 Sequence=\\u002210\\u0022\\u003E\\u003CCommandUIDefinition\\u003E\\u003CButton Id=\\u0022sy.account.Button\\u0022 Command=\\u0022sy.account.Command\\u0022 LabelText=\\u0022sy\\u0022 Sequence=\\u002210\\u0022 /\\u003E\\u003C/CommandUIDefinition\\u003E\\u003C/CustomAction\\u003E\\u003C/CustomActions\\u003E\\u003CTemplates\\u003E\\u003CRibbonTemplates Id=\\u0022Mscrm.Templates\\u0022 /\\u003E\\u003C/Templates\\u003E\\u003CCommandDefinitions\\u003E\\u003CCommandDefinition Id=\\u0022sy.account.Command\\u0022\\u003E\\u003CEnableRules /\\u003E\\u003CDisplayRules /\\u003E\\u003CActions\\u003E\\u003CJavaScriptFunction FunctionName=\\u0022syRun\\u0022 Library=\\u0022$webresource:sy_/script.js\\u0022 /\\u003E\\u003C/Actions\\u003E\\u003C/CommandDefinition\\u003E\\u003C/CommandDefinitions\\u003E\\u003CRuleDefinitions\\u003E\\u003CTabDisplayRules /\\u003E\\u003CDisplayRules /\\u003E\\u003CEnableRules /\\u003E\\u003C/RuleDefinitions\\u003E\\u003CLocLabels /\\u003E\\u003C/RibbonDiffXml\\u003E"}]}"
+--- GET /Ribbon/ACCOUNT
+  status 200
+  Content-Type "application/json"
+  Cache-Control "must-revalidate, max-age=0, private"
+  X-Content-Type-Options "nosniff"
+  ETag the expected one
+  body "{"entity":"account","diffs":[{"solution":"syribbon","xml":"\\u003CRibbonDiffXml\\u003E\\u003CCustomActions\\u003E\\u003CCustomAction Id=\\u0022sy.account.Button.CustomAction\\u0022 Location=\\u0022Mscrm.Form.account.MainTab.Actions.Controls._children\\u0022 Sequence=\\u002210\\u0022\\u003E\\u003CCommandUIDefinition\\u003E\\u003CButton Id=\\u0022sy.account.Button\\u0022 Command=\\u0022sy.account.Command\\u0022 LabelText=\\u0022sy\\u0022 Sequence=\\u002210\\u0022 /\\u003E\\u003C/CommandUIDefinition\\u003E\\u003C/CustomAction\\u003E\\u003C/CustomActions\\u003E\\u003CTemplates\\u003E\\u003CRibbonTemplates Id=\\u0022Mscrm.Templates\\u0022 /\\u003E\\u003C/Templates\\u003E\\u003CCommandDefinitions\\u003E\\u003CCommandDefinition Id=\\u0022sy.account.Command\\u0022\\u003E\\u003CEnableRules /\\u003E\\u003CDisplayRules /\\u003E\\u003CActions\\u003E\\u003CJavaScriptFunction FunctionName=\\u0022syRun\\u0022 Library=\\u0022$webresource:sy_/script.js\\u0022 /\\u003E\\u003C/Actions\\u003E\\u003C/CommandDefinition\\u003E\\u003C/CommandDefinitions\\u003E\\u003CRuleDefinitions\\u003E\\u003CTabDisplayRules /\\u003E\\u003CDisplayRules /\\u003E\\u003CEnableRules /\\u003E\\u003C/RuleDefinitions\\u003E\\u003CLocLabels /\\u003E\\u003C/RibbonDiffXml\\u003E"}]}"
+--- GET /Ribbon/sy_none
+  status 404
+  Content-Type none
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body empty
+--- GET /Ribbon/nosuchtable
+  status 404
+  Content-Type none
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body empty
+--- GET /Controls/sy_Ctl/bundle.js
+  status 200
+  Content-Type "text/javascript; charset=utf-8"
+  Cache-Control "must-revalidate, max-age=0, private"
+  X-Content-Type-Options "nosniff"
+  ETag the expected one
+  body "var sy = 1;"
+--- GET /Controls/sy_Ctl/bundle.js, If-None-Match the returned ETag
+  status 304
+  Content-Type none
+  Cache-Control "must-revalidate, max-age=0, private"
+  X-Content-Type-Options "nosniff"
+  ETag the expected one
+  body empty
+--- GET /Controls/sy_Ctl/bundle.js, If-None-Match another ETag
+  status 200
+  Content-Type "text/javascript; charset=utf-8"
+  Cache-Control "must-revalidate, max-age=0, private"
+  X-Content-Type-Options "nosniff"
+  ETag the expected one
+  body "var sy = 1;"
+--- GET /Controls/sy_Ctl/strings/Name.1033.resx
+  status 200
+  Content-Type "application/xml"
+  Cache-Control "must-revalidate, max-age=0, private"
+  X-Content-Type-Options "nosniff"
+  ETag the expected one
+  body "<root><data name="Name"><value>Name</value></data></root>"
+--- GET /Controls/sy_Ctl/ControlManifest.xml
+  status 200
+  Content-Type "application/xml"
+  Cache-Control "must-revalidate, max-age=0, private"
+  X-Content-Type-Options "nosniff"
+  ETag the expected one
+  body "<manifest><control namespace="sy" constructor="Ctl" version="1.0.0"/></manifest>"
+--- GET /Controls/sy_Ctl/../x
+  status 404
+  Content-Type none
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body empty
+--- GET /Controls/sy_Ctl/strings/..%2Fbundle.js
+  status 404
+  Content-Type none
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body empty
+--- GET /Controls/sy_Ctl/a%2Fb
+  status 404
+  Content-Type none
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body empty
+--- GET /Controls/SY_CTL/bundle.js
+  status 200
+  Content-Type "text/javascript; charset=utf-8"
+  Cache-Control "must-revalidate, max-age=0, private"
+  X-Content-Type-Options "nosniff"
+  ETag the expected one
+  body "var sy = 1;"
+--- GET /Controls/nosuch/bundle.js
+  status 404
+  Content-Type none
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body empty
+=== sy_basic ===
+--- GET /WebResources/sy_/page.html
+  status 200
+  Content-Type "text/html; charset=utf-8"
+  Cache-Control "no-cache, private"
+  X-Content-Type-Options "nosniff"
+  ETag the expected one
+  body "<!DOCTYPE html><html><body>sy page</body></html>"
+--- GET /WebResources/sy_/page.html, If-None-Match the returned ETag
+  status 304
+  Content-Type none
+  Cache-Control "no-cache, private"
+  X-Content-Type-Options "nosniff"
+  ETag the expected one
+  body empty
+--- GET /WebResources/sy_/page.html, If-None-Match another ETag
+  status 200
+  Content-Type "text/html; charset=utf-8"
+  Cache-Control "no-cache, private"
+  X-Content-Type-Options "nosniff"
+  ETag the expected one
+  body "<!DOCTYPE html><html><body>sy page</body></html>"
+--- GET /WebResources/sy_/style.css
+  status 200
+  Content-Type "text/css; charset=utf-8"
+  Cache-Control "no-cache, private"
+  X-Content-Type-Options "nosniff"
+  ETag the expected one
+  body "body { color: black; }"
+--- GET /WebResources/sy_/script.js
+  status 200
+  Content-Type "application/javascript; charset=utf-8"
+  Cache-Control "no-cache, private"
+  X-Content-Type-Options "nosniff"
+  ETag the expected one
+  body "function syLoad() { return 1; }"
+--- GET /WebResources/sy_/data.xml
+  status 200
+  Content-Type "text/xml; charset=utf-8"
+  Cache-Control "no-cache, private"
+  X-Content-Type-Options "nosniff"
+  ETag the expected one
+  body "<sy><item/></sy>"
+--- GET /WebResources/sy_/Img/Logo.PNG
+  status 200
+  Content-Type "image/png"
+  Cache-Control "no-cache, private"
+  X-Content-Type-Options "nosniff"
+  ETag the expected one
+  body 11 bytes, sha256 7f47b756761a46e6d4a4d96f0d8a4448f8449235009d1f3ad1493f5c773c19e8
+--- GET /WebResources/sy_/photo.jpg
+  status 200
+  Content-Type "image/jpeg"
+  Cache-Control "no-cache, private"
+  X-Content-Type-Options "nosniff"
+  ETag the expected one
+  body 7 bytes, sha256 11b2b778c9beb4b70adcdba641f434393bf8a513ca0b11115d0b244d8bd8744e
+--- GET /WebResources/sy_/anim.gif
+  status 200
+  Content-Type "image/gif"
+  Cache-Control "no-cache, private"
+  X-Content-Type-Options "nosniff"
+  ETag the expected one
+  body 8 bytes, sha256 679cf36a3e06c4090afd38e508a7e3e724e9545ed62ef13497dcb2cbf6ecc4b4
+--- GET /WebResources/sy_/a.xap
+  status 415
+  Content-Type "application/problem+json"
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body "{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.16","title":"Unsupported Media Type","status":415,"detail":"Web resources of type 8 are not served."}"
+--- GET /WebResources/sy_/sheet.xsl
+  status 200
+  Content-Type "text/xml; charset=utf-8"
+  Cache-Control "no-cache, private"
+  X-Content-Type-Options "nosniff"
+  ETag the expected one
+  body "<xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="1.0"/>"
+--- GET /WebResources/sy_/icon.ico
+  status 200
+  Content-Type "image/x-icon"
+  Cache-Control "no-cache, private"
+  X-Content-Type-Options "nosniff"
+  ETag the expected one
+  body 5 bytes, sha256 1b8690d10928f9f67ad9aff261106fb69085b3f8145a657ec7eaed5c2d1100eb
+--- GET /WebResources/sy_/vector.svg
+  status 200
+  Content-Type "image/svg+xml; charset=utf-8"
+  Cache-Control "no-cache, private"
+  X-Content-Type-Options "nosniff"
+  ETag the expected one
+  body "<svg xmlns="http://www.w3.org/2000/svg"/>"
+--- GET /WebResources/sy_/strings.resx
+  status 200
+  Content-Type "text/xml; charset=utf-8"
+  Cache-Control "no-cache, private"
+  X-Content-Type-Options "nosniff"
+  ETag the expected one
+  body "<root><data name="sy"><value>sy</value></data></root>"
+--- GET /WebResources/sy_/empty.js
+  status 200
+  Content-Type "application/javascript; charset=utf-8"
+  Cache-Control "no-cache, private"
+  X-Content-Type-Options "nosniff"
+  ETag the expected one
+  body empty
+--- GET /WebResources/sy_/blank.html
+  status 200
+  Content-Type "text/html; charset=utf-8"
+  Cache-Control "no-cache, private"
+  X-Content-Type-Options "nosniff"
+  ETag the expected one
+  body empty
+--- GET /WebResources/SY_/PAGE.HTML
+  status 200
+  Content-Type "text/html; charset=utf-8"
+  Cache-Control "no-cache, private"
+  X-Content-Type-Options "nosniff"
+  ETag the expected one
+  body "<!DOCTYPE html><html><body>sy page</body></html>"
+--- GET /WebResources/sy_/img/logo.png
+  status 200
+  Content-Type "image/png"
+  Cache-Control "no-cache, private"
+  X-Content-Type-Options "nosniff"
+  ETag the expected one
+  body 11 bytes, sha256 7f47b756761a46e6d4a4d96f0d8a4448f8449235009d1f3ad1493f5c773c19e8
+--- GET /WebResources/sy_/case.js
+  status 200
+  Content-Type "application/javascript; charset=utf-8"
+  Cache-Control "no-cache, private"
+  X-Content-Type-Options "nosniff"
+  ETag the expected one
+  body "var first = 1;"
+--- GET /WebResources/sy_/Case.js
+  status 200
+  Content-Type "application/javascript; charset=utf-8"
+  Cache-Control "no-cache, private"
+  X-Content-Type-Options "nosniff"
+  ETag the expected one
+  body "var first = 1;"
+--- GET /WebResources/sy_/CASE.js
+  status 200
+  Content-Type "application/javascript; charset=utf-8"
+  Cache-Control "no-cache, private"
+  X-Content-Type-Options "nosniff"
+  ETag the expected one
+  body "var first = 1;"
+--- GET /%7b123%7d/WebResources/sy_/page.html
+  status 200
+  Content-Type "text/html; charset=utf-8"
+  Cache-Control "no-cache, private"
+  X-Content-Type-Options "nosniff"
+  ETag the expected one
+  body "<!DOCTYPE html><html><body>sy page</body></html>"
+--- GET /{x}/WebResources/sy_/page.html
+  status 200
+  Content-Type "text/html; charset=utf-8"
+  Cache-Control "no-cache, private"
+  X-Content-Type-Options "nosniff"
+  ETag the expected one
+  body "<!DOCTYPE html><html><body>sy page</body></html>"
+--- GET /x/WebResources/sy_/page.html
+  status 404
+  Content-Type none
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body empty
+--- GET /WebResources/sy_/nosuch.html
+  status 404
+  Content-Type none
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body empty
+--- GET /Ribbon/account
+  status 200
+  Content-Type "application/json"
+  Cache-Control "must-revalidate, max-age=0, private"
+  X-Content-Type-Options "nosniff"
+  ETag the expected one
+  body "{"entity":"account","diffs":[{"solution":"syribbon","xml":"\\u003CRibbonDiffXml\\u003E\\u003CCustomActions\\u003E\\u003CCustomAction Id=\\u0022sy.account.Button.CustomAction\\u0022 Location=\\u0022Mscrm.Form.account.MainTab.Actions.Controls._children\\u0022 Sequence=\\u002210\\u0022\\u003E\\u003CCommandUIDefinition\\u003E\\u003CButton Id=\\u0022sy.account.Button\\u0022 Command=\\u0022sy.account.Command\\u0022 LabelText=\\u0022sy\\u0022 Sequence=\\u002210\\u0022 /\\u003E\\u003C/CommandUIDefinition\\u003E\\u003C/CustomAction\\u003E\\u003C/CustomActions\\u003E\\u003CTemplates\\u003E\\u003CRibbonTemplates Id=\\u0022Mscrm.Templates\\u0022 /\\u003E\\u003C/Templates\\u003E\\u003CCommandDefinitions\\u003E\\u003CCommandDefinition Id=\\u0022sy.account.Command\\u0022\\u003E\\u003CEnableRules /\\u003E\\u003CDisplayRules /\\u003E\\u003CActions\\u003E\\u003CJavaScriptFunction FunctionName=\\u0022syRun\\u0022 Library=\\u0022$webresource:sy_/script.js\\u0022 /\\u003E\\u003C/Actions\\u003E\\u003C/CommandDefinition\\u003E\\u003C/CommandDefinitions\\u003E\\u003CRuleDefinitions\\u003E\\u003CTabDisplayRules /\\u003E\\u003CDisplayRules /\\u003E\\u003CEnableRules /\\u003E\\u003C/RuleDefinitions\\u003E\\u003CLocLabels /\\u003E\\u003C/RibbonDiffXml\\u003E"}]}"
+--- GET /Ribbon/account, If-None-Match the returned ETag
+  status 304
+  Content-Type none
+  Cache-Control "must-revalidate, max-age=0, private"
+  X-Content-Type-Options "nosniff"
+  ETag the expected one
+  body empty
+--- GET /Ribbon/account, If-None-Match the returned ETag, weak
+  status 304
+  Content-Type none
+  Cache-Control "must-revalidate, max-age=0, private"
+  X-Content-Type-Options "nosniff"
+  ETag the expected one
+  body empty
+--- GET /Ribbon/account, If-None-Match another ETag
+  status 200
+  Content-Type "application/json"
+  Cache-Control "must-revalidate, max-age=0, private"
+  X-Content-Type-Options "nosniff"
+  ETag the expected one
+  body "{"entity":"account","diffs":[{"solution":"syribbon","xml":"\\u003CRibbonDiffXml\\u003E\\u003CCustomActions\\u003E\\u003CCustomAction Id=\\u0022sy.account.Button.CustomAction\\u0022 Location=\\u0022Mscrm.Form.account.MainTab.Actions.Controls._children\\u0022 Sequence=\\u002210\\u0022\\u003E\\u003CCommandUIDefinition\\u003E\\u003CButton Id=\\u0022sy.account.Button\\u0022 Command=\\u0022sy.account.Command\\u0022 LabelText=\\u0022sy\\u0022 Sequence=\\u002210\\u0022 /\\u003E\\u003C/CommandUIDefinition\\u003E\\u003C/CustomAction\\u003E\\u003C/CustomActions\\u003E\\u003CTemplates\\u003E\\u003CRibbonTemplates Id=\\u0022Mscrm.Templates\\u0022 /\\u003E\\u003C/Templates\\u003E\\u003CCommandDefinitions\\u003E\\u003CCommandDefinition Id=\\u0022sy.account.Command\\u0022\\u003E\\u003CEnableRules /\\u003E\\u003CDisplayRules /\\u003E\\u003CActions\\u003E\\u003CJavaScriptFunction FunctionName=\\u0022syRun\\u0022 Library=\\u0022$webresource:sy_/script.js\\u0022 /\\u003E\\u003C/Actions\\u003E\\u003C/CommandDefinition\\u003E\\u003C/CommandDefinitions\\u003E\\u003CRuleDefinitions\\u003E\\u003CTabDisplayRules /\\u003E\\u003CDisplayRules /\\u003E\\u003CEnableRules /\\u003E\\u003C/RuleDefinitions\\u003E\\u003CLocLabels /\\u003E\\u003C/RibbonDiffXml\\u003E"}]}"
+--- GET /Ribbon/ACCOUNT
+  status 200
+  Content-Type "application/json"
+  Cache-Control "must-revalidate, max-age=0, private"
+  X-Content-Type-Options "nosniff"
+  ETag the expected one
+  body "{"entity":"account","diffs":[{"solution":"syribbon","xml":"\\u003CRibbonDiffXml\\u003E\\u003CCustomActions\\u003E\\u003CCustomAction Id=\\u0022sy.account.Button.CustomAction\\u0022 Location=\\u0022Mscrm.Form.account.MainTab.Actions.Controls._children\\u0022 Sequence=\\u002210\\u0022\\u003E\\u003CCommandUIDefinition\\u003E\\u003CButton Id=\\u0022sy.account.Button\\u0022 Command=\\u0022sy.account.Command\\u0022 LabelText=\\u0022sy\\u0022 Sequence=\\u002210\\u0022 /\\u003E\\u003C/CommandUIDefinition\\u003E\\u003C/CustomAction\\u003E\\u003C/CustomActions\\u003E\\u003CTemplates\\u003E\\u003CRibbonTemplates Id=\\u0022Mscrm.Templates\\u0022 /\\u003E\\u003C/Templates\\u003E\\u003CCommandDefinitions\\u003E\\u003CCommandDefinition Id=\\u0022sy.account.Command\\u0022\\u003E\\u003CEnableRules /\\u003E\\u003CDisplayRules /\\u003E\\u003CActions\\u003E\\u003CJavaScriptFunction FunctionName=\\u0022syRun\\u0022 Library=\\u0022$webresource:sy_/script.js\\u0022 /\\u003E\\u003C/Actions\\u003E\\u003C/CommandDefinition\\u003E\\u003C/CommandDefinitions\\u003E\\u003CRuleDefinitions\\u003E\\u003CTabDisplayRules /\\u003E\\u003CDisplayRules /\\u003E\\u003CEnableRules /\\u003E\\u003C/RuleDefinitions\\u003E\\u003CLocLabels /\\u003E\\u003C/RibbonDiffXml\\u003E"}]}"
+--- GET /Ribbon/sy_none
+  status 404
+  Content-Type none
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body empty
+--- GET /Ribbon/nosuchtable
+  status 404
+  Content-Type none
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body empty
+--- GET /Controls/sy_Ctl/bundle.js
+  status 200
+  Content-Type "text/javascript; charset=utf-8"
+  Cache-Control "must-revalidate, max-age=0, private"
+  X-Content-Type-Options "nosniff"
+  ETag the expected one
+  body "var sy = 1;"
+--- GET /Controls/sy_Ctl/bundle.js, If-None-Match the returned ETag
+  status 304
+  Content-Type none
+  Cache-Control "must-revalidate, max-age=0, private"
+  X-Content-Type-Options "nosniff"
+  ETag the expected one
+  body empty
+--- GET /Controls/sy_Ctl/bundle.js, If-None-Match another ETag
+  status 200
+  Content-Type "text/javascript; charset=utf-8"
+  Cache-Control "must-revalidate, max-age=0, private"
+  X-Content-Type-Options "nosniff"
+  ETag the expected one
+  body "var sy = 1;"
+--- GET /Controls/sy_Ctl/strings/Name.1033.resx
+  status 200
+  Content-Type "application/xml"
+  Cache-Control "must-revalidate, max-age=0, private"
+  X-Content-Type-Options "nosniff"
+  ETag the expected one
+  body "<root><data name="Name"><value>Name</value></data></root>"
+--- GET /Controls/sy_Ctl/ControlManifest.xml
+  status 200
+  Content-Type "application/xml"
+  Cache-Control "must-revalidate, max-age=0, private"
+  X-Content-Type-Options "nosniff"
+  ETag the expected one
+  body "<manifest><control namespace="sy" constructor="Ctl" version="1.0.0"/></manifest>"
+--- GET /Controls/sy_Ctl/../x
+  status 404
+  Content-Type none
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body empty
+--- GET /Controls/sy_Ctl/strings/..%2Fbundle.js
+  status 404
+  Content-Type none
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body empty
+--- GET /Controls/sy_Ctl/a%2Fb
+  status 404
+  Content-Type none
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body empty
+--- GET /Controls/SY_CTL/bundle.js
+  status 200
+  Content-Type "text/javascript; charset=utf-8"
+  Cache-Control "must-revalidate, max-age=0, private"
+  X-Content-Type-Options "nosniff"
+  ETag the expected one
+  body "var sy = 1;"
+--- GET /Controls/nosuch/bundle.js
+  status 404
+  Content-Type none
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body empty
+=== sy_plain ===
+--- GET /WebResources/sy_/page.html
+  status 404
+  Content-Type none
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body empty
+--- GET /WebResources/sy_/style.css
+  status 404
+  Content-Type none
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body empty
+--- GET /WebResources/sy_/script.js
+  status 404
+  Content-Type none
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body empty
+--- GET /WebResources/sy_/data.xml
+  status 404
+  Content-Type none
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body empty
+--- GET /WebResources/sy_/Img/Logo.PNG
+  status 404
+  Content-Type none
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body empty
+--- GET /WebResources/sy_/photo.jpg
+  status 404
+  Content-Type none
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body empty
+--- GET /WebResources/sy_/anim.gif
+  status 404
+  Content-Type none
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body empty
+--- GET /WebResources/sy_/a.xap
+  status 404
+  Content-Type none
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body empty
+--- GET /WebResources/sy_/sheet.xsl
+  status 404
+  Content-Type none
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body empty
+--- GET /WebResources/sy_/icon.ico
+  status 404
+  Content-Type none
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body empty
+--- GET /WebResources/sy_/vector.svg
+  status 404
+  Content-Type none
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body empty
+--- GET /WebResources/sy_/strings.resx
+  status 404
+  Content-Type none
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body empty
+--- GET /WebResources/sy_/empty.js
+  status 404
+  Content-Type none
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body empty
+--- GET /WebResources/sy_/blank.html
+  status 404
+  Content-Type none
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body empty
+--- GET /WebResources/SY_/PAGE.HTML
+  status 404
+  Content-Type none
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body empty
+--- GET /WebResources/sy_/img/logo.png
+  status 404
+  Content-Type none
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body empty
+--- GET /WebResources/sy_/case.js
+  status 404
+  Content-Type none
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body empty
+--- GET /WebResources/sy_/Case.js
+  status 404
+  Content-Type none
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body empty
+--- GET /WebResources/sy_/CASE.js
+  status 404
+  Content-Type none
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body empty
+--- GET /%7b123%7d/WebResources/sy_/page.html
+  status 404
+  Content-Type none
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body empty
+--- GET /{x}/WebResources/sy_/page.html
+  status 404
+  Content-Type none
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body empty
+--- GET /x/WebResources/sy_/page.html
+  status 404
+  Content-Type none
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body empty
+--- GET /WebResources/sy_/nosuch.html
+  status 404
+  Content-Type none
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body empty
+--- GET /Ribbon/account
+  status 403
+  Content-Type "application/problem+json"
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body "{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.4","title":"Forbidden","status":403,"detail":"User {id} has no security role, neither directly nor through a team."}"
+--- GET /Ribbon/ACCOUNT
+  status 403
+  Content-Type "application/problem+json"
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body "{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.4","title":"Forbidden","status":403,"detail":"User {id} has no security role, neither directly nor through a team."}"
+--- GET /Ribbon/sy_none
+  status 404
+  Content-Type none
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body empty
+--- GET /Ribbon/nosuchtable
+  status 404
+  Content-Type none
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body empty
+--- GET /Controls/sy_Ctl/bundle.js
+  status 403
+  Content-Type "application/problem+json"
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body "{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.4","title":"Forbidden","status":403,"detail":"User {id} has no security role, neither directly nor through a team."}"
+--- GET /Controls/sy_Ctl/strings/Name.1033.resx
+  status 403
+  Content-Type "application/problem+json"
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body "{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.4","title":"Forbidden","status":403,"detail":"User {id} has no security role, neither directly nor through a team."}"
+--- GET /Controls/sy_Ctl/ControlManifest.xml
+  status 403
+  Content-Type "application/problem+json"
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body "{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.4","title":"Forbidden","status":403,"detail":"User {id} has no security role, neither directly nor through a team."}"
+--- GET /Controls/sy_Ctl/../x
+  status 404
+  Content-Type none
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body empty
+--- GET /Controls/sy_Ctl/strings/..%2Fbundle.js
+  status 404
+  Content-Type none
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body empty
+--- GET /Controls/sy_Ctl/a%2Fb
+  status 404
+  Content-Type none
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body empty
+--- GET /Controls/SY_CTL/bundle.js
+  status 403
+  Content-Type "application/problem+json"
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body "{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.4","title":"Forbidden","status":403,"detail":"User {id} has no security role, neither directly nor through a team."}"
+--- GET /Controls/nosuch/bundle.js
+  status 403
+  Content-Type "application/problem+json"
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body "{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.4","title":"Forbidden","status":403,"detail":"User {id} has no security role, neither directly nor through a team."}"
+=== no token ===
+--- GET /WebResources/sy_/page.html
+  status 401
+  Content-Type none
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body empty
+--- GET /WebResources/sy_/style.css
+  status 401
+  Content-Type none
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body empty
+--- GET /WebResources/sy_/script.js
+  status 401
+  Content-Type none
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body empty
+--- GET /WebResources/sy_/data.xml
+  status 401
+  Content-Type none
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body empty
+--- GET /WebResources/sy_/Img/Logo.PNG
+  status 401
+  Content-Type none
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body empty
+--- GET /WebResources/sy_/photo.jpg
+  status 401
+  Content-Type none
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body empty
+--- GET /WebResources/sy_/anim.gif
+  status 401
+  Content-Type none
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body empty
+--- GET /WebResources/sy_/a.xap
+  status 401
+  Content-Type none
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body empty
+--- GET /WebResources/sy_/sheet.xsl
+  status 401
+  Content-Type none
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body empty
+--- GET /WebResources/sy_/icon.ico
+  status 401
+  Content-Type none
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body empty
+--- GET /WebResources/sy_/vector.svg
+  status 401
+  Content-Type none
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body empty
+--- GET /WebResources/sy_/strings.resx
+  status 401
+  Content-Type none
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body empty
+--- GET /WebResources/sy_/empty.js
+  status 401
+  Content-Type none
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body empty
+--- GET /WebResources/sy_/blank.html
+  status 401
+  Content-Type none
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body empty
+--- GET /WebResources/SY_/PAGE.HTML
+  status 401
+  Content-Type none
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body empty
+--- GET /WebResources/sy_/img/logo.png
+  status 401
+  Content-Type none
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body empty
+--- GET /WebResources/sy_/case.js
+  status 401
+  Content-Type none
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body empty
+--- GET /WebResources/sy_/Case.js
+  status 401
+  Content-Type none
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body empty
+--- GET /WebResources/sy_/CASE.js
+  status 401
+  Content-Type none
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body empty
+--- GET /%7b123%7d/WebResources/sy_/page.html
+  status 401
+  Content-Type none
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body empty
+--- GET /{x}/WebResources/sy_/page.html
+  status 401
+  Content-Type none
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body empty
+--- GET /x/WebResources/sy_/page.html
+  status 401
+  Content-Type none
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body empty
+--- GET /WebResources/sy_/nosuch.html
+  status 401
+  Content-Type none
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body empty
+--- GET /Ribbon/account
+  status 401
+  Content-Type none
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body empty
+--- GET /Ribbon/ACCOUNT
+  status 401
+  Content-Type none
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body empty
+--- GET /Ribbon/sy_none
+  status 401
+  Content-Type none
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body empty
+--- GET /Ribbon/nosuchtable
+  status 401
+  Content-Type none
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body empty
+--- GET /Controls/sy_Ctl/bundle.js
+  status 401
+  Content-Type none
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body empty
+--- GET /Controls/sy_Ctl/strings/Name.1033.resx
+  status 401
+  Content-Type none
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body empty
+--- GET /Controls/sy_Ctl/ControlManifest.xml
+  status 401
+  Content-Type none
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body empty
+--- GET /Controls/sy_Ctl/../x
+  status 401
+  Content-Type none
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body empty
+--- GET /Controls/sy_Ctl/strings/..%2Fbundle.js
+  status 401
+  Content-Type none
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body empty
+--- GET /Controls/sy_Ctl/a%2Fb
+  status 401
+  Content-Type none
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body empty
+--- GET /Controls/SY_CTL/bundle.js
+  status 401
+  Content-Type none
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body empty
+--- GET /Controls/nosuch/bundle.js
+  status 401
+  Content-Type none
+  Cache-Control none
+  X-Content-Type-Options none
+  ETag none
+  body empty

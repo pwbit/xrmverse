@@ -8,12 +8,12 @@ using Xrmd.Model.Metadata;
 namespace Xrmd.Solution;
 
 /// <summary>
-/// The SDK twins of <see cref="ExportedSettings"/> (S.2e3c3b2b1): the model body on the model of the argument, its result bridged
-/// back to a fresh SDK object (the caller owns it). Transitional: removed with the SDK view (S.2i).
+/// The test copies of the SDK twins of <see cref="ExportedSettings"/> (S.2i2a, Decision 4): the model body on the model of the
+/// argument (<see cref="SdkMetadataView.ToModel(EntityMetadata)"/>), its result bridged back to a fresh SDK object (the caller owns it).
 /// </summary>
-public static partial class ExportedSettings
+internal static class SdkExportedSettings
 {
-    /// <summary>The SDK twin of <see cref="Entity(IMetadataStore, TableDefinition, bool)"/>.</summary>
+    /// <summary>The SDK twin of <see cref="ExportedSettings.Entity(IMetadataStore, TableDefinition, bool)"/>.</summary>
     /// <param name="attributes">Fill the copy's attributes too; false leaves the copy without attributes.</param>
     /// <exception cref="XrmdFaultException">500 Unexpected for a kept setting that cannot be shown on its property (never dropped silently).</exception>
     /// <remarks>The bridge sets the properties a kept empty element made null back to null (<see cref="EmptiedSettings"/>).</remarks>
@@ -21,24 +21,23 @@ public static partial class ExportedSettings
     {
         ArgumentNullException.ThrowIfNull(store);
         ArgumentNullException.ThrowIfNull(entity);
-        return SdkMetadataBridge.ToSdk(Entity(store, SdkTwin.Model(entity), attributes));
+        return SdkMetadataBridge.ToSdk(ExportedSettings.Entity(store, entity.ToModel(), attributes));
     }
 
-    /// <summary>The SDK twin of <see cref="Attribute(IMetadataStore, string, ColumnDefinition)"/>.</summary>
+    /// <summary>The SDK twin of <see cref="ExportedSettings.Attribute(IMetadataStore, string, ColumnDefinition)"/>.</summary>
     /// <exception cref="XrmdFaultException">500 Unexpected for a kept setting that cannot be shown on its property.</exception>
     /// <remarks>The bridge sets the properties a kept empty element made null back to null (<see cref="EmptiedSettings"/>).</remarks>
     public static AttributeMetadata Attribute(IMetadataStore store, string entity, AttributeMetadata attribute)
     {
         ArgumentNullException.ThrowIfNull(store);
         ArgumentNullException.ThrowIfNull(attribute);
-        return SdkMetadataBridge.ToSdk(Attribute(store, entity, SdkTwin.Model(attribute)));
+        return SdkMetadataBridge.ToSdk(ExportedSettings.Attribute(store, entity, attribute.ToModel()));
     }
 
-    /// <summary>The SDK twin of <see cref="AttributeDefaults(ColumnDefinition)"/>.</summary>
-    internal static IReadOnlyDictionary<string, string> AttributeDefaults(AttributeMetadata attribute)
+    /// <summary>The SDK twin of <see cref="ExportedSettings.AttributeDefaults(ColumnDefinition)"/>.</summary>
+    public static IReadOnlyDictionary<string, string> AttributeDefaults(AttributeMetadata attribute)
     {
         ArgumentNullException.ThrowIfNull(attribute);
-        // Bridges the whole column (SdkTwin.Model) to learn its model type: a cost paid on CreateEntity/CreateAttribute/CreateOneToMany validation, acceptable until S.2i.
-        return AttributeDefaults(SdkTwin.Model(attribute));
+        return ExportedSettings.AttributeDefaults(attribute.ToModel());
     }
 }

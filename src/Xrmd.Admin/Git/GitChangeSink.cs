@@ -228,8 +228,8 @@ public sealed class GitChangeSink(GitCommitQueueStore queue, IGitCommitSignal si
         if (await cmd.ExecuteScalarAsync(ct) is not string value || value.Length == 0) return [];
         if (componentType != ComponentType.EntityRelationship)
             return value == ComponentType.DashboardObjectTypeCode ? [] : [value];
-        // A relationship belongs to both of its tables.
-        return MetadataSerializer.RelationshipTables(value);
+        // A relationship belongs to both of its tables, read on the model (S.2i2a, Decision 5).
+        return RelationshipTables.Of(value);
     }
 
     /// <summary>Adds the open sessions whose solution holds one of these tables as a component (any root component behavior).</summary>

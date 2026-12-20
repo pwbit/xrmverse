@@ -99,7 +99,9 @@ public static partial class MetadataRequestRules
     public static void DemandOnlyModelledAttributeSettings(AttributeMetadata attribute, string? entity)
     {
         ArgumentNullException.ThrowIfNull(attribute);
-        var defaults = ExportedSettings.AttributeDefaults(attribute);
+        // The model member on the model of the column (S.2i2a, Decision 4): bridges the whole column to learn its model type, a cost
+        // paid on CreateEntity/CreateAttribute/CreateOneToMany validation until S.2i3.
+        var defaults = ExportedSettings.AttributeDefaults(SdkTwin.Model(attribute));
         // The fixed setting from the model member (S.2i1, Decision 4).
         DemandCreatableAuditSetting(attribute.IsAuditEnabled, $"Attribute '{entity}.{attribute.LogicalName}'",
             AuditDefaults.ForAttribute(SdkMetadataView.ToModel(attribute)));

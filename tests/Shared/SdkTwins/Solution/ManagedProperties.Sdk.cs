@@ -1,10 +1,7 @@
 namespace Xrmd.Solution.Layers;
 
-/// <summary>
-/// The SDK member of <see cref="ManagedProperties"/>, kept for the tests that compare the two halves until S.2i: no src caller
-/// (S.2g2c, Decision 3).
-/// </summary>
-public static partial class ManagedProperties
+/// <summary>The test copy of the SDK twin of <see cref="ManagedProperties"/> (S.2i2a, Decision 4).</summary>
+internal static class SdkManagedProperties
 {
     /// <summary>
     /// True when <paramref name="given"/> holds a label whose text differs from <paramref name="current"/>'s in its language

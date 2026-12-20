@@ -56,7 +56,7 @@ public sealed class WebApiSolutionProbeTests(XrmdFixture fx, Xunit.Abstractions.
         "DeleteAndPromote", "DeleteAndPromoteAsync",
     ];
 
-    /// <summary>The four messages that read a solution file (<see cref="SolutionImporter.ReadRequest(OrganizationRequest)"/>).</summary>
+    /// <summary>The four messages that read a solution file (<see cref="SdkSolutionImporter.ReadRequest(OrganizationRequest)"/>).</summary>
     private static readonly string[] FileMessages = ["ImportSolution", "ImportSolutionAsync", "StageAndUpgrade", "StageAndUpgradeAsync"];
 
     /// <summary>The probe's solutions, their global choices, and a name no solution has.</summary>
@@ -197,8 +197,8 @@ public sealed class WebApiSolutionProbeTests(XrmdFixture fx, Xunit.Abstractions.
 
     /// <summary>
     /// What the SDK edge reads of <paramref name="request"/> for <paramref name="action"/>, on one line: the file and the options
-    /// <see cref="SolutionImporter.ReadRequest(OrganizationRequest)"/> hands the importer or the promoter, the unique name
-    /// <see cref="SolutionExporter.ReadRequest(OrganizationRequest)"/> hands the exporter, the <c>SolutionUniqueName</c> the SDK edge reads
+    /// <see cref="SdkSolutionImporter.ReadRequest(OrganizationRequest)"/> hands the importer or the promoter, the unique name
+    /// <see cref="SdkSolutionExporter.ReadRequest(OrganizationRequest)"/> hands the exporter, the <c>SolutionUniqueName</c> the SDK edge reads
     /// for UninstallSolutionAsync (its inline read, written out here), the <c>UniqueName</c> the SDK edge's <c>PromoteName</c> reads for the
     /// two promote messages; or the fault.
     /// </summary>
@@ -209,13 +209,13 @@ public sealed class WebApiSolutionProbeTests(XrmdFixture fx, Xunit.Abstractions.
             switch (action)
             {
                 case "ImportSolution" or "ImportSolutionAsync" or "StageAndUpgrade" or "StageAndUpgradeAsync":
-                    var (file, options) = SolutionImporter.ReadRequest(request);
+                    var (file, options) = SdkSolutionImporter.ReadRequest(request);
                     // Each field written by name, so that a field added to ImportOptions does not change the golden (S.2f6c5c).
                     return "file " + Digest(file) + "; ImportOptions ImportJobId " + (options.ImportJobId is { } jobId ? jobId.ToString("D") : "null")
                         + ", OverwriteUnmanagedCustomizations " + Bool(options.OverwriteUnmanagedCustomizations) + ", PublishWorkflows "
                         + Bool(options.PublishWorkflows) + ", HoldingSolution " + Bool(options.HoldingSolution) + ", Upgrade " + Bool(options.Upgrade);
                 case "ExportSolution":
-                    return "solution " + CoreDump.Quote(SolutionExporter.ReadRequest(request));
+                    return "solution " + CoreDump.Quote(SdkSolutionExporter.ReadRequest(request));
                 case "UninstallSolutionAsync":
                     // The SDK edge's inline read of the name (Sdk/OrganizationService.Sdk.cs), written out.
                     var name = request.Parameters.TryGetValue("SolutionUniqueName", out var uninstallName) && uninstallName is string { Length: > 0 } text

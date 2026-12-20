@@ -1,11 +1,10 @@
 using System.Security.Cryptography;
 using System.Text.Json;
-using Microsoft.Xrm.Sdk;
-using Microsoft.Xrm.Sdk.Query;
 using Xrmd.Abstractions;
 using Xrmd.Core;
 using Xrmd.Core.Errors;
-using Xrmd.Metadata.Sdk;
+using Xrmd.Model.Query;
+using Xrmd.Model.Records;
 using Xrmd.Solution;
 
 namespace Xrmd.Host.Ui;
@@ -13,9 +12,9 @@ namespace Xrmd.Host.Ui;
 /// <summary>
 /// <c>GET /Ribbon/{entity}</c> (plan 3.5 UI-1e, task 1, ruling E1): the entity-level <c>RibbonDiffXml</c> that the installed
 /// solutions kept in <c>solution.xrmverse_unsupportedxml</c>, as <c>{"entity":"…","diffs":[{"solution":"…","xml":"&lt;RibbonDiffXml&gt;…"}]}</c>,
-/// oldest layer first (managed solutions by install time, then the unmanaged ones). The <c>solution</c> rows are read through
-/// <see cref="OrganizationService"/> as the caller (403 without read on <c>solution</c>); an entity the metadata does not know is a
-/// 404 and one without a diff answers <c>diffs: []</c>. The ETag is the SHA-256 of the body, so an import changes it.
+/// oldest layer first (managed solutions by install time, then the unmanaged ones). The <c>solution</c> rows are read through the
+/// model door of <see cref="OrganizationService"/> as the caller (S.2i2a, Decision 2; 403 without read on <c>solution</c>); an entity
+/// the metadata does not know (<see cref="IMetadataStore.GetTable(string)"/>) is a 404 and one without a diff answers <c>diffs: []</c>. The ETag is the SHA-256 of the body, so an import changes it.
 /// </summary>
 internal static class RibbonEndpoints
 {
@@ -58,21 +57,23 @@ internal static class RibbonEndpoints
 
     private static async Task<IResult> ServeAsync(HttpContext context, string entity, OrganizationService service, IMetadataStore store, ILogger logger)
     {
-        if (store.GetEntity(entity.ToLowerInvariant()) is not { } metadata) return Results.NotFound();
+        if (store.GetTable(entity.ToLowerInvariant()) is not { } metadata) return Results.NotFound(); // the model table (S.2i2a, Decision 2)
         var ct = context.RequestAborted;
 
         IReadOnlyList<(string Solution, string Xml)> diffs;
         try
         {
-            var query = new QueryExpression("solution")
+            // The model door (S.2i2a, Decision 2): the same query as a RecordQuery, its rows the core's own records.
+            var query = new RecordQuery
             {
-                ColumnSet = new ColumnSet("uniquename", "ismanaged", "installedon", "xrmverse_unsupportedxml"),
+                EntityName = "solution",
+                Columns = new ColumnSelection { Columns = ["uniquename", "ismanaged", "installedon", "xrmverse_unsupportedxml"] },
             };
-            query.Criteria.AddCondition("xrmverse_unsupportedxml", ConditionOperator.NotNull);
-            var rows = (await service.RetrieveMultipleAsync(query, ct)).Entities;
-            diffs = DiffsFor(metadata.LogicalName, rows.Select(r => (
-                r.GetAttributeValue<string>("uniquename"), r.GetAttributeValue<bool?>("ismanaged") ?? false,
-                r.GetAttributeValue<DateTime?>("installedon") ?? DateTime.MinValue, r.GetAttributeValue<string?>("xrmverse_unsupportedxml"))), logger);
+            query.Criteria!.Conditions.Add(new QueryCondition { AttributeName = "xrmverse_unsupportedxml", Operator = FilterOperator.NotNull });
+            var rows = (await service.RetrieveRecordsAsync(query, ct)).Records;
+            diffs = DiffsFor(metadata.LogicalName!, rows.Select(r => (
+                r.GetValue<string>("uniquename")!, r.GetValue<bool?>("ismanaged") ?? false,
+                r.GetValue<DateTime?>("installedon") ?? DateTime.MinValue, r.GetValue<string?>("xrmverse_unsupportedxml"))), logger);
         }
         catch (XrmdFaultException ex) when (ex.HttpStatus == 403)
         {

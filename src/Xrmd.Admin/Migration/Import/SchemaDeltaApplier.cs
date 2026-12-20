@@ -758,13 +758,13 @@ public static class SourceMetadataConverter
         };
 
     /// <summary>
-    /// The label of an option's Web API metadata; <paramref name="fallback"/> in English when it has none (one localized label and no
-    /// user label, as today's <c>new Label(fallback, 1033)</c> reads through its JSON).
+    /// The label of an option's Web API metadata; <paramref name="fallback"/> in English when it has none
+    /// (<see cref="DiffSolutionBuilder.Label"/>; S.2i2a, Decision 7).
     /// </summary>
     public static LabelSet LabelOf(JsonObject? option, string fallback) =>
         option?["Label"] is JsonObject label
             ? Read<LabelSet>(Clean(label, null)!)
-            : new LabelSet { LocalizedLabels = [new LocalizedText { Label = fallback, LanguageCode = 1033 }] };
+            : DiffSolutionBuilder.Label(fallback);
 
     /// <summary>
     /// <paramref name="json"/> read as <typeparamref name="T"/> with the model reader, from the string as today (a null string is

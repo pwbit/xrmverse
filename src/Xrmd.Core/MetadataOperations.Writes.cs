@@ -145,7 +145,8 @@ public sealed partial class MetadataOperations
                     await DemandDeletableAsync(session, ComponentType.EntityRelationship, Store.GetRelationshipDefinition(relationship)?.MetadataId,
                         $"relationship '{relationship}'", ct);
                     var relationshipComponents = RelationshipComponents(relationship);
-                    var relationshipTables = RelationshipTables(Store.GetRelationshipDefinition(relationship));
+                    // The tables the tracker's deletes look at (X.17b; S.2i2a, Decision 5).
+                    var relationshipTables = RelationshipTables.Of(Store.GetRelationshipDefinition(relationship));
                     await Store.DeleteRelationshipAsync(session, relationship, ct);
                     await Ops.Tracker.RemoveDeletedAsync(session, relationshipComponents, ct, relationshipTables);
                     return new Response { Name = Message };
@@ -585,14 +586,4 @@ public sealed partial class MetadataOperations
             return CoreOperations.Parameter<T>(Request, name, sdkTypeName);
         }
     }
-
-    /// <summary>The tables a stored relationship joins (the model twin of <c>MetadataSerializer.RelationshipTables</c>), for the
-    /// tracker's deletes (X.17b).</summary>
-    private static IReadOnlyList<string> RelationshipTables(RelationshipDefinition? relationship) =>
-        (relationship switch
-        {
-            OneToManyRelationship oneToMany => new[] { oneToMany.ReferencedEntity, oneToMany.ReferencingEntity },
-            ManyToManyRelationship manyToMany => [manyToMany.Entity1LogicalName, manyToMany.Entity2LogicalName],
-            _ => [],
-        }).OfType<string>().Where(n => n.Length > 0).Distinct(StringComparer.Ordinal).ToArray();
 }

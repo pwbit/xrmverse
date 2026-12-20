@@ -1,0 +1,17 @@
+=== HealthReport ===
+SdkAssembly name "Microsoft.Xrm.Sdk"
+SdkVersion "{SdkPackage.XrmSdkFileVersion}"
+SdkAssembly under AppContext.BaseDirectory true
+SdkAssembly is typeof(Microsoft.Xrm.Sdk.Entity).Assembly true
+=== mode standard ===
+GET /admin/health status 200
+sdkMode String "standard"
+sdkVersion String "{SdkPackage.XrmSdkFileVersion}"
+doctor sdk checks 1
+doctor sdk ok "Microsoft.Xrm.Sdk {SdkPackage.XrmSdkFileVersion} ({SdkPackage.Id} {SdkPackage.Version}) from {folder}."
+=== mode none ===
+GET /admin/health status 200
+sdkMode String "none"
+sdkVersion null
+doctor sdk checks 1
+doctor sdk ok "Not used (this organization uses the xrmverse SDK)."

@@ -1,9 +1,10 @@
 using System.Globalization;
 using System.Text;
-using Microsoft.Xrm.Sdk;
-using Microsoft.Xrm.Sdk.Query;
 using Xrmd.Core;
 using Xrmd.Core.Errors;
+using Xrmd.Model.Messages;
+using Xrmd.Model.Query;
+using Xrmd.Model.Records;
 using Microsoft.Net.Http.Headers;
 
 namespace Xrmd.Host.Ui;
@@ -13,8 +14,9 @@ namespace Xrmd.Host.Ui;
 /// <c>content</c> (base64) of the <c>webresource</c> row whose <c>name</c> is the whole path after <c>/WebResources/</c>,
 /// case-insensitively. The cache-busting prefix is a path segment in braces (Kestrel decodes <c>%7b</c> and <c>%7d</c> before
 /// routing, so the encoded and decoded forms arrive alike); its content is ignored.
-/// The row is read through <see cref="OrganizationService"/> as the caller, the same pipeline and Read check as a Web API retrieve;
-/// a web resource that is missing or that the caller may not read is a 404. The type comes from <c>webresourcetype</c>.
+/// The row is read through the model door of <see cref="OrganizationService"/> as the caller (a model RetrieveMultiple, then a model
+/// Retrieve of its content; S.2i2a, Decision 2), the same pipeline and Read check as a Web API retrieve; a web resource that is
+/// missing or that the caller may not read is a 404. The type comes from <c>webresourcetype</c>.
 /// </summary>
 internal static class WebResourceEndpoints
 {
@@ -51,13 +53,19 @@ internal static class WebResourceEndpoints
     private static async Task<IResult> ServeAsync(HttpContext context, string name, OrganizationService service)
     {
         var ct = context.RequestAborted;
-        Entity? row;
+        Record? row;
         try
         {
-            var query = new QueryExpression("webresource") { ColumnSet = new ColumnSet("name", "webresourcetype", "modifiedon"), TopCount = 2 };
-            query.Criteria.AddCondition("name", ConditionOperator.Equal, name);
-            row = (await service.RetrieveMultipleAsync(query, ct)).Entities
-                .FirstOrDefault(e => string.Equals(e.GetAttributeValue<string>("name"), name, StringComparison.OrdinalIgnoreCase));
+            // The model door (S.2i2a, Decision 2): the same query as a RecordQuery, its rows the core's own records.
+            var query = new RecordQuery
+            {
+                EntityName = "webresource",
+                Columns = new ColumnSelection { Columns = ["name", "webresourcetype", "modifiedon"] },
+                TopCount = 2,
+            };
+            query.Criteria!.Conditions.Add(new QueryCondition { AttributeName = "name", Operator = FilterOperator.Equal, Values = [name] });
+            row = (await service.RetrieveRecordsAsync(query, ct)).Records
+                .FirstOrDefault(e => string.Equals(e.GetValue<string>("name"), name, StringComparison.OrdinalIgnoreCase));
         }
         catch (XrmdFaultException ex) when (ex.HttpStatus == 403)
         {
@@ -66,11 +74,11 @@ internal static class WebResourceEndpoints
         }
         if (row is null) return Results.NotFound();
 
-        var type = row.GetAttributeValue<OptionSetValue>("webresourcetype")?.Value ?? 0;
+        var type = row.GetValue<ChoiceValue>("webresourcetype")?.Value ?? 0;
         if (!ContentTypes.TryGetValue(type, out var contentType))
             return Results.Problem($"Web resources of type {type} are not served.", statusCode: StatusCodes.Status415UnsupportedMediaType);
 
-        var etag = "W/\"" + row.GetAttributeValue<DateTime>("modifiedon").Ticks.ToString(CultureInfo.InvariantCulture) + "\"";
+        var etag = "W/\"" + row.GetValue<DateTime>("modifiedon").Ticks.ToString(CultureInfo.InvariantCulture) + "\"";
         var headers = context.Response.Headers;
         headers.ETag = etag;
         headers.CacheControl = "private, no-cache";
@@ -78,8 +86,17 @@ internal static class WebResourceEndpoints
         if (context.Request.Headers.IfNoneMatch.Any(v => v is not null && v.Split(',').Select(t => t.Trim()).Contains(etag)))
             return Results.StatusCode(StatusCodes.Status304NotModified);
 
-        var full = await service.RetrieveAsync("webresource", row.Id, new ColumnSet("content"), ct);
-        var bytes = full.GetAttributeValue<string>("content") is { Length: > 0 } base64 ? Convert.FromBase64String(base64) : [];
+        var retrieve = new Request
+        {
+            Name = "Retrieve",
+            Parameters =
+            {
+                ["Target"] = new RecordReference { LogicalName = "webresource", Id = row.Id },
+                ["ColumnSet"] = new ColumnSelection { Columns = ["content"] },
+            },
+        };
+        var full = (Record)(await service.ExecuteAsync(retrieve, ct)).Results["Entity"]!;
+        var bytes = full.GetValue<string>("content") is { Length: > 0 } base64 ? Convert.FromBase64String(base64) : [];
         return Results.Bytes(bytes, contentType.Text ? contentType.Type + "; charset=utf-8" : contentType.Type);
     }
 }

@@ -6,10 +6,11 @@ using Xrmd.Model.Metadata;
 namespace Xrmd.Query.Sql;
 
 /// <summary>
-/// Converts condition values (FetchXML strings or typed SDK values from QueryExpression) to the CLR type of the
-/// attribute's column, so they can travel as typed <c>DbParameter</c>s.
+/// Converts condition values (FetchXML strings, or typed values from QueryExpression, read in by the mirror: <c>MoneyValue</c>,
+/// <c>ChoiceValue</c>, <c>RecordReference</c> and primitives) to the CLR type of the attribute's column, so they can
+/// travel as typed <c>DbParameter</c>s.
 /// </summary>
-public static partial class ValueCoercer
+public static class ValueCoercer
 {
     private static readonly CultureInfo Invariant = CultureInfo.InvariantCulture;
 
@@ -32,7 +33,7 @@ public static partial class ValueCoercer
             BooleanColumn => ToBool(value),
             MultiChoiceColumn => throw new XrmdValidationException(
                 $"Attribute '{a.LogicalName}' of type {a.AttributeType} cannot be compared with this operator."),
-            ChoiceColumnBase => ToInt(ConditionValues.Unwrap(value) is int o ? o : value), // OptionSetValue
+            ChoiceColumnBase => ToInt(ConditionValues.Unwrap(value) is int o ? o : value), // ChoiceValue
             DateTimeColumn => ToDateTime(value),
             LookupColumn or UniqueIdentifierColumn => ToGuid(value),
             _ => throw new XrmdValidationException(
@@ -89,7 +90,7 @@ public static partial class ValueCoercer
     private static decimal? ToDecimal(object value) => value switch
     {
         decimal d => d,
-        _ when ConditionValues.Unwrap(value) is decimal m => m, // Money
+        _ when ConditionValues.Unwrap(value) is decimal m => m, // MoneyValue
         int or long or short or byte => Convert.ToDecimal(value, Invariant),
         double or float => double.IsFinite(Convert.ToDouble(value, Invariant))
             && Math.Abs(Convert.ToDouble(value, Invariant)) < (double)decimal.MaxValue ? Convert.ToDecimal(value, Invariant) : null,
@@ -130,7 +131,7 @@ public static partial class ValueCoercer
     private static Guid? ToGuid(object value) => value switch
     {
         Guid g => g,
-        _ when ConditionValues.Unwrap(value) is Guid r => r, // EntityReference
+        _ when ConditionValues.Unwrap(value) is Guid r => r, // RecordReference
         string s => Guid.TryParse(s.Trim(), out var r) ? r : null,
         _ => null,
     };

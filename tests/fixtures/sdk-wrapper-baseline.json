@@ -2,7 +2,7 @@
   "files": [
     "src/Xrmd.Abstractions/Sdk/MetadataTwins.cs",
     "src/Xrmd.Admin/DoctorReport.cs",
-    "src/Xrmd.Admin/Git/GitChangeSink.cs",
+    "src/Xrmd.Admin/HealthReport.cs",
     "src/Xrmd.Admin/Migration/SdkFreeMigrationCheck.cs",
     "src/Xrmd.Admin/OrganizationDatabase.cs",
     "src/Xrmd.Admin/OrganizationSdkRecord.cs",
@@ -26,7 +26,6 @@
     "src/Xrmd.Pipeline/Registration/RegistrationValidator.cs",
     "src/Xrmd.Pipeline/Sdk/ModelRequestChain.Sdk.cs",
     "src/Xrmd.WebApi/DeltaQuery.cs",
-    "src/Xrmd.Workflows/Actions/ActionMessages.cs",
     "src/Xrmd.Workflows/OnDemand/ExecuteWorkflowMessage.cs"
   ]
 }

@@ -662,8 +662,7 @@ public sealed class MigrationImportTwinTests(XrmdFixture fx) : IDisposable
     /// The phases on the model: the members of each type of <see cref="ModelPhases"/> and of its nested types (compiler-generated ones,
     /// closures and state machines included; base types, interfaces, fields, properties, constructor parameters, method returns and
     /// parameters, generic arguments included) name no type of an SDK namespace, and its source file uses no SDK namespace and no <c>Xrmd.Metadata.Sdk</c>,
-    /// outside comments and string literals (the rule of <c>SdkUsageTests</c>). No source file of the import other than
-    /// <c>SchemaDeltaApplier.cs</c> uses an SDK namespace.
+    /// outside comments and string literals (the rule of <c>SdkUsageTests</c>). No source file of the import uses an SDK namespace.
     /// </summary>
     [Fact]
     public void Phases_name_no_sdk_type()
@@ -682,7 +681,7 @@ public sealed class MigrationImportTwinTests(XrmdFixture fx) : IDisposable
         var counted = Directory.GetFiles(root, "*.cs")
             .Where(f => WithoutComments(System.IO.File.ReadAllText(f)) is var code && (SdkUsing.IsMatch(code) || SdkQualifiedName.IsMatch(code)))
             .Select(Path.GetFileName).Order(StringComparer.Ordinal).ToList();
-        counted.Should().BeSubsetOf(["SchemaDeltaApplier.cs"]);
+        counted.Should().BeEmpty();
     }
 
     // The SDK views of the metadata (Xrmd.Metadata.Sdk), by a using or a qualified name.

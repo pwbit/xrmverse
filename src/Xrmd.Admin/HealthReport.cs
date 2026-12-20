@@ -2,6 +2,7 @@ using System.Data;
 using System.Data.Common;
 using System.Reflection;
 using System.Runtime.CompilerServices;
+using System.Runtime.Loader;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Xrmd.Abstractions;
@@ -112,12 +113,14 @@ public sealed class HealthReport(IServiceProvider services, AsyncQueueStats queu
     public static string SdkVersion => LoadedSdk.Version;
 
     /// <summary>
-    /// The SDK accesses, apart so that the type initializer, which names an SDK type, runs only when a standard-mode report asks
-    /// for them (never in mode <c>none</c>).
+    /// The SDK accesses, apart so that the type initializer, which loads the SDK, runs only when a standard-mode report asks for
+    /// them (never in mode <c>none</c>). The assembly is loaded by name into the default context, the call the host's SDK check
+    /// makes, so it binds the same file a reference to an SDK type would (S.2i2a, Decision 3).
     /// </summary>
     private static class LoadedSdk
     {
-        public static readonly Assembly Assembly = typeof(Microsoft.Xrm.Sdk.Entity).Assembly;
+        public static readonly Assembly Assembly =
+            AssemblyLoadContext.Default.LoadFromAssemblyName(new AssemblyName("Microsoft.Xrm.Sdk"));
         public static readonly string Version = SdkAssemblyResolver.VersionOf(Assembly);
     }
 
