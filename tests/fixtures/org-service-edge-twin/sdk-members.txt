@@ -1,0 +1,164 @@
+=== CreateAsync(Entity)
+  async: ok Guid {pipe1}
+    caller's entity after: Entity(pb_pipe) {pipe1} {pb_count: Int32 1, pb_name: String "e3b one"}
+=== CreateAsync(Entity, null)
+  async: ok Guid {pipe2}
+    caller's entity after: Entity(pb_pipe) {pipe2} {pb_name: String "e3b two"}
+=== CreateAsync(Entity, an unknown SolutionUniqueName)
+  async: ok Guid {pipe3}
+    caller's entity after: Entity(pb_pipe) {pipe3} {pb_name: String "e3b three"}
+=== CreateAsync(Entity, an unknown SolutionUniqueName), a web resource
+  async: fault 404 0x80040217 String "The solution with unique name 'e3bnosuchsolution' does not exist."
+  stored webresource: 0
+=== RetrieveAsync
+  async: ok Entity(pb_pipe) {pipe1} {pb_count: Int32 1, pb_name: String "e3b one", pb_pipeid: Guid {pipe1}}
+    instance: new
+=== UpdateAsync
+  async: ok void
+    caller's entity after: Entity(pb_pipe) {pipe1} {pb_count: Int32 5}
+=== RetrieveMultipleAsync(QueryBase)
+  async: ok EntityCollection(pb_pipe)[3] [Entity(pb_pipe) {pipe1} {pb_count: Int32 5, pb_name: String "e3b one", pb_pipeid: Guid {pipe1}}, Entity(pb_pipe) {pipe3} {pb_name: String "e3b three", pb_pipeid: Guid {pipe3}}, Entity(pb_pipe) {pipe2} {pb_name: String "e3b two", pb_pipeid: Guid {pipe2}}]
+    instance: new
+=== RetrieveMultipleAsync(QueryModel)
+  async: ok EntityCollection(pb_pipe)[1] [Entity(pb_pipe) {pipe1} {pb_name: String "e3b one", pb_pipeid: Guid {pipe1}}]
+    instance: new
+=== UpsertAsync(Entity, false), a new row
+  async: ok Microsoft.Xrm.Sdk.Messages.UpsertResponse String "Upsert"
+    result RecordCreated: Boolean True
+    result Target: EntityReference(pb_pipe) {pipe4}
+    caller's entity after: Entity(pb_pipe) {pipe4} {pb_name: String "e3b four"}
+=== UpsertAsync(Entity, false, true), an existing row
+  async: ok Microsoft.Xrm.Sdk.Messages.UpsertResponse String "Upsert"
+    result RecordCreated: Boolean False
+    result Target: EntityReference(pb_pipe) {pipe4}
+    caller's entity after: Entity(pb_pipe) {pipe4} {pb_name: String "e3b four upserted"}
+=== DeleteAsync
+  async: ok void
+  stored pb_pipe: id Guid {pipe1}, pb_name String "e3b one", pb_count Int32 5, pb_parentid null
+  stored pb_pipe: id Guid {pipe2}, pb_name String "e3b two", pb_count null, pb_parentid null
+  stored pb_pipe: id Guid {pipe3}, pb_name String "e3b three", pb_count null, pb_parentid null
+=== ExecuteAsync Create with SuppressDuplicateDetection
+  async: ok Microsoft.Xrm.Sdk.Messages.CreateResponse String "Create"
+    result id: Guid {pipe5}
+    caller's Target after: Entity(pb_pipe) {pipe5} {pb_name: String "e3b five"}
+=== ExecuteAsync Retrieve
+  async: ok Microsoft.Xrm.Sdk.Messages.RetrieveResponse String "Retrieve"
+    result Entity: Entity(pb_pipe) {pipe5} {pb_name: String "e3b five", pb_pipeid: Guid {pipe5}}
+    instance Entity: new
+=== ExecuteAsync Update
+  async: ok Microsoft.Xrm.Sdk.Messages.UpdateResponse String "Update"
+    results: none
+    caller's Target after: Entity(pb_pipe) {pipe5} {pb_count: Int32 7}
+=== ExecuteAsync Upsert, a new row
+  async: ok Microsoft.Xrm.Sdk.Messages.UpsertResponse String "Upsert"
+    result RecordCreated: Boolean True
+    result Target: EntityReference(pb_pipe) {pipe6}
+    caller's Target after: Entity(pb_pipe) {pipe6} {pb_name: String "e3b six"}
+=== ExecuteAsync Upsert, an existing row
+  async: ok Microsoft.Xrm.Sdk.Messages.UpsertResponse String "Upsert"
+    result RecordCreated: Boolean False
+    result Target: EntityReference(pb_pipe) {pipe6}
+    caller's Target after: Entity(pb_pipe) {pipe6} {pb_name: String "e3b six upserted"}
+=== ExecuteAsync CreateMultiple on pb_pipe
+  async: ok Microsoft.Xrm.Sdk.Messages.CreateMultipleResponse String "CreateMultiple"
+    result Ids: Guid[] [{pipe7}, {pipe8}]
+=== ExecuteAsync RetrieveMultiple
+  async: ok Microsoft.Xrm.Sdk.Messages.RetrieveMultipleResponse String "RetrieveMultiple"
+    result EntityCollection: EntityCollection(pb_pipe)[7] [Entity(pb_pipe) {pipe8} {pb_name: String "e3b eight", pb_pipeid: Guid {pipe8}}, Entity(pb_pipe) {pipe5} {pb_count: Int32 7, pb_name: String "e3b five", pb_pipeid: Guid {pipe5}}, Entity(pb_pipe) {pipe1} {pb_count: Int32 5, pb_name: String "e3b one", pb_pipeid: Guid {pipe1}}, Entity(pb_pipe) {pipe7} {pb_name: String "e3b seven", pb_pipeid: Guid {pipe7}}, Entity(pb_pipe) {pipe6} {pb_name: String "e3b six upserted", pb_pipeid: Guid {pipe6}}, Entity(pb_pipe) {pipe3} {pb_name: String "e3b three", pb_pipeid: Guid {pipe3}}, Entity(pb_pipe) {pipe2} {pb_name: String "e3b two", pb_pipeid: Guid {pipe2}}]
+    instance EntityCollection: new
+=== ExecuteAsync CloneAsPatch
+  async: fault 400 0x80040203 String "CloneAsPatch is not supported: solution patches are not supported yet by xrmverse."
+=== ExecuteAsync xrmverse_RetrieveActivityRollup
+  async: fault 400 0x80040203 String "xrmverse_RetrieveActivityRollup is a Web API action: call POST /api/data/v9.2/xrmverse_RetrieveActivityRollup."
+=== ExecuteAsync Assign
+  async: ok Microsoft.Crm.Sdk.Messages.AssignResponse String "Assign"
+    results: none
+=== ExecuteAsync Delete
+  async: ok Microsoft.Xrm.Sdk.Messages.DeleteResponse String "Delete"
+    results: none
+  stored pb_pipe: id Guid {pipe1}, pb_name String "e3b one", pb_count Int32 5, pb_parentid null
+  stored pb_pipe: id Guid {pipe2}, pb_name String "e3b two", pb_count null, pb_parentid null
+  stored pb_pipe: id Guid {pipe3}, pb_name String "e3b three", pb_count null, pb_parentid null
+  stored pb_pipe: id Guid {pipe5}, pb_name String "e3b five", pb_count Int32 7, pb_parentid null
+  stored pb_pipe: id Guid {pipe7}, pb_name String "e3b seven", pb_count null, pb_parentid null
+  stored pb_pipe: id Guid {pipe8}, pb_name String "e3b eight", pb_count null, pb_parentid null
+=== ExecuteAsync(null)
+  async: exception System.ArgumentNullException String "Value cannot be null. (Parameter 'request')"
+=== CreateAsync(null)
+  async: exception System.ArgumentNullException String "Value cannot be null. (Parameter 'entity')"
+=== ExecuteAsync Create without Target
+  async: fault 400 0x80040203 String "Required parameter 'Target' of request 'Create' is missing or not a Entity."
+=== ExecuteAsync Retrieve with a Target of another type
+  async: fault 400 0x80040203 String "Required parameter 'Target' of request 'Retrieve' is missing or not a EntityReference."
+=== ExecuteAsync WhoAmI of a caller with no systemuser
+  async: fault 403 0x80072560 String "The user with ObjectId = {unknownuser} is not a member of the organization (no systemuser found)."
+=== ExecuteAsync Create of a caller with no systemuser
+  async: fault 403 0x80072560 String "The user with ObjectId = {unknownuser} is not a member of the organization (no systemuser found)."
+=== in a change set: Create of the elastic table
+  async: fault 400 0x80040203 String "The elastic table 'new_ed2cosmos' does not support transactions: it cannot be written in a change set."
+=== in a change set: Create without Target
+  async: fault 400 0x80040203 String "Required parameter 'Target' of request 'Create' is missing or not a Entity."
+=== in a change set: CreateMultiple without Targets
+  async: fault 400 0x80040203 String "Required parameter 'Targets' of request 'CreateMultiple' is missing."
+=== in a change set: ImportSolution without parameters
+  async: fault 400 0x80040203 String "The ImportSolution message cannot run in a change set: it commits in a transaction of its own."
+=== in a change set: Retrieve with a Target of another type
+  async: fault 400 0x80040203 String "Required parameter 'Target' of request 'Retrieve' is missing or not a EntityReference."
+=== in a change set: CreateAsync(null)
+  async: exception System.ArgumentNullException String "Value cannot be null. (Parameter 'entity')"
+=== in a change set, under the migration lock: Create of the elastic table
+  async: fault 503 0x80040216 String "The organization is being migrated (run {lockrun}): writes are refused until the run is finalized. Reads are allowed."
+=== in a change set, under the migration lock: Create without Target
+  async: fault 503 0x80040216 String "The organization is being migrated (run {lockrun}): writes are refused until the run is finalized. Reads are allowed."
+=== in a change set, under the migration lock: CreateMultiple without Targets
+  async: fault 503 0x80040216 String "The organization is being migrated (run {lockrun}): writes are refused until the run is finalized. Reads are allowed."
+=== in a change set, under the migration lock: ImportSolution without parameters
+  async: fault 503 0x80040216 String "The organization is being migrated (run {lockrun}): writes are refused until the run is finalized. Reads are allowed."
+=== in a change set, under the migration lock: Retrieve with a Target of another type
+  async: fault 400 0x80040203 String "Required parameter 'Target' of request 'Retrieve' is missing or not a EntityReference."
+=== in a change set, under the migration lock: CreateAsync(null)
+  async: fault 503 0x80040216 String "The organization is being migrated (run {lockrun}): writes are refused until the run is finalized. Reads are allowed."
+  stored: none
+=== sync Create
+  sync: ok Guid {pipe10}
+    caller's entity after: Entity(pb_pipe) {pipe10} {pb_name: String "e3b ten"}
+=== sync Retrieve
+  sync: ok Entity(pb_pipe) {pipe10} {pb_name: String "e3b ten", pb_pipeid: Guid {pipe10}}
+    instance: new
+=== sync Update
+  sync: ok void
+    caller's entity after: Entity(pb_pipe) {pipe10} {pb_count: Int32 10}
+=== sync RetrieveMultiple
+  sync: ok EntityCollection(pb_pipe)[7] [Entity(pb_pipe) {pipe8} {pb_name: String "e3b eight", pb_pipeid: Guid {pipe8}}, Entity(pb_pipe) {pipe5} {pb_count: Int32 7, pb_name: String "e3b five", pb_pipeid: Guid {pipe5}}, Entity(pb_pipe) {pipe1} {pb_count: Int32 5, pb_name: String "e3b one", pb_pipeid: Guid {pipe1}}, Entity(pb_pipe) {pipe7} {pb_name: String "e3b seven", pb_pipeid: Guid {pipe7}}, Entity(pb_pipe) {pipe10} {pb_count: Int32 10, pb_name: String "e3b ten", pb_pipeid: Guid {pipe10}}, Entity(pb_pipe) {pipe3} {pb_name: String "e3b three", pb_pipeid: Guid {pipe3}}, Entity(pb_pipe) {pipe2} {pb_name: String "e3b two", pb_pipeid: Guid {pipe2}}]
+    instance: new
+=== sync Execute
+  sync: ok Microsoft.Xrm.Sdk.Messages.UpdateResponse String "Update"
+    results: none
+=== sync Associate
+  sync: ok void
+  stored pb_pipe: id Guid {pipe10}, pb_name String "e3b ten executed", pb_count Int32 10, pb_parentid Guid {parent}
+  stored pb_pipe: id Guid {pipe1}, pb_name String "e3b one", pb_count Int32 5, pb_parentid null
+  stored pb_pipe: id Guid {pipe2}, pb_name String "e3b two", pb_count null, pb_parentid null
+  stored pb_pipe: id Guid {pipe3}, pb_name String "e3b three", pb_count null, pb_parentid null
+  stored pb_pipe: id Guid {pipe5}, pb_name String "e3b five", pb_count Int32 7, pb_parentid null
+  stored pb_pipe: id Guid {pipe7}, pb_name String "e3b seven", pb_count null, pb_parentid null
+  stored pb_pipe: id Guid {pipe8}, pb_name String "e3b eight", pb_count null, pb_parentid null
+=== sync Disassociate
+  sync: ok void
+  stored pb_pipe: id Guid {pipe10}, pb_name String "e3b ten executed", pb_count Int32 10, pb_parentid null
+  stored pb_pipe: id Guid {pipe1}, pb_name String "e3b one", pb_count Int32 5, pb_parentid null
+  stored pb_pipe: id Guid {pipe2}, pb_name String "e3b two", pb_count null, pb_parentid null
+  stored pb_pipe: id Guid {pipe3}, pb_name String "e3b three", pb_count null, pb_parentid null
+  stored pb_pipe: id Guid {pipe5}, pb_name String "e3b five", pb_count Int32 7, pb_parentid null
+  stored pb_pipe: id Guid {pipe7}, pb_name String "e3b seven", pb_count null, pb_parentid null
+  stored pb_pipe: id Guid {pipe8}, pb_name String "e3b eight", pb_count null, pb_parentid null
+=== sync Associate with an unknown relationship
+  sync: fault 400 0x80040203 String "Relationship 'e3b_nosuch' is not supported"
+=== sync Delete
+  sync: ok void
+  stored pb_pipe: id Guid {pipe1}, pb_name String "e3b one", pb_count Int32 5, pb_parentid null
+  stored pb_pipe: id Guid {pipe2}, pb_name String "e3b two", pb_count null, pb_parentid null
+  stored pb_pipe: id Guid {pipe3}, pb_name String "e3b three", pb_count null, pb_parentid null
+  stored pb_pipe: id Guid {pipe5}, pb_name String "e3b five", pb_count Int32 7, pb_parentid null
+  stored pb_pipe: id Guid {pipe7}, pb_name String "e3b seven", pb_count null, pb_parentid null
+  stored pb_pipe: id Guid {pipe8}, pb_name String "e3b eight", pb_count null, pb_parentid null

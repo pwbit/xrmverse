@@ -705,7 +705,8 @@ public sealed class OrgElasticEdgeProbeTests(XrmdFixture fx)
     }
 
     /// <summary>
-    /// Review Focus 5 (<c>keys.txt</c>), through <see cref="OrganizationService.ExecuteAsync(OrganizationRequest, CancellationToken)"/> as the
+    /// Review Focus 5 (<c>keys.txt</c>), through
+    /// <see cref="OrganizationServiceSdk.ExecuteAsync(OrganizationService, OrganizationRequest, CancellationToken)"/> as the
     /// administrator: Delete of a standard row with the <c>partitionId</c> parameter and by key (their Retrieve twins are already in
     /// <c>elastic-edge-golden/keys.txt</c>), Retrieve and Delete with an unknown table and the upper-case names of a standard and an
     /// elastic table; and the non-member's Retrieve of an unknown table, of a standard row by id, and Delete

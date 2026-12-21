@@ -106,6 +106,12 @@ public sealed partial class PipelineExecutor(IPipelineCore core, StepRegistry re
     /// <summary>The deepest call chain allowed; a call at <c>Depth</c> 9 fails as an infinite loop.</summary>
     public const int MaxDepth = 8;
 
+    /// <summary>
+    /// The SDK side of the executor's chain (S.2i3b3a, Decision 2), for the model door of the organization service: its bulk twins and
+    /// its answer's read-in.
+    /// </summary>
+    internal IChainEdge Edge => edge;
+
     private const string Target = "Target";
     private const string Organization = "organization";
 

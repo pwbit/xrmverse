@@ -325,7 +325,8 @@ public sealed class SolutionAdminHostTwinTests(XrmdFixture fx)
 
     /// <summary>
     /// S.2i2a, Decision 10(b): on an organization of its own with the empty unmanaged solution <c>syexport</c>, the outcome of every
-    /// request of the pin through <see cref="OrganizationService.ExecuteAsync(OrganizationRequest, CancellationToken)"/> as the
+    /// request of the pin through
+    /// <see cref="OrganizationServiceSdk.ExecuteAsync(OrganizationService, OrganizationRequest, CancellationToken)"/> as the
     /// administrator: the six import forms with each parameter value of the pin, then <c>ExportSolution</c> with each of its parameters.
     /// An import file is <c>syexport</c> as the first export wrote it, unless the case says otherwise. After an accepted import, whether the
     /// <c>importjob</c> row of the given id exists and its <c>solutionname</c>, and how many <c>importjob</c> rows the case added.

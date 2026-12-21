@@ -80,6 +80,7 @@ public sealed class WriteSecurityTests(XrmdFixture fx) : IAsyncLifetime
         await AssignRoleAsync(fx, userId, await CreateRoleAsync(fx, "ws-" + Guid.NewGuid().ToString("N")[..8], privileges));
 
     private OrganizationService As((Guid Id, Guid Oid) user) => ServiceFor(fx, user.Oid);
+    private IOrganizationService SyncAs((Guid Id, Guid Oid) user) => new SdkOrganizationService(As(user));
 
     private Task<HttpResponseMessage> SendAsync((Guid Id, Guid Oid) user, HttpMethod method, string path, string? json = null)
     {
@@ -305,24 +306,24 @@ public sealed class WriteSecurityTests(XrmdFixture fx) : IAsyncLifetime
             ("prvReadpb_PipeParent", DepthMask.Basic));
 
         // Append on the referencing record.
-        await PrivilegeDeniedAsync(() => Task.Run(() => As(_uA).Associate(PipeParent, parentB, relationship,
+        await PrivilegeDeniedAsync(() => Task.Run(() => SyncAs(_uA).Associate(PipeParent, parentB, relationship,
             new EntityReferenceCollection { new(Pipe, free) })), "prvAppendpb_Pipe");
 
         // AppendTo on the referenced record (of another business unit).
         await GrantAsync(_uA.Id, ("prvAppendpb_Pipe", DepthMask.Global));
-        await AccessDeniedAsync(() => Task.Run(() => As(_uA).Associate(PipeParent, parentB, relationship,
+        await AccessDeniedAsync(() => Task.Run(() => SyncAs(_uA).Associate(PipeParent, parentB, relationship,
             new EntityReferenceCollection { new(Pipe, free) })), AccessRights.AppendToAccess, _uA.Id, parentB, PipeParent);
         (await ScalarAsync($"SELECT pb_parentid FROM data.{Pipe} WHERE {Pipe}id = @id", ("@id", free))).Should().BeNull();
 
         // Disassociate reads the parent as the caller: not readable → ReadAccess, the lookup is unchanged.
         await GrantAsync(_uA.Id, ("prvAppendTopb_PipeParent", DepthMask.Global));
-        await AccessDeniedAsync(() => Task.Run(() => As(_uA).Disassociate(PipeParent, parentB, relationship,
+        await AccessDeniedAsync(() => Task.Run(() => SyncAs(_uA).Disassociate(PipeParent, parentB, relationship,
             new EntityReferenceCollection { new(Pipe, linked) })), AccessRights.ReadAccess, _uA.Id, parentB, PipeParent);
         (await ScalarAsync($"SELECT pb_parentid FROM data.{Pipe} WHERE {Pipe}id = @id", ("@id", linked))).Should().Be(parentB);
 
         // Readable parent: the Disassociate goes through.
         await GrantAsync(_uA.Id, ("prvReadpb_PipeParent", DepthMask.Global));
-        await Task.Run(() => As(_uA).Disassociate(PipeParent, parentB, relationship, new EntityReferenceCollection { new(Pipe, linked) }));
+        await Task.Run(() => SyncAs(_uA).Disassociate(PipeParent, parentB, relationship, new EntityReferenceCollection { new(Pipe, linked) }));
         (await ScalarAsync($"SELECT pb_parentid FROM data.{Pipe} WHERE {Pipe}id = @id", ("@id", linked))).Should().BeNull();
     }
 

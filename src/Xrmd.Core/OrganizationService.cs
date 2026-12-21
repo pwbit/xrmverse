@@ -13,6 +13,7 @@ using Xrmd.Pipeline;
 using Xrmd.Pipeline.Bulk;
 using Xrmd.Pipeline.CustomApis;
 using Xrmd.Pipeline.Merge;
+using Xrmd.Pipeline.Sandbox;
 using Xrmd.Query.Model;
 using Xrmd.Solution;
 
@@ -20,21 +21,23 @@ namespace Xrmd.Core;
 
 /// <summary>
 /// The internal organization service (spec: every front end goes through it). Scoped: the caller's <c>systemuser</c> comes from the
-/// scoped <see cref="CallerResolver"/>, so a request resolves it once.
+/// scoped <see cref="Xrmd.Core.CallerResolver"/>, so a request resolves it once.
 /// <para>
-/// S.2e3c3b2a (Decision 2): a partial class in two parts. This part names no SDK type: the migration lock and change-set rules, the
-/// caller, the organization id, and the run of a model request through the pipeline's model entry
-/// (<see cref="PipelineExecutor.ExecuteModelAsync"/>). The SDK edge (<c>Sdk/OrganizationService.Sdk.cs</c>) holds every public SDK
-/// member, crosses the caller's request into the model once, and answers with the SDK twin of the model response.
+/// S.2i3b3a (Decision 4): model code, naming no SDK type: the migration lock and change-set rules, the caller, the organization id,
+/// and the run of a model request through the pipeline's model entry (<see cref="PipelineExecutor.ExecuteModelAsync"/>). The SDK edge
+/// is a class of its own in <c>Sdk/OrganizationService.Sdk.cs</c>: <see cref="OrganizationServiceSdk"/> holds the public SDK members as
+/// extensions of this class, crosses the caller's request into the model once and answers with the SDK twin of the model response;
+/// <see cref="SdkOrganizationService"/> is the synchronous <c>IOrganizationService</c> over it. The members that edge reads are
+/// <c>internal</c> (S.2i3b3a, Decision 5).
 /// </para>
 /// <para>
-/// S.2f6b1 (Decisions 2 and 3): this part also holds the model door, the model twins of the SDK members a front end on the model calls
+/// S.2f6b1 (Decisions 2 and 3): this class also holds the model door, the model twins of the SDK members a front end on the model calls
 /// for the record messages (<see cref="ExecuteAsync(Request, CancellationToken)"/> for Create, Retrieve, Update, Upsert and Delete,
 /// <see cref="UpsertAsync(Record, bool, bool?, CancellationToken)"/>, <see cref="RetrieveRecordsAsync(QueryModel, CancellationToken)"/> and
 /// <see cref="DeleteRecordAsync"/>), with the checks the SDK edge shares with it.
 /// </para>
 /// </summary>
-public sealed partial class OrganizationService(
+public sealed class OrganizationService(
     IDbConnectionFactory factory, CallerResolver callerResolver, CoreOperations ops, PipelineExecutor executor, MetadataOperations metadata,
     SolutionImporter importer, SolutionExporter exporter, AuditMessages audit, Xrmd.Security.FieldSecurity fields,
     AutoNumberMessages autoNumbers, SolutionUninstaller uninstaller, SolutionPromoter promoter, AccessMessages access,
@@ -42,6 +45,41 @@ public sealed partial class OrganizationService(
     Xrmd.Pipeline.Workflows.IActivatedActions? activatedActions = null)
 {
     private readonly IMigrationLock _migrationLock = migrationLock ?? NoMigrationLock.Instance;
+
+    // The parts of the service the SDK edge reads (S.2i3b3a, Decision 5).
+
+    /// <summary>The connections of the organization's database.</summary>
+    internal IDbConnectionFactory Factory => factory;
+
+    /// <summary>The resolver of the request's caller.</summary>
+    internal CallerResolver CallerResolver => callerResolver;
+
+    /// <summary>The core's record operations.</summary>
+    internal CoreOperations Ops => ops;
+
+    /// <summary>The metadata messages.</summary>
+    internal MetadataOperations Metadata => metadata;
+
+    /// <summary>The solution importer.</summary>
+    internal SolutionImporter Importer => importer;
+
+    /// <summary>The solution exporter.</summary>
+    internal SolutionExporter Exporter => exporter;
+
+    /// <summary>The audit messages.</summary>
+    internal AuditMessages Audit => audit;
+
+    /// <summary>The autonumber seed messages.</summary>
+    internal AutoNumberMessages AutoNumbers => autoNumbers;
+
+    /// <summary>The uninstaller of managed solutions.</summary>
+    internal SolutionUninstaller Uninstaller => uninstaller;
+
+    /// <summary>The solution promoter (StageAndUpgrade, DeleteAndPromote).</summary>
+    internal SolutionPromoter Promoter => promoter;
+
+    /// <summary>The access reads.</summary>
+    internal AccessMessages Access => access;
 
     /// <summary>
     /// The messages that only read, which go through while the organization is locked for a migration (migration plan M3, R4):
@@ -54,7 +92,7 @@ public sealed partial class OrganizationService(
     };
 
     /// <summary>The 503 of a migration lock for a request that writes (any message but the reads of <see cref="LockFreeMessages"/>).</summary>
-    private void DemandNotLocked(string requestName)
+    internal void DemandNotLocked(string requestName)
     {
         if (_migrationLock.ActiveRunId is null) return;
         if (requestName.StartsWith("Retrieve", StringComparison.OrdinalIgnoreCase) || LockFreeMessages.Contains(requestName)) return;
@@ -114,7 +152,7 @@ public sealed partial class OrganizationService(
     /// <param name="ct">Cancellation.</param>
     /// <exception cref="XrmdFaultException">403 when the caller has no systemuser; 400 for a request in a change set whose Target or Targets is an elastic table;
     /// else the pipeline's faults.</exception>
-    private async Task<Response> RunAsync(Request request, ModelRequestChain? chain, CancellationToken ct)
+    internal async Task<Response> RunAsync(Request request, ModelRequestChain? chain, CancellationToken ct)
     {
         var caller = await callerResolver.ResolveAsync(ct);
         var session = changeSet?.Session;
@@ -131,7 +169,7 @@ public sealed partial class OrganizationService(
     /// </summary>
     /// <exception cref="XrmdFaultException">503 when the organization is locked for a migration; 400 for a missing or invalid
     /// Target.</exception>
-    private void ValidateBulkSingle(Request single)
+    internal void ValidateBulkSingle(Request single)
     {
         DemandNotLocked(single.Name!);
         if (single.Name is "Create" or "Update" or "Upsert")
@@ -144,7 +182,7 @@ public sealed partial class OrganizationService(
     /// on the published cache, outside the pipeline.
     /// </summary>
     /// <exception cref="XrmdFaultException">403 when the caller has no systemuser; else the faults of <see cref="MetadataReads.Execute"/>.</exception>
-    private async Task<Response> ReadMetadataAsync(Request request, CancellationToken ct)
+    internal async Task<Response> ReadMetadataAsync(Request request, CancellationToken ct)
     {
         await callerResolver.ResolveAsync(ct);
         return MetadataReads.Execute(ops.Store, request);
@@ -297,6 +335,16 @@ public sealed partial class OrganizationService(
 
     /// <summary>The request chain of each query run by <see cref="RetrieveRecordsAsync(RecordQuery, CancellationToken)"/> (S.2h2a, Decision 3).</summary>
     private readonly System.Runtime.CompilerServices.ConditionalWeakTable<RecordQuery, ModelRequestChain> _queryChains = new();
+
+    /// <summary>
+    /// Deletes the record through the pipeline. The Delete of a managed <c>solution</c> row is its uninstall instead (plan 2.6,
+    /// ruling M9: <see cref="SolutionUninstaller"/>, outside the pipeline, in a transaction of its own, refused when it would
+    /// drop data, ruling M10). Since S.2f6b1 the body is the model door's <see cref="DeleteRecordAsync"/> (its signature names no SDK
+    /// type).
+    /// </summary>
+    /// <exception cref="XrmdFaultException">ObjectDoesNotExist (404) when the record does not exist; the refusals of the
+    /// uninstall.</exception>
+    public Task DeleteAsync(string entityName, Guid id, CancellationToken ct = default) => DeleteRecordAsync(entityName, id, ct);
 
     /// <summary>
     /// Deletes the record through the pipeline, on the model. The Delete of a managed <c>solution</c> row is its uninstall instead
@@ -643,7 +691,8 @@ public sealed partial class OrganizationService(
 
     /// <summary>
     /// A request of the model door run as <see cref="RunAsync(Request, ModelRequestChain?, CancellationToken)"/> runs it, its answer
-    /// read in when the model entry gave back an unread shell (<c>ReadAnswer</c>), so the door's answer holds the results.
+    /// read in when the model entry gave back an unread shell (<see cref="IChainEdge.ReadAnswer"/>, S.2i3b3a, Decision 2), so the door's
+    /// answer holds the results.
     /// </summary>
     private Task<Response> RunDoorAsync(Request request, CancellationToken ct) => RunDoorAsync(request, null, ct);
 
@@ -651,7 +700,7 @@ public sealed partial class OrganizationService(
     /// <see cref="RunDoorAsync(Request, CancellationToken)"/> on <paramref name="chain"/> (the elastic bulk singles of the door, S.2f6b2b).
     /// </summary>
     private async Task<Response> RunDoorAsync(Request request, ModelRequestChain? chain, CancellationToken ct) =>
-        ReadAnswer(request, await RunAsync(request, chain, ct));
+        executor.Edge.ReadAnswer(request, await RunAsync(request, chain, ct));
 
     /// <summary>
     /// The door's CreateMultiple, UpdateMultiple, UpsertMultiple and DeleteMultiple (S.2f6b2b, Decision 3), as the SDK member runs them:
@@ -679,17 +728,17 @@ public sealed partial class OrganizationService(
     /// <summary>
     /// The door's elastic bulk fan-out (S.2f6b2b, Decision 3; the model twin of the SDK edge's <c>ElasticBulkAsync</c>):
     /// <see cref="ElasticBulkMessages.ExecuteAsync"/> runs each target as its single-record message, each target checked
-    /// (<see cref="ValidateBulkSingle"/>) and run on one request chain (<see cref="DoorBulkTwins"/>). The singles hold the caller's own
-    /// model targets, so the checks' in-place changes are the caller's; a value several targets hold is one SDK value on that chain, so a
-    /// step's in-place change to it reaches every target that holds it, as it reaches every target of an SDK caller sharing one value.
-    /// The answer is <see cref="BulkTargets.Response(string, IReadOnlyList{Response})"/> of the singles' answers, with the session token
-    /// of the last write (none for DeleteMultiple).
+    /// (<see cref="ValidateBulkSingle"/>) and run on one request chain (<see cref="IChainEdge.BulkTwins"/>, S.2i3b3a, Decision 2). The
+    /// singles hold the caller's own model targets, so the checks' in-place changes are the caller's; a value several targets hold is one
+    /// SDK value on that chain, so a step's in-place change to it reaches every target that holds it, as it reaches every target of an
+    /// SDK caller sharing one value. The answer is <see cref="BulkTargets.Response(string, IReadOnlyList{Response})"/> of the singles'
+    /// answers, with the session token of the last write (none for DeleteMultiple).
     /// </summary>
     private async Task<Response> DoorElasticBulkAsync(Request request, CancellationToken ct)
     {
         var targets = BulkTargets.Read(request);
         var message = targets.Message;
-        var twins = new DoorBulkTwins(targets.Items);
+        var twins = executor.Edge.BulkTwins(targets.Items);
         Response?[] singles;
         try
         {
@@ -774,7 +823,7 @@ public sealed partial class OrganizationService(
     /// messages) is refused while a change set is open.
     /// </summary>
     /// <exception cref="XrmdFaultException">400 in an open change set.</exception>
-    private void RefuseOutsideChangeSet(string requestName)
+    internal void RefuseOutsideChangeSet(string requestName)
     {
         if (changeSet?.Session is null) return;
         var name = requestName;
@@ -807,9 +856,9 @@ public sealed partial class OrganizationService(
     }
 
     /// <exception cref="XrmdFaultException">403 NotMemberOfOrganization when no systemuser matches.</exception>
-    private Task<Caller> CallerAsync(DbConnection conn, CancellationToken ct) => callerResolver.ResolveAsync(conn, ct);
+    internal Task<Caller> CallerAsync(DbConnection conn, CancellationToken ct) => callerResolver.ResolveAsync(conn, ct);
 
-    private async Task<Guid> OrganizationIdAsync(DbConnection conn, CancellationToken ct)
+    internal async Task<Guid> OrganizationIdAsync(DbConnection conn, CancellationToken ct)
     {
         if (_organizationId is { } cached) return cached;
         var d = SqlDialects.For(conn);

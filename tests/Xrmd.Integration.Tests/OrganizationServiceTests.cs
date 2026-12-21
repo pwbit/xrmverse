@@ -24,6 +24,7 @@ public sealed class OrganizationServiceTests(XrmdFixture fx) : IAsyncLifetime
     private IMetadataStore _store = null!;
     private IDbConnectionFactory _factory = null!;
     private OrganizationService _svc = null!;
+    private IOrganizationService _sync = null!;
     private Guid _adminId;
     private Guid _rootBuId;
 
@@ -33,6 +34,7 @@ public sealed class OrganizationServiceTests(XrmdFixture fx) : IAsyncLifetime
         _factory = fx.App.Services.GetRequiredService<IDbConnectionFactory>();
         await TestEntities.EnsureProjectAsync(_store);
         _svc = NewService(fx.AdminObjectId);
+        _sync = new SdkOrganizationService(_svc);
 
         await using var conn = await _factory.OpenAsync();
         await using var cmd = TestSql.Command(conn, "SELECT systemuserid, businessunitid FROM data.systemuser WHERE azureactivedirectoryobjectid = @oid");
@@ -60,9 +62,9 @@ public sealed class OrganizationServiceTests(XrmdFixture fx) : IAsyncLifetime
     [Fact]
     public void Create_then_Retrieve_returns_same_values()
     {
-        var id = _svc.Create(NewProject());
+        var id = _sync.Create(NewProject());
 
-        var e = _svc.Retrieve(Project, id, new ColumnSet("pb_name", "pb_budget", "pb_customerid", "pb_startdate", "pb_priority", "pb_count"));
+        var e = _sync.Retrieve(Project, id, new ColumnSet("pb_name", "pb_budget", "pb_customerid", "pb_startdate", "pb_priority", "pb_count"));
 
         e.Id.Should().Be(id);
         e.LogicalName.Should().Be(Project);
@@ -86,17 +88,17 @@ public sealed class OrganizationServiceTests(XrmdFixture fx) : IAsyncLifetime
         var entity = NewProject();
         entity.Id = wanted;
 
-        _svc.Create(entity).Should().Be(wanted);
-        _svc.Retrieve(Project, wanted, new ColumnSet(false)).Id.Should().Be(wanted);
+        _sync.Create(entity).Should().Be(wanted);
+        _sync.Retrieve(Project, wanted, new ColumnSet(false)).Id.Should().Be(wanted);
     }
 
     [Fact]
     public void Create_with_existing_id_throws_DuplicateRecord()
     {
         var entity = NewProject();
-        entity.Id = _svc.Create(NewProject());
+        entity.Id = _sync.Create(NewProject());
 
-        var act = () => _svc.Create(entity);
+        var act = () => _sync.Create(entity);
 
         act.Should().Throw<XrmdFaultException>().Where(e => e.ErrorCode == ErrorCodes.DuplicateRecord && e.HttpStatus == 412);
     }
@@ -108,9 +110,9 @@ public sealed class OrganizationServiceTests(XrmdFixture fx) : IAsyncLifetime
         var entity = NewProject();
         entity["pb_startdate"] = local;
 
-        var id = _svc.Create(entity);
+        var id = _sync.Create(entity);
 
-        _svc.Retrieve(Project, id, new ColumnSet("pb_startdate")).GetAttributeValue<DateTime>("pb_startdate")
+        _sync.Retrieve(Project, id, new ColumnSet("pb_startdate")).GetAttributeValue<DateTime>("pb_startdate")
             .Should().Be(local.ToUniversalTime());
     }
 
@@ -118,9 +120,9 @@ public sealed class OrganizationServiceTests(XrmdFixture fx) : IAsyncLifetime
     public void Retrieve_with_ColumnSet_true_returns_all_columns()
     {
         var before = DateTime.UtcNow.AddSeconds(-5);
-        var id = _svc.Create(NewProject());
+        var id = _sync.Create(NewProject());
 
-        var e = _svc.Retrieve(Project, id, new ColumnSet(true));
+        var e = _sync.Retrieve(Project, id, new ColumnSet(true));
 
         e.Attributes.Keys.Should().Contain(
         [
@@ -149,9 +151,9 @@ public sealed class OrganizationServiceTests(XrmdFixture fx) : IAsyncLifetime
     [Fact]
     public void Retrieve_returns_formatted_values_and_lookup_names()
     {
-        var id = _svc.Create(NewProject());
+        var id = _sync.Create(NewProject());
 
-        var e = _svc.Retrieve(Project, id, new ColumnSet(true));
+        var e = _sync.Retrieve(Project, id, new ColumnSet(true));
 
         e.FormattedValues["pb_priority"].Should().Be("Medium");
         e.FormattedValues["pb_budget"].Should().Be("€1,234.50"); // the base currency (plan 2.10, ruling X11)
@@ -172,9 +174,9 @@ public sealed class OrganizationServiceTests(XrmdFixture fx) : IAsyncLifetime
     [Fact]
     public void Retrieve_with_ColumnSet_false_returns_only_id()
     {
-        var id = _svc.Create(NewProject());
+        var id = _sync.Create(NewProject());
 
-        var e = _svc.Retrieve(Project, id, new ColumnSet(false));
+        var e = _sync.Retrieve(Project, id, new ColumnSet(false));
 
         e.Id.Should().Be(id);
         e.Attributes.Keys.Should().BeEquivalentTo(["pb_projectid"]);
@@ -183,9 +185,9 @@ public sealed class OrganizationServiceTests(XrmdFixture fx) : IAsyncLifetime
     [Fact]
     public void Retrieve_unknown_column_throws_InvalidArgument()
     {
-        var id = _svc.Create(NewProject());
+        var id = _sync.Create(NewProject());
 
-        var act = () => _svc.Retrieve(Project, id, new ColumnSet("pb_nope"));
+        var act = () => _sync.Retrieve(Project, id, new ColumnSet("pb_nope"));
 
         act.Should().Throw<XrmdFaultException>()
             .Where(e => e.ErrorCode == ErrorCodes.InvalidArgument && e.HttpStatus == 400).WithMessage("*pb_nope*");
@@ -196,7 +198,7 @@ public sealed class OrganizationServiceTests(XrmdFixture fx) : IAsyncLifetime
     {
         var id = Guid.NewGuid();
 
-        var act = () => _svc.Retrieve(Project, id, new ColumnSet(true));
+        var act = () => _sync.Retrieve(Project, id, new ColumnSet(true));
 
         act.Should().Throw<XrmdFaultException>()
             .Where(e => e.ErrorCode == ErrorCodes.ObjectDoesNotExist && e.HttpStatus == 404)
@@ -206,12 +208,12 @@ public sealed class OrganizationServiceTests(XrmdFixture fx) : IAsyncLifetime
     [Fact]
     public void Update_changes_only_given_attributes()
     {
-        var id = _svc.Create(NewProject());
-        var before = _svc.Retrieve(Project, id, new ColumnSet(true));
+        var id = _sync.Create(NewProject());
+        var before = _sync.Retrieve(Project, id, new ColumnSet(true));
 
-        _svc.Update(new Entity(Project, id) { ["pb_name"] = "Gemini", ["pb_budget"] = new Money(99m), ["pb_count"] = null });
+        _sync.Update(new Entity(Project, id) { ["pb_name"] = "Gemini", ["pb_budget"] = new Money(99m), ["pb_count"] = null });
 
-        var after = _svc.Retrieve(Project, id, new ColumnSet(true));
+        var after = _sync.Retrieve(Project, id, new ColumnSet(true));
         after["pb_name"].Should().Be("Gemini");
         after.GetAttributeValue<Money>("pb_budget").Value.Should().Be(99m);
         after.GetAttributeValue<Money>("pb_budget_base").Value.Should().Be(99m);
@@ -225,14 +227,14 @@ public sealed class OrganizationServiceTests(XrmdFixture fx) : IAsyncLifetime
     [Fact]
     public void Update_with_retrieved_entity_ignores_read_only_attributes()
     {
-        var id = _svc.Create(NewProject());
-        var retrieved = _svc.Retrieve(Project, id, new ColumnSet(true));
+        var id = _sync.Create(NewProject());
+        var retrieved = _sync.Retrieve(Project, id, new ColumnSet(true));
         retrieved["pb_name"] = "Round trip";
         retrieved["createdon"] = new DateTime(2000, 1, 1, 0, 0, 0, DateTimeKind.Utc);
 
-        _svc.Update(retrieved);
+        _sync.Update(retrieved);
 
-        var after = _svc.Retrieve(Project, id, new ColumnSet("pb_name", "createdon"));
+        var after = _sync.Retrieve(Project, id, new ColumnSet("pb_name", "createdon"));
         after["pb_name"].Should().Be("Round trip");
         after["createdon"].Should().NotBe(new DateTime(2000, 1, 1, 0, 0, 0, DateTimeKind.Utc));
     }
@@ -240,7 +242,7 @@ public sealed class OrganizationServiceTests(XrmdFixture fx) : IAsyncLifetime
     [Fact]
     public void Update_missing_record_throws_ObjectDoesNotExist()
     {
-        var act = () => _svc.Update(new Entity(Project, Guid.NewGuid()) { ["pb_name"] = "x" });
+        var act = () => _sync.Update(new Entity(Project, Guid.NewGuid()) { ["pb_name"] = "x" });
 
         act.Should().Throw<XrmdFaultException>().Where(e => e.ErrorCode == ErrorCodes.ObjectDoesNotExist && e.HttpStatus == 404);
     }
@@ -248,18 +250,18 @@ public sealed class OrganizationServiceTests(XrmdFixture fx) : IAsyncLifetime
     [Fact]
     public void Delete_then_Retrieve_throws_ObjectDoesNotExist()
     {
-        var id = _svc.Create(NewProject());
+        var id = _sync.Create(NewProject());
 
-        _svc.Delete(Project, id);
+        _sync.Delete(Project, id);
 
-        var act = () => _svc.Retrieve(Project, id, new ColumnSet(true));
+        var act = () => _sync.Retrieve(Project, id, new ColumnSet(true));
         act.Should().Throw<XrmdFaultException>().Where(e => e.ErrorCode == ErrorCodes.ObjectDoesNotExist && e.HttpStatus == 404);
     }
 
     [Fact]
     public void Delete_missing_record_throws_ObjectDoesNotExist()
     {
-        var act = () => _svc.Delete(Project, Guid.NewGuid());
+        var act = () => _sync.Delete(Project, Guid.NewGuid());
 
         act.Should().Throw<XrmdFaultException>().Where(e => e.ErrorCode == ErrorCodes.ObjectDoesNotExist && e.HttpStatus == 404);
     }
@@ -271,7 +273,7 @@ public sealed class OrganizationServiceTests(XrmdFixture fx) : IAsyncLifetime
         var entity = NewProject("Orphan");
         entity["pb_customerid"] = new EntityReference("systemuser", missing);
 
-        var act = () => _svc.Create(entity);
+        var act = () => _sync.Create(entity);
 
         act.Should().Throw<XrmdFaultException>()
             .Where(e => e.ErrorCode == ErrorCodes.ObjectDoesNotExist && e.HttpStatus == 404)
@@ -282,12 +284,12 @@ public sealed class OrganizationServiceTests(XrmdFixture fx) : IAsyncLifetime
     [Fact]
     public void Update_with_lookup_to_missing_record_throws_ObjectDoesNotExist()
     {
-        var id = _svc.Create(NewProject());
+        var id = _sync.Create(NewProject());
 
-        var act = () => _svc.Update(new Entity(Project, id) { ["pb_customerid"] = new EntityReference("systemuser", Guid.NewGuid()) });
+        var act = () => _sync.Update(new Entity(Project, id) { ["pb_customerid"] = new EntityReference("systemuser", Guid.NewGuid()) });
 
         act.Should().Throw<XrmdFaultException>().Where(e => e.ErrorCode == ErrorCodes.ObjectDoesNotExist && e.HttpStatus == 404);
-        _svc.Retrieve(Project, id, new ColumnSet("pb_customerid")).GetAttributeValue<EntityReference>("pb_customerid").Id.Should().Be(_adminId);
+        _sync.Retrieve(Project, id, new ColumnSet("pb_customerid")).GetAttributeValue<EntityReference>("pb_customerid").Id.Should().Be(_adminId);
     }
 
     [Fact]
@@ -296,7 +298,7 @@ public sealed class OrganizationServiceTests(XrmdFixture fx) : IAsyncLifetime
         var entity = NewProject();
         entity["pb_nope"] = "x";
 
-        var act = () => _svc.Create(entity);
+        var act = () => _sync.Create(entity);
 
         act.Should().Throw<XrmdFaultException>()
             .Where(e => e.ErrorCode == ErrorCodes.InvalidArgument && e.HttpStatus == 400).WithMessage("*'pb_nope'*");
@@ -308,7 +310,7 @@ public sealed class OrganizationServiceTests(XrmdFixture fx) : IAsyncLifetime
         var entity = NewProject();
         entity["pb_customerid"] = new EntityReference { Id = _adminId };
 
-        var act = () => _svc.Create(entity);
+        var act = () => _sync.Create(entity);
 
         act.Should().Throw<XrmdFaultException>()
             .Where(e => e.ErrorCode == ErrorCodes.InvalidArgument && e.HttpStatus == 400).WithMessage("*pb_customerid*");
@@ -319,7 +321,7 @@ public sealed class OrganizationServiceTests(XrmdFixture fx) : IAsyncLifetime
     {
         var name = new string('x', 201);
 
-        var act = () => _svc.Create(NewProject(name));
+        var act = () => _sync.Create(NewProject(name));
 
         act.Should().Throw<XrmdFaultException>()
             .Where(e => e.ErrorCode == ErrorCodes.InvalidArgument && e.HttpStatus == 400).WithMessage("*pb_name*");
@@ -332,7 +334,7 @@ public sealed class OrganizationServiceTests(XrmdFixture fx) : IAsyncLifetime
         var entity = NewProject();
         entity["ownerid"] = new EntityReference("team", Guid.NewGuid());
 
-        var act = () => _svc.Create(entity);
+        var act = () => _sync.Create(entity);
 
         act.Should().Throw<XrmdFaultException>().Where(e => e.ErrorCode == ErrorCodes.ObjectDoesNotExist && e.HttpStatus == 404);
     }
@@ -341,7 +343,7 @@ public sealed class OrganizationServiceTests(XrmdFixture fx) : IAsyncLifetime
     public void Owner_can_be_another_systemuser_on_create_and_update()
     {
         var otherBu = _rootBuId;
-        var other = _svc.Create(new Entity("systemuser")
+        var other = _sync.Create(new Entity("systemuser")
         {
             ["fullname"] = "Other User",
             ["azureactivedirectoryobjectid"] = Guid.NewGuid(),
@@ -350,20 +352,20 @@ public sealed class OrganizationServiceTests(XrmdFixture fx) : IAsyncLifetime
         var entity = NewProject();
         entity["ownerid"] = new EntityReference("systemuser", other);
 
-        var id = _svc.Create(entity);
-        var created = _svc.Retrieve(Project, id, new ColumnSet("ownerid", "owninguser", "createdby"));
+        var id = _sync.Create(entity);
+        var created = _sync.Retrieve(Project, id, new ColumnSet("ownerid", "owninguser", "createdby"));
         created.GetAttributeValue<EntityReference>("ownerid").Should().Match<EntityReference>(r => r.LogicalName == "systemuser" && r.Id == other);
         created.GetAttributeValue<EntityReference>("owninguser").Id.Should().Be(other);
         created.GetAttributeValue<EntityReference>("createdby").Id.Should().Be(_adminId);
 
-        _svc.Update(new Entity(Project, id) { ["ownerid"] = new EntityReference("systemuser", _adminId) });
-        _svc.Retrieve(Project, id, new ColumnSet("owninguser")).GetAttributeValue<EntityReference>("owninguser").Id.Should().Be(_adminId);
+        _sync.Update(new Entity(Project, id) { ["ownerid"] = new EntityReference("systemuser", _adminId) });
+        _sync.Retrieve(Project, id, new ColumnSet("owninguser")).GetAttributeValue<EntityReference>("owninguser").Id.Should().Be(_adminId);
     }
 
     [Fact]
     public void WhoAmI_returns_current_systemuser_and_bu()
     {
-        var response = (WhoAmIResponse)_svc.Execute(new WhoAmIRequest());
+        var response = (WhoAmIResponse)_sync.Execute(new WhoAmIRequest());
 
         response.UserId.Should().Be(_adminId);
         response.BusinessUnitId.Should().Be(_rootBuId);
@@ -373,7 +375,7 @@ public sealed class OrganizationServiceTests(XrmdFixture fx) : IAsyncLifetime
     [Fact]
     public void Caller_without_systemuser_gets_403()
     {
-        var svc = NewService(Guid.NewGuid());
+        IOrganizationService svc = new SdkOrganizationService(NewService(Guid.NewGuid()));
 
         var act = () => svc.Execute(new WhoAmIRequest());
 
@@ -383,16 +385,16 @@ public sealed class OrganizationServiceTests(XrmdFixture fx) : IAsyncLifetime
     [Fact]
     public void Execute_dispatches_Create_Retrieve_Update_Delete()
     {
-        var id = ((CreateResponse)_svc.Execute(new CreateRequest { Target = NewProject("Exec") })).id;
+        var id = ((CreateResponse)_sync.Execute(new CreateRequest { Target = NewProject("Exec") })).id;
 
         var retrieve = new RetrieveRequest { Target = new EntityReference(Project, id), ColumnSet = new ColumnSet("pb_name") };
-        ((RetrieveResponse)_svc.Execute(retrieve)).Entity.GetAttributeValue<string>("pb_name").Should().Be("Exec");
+        ((RetrieveResponse)_sync.Execute(retrieve)).Entity.GetAttributeValue<string>("pb_name").Should().Be("Exec");
 
-        _svc.Execute(new UpdateRequest { Target = new Entity(Project, id) { ["pb_name"] = "Exec 2" } }).Should().BeOfType<UpdateResponse>();
-        ((RetrieveResponse)_svc.Execute(retrieve)).Entity.GetAttributeValue<string>("pb_name").Should().Be("Exec 2");
+        _sync.Execute(new UpdateRequest { Target = new Entity(Project, id) { ["pb_name"] = "Exec 2" } }).Should().BeOfType<UpdateResponse>();
+        ((RetrieveResponse)_sync.Execute(retrieve)).Entity.GetAttributeValue<string>("pb_name").Should().Be("Exec 2");
 
-        _svc.Execute(new DeleteRequest { Target = new EntityReference(Project, id) }).Should().BeOfType<DeleteResponse>();
-        ((Action)(() => _svc.Execute(retrieve))).Should().Throw<XrmdFaultException>().Where(e => e.ErrorCode == ErrorCodes.ObjectDoesNotExist);
+        _sync.Execute(new DeleteRequest { Target = new EntityReference(Project, id) }).Should().BeOfType<DeleteResponse>();
+        ((Action)(() => _sync.Execute(retrieve))).Should().Throw<XrmdFaultException>().Where(e => e.ErrorCode == ErrorCodes.ObjectDoesNotExist);
     }
 
     [Fact]
@@ -400,13 +402,13 @@ public sealed class OrganizationServiceTests(XrmdFixture fx) : IAsyncLifetime
     {
         var request = new OrganizationRequest("WhoAmI");
 
-        _svc.Execute(request).Should().BeOfType<WhoAmIResponse>().Which.UserId.Should().Be(_adminId);
+        _sync.Execute(request).Should().BeOfType<WhoAmIResponse>().Which.UserId.Should().Be(_adminId);
     }
 
     [Fact]
     public void Execute_RetrieveEntity_returns_a_copy_with_lookup_relationships()
     {
-        var response = (RetrieveEntityResponse)_svc.Execute(new RetrieveEntityRequest { LogicalName = Project, EntityFilters = EntityFilters.All });
+        var response = (RetrieveEntityResponse)_sync.Execute(new RetrieveEntityRequest { LogicalName = Project, EntityFilters = EntityFilters.All });
 
         var m = response.EntityMetadata;
         m.Should().NotBeSameAs(_store.GetEntity(Project));
@@ -419,41 +421,41 @@ public sealed class OrganizationServiceTests(XrmdFixture fx) : IAsyncLifetime
         // Run alone the project has no N:N relationship; OnlyContain would fail on an empty collection.
         m.ManyToManyRelationships.Where(r => r.Entity1LogicalName != Project && r.Entity2LogicalName != Project).Should().BeEmpty();
 
-        var user = ((RetrieveEntityResponse)_svc.Execute(new RetrieveEntityRequest { LogicalName = "systemuser", EntityFilters = EntityFilters.Relationships })).EntityMetadata;
+        var user = ((RetrieveEntityResponse)_sync.Execute(new RetrieveEntityRequest { LogicalName = "systemuser", EntityFilters = EntityFilters.Relationships })).EntityMetadata;
         user.OneToManyRelationships.Should().Contain(r => r.ReferencingEntity == Project && r.ReferencingAttribute == "pb_customerid");
     }
 
     [Fact]
     public void Execute_RetrieveAttribute_returns_the_attribute()
     {
-        var response = (RetrieveAttributeResponse)_svc.Execute(new RetrieveAttributeRequest { EntityLogicalName = Project, LogicalName = "pb_budget" });
+        var response = (RetrieveAttributeResponse)_sync.Execute(new RetrieveAttributeRequest { EntityLogicalName = Project, LogicalName = "pb_budget" });
 
         response.AttributeMetadata.Should().BeOfType<MoneyAttributeMetadata>().Which.LogicalName.Should().Be("pb_budget");
-        ((Action)(() => _svc.Execute(new RetrieveAttributeRequest { EntityLogicalName = Project, LogicalName = "pb_nope" })))
+        ((Action)(() => _sync.Execute(new RetrieveAttributeRequest { EntityLogicalName = Project, LogicalName = "pb_nope" })))
             .Should().Throw<XrmdFaultException>().Where(e => e.ErrorCode == ErrorCodes.ObjectDoesNotExist);
-        ((Action)(() => _svc.Execute(new RetrieveEntityRequest { LogicalName = "pb_nope" })))
+        ((Action)(() => _sync.Execute(new RetrieveEntityRequest { LogicalName = "pb_nope" })))
             .Should().Throw<XrmdFaultException>().Where(e => e.ErrorCode == ErrorCodes.ObjectDoesNotExist);
     }
 
     [Fact]
     public void Execute_without_required_parameter_throws_InvalidArgument()
     {
-        ((Action)(() => _svc.Execute(new OrganizationRequest("Create"))))
+        ((Action)(() => _sync.Execute(new OrganizationRequest("Create"))))
             .Should().Throw<XrmdFaultException>().Where(e => e.ErrorCode == ErrorCodes.InvalidArgument && e.Message.Contains("Target"));
     }
 
     [Fact]
     public void Unsupported_operations_throw_NotSupportedException()
     {
-        ((Action)(() => _svc.Execute(new OrganizationRequest("QualifyLead")))).Should().Throw<NotSupportedException>();
+        ((Action)(() => _sync.Execute(new OrganizationRequest("QualifyLead")))).Should().Throw<NotSupportedException>();
     }
 
     [Fact]
     public void Associate_and_Disassociate_of_unknown_relationship_are_400_not_NotSupportedException()
     {
-        ((Action)(() => _svc.Associate(Project, Guid.NewGuid(), new Relationship("x"), [])))
+        ((Action)(() => _sync.Associate(Project, Guid.NewGuid(), new Relationship("x"), [])))
             .Should().Throw<XrmdFaultException>().Where(f => f.HttpStatus == 400 && f.Message == "Relationship 'x' is not supported");
-        ((Action)(() => _svc.Disassociate(Project, Guid.NewGuid(), new Relationship("x"), [])))
+        ((Action)(() => _sync.Disassociate(Project, Guid.NewGuid(), new Relationship("x"), [])))
             .Should().Throw<XrmdFaultException>().Where(f => f.HttpStatus == 400 && f.Message == "Relationship 'x' is not supported");
     }
 
@@ -462,7 +464,7 @@ public sealed class OrganizationServiceTests(XrmdFixture fx) : IAsyncLifetime
     {
         using var scope = fx.App.Services.CreateScope();
 
-        scope.ServiceProvider.GetRequiredService<IOrganizationService>().Should().BeOfType<OrganizationService>();
+        scope.ServiceProvider.GetRequiredService<IOrganizationService>().Should().BeOfType<SdkOrganizationService>();
         scope.ServiceProvider.GetRequiredService<OrganizationService>().Should().NotBeNull();
     }
 

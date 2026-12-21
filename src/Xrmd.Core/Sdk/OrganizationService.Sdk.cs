@@ -22,10 +22,17 @@ using Xrmd.Solution;
 
 namespace Xrmd.Core;
 
+/// <summary>
+/// The SDK edge of the organization service (S.2i3b3a, Decision 4): the public SDK members of <see cref="OrganizationService"/> as
+/// extensions, with the names, parameters and defaults they had as its members, and the dispatch of
+/// <see cref="ExecuteAsync(OrganizationService, OrganizationRequest, CancellationToken)"/>; the synchronous
+/// <see cref="IOrganizationService"/> members are <see cref="SdkOrganizationService"/>. <see cref="OrganizationService"/> itself is
+/// model code.
+/// </summary>
 /// <remarks>
-/// The SDK edge of the organization service (S.2e3c3b2a, Decision 2): the <see cref="IOrganizationService"/> members. Each crosses
-/// the caller's request into the model once (<see cref="RunAsync(OrganizationRequest, bool, CancellationToken)"/>) and answers with the
-/// SDK twin of the model response the pipeline gives back.
+/// The SDK edge of the organization service (S.2e3c3b2a, Decision 2). Each member crosses the caller's request into the model once
+/// (<see cref="RunAsync(OrganizationService, OrganizationRequest, bool, CancellationToken)"/>) and answers with the SDK twin of the model
+/// response the pipeline gives back.
 /// Create, Retrieve, Update, Delete, RetrieveMultiple, Assign, SetState, Associate, Disassociate and custom actions run
 /// through the plug-in <see cref="PipelineExecutor"/>;
 /// WhoAmI, the six metadata reads, the metadata writes (<see cref="MetadataOperations"/>), the audit messages
@@ -33,7 +40,8 @@ namespace Xrmd.Core;
 /// (RetrieveEntity, RetrieveAttribute, RetrieveRelationship, RetrieveOptionSet, RetrieveAllOptionSets, RetrieveAllEntities) cross
 /// into the model and are answered there (<see cref="ReadMetadataSdkAsync"/>, S.2e3c3b2b2); the metadata writes stay on the SDK
 /// (<see cref="MetadataOperations.ExecuteAsync"/>).
-/// The synchronous SDK members block on the <c>*Async</c> ones, which front ends should call directly.
+/// The synchronous SDK members (<see cref="SdkOrganizationService"/>) block on the <c>*Async</c> ones, which front ends should call
+/// directly.
 /// Since S.2i2b (Decision 2) the edge reads in and writes out the messages it answers outside the pipeline itself, and calls the model
 /// members: <see cref="CoreOperations.RetrieveUserPrivilegesAsync(Request, Caller, DataSession, CancellationToken)"/>,
 /// <see cref="CoreOperations.RetrieveAppComponentsAsync(Request, Caller, DataSession, CancellationToken)"/>,
@@ -47,35 +55,8 @@ namespace Xrmd.Core;
 /// messages (<see cref="AutoNumberMessages.ExecuteAsync(Request, Caller, DataSession?, CancellationToken)"/>,
 /// <see cref="TimeZoneMessages.Execute(Request)"/>) and reads an SDK query in itself (<see cref="ReadQuery(QueryBase)"/>).
 /// </remarks>
-public sealed partial class OrganizationService : IOrganizationService
+public static class OrganizationServiceSdk
 {
-    public Guid Create(Entity entity) => CreateAsync(entity).GetAwaiter().GetResult();
-
-    public Entity Retrieve(string entityName, Guid id, ColumnSet columnSet) =>
-        RetrieveAsync(entityName, id, columnSet).GetAwaiter().GetResult();
-
-    public void Update(Entity entity) => UpdateAsync(entity).GetAwaiter().GetResult();
-
-    public void Delete(string entityName, Guid id) => DeleteAsync(entityName, id).GetAwaiter().GetResult();
-
-    public OrganizationResponse Execute(OrganizationRequest request) => ExecuteAsync(request).GetAwaiter().GetResult();
-
-    /// <summary>Runs an <see cref="AssociateRequest"/> (one-to-many relationships derived from lookups, and the security relationships).</summary>
-    public void Associate(string entityName, Guid entityId, Relationship relationship, EntityReferenceCollection relatedEntities) =>
-        ExecuteAsync(new AssociateRequest
-        {
-            Target = new EntityReference(entityName, entityId), Relationship = relationship, RelatedEntities = relatedEntities,
-        }).GetAwaiter().GetResult();
-
-    /// <summary>Runs a <see cref="DisassociateRequest"/> (one-to-many relationships derived from lookups, and the security relationships).</summary>
-    public void Disassociate(string entityName, Guid entityId, Relationship relationship, EntityReferenceCollection relatedEntities) =>
-        ExecuteAsync(new DisassociateRequest
-        {
-            Target = new EntityReference(entityName, entityId), Relationship = relationship, RelatedEntities = relatedEntities,
-        }).GetAwaiter().GetResult();
-
-    public EntityCollection RetrieveMultiple(QueryBase query) => RetrieveMultipleAsync(query).GetAwaiter().GetResult();
-
     /// <summary>
     /// Inserts the record. Id: <see cref="Entity.Id"/>, else the primary key attribute, else a new one. Sets
     /// createdon/modifiedon (UTC now), createdby/modifiedby (caller), owningbusinessunit, statecode 0/statuscode 1 when
@@ -83,19 +64,21 @@ public sealed partial class OrganizationService : IOrganizationService
     /// </summary>
     /// <exception cref="XrmdFaultException">InvalidArgument (400) for invalid input; ObjectDoesNotExist (404) for a
     /// lookup to a missing record; DuplicateRecord (412) when the id is taken; 403 when the caller has no systemuser.</exception>
-    public Task<Guid> CreateAsync(Entity entity, CancellationToken ct = default) => CreateAsync(entity, null, ct);
+    public static Task<Guid> CreateAsync(this OrganizationService service, Entity entity, CancellationToken ct = default) =>
+        CreateAsync(service, entity, null, ct);
 
     /// <summary>
-    /// <see cref="CreateAsync(Entity, CancellationToken)"/> with the request's <c>SolutionUniqueName</c>: a row that is a
-    /// solution component is also added to that solution (404 when it does not exist).
+    /// <see cref="CreateAsync(OrganizationService, Entity, CancellationToken)"/> with the request's <c>SolutionUniqueName</c>: a row that
+    /// is a solution component is also added to that solution (404 when it does not exist).
     /// </summary>
-    public async Task<Guid> CreateAsync(Entity entity, string? solutionUniqueName, CancellationToken ct = default)
+    public static async Task<Guid> CreateAsync(this OrganizationService service, Entity entity, string? solutionUniqueName,
+        CancellationToken ct = default)
     {
-        DemandNotLocked("Create");
-        ValidateWrite(entity, isCreate: true); // before any connection: invalid input is a 400
+        service.DemandNotLocked("Create");
+        ValidateWrite(service, entity, isCreate: true); // before any connection: invalid input is a 400
         var request = new CreateRequest { Target = entity };
         if (!string.IsNullOrEmpty(solutionUniqueName)) request["SolutionUniqueName"] = solutionUniqueName;
-        var response = await RunAsync(request, false, ct);
+        var response = await RunAsync(service, request, false, ct);
         return (Guid)response.Results["id"];
     }
 
@@ -106,10 +89,12 @@ public sealed partial class OrganizationService : IOrganizationService
     /// </summary>
     /// <exception cref="XrmdFaultException">InvalidArgument (400) for an unknown entity or column; ObjectDoesNotExist (404)
     /// when the record does not exist.</exception>
-    public async Task<Entity> RetrieveAsync(string entityName, Guid id, ColumnSet columnSet, CancellationToken ct = default)
+    public static async Task<Entity> RetrieveAsync(this OrganizationService service, string entityName, Guid id, ColumnSet columnSet,
+        CancellationToken ct = default)
     {
+        var ops = service.Ops;
         ops.TableOf(entityName); // an unknown entity is a 400 (the model table, S.2i2b, Decision 2)
-        var response = await RunAsync(
+        var response = await RunAsync(service,
             new RetrieveRequest { Target = new EntityReference(entityName, id), ColumnSet = columnSet }, false, ct);
         return (Entity)response.Results["Entity"];
     }
@@ -119,22 +104,12 @@ public sealed partial class OrganizationService : IOrganizationService
     /// retrieved entity can be sent back. A new ownerid also moves owninguser and owningbusinessunit.
     /// </summary>
     /// <exception cref="XrmdFaultException">ObjectDoesNotExist (404) when the record or a referenced record does not exist.</exception>
-    public async Task UpdateAsync(Entity entity, CancellationToken ct = default)
+    public static async Task UpdateAsync(this OrganizationService service, Entity entity, CancellationToken ct = default)
     {
-        DemandNotLocked("Update");
-        ValidateWrite(entity, isCreate: false);
-        await RunAsync(new UpdateRequest { Target = entity }, false, ct);
+        service.DemandNotLocked("Update");
+        ValidateWrite(service, entity, isCreate: false);
+        await RunAsync(service, new UpdateRequest { Target = entity }, false, ct);
     }
-
-    /// <summary>
-    /// Deletes the record through the pipeline. The Delete of a managed <c>solution</c> row is its uninstall instead (plan 2.6,
-    /// ruling M9: <see cref="SolutionUninstaller"/>, outside the pipeline, in a transaction of its own, refused when it would
-    /// drop data, ruling M10). Since S.2f6b1 the body is the model door's <see cref="DeleteRecordAsync"/> (its signature names no SDK
-    /// type).
-    /// </summary>
-    /// <exception cref="XrmdFaultException">ObjectDoesNotExist (404) when the record does not exist; the refusals of the
-    /// uninstall.</exception>
-    public Task DeleteAsync(string entityName, Guid id, CancellationToken ct = default) => DeleteRecordAsync(entityName, id, ct);
 
     /// <summary>
     /// Runs a <see cref="QueryExpression"/>, <see cref="QueryByAttribute"/> or <see cref="FetchExpression"/> (see
@@ -142,16 +117,20 @@ public sealed partial class OrganizationService : IOrganizationService
     /// </summary>
     /// <exception cref="XrmdFaultException">403 when the caller has no systemuser; InvalidArgument (400) for an invalid or
     /// unsupported query; AggregateQueryRecordLimitExceeded (400).</exception>
-    public Task<EntityCollection> RetrieveMultipleAsync(QueryBase query, CancellationToken ct = default) =>
-        RetrieveMultipleAsync(query, null, ct);
+    public static Task<EntityCollection> RetrieveMultipleAsync(this OrganizationService service, QueryBase query,
+        CancellationToken ct = default) =>
+        RetrieveMultipleAsync(service, query, null, ct);
 
-    private async Task<EntityCollection> RetrieveMultipleAsync(QueryBase query, OrganizationRequest? source, CancellationToken ct)
+    private static async Task<EntityCollection> RetrieveMultipleAsync(OrganizationService service, QueryBase query,
+        OrganizationRequest? source, CancellationToken ct)
     {
+        var callerResolver = service.CallerResolver;
         ArgumentNullException.ThrowIfNull(query);
         await callerResolver.ResolveAsync(ct);
         ReadQuery(query); // an invalid query is a 400 before any plug-in runs
         var request = new RetrieveMultipleRequest { Query = query };
-        var response = await RunAsync(source is null ? request : CarryParameters(source, request), false, ct); // partitionId, plan 3.4
+        var response = await RunAsync(service,
+            source is null ? request : CarryParameters(source, request), false, ct); // partitionId, plan 3.4
         return (EntityCollection)response.Results["EntityCollection"];
     }
 
@@ -161,13 +140,14 @@ public sealed partial class OrganizationService : IOrganizationService
     /// </summary>
     /// <exception cref="XrmdFaultException">403 when the caller has no systemuser; InvalidArgument (400) for an invalid or
     /// unsupported query; AggregateQueryRecordLimitExceeded (400).</exception>
-    public async Task<EntityCollection> RetrieveMultipleAsync(QueryModel query, CancellationToken ct = default)
+    public static async Task<EntityCollection> RetrieveMultipleAsync(this OrganizationService service, QueryModel query,
+        CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(query);
-        var request = QueryRequest(query);
+        var request = OrganizationService.QueryRequest(query);
         var mirror = new SdkMirror();
         SdkMirror.Register(request, mirror);
-        var response = await RunAsync(request, null, ct);
+        var response = await service.RunAsync(request, null, ct);
         return mirror.TryGetSdk(response, out var sdk) && sdk is OrganizationResponse typed
             ? (EntityCollection)typed.Results["EntityCollection"]
             : throw new InvalidOperationException("The model response of 'RetrieveMultiple' has no SDK twin.");
@@ -184,25 +164,26 @@ public sealed partial class OrganizationService : IOrganizationService
     /// <exception cref="InvalidOperationException">The model response has no SDK twin (a server bug).</exception>
     /// <remarks>The conversion of the request (the mirror's read) is lenient: an undefined <c>PrivilegeDepth</c> or a null privilege
     /// crosses as it is and the core refuses it later, so the read raises no fault that could come before the 403.</remarks>
-    private async Task<OrganizationResponse> RunAsync(OrganizationRequest request, bool createOnly, CancellationToken ct)
+    private static async Task<OrganizationResponse> RunAsync(OrganizationService service, OrganizationRequest request, bool createOnly,
+        CancellationToken ct)
     {
         var mirror = new SdkMirror();
-        return await RunCrossedAsync(mirror, mirror.In(request)!, request.RequestName, createOnly, ct);
+        return await RunCrossedAsync(service, mirror, mirror.In(request)!, request.RequestName, createOnly, ct);
     }
 
     /// <summary>
-    /// The run of <see cref="RunAsync(OrganizationRequest, bool, CancellationToken)"/> after its read (S.2f5b): <paramref name="model"/>
-    /// is the caller's request read into <paramref name="mirror"/>, its SDK twin current; it is registered for that mirror, marked
-    /// create-only when <paramref name="createOnly"/>, run, and answered with the SDK twin of the model response.
+    /// The run of <see cref="RunAsync(OrganizationService, OrganizationRequest, bool, CancellationToken)"/> after its read (S.2f5b):
+    /// <paramref name="model"/> is the caller's request read into <paramref name="mirror"/>, its SDK twin current; it is registered for
+    /// that mirror, marked create-only when <paramref name="createOnly"/>, run, and answered with the SDK twin of the model response.
     /// </summary>
     /// <exception cref="XrmdFaultException">403 when the caller has no systemuser, else the faults of the model run.</exception>
     /// <exception cref="InvalidOperationException">The model response has no SDK twin (a server bug).</exception>
-    private async Task<OrganizationResponse> RunCrossedAsync(SdkMirror mirror, Request model, string requestName, bool createOnly,
-        CancellationToken ct)
+    private static async Task<OrganizationResponse> RunCrossedAsync(OrganizationService service, SdkMirror mirror, Request model,
+        string requestName, bool createOnly, CancellationToken ct)
     {
         SdkMirror.Register(model, mirror);
         if (createOnly) StandardUpsert.MarkCreateOnly(model);
-        var response = await RunAsync(model, null, ct);
+        var response = await service.RunAsync(model, null, ct);
         return mirror.TryGetSdk(response, out var sdk) && sdk is OrganizationResponse typed
             ? typed
             : throw new InvalidOperationException($"The model response of '{requestName}' has no SDK twin.");
@@ -250,31 +231,33 @@ public sealed partial class OrganizationService : IOrganizationService
     /// <summary>
     /// The SDK edge of the elastic bulk fan-out (S.2e4d2 Decision 4, S.2f5b Decision 2): the bulk request is read into the model once,
     /// in a mirror of its own, and <see cref="ElasticBulkMessages.ExecuteAsync"/> runs the loop on the model. Each target's model
-    /// single runs through the pipeline's model entry on one request chain over that mirror (<see cref="ModelRequestChain.Over"/>), so
+    /// single runs through the pipeline's model entry on one request chain over that mirror (<see cref="ModelRequestChainSdk.Over"/>), so
     /// it runs on the caller's own objects and rows that share one value keep sharing it: the caller's target is read in again first
     /// (a step of an earlier target may have changed in place a value this target shares), the single is checked
-    /// (<see cref="ValidateBulkSingle"/>) and the validation's in-place changes are written back into the caller's target, also when
-    /// it throws. The answer is <see cref="BulkTargetsSdk.Response"/> of the singles' SDK responses, with the session token of the last
-    /// write.
+    /// (<see cref="OrganizationService.ValidateBulkSingle"/>) and the validation's in-place changes are written back into the caller's
+    /// target, also when it throws. The answer is <see cref="BulkTargetsSdk.Response"/> of the singles' SDK responses, with the session
+    /// token of the last write.
     /// </summary>
-    private async Task<OrganizationResponse> ElasticBulkAsync(OrganizationRequest request, CancellationToken ct)
+    private static async Task<OrganizationResponse> ElasticBulkAsync(OrganizationService service, OrganizationRequest request,
+        CancellationToken ct)
     {
+        var ops = service.Ops;
         var mirror = new SdkMirror();
         var model = mirror.In(request)!;
-        var chain = ModelRequestChain.Over(mirror);
+        var chain = ModelRequestChainSdk.Over(mirror);
         var targets = BulkTargetsSdk.Read(request);
         var singles = await ElasticBulkMessages.ExecuteAsync(model, async (single, i) =>
         {
             var target = mirror.In(targets.Items[i]);
             try
             {
-                ValidateBulkSingle(single);
+                service.ValidateBulkSingle(single);
             }
             finally
             {
                 if (target is not null) mirror.Out(target);
             }
-            return await RunAsync(single, chain, ct);
+            return await service.RunAsync(single, chain, ct);
         }, ops.Store, ct);
         var sdk = singles.Select(single => single is null ? null
             : mirror.TryGetSdk(single, out var twin) && twin is OrganizationResponse typed ? typed
@@ -286,88 +269,18 @@ public sealed partial class OrganizationService : IOrganizationService
     }
 
     /// <summary>
-    /// The SDK side of the door's elastic bulk fan-out (S.2f6b2b, Decision 3): the caller's model targets get SDK twins in a
-    /// mirror of their own, made once, in which one model value held by several targets (a choice, an amount, a reference) is one SDK
-    /// object in every slot that holds it, as an SDK caller's targets hold one shared SDK value. The singles run on a request chain over
-    /// that mirror (<see cref="Chain"/>), so a step's in-place change to a shared value reaches every target, as at the SDK edge
-    /// (<c>ElasticBulkAsync</c>): each target is read in again from its twin before its single (<see cref="ReadIn"/>), written out after
-    /// its checks (<see cref="WriteOut"/>), and every target is read in at the end (<see cref="ReadAllIn"/>). A target that is not a
-    /// record (a DeleteMultiple reference) has no twin here.
-    /// </summary>
-    private sealed class DoorBulkTwins
-    {
-        private readonly SdkMirror _mirror = new();
-        private readonly Record?[] _targets;
-        private readonly Entity?[] _twins;
-
-        public DoorBulkTwins(IReadOnlyList<object?> targets)
-        {
-            Chain = ModelRequestChain.Over(_mirror);
-            _targets = [.. targets.Select(t => t as Record)];
-            _twins = new Entity?[_targets.Length];
-            // The SDK object of each shared model value instance: the one its first slot was given.
-            var shared = new Dictionary<object, object?>(ReferenceEqualityComparer.Instance);
-            for (var i = 0; i < _targets.Length; i++)
-            {
-                if (_targets[i] is not { } record) continue;
-                var twin = (Entity)_mirror.Out(record)!;
-                _twins[i] = twin;
-                foreach (var (name, value) in record.Attributes)
-                {
-                    if (value is null or string or ValueType) continue;
-                    if (shared.TryGetValue(value, out var sdk)) twin[name] = sdk;
-                    else shared[value] = twin.Attributes.TryGetValue(name, out var own) ? own : null;
-                }
-            }
-        }
-
-        /// <summary>The request chain the singles run on.</summary>
-        public ModelRequestChain Chain { get; }
-
-        /// <summary>Target <paramref name="i"/> read in again from its twin (a step of an earlier single may have changed a value it shares).</summary>
-        public void ReadIn(int i)
-        {
-            if (_twins[i] is { } twin) _mirror.In(twin);
-        }
-
-        /// <summary>Target <paramref name="i"/> written out into its twin (the checks change it in place).</summary>
-        public void WriteOut(int i)
-        {
-            if (_targets[i] is { } record) _mirror.Out(record);
-        }
-
-        /// <summary>Every target read in from its twin, so each holds what its twin holds after the last single.</summary>
-        public void ReadAllIn()
-        {
-            foreach (var twin in _twins)
-                if (twin is not null) _mirror.In(twin);
-        }
-    }
-
-    /// <summary>
-    /// The model door's answer (S.2f6b1): <paramref name="response"/>, the model entry's answer to <paramref name="request"/>, read in
-    /// when it is an unread shell (a typed response nothing converted, such as the standard Upsert's, S.2e3c3a), with the mirror the
-    /// model entry registered the request with, as the pipeline reads an inner answer; any other response is returned as it is.
-    /// </summary>
-    private static Response ReadAnswer(Request request, Response response)
-    {
-        if (SdkMirror.For(request) is { } mirror && mirror.IsUnread(response) && mirror.TryGetSdk(response, out var sdk))
-            mirror.In((OrganizationResponse)sdk!);
-        return response;
-    }
-
-    /// <summary>
-    /// The SDK edge of <see cref="ReadMetadataAsync"/> (S.2e3c3b2b2, Decision 5): the request crosses into the model in a mirror of its
-    /// own (the read raises nothing, so the 403 of a non-member still comes first), and the model response is paired with today's typed
-    /// SDK response (<see cref="CoreResponses.Typed"/>, named with the canonical name) and written out once: each definition the read
-    /// copied crosses as itself, with its mark (<see cref="Xrmd.Model.Metadata.EmptiedSettings"/>).
+    /// The SDK edge of <see cref="OrganizationService.ReadMetadataAsync"/> (S.2e3c3b2b2, Decision 5): the request crosses into the model
+    /// in a mirror of its own (the read raises nothing, so the 403 of a non-member still comes first), and the model response is paired
+    /// with today's typed SDK response (<see cref="CoreResponses.Typed"/>, named with the canonical name) and written out once: each
+    /// definition the read copied crosses as itself, with its mark (<see cref="Xrmd.Model.Metadata.EmptiedSettings"/>).
     /// </summary>
     /// <exception cref="XrmdFaultException">403 when the caller has no systemuser; 400 for a missing parameter; 404 for an unknown
     /// component.</exception>
-    private async Task<OrganizationResponse> ReadMetadataSdkAsync(OrganizationRequest request, CancellationToken ct)
+    private static async Task<OrganizationResponse> ReadMetadataSdkAsync(OrganizationService service, OrganizationRequest request,
+        CancellationToken ct)
     {
         var mirror = new SdkMirror();
-        var response = await ReadMetadataAsync(mirror.In(request)!, ct);
+        var response = await service.ReadMetadataAsync(mirror.In(request)!, ct);
         mirror.Pair(response, CoreResponses.Typed(response.Name!));
         return mirror.Out(response)!;
     }
@@ -380,8 +293,11 @@ public sealed partial class OrganizationService : IOrganizationService
     /// </summary>
     /// <exception cref="XrmdFaultException">403 when the caller has no systemuser or lacks the privilege; 400 for a missing or invalid
     /// parameter; 404 for an unknown audit id.</exception>
-    private async Task<OrganizationResponse> ExecuteAuditSdkAsync(OrganizationRequest request, CancellationToken ct)
+    private static async Task<OrganizationResponse> ExecuteAuditSdkAsync(OrganizationService service, OrganizationRequest request,
+        CancellationToken ct)
     {
+        var callerResolver = service.CallerResolver;
+        var audit = service.Audit;
         var caller = await callerResolver.ResolveAsync(ct);
         var mirror = new SdkMirror();
         var response = await audit.ExecuteAsync(mirror.In(request)!, caller, null, ct);
@@ -402,25 +318,29 @@ public sealed partial class OrganizationService : IOrganizationService
         return sent;
     }
 
-    private void RefuseOutsideChangeSet(OrganizationRequest request) => RefuseOutsideChangeSet(request.RequestName);
+    private static void RefuseOutsideChangeSet(OrganizationService service, OrganizationRequest request) =>
+        service.RefuseOutsideChangeSet(request.RequestName);
 
     /// <summary>
-    /// Upserts <paramref name="target"/>: the <c>Upsert</c> message, as <see cref="ExecuteAsync(OrganizationRequest, CancellationToken)"/> runs it. With
+    /// Upserts <paramref name="target"/>: the <c>Upsert</c> message, as
+    /// <see cref="ExecuteAsync(OrganizationService, OrganizationRequest, CancellationToken)"/> runs it. With
     /// <paramref name="createOnly"/> an existing row of a standard table is a 412 DuplicateRecord, raised inside the Upsert's
     /// transaction after the id lock (Web API <c>If-None-Match: *</c>, #76 ruling B11); the mark is not a request parameter.
     /// </summary>
     /// <returns>The response with <c>RecordCreated</c> and <c>Target</c>.</returns>
-    public Task<UpsertResponse> UpsertAsync(Entity target, bool createOnly, CancellationToken ct = default) =>
-        UpsertAsync(target, createOnly, null, ct);
+    public static Task<UpsertResponse> UpsertAsync(this OrganizationService service, Entity target, bool createOnly,
+        CancellationToken ct = default) =>
+        UpsertAsync(service, target, createOnly, null, ct);
 
-    /// <inheritdoc cref="UpsertAsync(Entity, bool, CancellationToken)"/>
+    /// <inheritdoc cref="UpsertAsync(OrganizationService, Entity, bool, CancellationToken)"/>
     /// <param name="suppressDuplicateDetection">The duplicate check of the inner Create or Update; null leaves the default.</param>
-    public async Task<UpsertResponse> UpsertAsync(Entity target, bool createOnly, bool? suppressDuplicateDetection, CancellationToken ct = default)
+    public static async Task<UpsertResponse> UpsertAsync(this OrganizationService service, Entity target, bool createOnly,
+        bool? suppressDuplicateDetection, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(target);
         var request = new UpsertRequest { Target = target };
         if (suppressDuplicateDetection is { } suppress) request[Core.Duplicates.DuplicateFinder.SuppressParameter] = suppress;
-        return (UpsertResponse)await ExecuteAsync(request, createOnly, ct);
+        return (UpsertResponse)await ExecuteAsync(service, request, createOnly, ct);
     }
 
     /// <summary>
@@ -446,8 +366,8 @@ public sealed partial class OrganizationService : IOrganizationService
     /// RetrieveAuditDetails, RetrieveRecordChangeHistory, RetrieveAttributeChangeHistory, DeleteRecordChangeHistory and
     /// DeleteAuditData go to <see cref="AuditMessages"/>; UninstallSolutionAsync queues the uninstall of a managed solution as a
     /// system job (<see cref="SolutionUninstaller.EnqueueAsync"/>, and Delete of a managed <c>solution</c> row uninstalls it,
-    /// <see cref="DeleteAsync"/>); StageAndUpgrade, StageAndUpgradeAsync, DeleteAndPromote and DeleteAndPromoteAsync go to the
-    /// <see cref="SolutionPromoter"/> (plan 2.6, ruling M11); CloneAsPatch and CloneAsSolution are refused (400: solution patches
+    /// <see cref="OrganizationService.DeleteAsync"/>); StageAndUpgrade, StageAndUpgradeAsync, DeleteAndPromote and DeleteAndPromoteAsync
+    /// go to the <see cref="SolutionPromoter"/> (plan 2.6, ruling M11); CloneAsPatch and CloneAsSolution are refused (400: solution patches
     /// are not supported yet); Upsert goes to the pipeline (plan 3.4, ruling E6; on a standard table #76, ruling B10); CreateMultiple,
     /// UpdateMultiple, UpsertMultiple and DeleteMultiple run each target as the single-record message on an
     /// elastic table (the loop on the model, <see cref="ElasticBulkMessages"/>, ruling E5 and S.2e4d2 Decision 4; each target through
@@ -455,28 +375,41 @@ public sealed partial class OrganizationService : IOrganizationService
     /// execution, all or nothing (#76, <see cref="BulkTargetsSdk.Prepare"/>), and DeleteMultiple is refused; any other request throws
     /// <see cref="NotSupportedException"/>.
     /// </summary>
-    public Task<OrganizationResponse> ExecuteAsync(OrganizationRequest request, CancellationToken ct = default) =>
-        ExecuteAsync(request, false, ct);
+    public static Task<OrganizationResponse> ExecuteAsync(this OrganizationService service, OrganizationRequest request,
+        CancellationToken ct = default) =>
+        ExecuteAsync(service, request, false, ct);
 
     /// <summary>
-    /// <see cref="ExecuteAsync(OrganizationRequest, CancellationToken)"/>, with the create-only flag of an Upsert (S.2e3c3b2a, Decision 5:
-    /// <see cref="UpsertAsync(Entity, bool, bool?, CancellationToken)"/>; a parameter, never a mark on the SDK request).
+    /// <see cref="ExecuteAsync(OrganizationService, OrganizationRequest, CancellationToken)"/>, with the create-only flag of an Upsert
+    /// (S.2e3c3b2a, Decision 5: <see cref="UpsertAsync(OrganizationService, Entity, bool, bool?, CancellationToken)"/>; a parameter, never
+    /// a mark on the SDK request).
     /// </summary>
-    private async Task<OrganizationResponse> ExecuteAsync(OrganizationRequest request, bool createOnly, CancellationToken ct)
+    private static async Task<OrganizationResponse> ExecuteAsync(OrganizationService service, OrganizationRequest request, bool createOnly,
+        CancellationToken ct)
     {
+        var ops = service.Ops;
+        var callerResolver = service.CallerResolver;
+        var factory = service.Factory;
+        var metadata = service.Metadata;
+        var importer = service.Importer;
+        var exporter = service.Exporter;
+        var autoNumbers = service.AutoNumbers;
+        var uninstaller = service.Uninstaller;
+        var promoter = service.Promoter;
+        var access = service.Access;
         ArgumentNullException.ThrowIfNull(request);
-        DemandNotLocked(request.RequestName);
-        RefuseOutsideChangeSet(request);
+        service.DemandNotLocked(request.RequestName);
+        RefuseOutsideChangeSet(service, request);
         switch (request.RequestName)
         {
             case "Create":
                 var created = Parameter<Entity>(request, "Target");
-                ValidateWrite(created, isCreate: true);
+                ValidateWrite(service, created, isCreate: true);
                 var create = new CreateRequest { Target = created };
                 if (request.Parameters.TryGetValue("SolutionUniqueName", out var solution) && solution is string { Length: > 0 })
                     create["SolutionUniqueName"] = solution;
                 CopySuppressDuplicateDetection(request, create);
-                var createdResponse = await RunAsync(CarryParameters(request, create), false, ct);
+                var createdResponse = await RunAsync(service, CarryParameters(request, create), false, ct);
                 return CarrySessionToken(createdResponse,
                     new CreateResponse { ResponseName = "Create", Results = { ["id"] = (Guid)createdResponse.Results["id"] } });
             case "Retrieve":
@@ -484,23 +417,23 @@ public sealed partial class OrganizationService : IOrganizationService
                 var target = Parameter<EntityReference>(request, "Target");
                 var entity = NeedsKey(ops.TableOf(target.LogicalName), target)
                     // Plan 3.4: a row by key or of an elastic table keeps its key attributes and partition.
-                    ? (Entity)(await RunAsync(CarryParameters(request,
+                    ? (Entity)(await RunAsync(service, CarryParameters(request,
                         new RetrieveRequest { Target = target, ColumnSet = Parameter<ColumnSet>(request, "ColumnSet") }), false, ct)).Results["Entity"]
-                    : await RetrieveAsync(target.LogicalName, target.Id, Parameter<ColumnSet>(request, "ColumnSet"), ct);
+                    : await RetrieveAsync(service, target.LogicalName, target.Id, Parameter<ColumnSet>(request, "ColumnSet"), ct);
                 return new RetrieveResponse { ResponseName = "Retrieve", Results = { ["Entity"] = entity } };
             case "Update":
                 var updated = Parameter<Entity>(request, "Target");
-                ValidateWrite(updated, isCreate: false);
+                ValidateWrite(service, updated, isCreate: false);
                 var update = new UpdateRequest { Target = updated };
                 CopySuppressDuplicateDetection(request, update);
-                return CarrySessionToken(await RunAsync(CarryParameters(request, update), false, ct),
+                return CarrySessionToken(await RunAsync(service, CarryParameters(request, update), false, ct),
                     new UpdateResponse { ResponseName = "Update" });
             case "Delete":
                 var deleted = Parameter<EntityReference>(request, "Target");
                 if (NeedsKey(ops.TableOf(deleted.LogicalName), deleted))
-                    await RunAsync(CarryParameters(request, new DeleteRequest { Target = deleted }), false, ct); // plan 3.4
+                    await RunAsync(service, CarryParameters(request, new DeleteRequest { Target = deleted }), false, ct); // plan 3.4
                 else
-                    await DeleteAsync(deleted.LogicalName, deleted.Id, ct);
+                    await service.DeleteAsync(deleted.LogicalName, deleted.Id, ct);
                 return new DeleteResponse { ResponseName = "Delete" };
             case ElasticUpsert.MessageName:
                 // Plan 3.4, ruling E6 (elastic) and #76, ruling B10 (standard: an inner Create or Update in the pipeline).
@@ -513,28 +446,28 @@ public sealed partial class OrganizationService : IOrganizationService
                     if (createOnly)
                         throw XrmdFaultException.InvalidArgument(
                             $"Create-only upsert is not supported for the elastic table '{upserted.LogicalName}'.");
-                    ValidateWrite(upserted, isCreate: true);
+                    ValidateWrite(service, upserted, isCreate: true);
                 }
                 else
                     // Standard: the inner Create or Update validates the target with its own rules (key attributes refused there)
                     // and gets the optional parameters a direct Create or Update would get (StandardUpsert.CarryParameters).
                     CopySuppressDuplicateDetection(request, upsert);
                 // The create-only mark goes onto the crossed model request (Decision 5).
-                return await RunAsync(CarryParameters(request, upsert), createOnly, ct);
+                return await RunAsync(service, CarryParameters(request, upsert), createOnly, ct);
             case var name when ElasticBulkMessages.IsBulkMessage(name):
                 var bulk = BulkTargetsSdk.Prepare(request, ops.Store, out var bulkTable);
                 // The model of the store's view (S.2i1, Decision 4).
                 if (ElasticTables.IsElastic(SdkMetadataView.ToModel(bulkTable)) || bulk.RequestName == BulkTargets.DeleteMultiple)
                     // Plan 3.4, ruling E5: each target as a single-record message through this same entry.
-                    return await ElasticBulkAsync(request, ct);
+                    return await ElasticBulkAsync(service, request, ct);
                 // #76, ruling B1: one pipeline execution, all or nothing, with the optional parameters a single message gets.
                 // Each target is validated first, as a direct Create or Update is (no plug-in sees an invalid one); an UpsertMultiple
                 // target is validated by the branch its inner Upsert takes (ruling B10).
                 if (bulk.RequestName != BulkTargets.UpsertMultiple)
                     foreach (var bulkTarget in ((EntityCollection)bulk[BulkTargets.TargetsParameter]).Entities)
-                        ValidateWrite(bulkTarget, isCreate: bulk.RequestName == BulkTargets.CreateMultiple);
+                        ValidateWrite(service, bulkTarget, isCreate: bulk.RequestName == BulkTargets.CreateMultiple);
                 CopySuppressDuplicateDetection(request, bulk);
-                return await RunAsync(CarryParameters(request, bulk), false, ct);
+                return await RunAsync(service, CarryParameters(request, bulk), false, ct);
             case CoreOperations.CalculateRollupFieldMessage:
                 // Plan 2.12b: a Target given by key is resolved (or refused) before the security check, which then reads the same row.
                 // The model Target is normalised and written out into the caller's reference, so the twin is current before the run.
@@ -546,21 +479,21 @@ public sealed partial class OrganizationService : IOrganizationService
                     ops.NormalizeRollupTarget(rollupRow);
                     rollupMirror.Out(rollupRow);
                 }
-                return await RunCrossedAsync(rollupMirror, rollup, request.RequestName, false, ct);
+                return await RunCrossedAsync(service, rollupMirror, rollup, request.RequestName, false, ct);
             case "RetrieveMultiple":
                 RefuseUnmasked(request);
-                var collection = await RetrieveMultipleAsync(Parameter<QueryBase>(request, "Query"), request, ct);
+                var collection = await RetrieveMultipleAsync(service, Parameter<QueryBase>(request, "Query"), request, ct);
                 return new RetrieveMultipleResponse { ResponseName = "RetrieveMultiple", Results = { ["EntityCollection"] = collection } };
             case "WhoAmI":
-                return await WhoAmIAsync(ct);
+                return await WhoAmIAsync(service, ct);
             case "RetrieveUserPrivileges":
-                return await ReadOutsidePipelineAsync(request,
+                return await ReadOutsidePipelineAsync(service, request,
                     (model, caller, session) => ops.RetrieveUserPrivilegesAsync(model, caller, session, ct), ct);
             case CoreOperations.RetrieveAppComponents:
-                return await ReadOutsidePipelineAsync(request,
+                return await ReadOutsidePipelineAsync(service, request,
                     (model, caller, session) => ops.RetrieveAppComponentsAsync(model, caller, session, ct), ct);
             case InitializeFrom.MessageName:
-                return await ReadOutsidePipelineAsync(request,
+                return await ReadOutsidePipelineAsync(service, request,
                     (model, caller, session) => ops.InitializeFromAsync(model, caller, session, ct), ct);
             case CoreOperations.RetrieveUnpublished:
                 // No unpublished layer: a Retrieve of the published row, through the pipeline as any Retrieve. The request read in
@@ -574,7 +507,7 @@ public sealed partial class OrganizationService : IOrganizationService
                 return new RetrieveUnpublishedResponse
                 {
                     ResponseName = CoreOperations.RetrieveUnpublished,
-                    Results = { ["Entity"] = await RetrieveAsync(unpublished.LogicalName, unpublished.Id, unpublishedColumns, ct) },
+                    Results = { ["Entity"] = await RetrieveAsync(service, unpublished.LogicalName, unpublished.Id, unpublishedColumns, ct) },
                 };
             case var name when TimeZoneMessages.IsTimeZoneMessage(name):
                 // #131: plain conversions, outside the pipeline, for organization members.
@@ -594,7 +527,7 @@ public sealed partial class OrganizationService : IOrganizationService
             case "RetrieveEntity":
             case "RetrieveAttribute":
                 // Ordinal, as before: another casing goes to the pipeline (S.2e3c3b2b2, Decision 5).
-                return await ReadMetadataSdkAsync(request, ct);
+                return await ReadMetadataSdkAsync(service, request, ct);
             case "ImportSolution":
                 // Outside the pipeline, in a transaction of its own (metadata before data); prvImportCustomization is demanded first.
                 // The request read in with a mirror of its own and read by the model reader (S.2i2a, Decision 4).
@@ -617,7 +550,7 @@ public sealed partial class OrganizationService : IOrganizationService
                     Results = { ["AsyncOperationId"] = operationId, ["ImportJobKey"] = importJobId.ToString() },
                 };
             case "ExecuteAsync":
-                return await ExecuteAsyncAsync(request, ct);
+                return await ExecuteAsyncAsync(service, request, ct);
             case "UninstallSolutionAsync":
                 // Queued as a system job (asyncoperation 208, plan 2.6 ruling M9); the job uninstalls with the SDK's rules.
                 var uninstalled = request.Parameters.TryGetValue("SolutionUniqueName", out var uninstallName) && uninstallName is string { Length: > 0 } text
@@ -651,10 +584,10 @@ public sealed partial class OrganizationService : IOrganizationService
                 await callerResolver.ResolveAsync(ct);
                 throw XrmdFaultException.InvalidArgument($"{request.RequestName} is not supported: {PatchDetector.NotSupported}.");
             case "RetrieveFormattedImportJobResults":
-                return await RetrieveFormattedImportJobResultsAsync(request, ct);
+                return await RetrieveFormattedImportJobResultsAsync(service, request, ct);
             case CoreOperations.RetrieveEnvironmentVariableSecretValue:
                 // X.18: outside the pipeline, in a connection of its own (no SDK type: a plain OrganizationResponse).
-                return await ReadOutsidePipelineAsync(request,
+                return await ReadOutsidePipelineAsync(service, request,
                     (model, caller, session) => ops.RetrieveEnvironmentVariableSecretValueAsync(model, caller, session, ct), ct);
             case var name when string.Equals(name, CoreOperations.RetrieveActivityRollup, StringComparison.OrdinalIgnoreCase):
                 // X.19a final review I1 (ruling R8): a Web API action only, in both SDK modes; the model door serves it.
@@ -662,7 +595,7 @@ public sealed partial class OrganizationService : IOrganizationService
                 throw XrmdFaultException.InvalidArgument(CoreOperations.RollupRefusedOnSdk);
             case var name when AuditMessages.IsAuditMessage(name):
                 // Outside the pipeline, as in Dataverse; each in a connection of its own.
-                return await ExecuteAuditSdkAsync(request, ct);
+                return await ExecuteAuditSdkAsync(service, request, ct);
             case var name when AutoNumberMessages.IsAutoNumberMessage(name):
                 // Outside the pipeline, like the metadata messages. The request read in with a mirror of its own and the model answer
                 // written out as today's typed response (S.2i2b, Decision 5).
@@ -670,13 +603,13 @@ public sealed partial class OrganizationService : IOrganizationService
                 return AutoNumberResponse(await autoNumbers.ExecuteAsync(new SdkMirror().In(request)!, autoNumberCaller, null, ct));
             case var name when MetadataOperations.IsMetadataMessage(name) && !MetadataOperations.IsWriteMessage(name):
                 // The four other reads, any casing (S.2e3c3b2b2, Decision 5): on the model, as RetrieveEntity.
-                return await ReadMetadataSdkAsync(request, ct);
+                return await ReadMetadataSdkAsync(service, request, ct);
             case var name when MetadataOperations.IsMetadataMessage(name):
                 // The writes, outside the pipeline: no plug-in step can write data before the metadata is written.
                 return await metadata.ExecuteAsync(request, await callerResolver.ResolveAsync(ct), null, ct);
             default:
                 // Assign, SetState, Associate, Disassociate, the sharing messages, custom actions; the pipeline refuses any other message.
-                return await RunAsync(request, false, ct);
+                return await RunAsync(service, request, false, ct);
         }
     }
 
@@ -699,8 +632,12 @@ public sealed partial class OrganizationService : IOrganizationService
     /// </summary>
     /// <exception cref="XrmdFaultException">400 for a missing request or one xrmverse does not queue; the faults of the async
     /// form.</exception>
-    private async Task<OrganizationResponse> ExecuteAsyncAsync(OrganizationRequest request, CancellationToken ct)
+    private static async Task<OrganizationResponse> ExecuteAsyncAsync(OrganizationService service, OrganizationRequest request,
+        CancellationToken ct)
     {
+        var callerResolver = service.CallerResolver;
+        var importer = service.Importer;
+        var promoter = service.Promoter;
         var inner = request.Parameters.TryGetValue("Request", out var value) && value is OrganizationRequest r
             ? r
             : throw XrmdFaultException.InvalidArgument("Required parameter 'Request' of request 'ExecuteAsync' is missing.");
@@ -743,9 +680,11 @@ public sealed partial class OrganizationService : IOrganizationService
     /// <exception cref="XrmdFaultException">400 without <c>ImportJobId</c>; 404 for an unknown import job; the Retrieve's faults.</exception>
     /// <remarks>The id read by the model reader from the request read in with a mirror of its own, and the job read back into a mirror
     /// of its own for the model answer (S.2i2b, Decision 2).</remarks>
-    private async Task<OrganizationResponse> RetrieveFormattedImportJobResultsAsync(OrganizationRequest request, CancellationToken ct)
+    private static async Task<OrganizationResponse> RetrieveFormattedImportJobResultsAsync(OrganizationService service,
+        OrganizationRequest request, CancellationToken ct)
     {
-        var job = await RetrieveAsync("importjob", CoreOperations.ImportJobIdParameter(new SdkMirror().In(request)!), new ColumnSet("data"), ct);
+        var job = await RetrieveAsync(service, "importjob", CoreOperations.ImportJobIdParameter(new SdkMirror().In(request)!),
+            new ColumnSet("data"), ct);
         var mirror = new SdkMirror();
         return TypedOut(mirror, CoreOperations.FormattedImportJobResults((Record)mirror.In(job)!));
     }
@@ -756,12 +695,13 @@ public sealed partial class OrganizationService : IOrganizationService
             ? typed
             : throw XrmdFaultException.InvalidArgument($"Required parameter '{name}' of request '{request.RequestName}' is missing or not a {typeof(T).Name}.");
 
-    private async Task<WhoAmIResponse> WhoAmIAsync(CancellationToken ct)
+    private static async Task<WhoAmIResponse> WhoAmIAsync(OrganizationService service, CancellationToken ct)
     {
+        var factory = service.Factory;
         await using var conn = await factory.OpenAsync(ct);
-        var caller = await CallerAsync(conn, ct);
+        var caller = await service.CallerAsync(conn, ct);
         // The model answer written out as today's typed response (S.2i2b, Decision 2).
-        return (WhoAmIResponse)TypedOut(new SdkMirror(), CoreOperations.WhoAmIOf(caller, await OrganizationIdAsync(conn, ct)));
+        return (WhoAmIResponse)TypedOut(new SdkMirror(), CoreOperations.WhoAmIOf(caller, await service.OrganizationIdAsync(conn, ct)));
     }
 
     /// <summary>
@@ -770,9 +710,11 @@ public sealed partial class OrganizationService : IOrganizationService
     /// with a mirror of its own; the model answer is written out as today's typed response (<see cref="TypedOut"/>).
     /// </summary>
     /// <exception cref="XrmdFaultException">The faults of the caller lookup and of the model member; the list states no order.</exception>
-    private async Task<OrganizationResponse> ReadOutsidePipelineAsync(OrganizationRequest request,
+    private static async Task<OrganizationResponse> ReadOutsidePipelineAsync(OrganizationService service, OrganizationRequest request,
         Func<Request, Caller, DataSession, Task<Response>> read, CancellationToken ct)
     {
+        var factory = service.Factory;
+        var callerResolver = service.CallerResolver;
         await using var conn = await factory.OpenAsync(ct);
         var caller = await callerResolver.ResolveAsync(ct);
         var mirror = new SdkMirror();
@@ -795,8 +737,9 @@ public sealed partial class OrganizationService : IOrganizationService
     /// (the ids of key attributes filled in, the values of calculated columns removed).
     /// </summary>
     /// <exception cref="XrmdFaultException">As <see cref="CoreOperations.ValidateRecord"/>.</exception>
-    private void ValidateWrite(Entity entity, bool isCreate)
+    private static void ValidateWrite(OrganizationService service, Entity entity, bool isCreate)
     {
+        var ops = service.Ops;
         ArgumentNullException.ThrowIfNull(entity);
         var mirror = new SdkMirror();
         var record = (Record)mirror.In(entity)!;
@@ -873,4 +816,51 @@ public sealed partial class OrganizationService : IOrganizationService
             throw XrmdFaultException.InvalidArgument(ex.Message);
         }
     }
+}
+
+/// <summary>
+/// The synchronous <see cref="IOrganizationService"/> over an <see cref="OrganizationService"/> (S.2i3b3a, Decision 4): each member
+/// blocks on the matching member of <see cref="OrganizationServiceSdk"/> on that service (its caller, its change set), but
+/// <see cref="Delete"/>, which blocks on the service's own <see cref="OrganizationService.DeleteAsync"/> (it names no SDK type). The host
+/// registers it as the <see cref="IOrganizationService"/> of a request scope, over that scope's <see cref="OrganizationService"/>; front
+/// ends should call the <c>*Async</c> members directly.
+/// </summary>
+public sealed class SdkOrganizationService : IOrganizationService
+{
+    private readonly OrganizationService _service;
+
+    /// <summary>The synchronous SDK service over <paramref name="service"/>.</summary>
+    /// <exception cref="ArgumentNullException"><paramref name="service"/> is null.</exception>
+    public SdkOrganizationService(OrganizationService service)
+    {
+        ArgumentNullException.ThrowIfNull(service);
+        _service = service;
+    }
+
+    public Guid Create(Entity entity) => _service.CreateAsync(entity).GetAwaiter().GetResult();
+
+    public Entity Retrieve(string entityName, Guid id, ColumnSet columnSet) =>
+        _service.RetrieveAsync(entityName, id, columnSet).GetAwaiter().GetResult();
+
+    public void Update(Entity entity) => _service.UpdateAsync(entity).GetAwaiter().GetResult();
+
+    public void Delete(string entityName, Guid id) => _service.DeleteAsync(entityName, id).GetAwaiter().GetResult();
+
+    public OrganizationResponse Execute(OrganizationRequest request) => _service.ExecuteAsync(request).GetAwaiter().GetResult();
+
+    /// <summary>Runs an <see cref="AssociateRequest"/> (one-to-many relationships derived from lookups, and the security relationships).</summary>
+    public void Associate(string entityName, Guid entityId, Relationship relationship, EntityReferenceCollection relatedEntities) =>
+        _service.ExecuteAsync(new AssociateRequest
+        {
+            Target = new EntityReference(entityName, entityId), Relationship = relationship, RelatedEntities = relatedEntities,
+        }).GetAwaiter().GetResult();
+
+    /// <summary>Runs a <see cref="DisassociateRequest"/> (one-to-many relationships derived from lookups, and the security relationships).</summary>
+    public void Disassociate(string entityName, Guid entityId, Relationship relationship, EntityReferenceCollection relatedEntities) =>
+        _service.ExecuteAsync(new DisassociateRequest
+        {
+            Target = new EntityReference(entityName, entityId), Relationship = relationship, RelatedEntities = relatedEntities,
+        }).GetAwaiter().GetResult();
+
+    public EntityCollection RetrieveMultiple(QueryBase query) => _service.RetrieveMultipleAsync(query).GetAwaiter().GetResult();
 }

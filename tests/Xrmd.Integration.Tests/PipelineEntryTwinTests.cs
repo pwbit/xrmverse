@@ -32,7 +32,7 @@ namespace Xrmd.Integration.Tests;
 /// answer or the fault of each entry check and of <c>SetState</c>, the first fault when two apply, the parent's view across a nested
 /// call, the nested and inner runs, then the stage-40 output edits and the owner of a process definition's activation, into
 /// <c>tests/fixtures/pipeline-entry-twin/</c>. Each case runs through the SDK entry
-/// (<see cref="OrganizationService.ExecuteAsync(OrganizationRequest, CancellationToken)"/>) and the model entry
+/// (<see cref="OrganizationServiceSdk.ExecuteAsync(OrganizationService, OrganizationRequest, CancellationToken)"/>) and the model entry
 /// (<see cref="OrganizationService.ExecuteAsync(Xrmd.Model.Messages.Request, CancellationToken)"/>, with the model twin of a fresh copy
 /// of the same request), printed as the lines <c>sdk:</c> and <c>model:</c>, and where named through a plug-in's nested call
 /// (<c>nested:</c>, the outer request through the SDK entry). Every value is printed with its kind; every list is ordered by an ordinal

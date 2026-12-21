@@ -81,7 +81,8 @@ public static class PipelineExecutorSdk
     /// <exception cref="InvalidOperationException">The request is already registered with a different mirror.</exception>
     internal static (SdkMirror Mirror, OrganizationRequest Sdk) CrossOut(Request request, InvocationContext invocation)
     {
-        var mirror = (SdkMirror?)invocation.Mirror ?? invocation.Chain?.Mirror ?? SdkMirror.For(request) ?? new SdkMirror();
+        var mirror = (SdkMirror?)invocation.Mirror ?? (invocation.Chain is { } c ? ModelRequestChainSdk.MirrorOf(c) : null)
+            ?? SdkMirror.For(request) ?? new SdkMirror();
         SdkMirror.Register(request, mirror);
         if (!mirror.TryGetSdk(request, out var twin) || twin is not OrganizationRequest sdk)
         {
@@ -102,6 +103,8 @@ public static class PipelineExecutorSdk
 /// </summary>
 public sealed class SdkChainEdge(WebhookSender webhooks) : IChainEdge
 {
+    private const string Target = "Target";
+
     /// <summary>
     /// The <c>InputParameters</c> of the executions whose SDK request the core holds, or that are registered for a merge run
     /// (<c>Run.MergeOnModel</c>, S.2e3c3a: no window, but the two reads stay), between the executor's <c>HoldAtCoreAsync</c> and
@@ -343,12 +346,13 @@ public sealed class SdkChainEdge(WebhookSender webhooks) : IChainEdge
     /// assignment, never by writing a record out: each model value takes its SDK twin in the chain mirror, and a value without one is
     /// written out (a primitive is its own twin). The one record without a twin is an Upsert's copy of its Target, which gets the SDK
     /// twin the SDK <c>Copy</c> built (<see cref="PairUpsertCopy"/>). Neither <paramref name="inner"/> nor its bag is paired with the
-    /// SDK request (pre-flight ruling F13): the inner crossing makes fresh twins of them, as today, and reads the Target in once.
+    /// SDK request: the inner crossing makes fresh twins of them, as today, and reads the Target in once.
     /// </remarks>
     public IChainEntry InnerEntry(IChainMirror chain, Request inner, Record? upsertTarget)
     {
         var mirror = (SdkMirror)chain;
-        if (upsertTarget is not null && inner.Parameters.TryGetValue("Target", out var it) && it is Record copy && !mirror.TryGetSdk(copy, out _))
+        if (upsertTarget is not null && inner.Parameters.TryGetValue(Target, out var it) && it is Record copy
+            && !mirror.TryGetSdk(copy, out _))
             PairUpsertCopy(copy, upsertTarget, mirror);
         var request = InnerSdkRequest(inner.Name);
         request.RequestId = inner.RequestId;
@@ -362,6 +366,17 @@ public sealed class SdkChainEdge(WebhookSender webhooks) : IChainEdge
     {
         var (mirror, sdk) = PipelineExecutorSdk.CrossOut(request, invocation);
         return (mirror, new SdkEntry(sdk, request));
+    }
+
+    /// <inheritdoc/>
+    public IBulkTwins BulkTwins(IReadOnlyList<object?> targets) => new SdkBulkTwins(targets);
+
+    /// <inheritdoc/>
+    public Response ReadAnswer(Request request, Response response)
+    {
+        if (SdkMirror.For(request) is { } mirror && mirror.IsUnread(response) && mirror.TryGetSdk(response, out var sdk))
+            mirror.In((OrganizationResponse)sdk!);
+        return response;
     }
 
     /// <summary>
@@ -530,4 +545,65 @@ internal sealed class SdkEntry(OrganizationRequest request, Request? crossed) : 
 
     /// <inheritdoc/>
     public string Name => Request.RequestName;
+}
+
+/// <summary>
+/// The SDK side of the door's elastic bulk fan-out (S.2f6b2b, Decision 3; on the chain's edge since S.2i3b3a, Decision 2): the
+/// caller's model targets get SDK twins in a mirror of their own, made once, in which one model value held by several targets (a
+/// choice, an amount, a reference) is one SDK object in every slot that holds it, as an SDK caller's targets hold one shared SDK value.
+/// The singles run on a request chain over that mirror (<see cref="Chain"/>), so a step's in-place change to a shared value reaches
+/// every target, as at the SDK edge (<c>ElasticBulkAsync</c>): each target is read in again from its twin before its single
+/// (<see cref="ReadIn"/>), written out after its checks (<see cref="WriteOut"/>), and every target is read in at the end
+/// (<see cref="ReadAllIn"/>). A target that is not a record (a DeleteMultiple reference) has no twin here.
+/// </summary>
+internal sealed class SdkBulkTwins : IBulkTwins
+{
+    private readonly SdkMirror _mirror = new();
+    private readonly Record?[] _targets;
+    private readonly Entity?[] _twins;
+
+    public SdkBulkTwins(IReadOnlyList<object?> targets)
+    {
+        Chain = ModelRequestChainSdk.Over(_mirror);
+        _targets = [.. targets.Select(t => t as Record)];
+        _twins = new Entity?[_targets.Length];
+        // The SDK object of each shared model value instance: the one its first slot was given.
+        var shared = new Dictionary<object, object?>(ReferenceEqualityComparer.Instance);
+        for (var i = 0; i < _targets.Length; i++)
+        {
+            if (_targets[i] is not { } record) continue;
+            var twin = (Entity)_mirror.Out(record)!;
+            _twins[i] = twin;
+            foreach (var (name, value) in record.Attributes)
+            {
+                if (value is null or string or ValueType) continue;
+                if (shared.TryGetValue(value, out var sdk)) twin[name] = sdk;
+                else shared[value] = twin.Attributes.TryGetValue(name, out var own) ? own : null;
+            }
+        }
+    }
+
+    /// <summary>The request chain the singles run on.</summary>
+    public ModelRequestChain Chain { get; }
+
+    /// <summary>
+    /// Target <paramref name="i"/> read in again from its twin (a step of an earlier single may have changed a value it shares).
+    /// </summary>
+    public void ReadIn(int i)
+    {
+        if (_twins[i] is { } twin) _mirror.In(twin);
+    }
+
+    /// <summary>Target <paramref name="i"/> written out into its twin (the checks change it in place).</summary>
+    public void WriteOut(int i)
+    {
+        if (_targets[i] is { } record) _mirror.Out(record);
+    }
+
+    /// <summary>Every target read in from its twin, so each holds what its twin holds after the last single.</summary>
+    public void ReadAllIn()
+    {
+        foreach (var twin in _twins)
+            if (twin is not null) _mirror.In(twin);
+    }
 }

@@ -27,7 +27,8 @@ namespace Xrmd.Integration.Tests;
 /// The twin pins (S.2i3b1, Decision 8) of three paths of the pipeline engine, written on the code before they move: the primary entity
 /// a plug-in sees at stage 10 of each kind of message, the refusals of the request checks of a custom API and of a XAML action, and the
 /// answers, trace rows and log lines of the runs of a plug-in step, into <c>tests/fixtures/pipeline-engine-twin/</c>. Each case runs
-/// through the SDK entry (<see cref="OrganizationService.ExecuteAsync(OrganizationRequest, CancellationToken)"/>) and the model entry
+/// through the SDK entry
+/// (<see cref="OrganizationServiceSdk.ExecuteAsync(OrganizationService, OrganizationRequest, CancellationToken)"/>) and the model entry
 /// (<see cref="OrganizationService.ExecuteAsync(Xrmd.Model.Messages.Request, CancellationToken)"/>, with the model twin of a fresh copy
 /// of the same request), printed as the lines <c>sdk:</c> and <c>model:</c>. Every value is printed with its kind; every list is
 /// ordered by an ordinal key; ids are masked by role (<c>{target}</c>, <c>{queue}</c>, <c>{queueitem}</c>, <c>{user}</c>,

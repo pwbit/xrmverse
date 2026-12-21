@@ -553,7 +553,9 @@ public sealed class WebApiOptionValueProbeTests(XrmdFixture fx, Xunit.Abstractio
     /// <c>answers.txt</c>. Section <c>http</c>: the two operations as the administrator and as each member (the global choice, the Picklist,
     /// the MultiSelectPicklist and the kept <c>statuscode</c>; an instance annotation, <c>IEEE754Compatible=true</c>, a <c>Label</c> with
     /// <c>@odata.type</c>, every parameter, the parameters in another order, a colour cleared). Section <c>organization service</c>: the same
-    /// messages through <see cref="OrganizationService.ExecuteAsync(OrganizationRequest, CancellationToken)"/> (typed requests, as the schema
+    /// messages through
+    /// <see cref="OrganizationServiceSdk.ExecuteAsync(OrganizationService, OrganizationRequest, CancellationToken)"/> (typed requests, as
+    /// the schema
     /// tools build them, plain requests, names in other casings, as each member) and through <see cref="MetadataOperations"/>' SDK member
     /// (no session, a caller's session rolled back and one committed, <see cref="Caller.Internal"/>, a managed layer of the probe's own laid
     /// on the global choice and the Picklist, as each member), each answer as response type, <c>ResponseName</c> and results.

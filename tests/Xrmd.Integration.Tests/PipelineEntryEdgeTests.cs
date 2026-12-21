@@ -125,7 +125,8 @@ public sealed class PipelineEntryEdgeTests(XrmdFixture fx)
 
         public Guid? UpsertedId(IChainMirror chain, Response response) => Log(nameof(UpsertedId), () => inner.UpsertedId(chain, response));
 
-        public Guid[]? CreatedIds(IChainMirror chain, Response? response) => Log(nameof(CreatedIds), () => inner.CreatedIds(chain, response));
+        public Guid[]? CreatedIds(IChainMirror chain, Response? response) =>
+            Log(nameof(CreatedIds), () => inner.CreatedIds(chain, response));
 
         public IChainMirror NewChain() => Log(nameof(NewChain), inner.NewChain);
 
@@ -141,12 +142,18 @@ public sealed class PipelineEntryEdgeTests(XrmdFixture fx)
 
         public Response SetStateResponse(IChainMirror chain) => Log(nameof(SetStateResponse), () => inner.SetStateResponse(chain));
 
-        public IChainEntry NestedEntry(IChainMirror chain, Request nested) => Log(nameof(NestedEntry), () => inner.NestedEntry(chain, nested));
+        public IChainEntry NestedEntry(IChainMirror chain, Request nested) =>
+            Log(nameof(NestedEntry), () => inner.NestedEntry(chain, nested));
 
         public IChainEntry InnerEntry(IChainMirror chain, Request innerRequest, Record? upsertTarget) =>
             Log(nameof(InnerEntry), () => inner.InnerEntry(chain, innerRequest, upsertTarget));
 
         public (IChainMirror Chain, IChainEntry Entry) ModelEntry(Request request, InvocationContext invocation) =>
             Log(nameof(ModelEntry), () => inner.ModelEntry(request, invocation));
+
+        public IBulkTwins BulkTwins(IReadOnlyList<object?> targets) => Log(nameof(BulkTwins), () => inner.BulkTwins(targets));
+
+        public Response ReadAnswer(Request request, Response response) =>
+            Log(nameof(ReadAnswer), () => inner.ReadAnswer(request, response));
     }
 }

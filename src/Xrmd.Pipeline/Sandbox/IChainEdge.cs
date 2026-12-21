@@ -147,12 +147,14 @@ public interface IChainEdge
     /// Before a call made by a running plug-in or workflow (S.2i3b2b2, Decision 3): when the view of <paramref name="parent"/> in
     /// <paramref name="chain"/> is running, reads it back into the model and returns true; else false, and nothing is read.
     /// </summary>
+    /// <exception cref="InvalidCastException"><paramref name="chain"/> is not a chain of this edge.</exception>
     bool EnterParent(IChainMirror chain, StepContext parent);
 
     /// <summary>
     /// After that call, also when it fails (S.2i3b2b2, Decision 3): writes the model of <paramref name="parent"/> into its view in
     /// <paramref name="chain"/> again, a level the core holds first read from its request.
     /// </summary>
+    /// <exception cref="InvalidCastException"><paramref name="chain"/> is not a chain of this edge.</exception>
     void LeaveParent(IChainMirror chain, StepContext parent);
 
     /// <summary>
@@ -178,7 +180,11 @@ public interface IChainEdge
     /// <exception cref="InvalidCastException"><paramref name="entry"/> is not an entry of this edge.</exception>
     IChainEntry SetStateUpdate(IChainEntry entry);
 
-    /// <summary>The answer of a <c>SetState</c> (S.2i3b2b2, Decision 4), held in <paramref name="chain"/> as an unread shell of today's typed twin.</summary>
+    /// <summary>
+    /// The answer of a <c>SetState</c> (S.2i3b2b2, Decision 4), held in <paramref name="chain"/> as an unread shell of today's typed
+    /// twin.
+    /// </summary>
+    /// <exception cref="InvalidCastException"><paramref name="chain"/> is not a chain of this edge.</exception>
     Response SetStateResponse(IChainMirror chain);
 
     /// <summary>
@@ -207,4 +213,18 @@ public interface IChainEdge
     /// <exception cref="InvalidOperationException">The request is already registered with a different chain.</exception>
     /// <exception cref="InvalidCastException">The invocation's chain is not a chain of this edge.</exception>
     (IChainMirror Chain, IChainEntry Entry) ModelEntry(Request request, InvocationContext invocation);
+
+    /// <summary>
+    /// The twins of the targets of the model door's elastic bulk fan-out (S.2i3b3a, Decision 2): SDK twins of
+    /// <paramref name="targets"/> in a mirror of their own, made once, in which one model value held by several targets is one SDK
+    /// object in every slot that holds it, and the request chain over that mirror the singles run on.
+    /// </summary>
+    IBulkTwins BulkTwins(IReadOnlyList<object?> targets);
+
+    /// <summary>
+    /// The model door's answer (S.2i3b3a, Decision 2): <paramref name="response"/>, the model entry's answer to
+    /// <paramref name="request"/>, read in when it is an unread shell, with the chain the model entry registered the request with; any
+    /// other response is returned as it is.
+    /// </summary>
+    Response ReadAnswer(Request request, Response response);
 }

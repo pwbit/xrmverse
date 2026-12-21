@@ -161,7 +161,8 @@ public sealed class CoreEdgeTwinTests(XrmdFixture fx)
 
     /// <summary>
     /// S.2i2b, Decision 10(a): on an organization of its own with the tables of <see cref="TablesAsync"/>, the answer of
-    /// <see cref="OrganizationService.ExecuteAsync(OrganizationRequest, CancellationToken)"/> for each request of the pin, as the
+    /// <see cref="OrganizationServiceSdk.ExecuteAsync(OrganizationService, OrganizationRequest, CancellationToken)"/> for each request of
+    /// the pin, as the
     /// administrator and, for the access reads, RetrieveUserPrivileges and WhoAmI, as the user <c>crg user</c> of the core response goldens'
     /// scenarios (<see cref="CoreScenarioKit.UserAsync"/>, with a role of its own).
     /// </summary>

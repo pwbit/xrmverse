@@ -282,8 +282,9 @@ public sealed class WebApiSolutionProbeTests(XrmdFixture fx, Xunit.Abstractions.
     private static string Bool(bool value) => value ? "true" : "false";
 
     /// <summary>The SDK edge's <c>PromoteName(OrganizationRequest)</c> (private, called by reflection).</summary>
-    private static readonly MethodInfo PromoteName = typeof(OrganizationService).GetMethod("PromoteName", BindingFlags.NonPublic | BindingFlags.Static,
-        [typeof(OrganizationRequest)]) ?? throw new InvalidOperationException("OrganizationService.PromoteName(OrganizationRequest) not found");
+    private static readonly MethodInfo PromoteName = typeof(OrganizationServiceSdk).GetMethod("PromoteName",
+        BindingFlags.NonPublic | BindingFlags.Static, [typeof(OrganizationRequest)])
+        ?? throw new InvalidOperationException("OrganizationServiceSdk.PromoteName(OrganizationRequest) not found");
 
     private static object? Call(MethodInfo method, params object?[] arguments)
     {
@@ -1140,7 +1141,9 @@ public sealed class WebApiSolutionProbeTests(XrmdFixture fx, Xunit.Abstractions.
     /// <c>answers.txt</c>. Section <c>http</c>: the eight operations as the administrator, with the inputs accepted today (an instance
     /// annotation, <c>IEEE754Compatible=true</c>, every accepted option, an empty and an accepted <c>SolutionParameters</c>, <c>false</c>
     /// options, the parameters in another order), then each operation once as each member. Section <c>organization service</c>: the same
-    /// messages through <see cref="OrganizationService.ExecuteAsync(OrganizationRequest, CancellationToken)"/> (typed and plain requests,
+    /// messages through
+    /// <see cref="OrganizationServiceSdk.ExecuteAsync(OrganizationService, OrganizationRequest, CancellationToken)"/> (typed and plain
+    /// requests,
     /// as the administrator and as each member), each answer as response type, <c>ResponseName</c> and results (an exported file then its
     /// entries). Each StageAndUpgrade, StageAndUpgradeAsync, DeleteAndPromote and DeleteAndPromoteAsync case meant to succeed is preceded
     /// by <see cref="World.EnsureAsync"/> (the managed 1.0.0.0, with the holding 2.0.0.0 for the promote messages). The rows after each

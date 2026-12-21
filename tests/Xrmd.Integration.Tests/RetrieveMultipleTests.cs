@@ -25,6 +25,7 @@ public sealed class RetrieveMultipleTests(XrmdFixture fx) : IAsyncLifetime
     private IMetadataStore _store = null!;
     private IDbConnectionFactory _factory = null!;
     private OrganizationService _svc = null!;
+    private IOrganizationService _sync = null!;
     private Guid _adminId;
     private readonly string _tag = "RM" + Guid.NewGuid().ToString("N");
     private readonly List<Guid> _ids = [];
@@ -35,6 +36,7 @@ public sealed class RetrieveMultipleTests(XrmdFixture fx) : IAsyncLifetime
         _factory = fx.App.Services.GetRequiredService<IDbConnectionFactory>();
         await TestEntities.EnsureProjectAsync(_store);
         _svc = NewService(fx.AdminObjectId);
+        _sync = new SdkOrganizationService(_svc);
 
         await using (var conn = await _factory.OpenAsync())
         await using (var cmd = TestSql.Command(conn, "SELECT systemuserid FROM data.systemuser WHERE azureactivedirectoryobjectid = @oid"))
@@ -86,7 +88,7 @@ public sealed class RetrieveMultipleTests(XrmdFixture fx) : IAsyncLifetime
     [Fact]
     public void Sync_RetrieveMultiple_works()
     {
-        _svc.RetrieveMultiple(TaggedQuery()).Entities.Should().HaveCount(12);
+        _sync.RetrieveMultiple(TaggedQuery()).Entities.Should().HaveCount(12);
     }
 
     [Fact]

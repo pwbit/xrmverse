@@ -90,11 +90,11 @@ public class ModelRequestChainTests
         var twin = ((RecordCollection)bulk.Parameters["Targets"]!).Records[0];
         var single = new Request { Name = "Create", Parameters = { ["Target"] = twin } };
 
-        var (mirror, sdk) = PipelineExecutorSdk.CrossOut(single, Invocation(ModelRequestChain.Over(m)));
+        var (mirror, sdk) = PipelineExecutorSdk.CrossOut(single, Invocation(ModelRequestChainSdk.Over(m)));
 
         mirror.Should().BeSameAs(m);
         sdk.Should().BeOfType<CreateRequest>().Subject.Target.Should().BeSameAs(e);
-        FluentActions.Invoking(() => ModelRequestChain.Over(null!)).Should().Throw<ArgumentNullException>();
+        FluentActions.Invoking(() => ModelRequestChainSdk.Over(null!)).Should().Throw<ArgumentNullException>();
     }
 
     /// <summary>
@@ -106,6 +106,24 @@ public class ModelRequestChainTests
     {
         FluentActions.Invoking(() => PipelineExecutorSdk.CrossOut(new Request { Name = "WhoAmI" }, Invocation(null) with { Mirror = new OtherMirror() }))
             .Should().ThrowExactly<InvalidCastException>();
+    }
+
+    /// <summary>S.2i3b3a (Decision 3): a chain makes its mirror once, and a chain over a mirror holds that mirror.</summary>
+    [Fact]
+    public void A_chain_makes_its_mirror_once()
+    {
+        var chain = new ModelRequestChain();
+        ModelRequestChainSdk.MirrorOf(chain).Should().BeSameAs(ModelRequestChainSdk.MirrorOf(chain));
+        var m = new Xrmd.Abstractions.Sdk.SdkMirror();
+        ModelRequestChainSdk.MirrorOf(ModelRequestChainSdk.Over(m)).Should().BeSameAs(m);
+    }
+
+    /// <summary>S.2i3b3a (Decision 3): the chain's handle is read by explicit cast, so a handle of another kind is refused.</summary>
+    [Fact]
+    public void A_chain_with_a_handle_of_another_kind_is_refused()
+    {
+        var chain = new ModelRequestChain { Handle = new OtherMirror() };
+        FluentActions.Invoking(() => ModelRequestChainSdk.MirrorOf(chain)).Should().ThrowExactly<InvalidCastException>();
     }
 
     private sealed class OtherMirror : IChainMirror;

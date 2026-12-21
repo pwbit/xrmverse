@@ -330,7 +330,7 @@ public static class XrmdHost
             !string.IsNullOrWhiteSpace(sp.GetRequiredService<IConfiguration>().GetConnectionString("Org")),
             sp.GetRequiredService<ILogger<MailboxSyncStartup>>(), sp.GetRequiredService<TimeProvider>(), sp.GetService<IMigrationLock>()));
         services.AddScoped<OrganizationService>();
-        services.AddScoped<IOrganizationService>(sp => sp.GetRequiredService<OrganizationService>());
+        services.AddScoped<IOrganizationService>(sp => new SdkOrganizationService(sp.GetRequiredService<OrganizationService>()));
         services.AddSingleton<ODataEdmModelBuilder>();
         services.AddSingleton<ODataQueryParser>();
 

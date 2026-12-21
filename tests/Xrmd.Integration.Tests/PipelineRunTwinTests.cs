@@ -32,7 +32,7 @@ namespace Xrmd.Integration.Tests;
 /// The twin pins (S.2i3b2b1, Decision 10) of stage 30 and of the response of the pipeline, written on the code before they move: the
 /// answer of every kind of stage 30, with and without a step after it, and the owner of a process definition's activation after the
 /// writes of its owner, into <c>tests/fixtures/pipeline-run-twin/</c>. Each case runs through the SDK entry
-/// (<see cref="OrganizationService.ExecuteAsync(OrganizationRequest, CancellationToken)"/>) and the model entry
+/// (<see cref="OrganizationServiceSdk.ExecuteAsync(OrganizationService, OrganizationRequest, CancellationToken)"/>) and the model entry
 /// (<see cref="OrganizationService.ExecuteAsync(ModelRequest, CancellationToken)"/>, with the model twin of a fresh copy of the same
 /// request), printed as the lines <c>sdk:</c> and <c>model:</c>. Every value is printed with its kind; every list is ordered by an
 /// ordinal key; ids are masked by role, else <c>{idN}</c> in first-seen order, identity tokens of the dumps by first-seen order per

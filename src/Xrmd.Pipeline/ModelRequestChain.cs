@@ -1,3 +1,5 @@
+using Xrmd.Abstractions;
+
 namespace Xrmd.Pipeline;
 
 /// <summary>
@@ -8,4 +10,11 @@ namespace Xrmd.Pipeline;
 /// as its caller keeps it and must not be shared between concurrent requests. It is needed as long as the pipeline adapts SDK plug-ins
 /// and steps at its edge.
 /// </summary>
-public sealed partial class ModelRequestChain;
+public sealed class ModelRequestChain
+{
+    /// <summary>
+    /// The chain's mirror, opaque, made by the SDK edge on first use (S.2i3b3a, Decision 3). A field, so the SDK side initialises it
+    /// once.
+    /// </summary>
+    internal IChainMirror? Handle;
+}

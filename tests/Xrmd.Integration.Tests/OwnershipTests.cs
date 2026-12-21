@@ -19,6 +19,7 @@ public sealed class OwnershipTests(XrmdFixture fx) : IAsyncLifetime
     private const string Project = TestEntities.Project;
 
     private OrganizationService _svc = null!;
+    private IOrganizationService _sync = null!;
     private Guid _adminId;
     private Guid _rootBuId;
 
@@ -26,6 +27,7 @@ public sealed class OwnershipTests(XrmdFixture fx) : IAsyncLifetime
     {
         await TestEntities.EnsureProjectAsync(fx.App.Services.GetRequiredService<IMetadataStore>());
         _svc = TestServices.NewOrganizationService(fx.App.Services, fx.AdminObjectId);
+        _sync = new SdkOrganizationService(_svc);
         _adminId = (Guid)(await ScalarAsync($"SELECT systemuserid FROM data.systemuser WHERE azureactivedirectoryobjectid = '{fx.AdminObjectId}'"))!;
         _rootBuId = (Guid)(await ScalarAsync("SELECT businessunitid FROM data.businessunit WHERE parentbusinessunitid IS NULL"))!;
     }
@@ -47,13 +49,13 @@ public sealed class OwnershipTests(XrmdFixture fx) : IAsyncLifetime
         await cmd.ExecuteNonQueryAsync();
     }
 
-    private Guid NewBusinessUnit(Guid? parent = null) => _svc.Create(new Entity("businessunit")
+    private Guid NewBusinessUnit(Guid? parent = null) => _sync.Create(new Entity("businessunit")
     {
         ["name"] = "BU-" + Guid.NewGuid().ToString("N"),
         ["parentbusinessunitid"] = new EntityReference("businessunit", parent ?? _rootBuId),
     });
 
-    private Guid NewTeam(Guid businessUnit, int teamType = 0) => _svc.Create(new Entity("team")
+    private Guid NewTeam(Guid businessUnit, int teamType = 0) => _sync.Create(new Entity("team")
     {
         ["name"] = "Team-" + Guid.NewGuid().ToString("N"),
         ["businessunitid"] = new EntityReference("businessunit", businessUnit),
@@ -64,7 +66,7 @@ public sealed class OwnershipTests(XrmdFixture fx) : IAsyncLifetime
     {
         var e = new Entity(Project) { ["pb_name"] = "P-" + Guid.NewGuid().ToString("N") };
         if (owner is not null) e["ownerid"] = owner;
-        return _svc.Create(e);
+        return _sync.Create(e);
     }
 
     private static void ShouldFail(Action act, string message) =>
@@ -79,7 +81,7 @@ public sealed class OwnershipTests(XrmdFixture fx) : IAsyncLifetime
 
         var id = NewProject(new EntityReference("team", team));
 
-        var e = _svc.Retrieve(Project, id, new ColumnSet("ownerid", "owninguser", "owningteam", "owningbusinessunit"));
+        var e = _sync.Retrieve(Project, id, new ColumnSet("ownerid", "owninguser", "owningteam", "owningbusinessunit"));
         e.GetAttributeValue<EntityReference>("ownerid").Should().Match<EntityReference>(r => r.LogicalName == "team" && r.Id == team);
         e.GetAttributeValue<EntityReference>("owningteam").Id.Should().Be(team);
         e.Contains("owninguser").Should().BeFalse();
@@ -96,17 +98,17 @@ public sealed class OwnershipTests(XrmdFixture fx) : IAsyncLifetime
         await SecurityTestHelper.GrantAsync(fx, team, team: true, ("prvReadpb_Project", DepthMask.Basic));
         var id = NewProject(new EntityReference("team", team));
 
-        _svc.Execute(new AssignRequest { Target = new EntityReference(Project, id), Assignee = new EntityReference("systemuser", _adminId) });
+        _sync.Execute(new AssignRequest { Target = new EntityReference(Project, id), Assignee = new EntityReference("systemuser", _adminId) });
 
-        var e = _svc.Retrieve(Project, id, new ColumnSet("ownerid", "owninguser", "owningteam", "owningbusinessunit"));
+        var e = _sync.Retrieve(Project, id, new ColumnSet("ownerid", "owninguser", "owningteam", "owningbusinessunit"));
         e.GetAttributeValue<EntityReference>("ownerid").Should().Match<EntityReference>(r => r.LogicalName == "systemuser" && r.Id == _adminId);
         e.GetAttributeValue<EntityReference>("owninguser").Id.Should().Be(_adminId);
         e.Contains("owningteam").Should().BeFalse();
         e.GetAttributeValue<EntityReference>("owningbusinessunit").Id.Should().Be(_rootBuId);
         (await ScalarAsync($"SELECT owneridtype FROM data.pb_project WHERE pb_projectid = '{id}'")).Should().Be(8);
 
-        _svc.Execute(new AssignRequest { Target = new EntityReference(Project, id), Assignee = new EntityReference("team", team) });
-        _svc.Retrieve(Project, id, new ColumnSet("owningbusinessunit")).GetAttributeValue<EntityReference>("owningbusinessunit").Id.Should().Be(bu);
+        _sync.Execute(new AssignRequest { Target = new EntityReference(Project, id), Assignee = new EntityReference("team", team) });
+        _sync.Retrieve(Project, id, new ColumnSet("owningbusinessunit")).GetAttributeValue<EntityReference>("owningbusinessunit").Id.Should().Be(bu);
     }
 
     [Fact]
@@ -129,27 +131,27 @@ public sealed class OwnershipTests(XrmdFixture fx) : IAsyncLifetime
     {
         var bu1 = NewBusinessUnit();
         var bu2 = NewBusinessUnit();
-        var user = _svc.Create(new Entity("systemuser")
+        var user = _sync.Create(new Entity("systemuser")
         {
             ["fullname"] = "User " + Guid.NewGuid().ToString("N"),
             ["businessunitid"] = new EntityReference("businessunit", bu1),
         });
         (await ScalarAsync($"SELECT owningbusinessunit FROM data.systemuser WHERE systemuserid = '{user}'")).Should().Be(bu1);
 
-        _svc.Update(new Entity("systemuser", user) { ["businessunitid"] = new EntityReference("businessunit", bu2) });
+        _sync.Update(new Entity("systemuser", user) { ["businessunitid"] = new EntityReference("businessunit", bu2) });
 
         (await ScalarAsync($"SELECT owningbusinessunit FROM data.systemuser WHERE systemuserid = '{user}'")).Should().Be(bu2);
         (await ScalarAsync($"SELECT businessunitid FROM data.systemuser WHERE systemuserid = '{user}'")).Should().Be(bu2);
 
         var team = NewTeam(bu1);
-        _svc.Update(new Entity("team", team) { ["businessunitid"] = new EntityReference("businessunit", bu2) });
+        _sync.Update(new Entity("team", team) { ["businessunitid"] = new EntityReference("businessunit", bu2) });
         (await ScalarAsync($"SELECT owningbusinessunit FROM data.team WHERE teamid = '{team}'")).Should().Be(bu2);
     }
 
     [Fact]
     public async Task Systemuser_businessunitid_defaults_to_caller_business_unit()
     {
-        var user = _svc.Create(new Entity("systemuser") { ["fullname"] = "Default " + Guid.NewGuid().ToString("N") });
+        var user = _sync.Create(new Entity("systemuser") { ["fullname"] = "Default " + Guid.NewGuid().ToString("N") });
 
         (await ScalarAsync($"SELECT businessunitid FROM data.systemuser WHERE systemuserid = '{user}'")).Should().Be(_rootBuId);
         (await ScalarAsync($"SELECT owningbusinessunit FROM data.systemuser WHERE systemuserid = '{user}'")).Should().Be(_rootBuId);
@@ -158,23 +160,23 @@ public sealed class OwnershipTests(XrmdFixture fx) : IAsyncLifetime
     [Fact]
     public void Business_unit_requires_parent_and_rejects_loops()
     {
-        ShouldFail(() => _svc.Create(new Entity("businessunit") { ["name"] = "Orphan" }), "A business unit must have a parent business unit.");
+        ShouldFail(() => _sync.Create(new Entity("businessunit") { ["name"] = "Orphan" }), "A business unit must have a parent business unit.");
 
         var a = NewBusinessUnit();
         var b = NewBusinessUnit(a);
         var c = NewBusinessUnit(b);
 
-        ShouldFail(() => _svc.Update(new Entity("businessunit", a) { ["parentbusinessunitid"] = new EntityReference("businessunit", c) }),
+        ShouldFail(() => _sync.Update(new Entity("businessunit", a) { ["parentbusinessunitid"] = new EntityReference("businessunit", c) }),
             "Business unit hierarchy cannot contain a loop.");
-        ShouldFail(() => _svc.Update(new Entity("businessunit", a) { ["parentbusinessunitid"] = new EntityReference("businessunit", a) }),
+        ShouldFail(() => _sync.Update(new Entity("businessunit", a) { ["parentbusinessunitid"] = new EntityReference("businessunit", a) }),
             "Business unit hierarchy cannot contain a loop.");
-        ShouldFail(() => _svc.Update(new Entity("businessunit", _rootBuId) { ["parentbusinessunitid"] = new EntityReference("businessunit", a) }),
+        ShouldFail(() => _sync.Update(new Entity("businessunit", _rootBuId) { ["parentbusinessunitid"] = new EntityReference("businessunit", a) }),
             "The root business unit cannot have a parent business unit.");
-        ShouldFail(() => _svc.Update(new Entity("businessunit", c) { ["parentbusinessunitid"] = null }),
+        ShouldFail(() => _sync.Update(new Entity("businessunit", c) { ["parentbusinessunitid"] = null }),
             "A business unit must have a parent business unit.");
 
-        _svc.Update(new Entity("businessunit", c) { ["parentbusinessunitid"] = new EntityReference("businessunit", _rootBuId) });
-        _svc.Retrieve("businessunit", c, new ColumnSet("parentbusinessunitid")).GetAttributeValue<EntityReference>("parentbusinessunitid").Id
+        _sync.Update(new Entity("businessunit", c) { ["parentbusinessunitid"] = new EntityReference("businessunit", _rootBuId) });
+        _sync.Retrieve("businessunit", c, new ColumnSet("parentbusinessunitid")).GetAttributeValue<EntityReference>("parentbusinessunitid").Id
             .Should().Be(_rootBuId);
     }
 
@@ -182,41 +184,41 @@ public sealed class OwnershipTests(XrmdFixture fx) : IAsyncLifetime
     public async Task Delete_rules()
     {
         // Users are never deleted.
-        ShouldFail(() => _svc.Delete("systemuser", _adminId), "Users cannot be deleted; set isdisabled instead.");
+        ShouldFail(() => _sync.Delete("systemuser", _adminId), "Users cannot be deleted; set isdisabled instead.");
 
         // A business unit with a child, a team or a user is kept.
         var parent = NewBusinessUnit();
         var child = NewBusinessUnit(parent);
-        ShouldFail(() => _svc.Delete("businessunit", parent),
+        ShouldFail(() => _sync.Delete("businessunit", parent),
             $"The business unit {parent} has users, teams or child business units and cannot be deleted.");
-        _svc.Delete("businessunit", child);
+        _sync.Delete("businessunit", child);
         var team = NewTeam(parent);
-        ShouldFail(() => _svc.Delete("businessunit", parent), "*has users, teams or child business units*");
+        ShouldFail(() => _sync.Delete("businessunit", parent), "*has users, teams or child business units*");
 
         // A team that owns records is kept; once the record moves, the team and its rows go away.
         var project = NewProject(new EntityReference("team", team));
-        ShouldFail(() => _svc.Delete("team", team), $"The team {team} owns records and cannot be deleted.");
-        _svc.Execute(new AssignRequest { Target = new EntityReference(Project, project), Assignee = new EntityReference("systemuser", _adminId) });
+        ShouldFail(() => _sync.Delete("team", team), $"The team {team} owns records and cannot be deleted.");
+        _sync.Execute(new AssignRequest { Target = new EntityReference(Project, project), Assignee = new EntityReference("systemuser", _adminId) });
         var roleId = Guid.NewGuid();
-        _svc.Create(new Entity("role", roleId) { ["name"] = "R-" + roleId.ToString("N"), ["businessunitid"] = new EntityReference("businessunit", _rootBuId) });
+        _sync.Create(new Entity("role", roleId) { ["name"] = "R-" + roleId.ToString("N"), ["businessunitid"] = new EntityReference("businessunit", _rootBuId) });
         await ExecuteAsync($"INSERT INTO data.teammembership (teammembershipid, teamid, systemuserid) VALUES (NEWID(), '{team}', '{_adminId}')");
         await ExecuteAsync($"INSERT INTO data.teamroles (teamrolesid, teamid, roleid) VALUES (NEWID(), '{team}', '{roleId}')");
         await ExecuteAsync(
             $"INSERT INTO data.principalobjectaccess (principalobjectaccessid, principalid, principaltypecode, objectid, objecttypecode, accessrightsmask) " +
             $"VALUES (NEWID(), '{team}', 9, '{project}', 10000, 1)");
-        _svc.Delete("team", team);
+        _sync.Delete("team", team);
         foreach (var table in new[] { "teammembership", "teamroles" })
             (await ScalarAsync($"SELECT COUNT(*) FROM data.{table} WHERE teamid = '{team}'")).Should().Be(0, table);
         (await ScalarAsync($"SELECT COUNT(*) FROM data.principalobjectaccess WHERE principalid = '{team}'")).Should().Be(0);
         (await ScalarAsync($"SELECT COUNT(*) FROM data.teamroles WHERE roleid = '{roleId}'")).Should().Be(0);
-        _svc.Delete("businessunit", parent);
+        _sync.Delete("businessunit", parent);
 
         // A role takes its assignments and privileges with it.
         await ExecuteAsync($"INSERT INTO data.systemuserroles (systemuserrolesid, systemuserid, roleid) VALUES (NEWID(), '{_adminId}', '{roleId}')");
         await ExecuteAsync(
             $"INSERT INTO data.roleprivileges (roleprivilegesid, roleid, privilegeid, privilegedepthmask) " +
             $"VALUES (NEWID(), '{roleId}', '{PrivilegeNames.IdOf("prvReadOrganization")}', 8)");
-        _svc.Delete("role", roleId);
+        _sync.Delete("role", roleId);
         (await ScalarAsync($"SELECT COUNT(*) FROM data.systemuserroles WHERE roleid = '{roleId}'")).Should().Be(0);
         (await ScalarAsync($"SELECT COUNT(*) FROM data.roleprivileges WHERE roleid = '{roleId}'")).Should().Be(0);
     }
@@ -227,15 +229,15 @@ public sealed class OwnershipTests(XrmdFixture fx) : IAsyncLifetime
         var team = NewTeam(_rootBuId);
         var id = NewProject(new EntityReference("team", team));
         var columns = new ColumnSet("createdby", "modifiedby", "createdon", "modifiedon");
-        var created = _svc.Retrieve(Project, id, columns);
+        var created = _sync.Retrieve(Project, id, columns);
         var version1 = Convert.ToInt64(await ScalarAsync($"SELECT CAST(versionnumber AS bigint) FROM data.pb_project WHERE pb_projectid = '{id}'"));
         created.GetAttributeValue<EntityReference>("createdby").Id.Should().Be(_adminId);
         created.GetAttributeValue<EntityReference>("modifiedby").Id.Should().Be(_adminId);
 
         await Task.Delay(20);
-        _svc.Update(new Entity(Project, id) { ["pb_name"] = "Renamed" });
+        _sync.Update(new Entity(Project, id) { ["pb_name"] = "Renamed" });
 
-        var updated = _svc.Retrieve(Project, id, columns);
+        var updated = _sync.Retrieve(Project, id, columns);
         var version2 = Convert.ToInt64(await ScalarAsync($"SELECT CAST(versionnumber AS bigint) FROM data.pb_project WHERE pb_projectid = '{id}'"));
         updated.GetAttributeValue<EntityReference>("createdby").Id.Should().Be(_adminId);
         updated.GetAttributeValue<EntityReference>("modifiedby").Id.Should().Be(_adminId);

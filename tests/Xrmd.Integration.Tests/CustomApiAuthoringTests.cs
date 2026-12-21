@@ -32,6 +32,7 @@ public sealed class CustomApiAuthoringTests(XrmdFixture fx) : IAsyncLifetime
     private const string Echo = "Xrmd.TestPlugins.CustomApiEchoPlugin";
 
     private OrganizationService Admin => ServiceFor(fx, fx.AdminObjectId);
+    private IOrganizationService AdminSync => new SdkOrganizationService(Admin);
 
     public async Task InitializeAsync()
     {
@@ -753,13 +754,13 @@ public sealed class CustomApiAuthoringTests(XrmdFixture fx) : IAsyncLifetime
         var parameter = await Admin.CreateAsync(Parameter(api, "Text", CustomApiType.String));
         var property = await Admin.CreateAsync(Property(api, "Count", CustomApiType.Integer));
 
-        await InvalidAsync(() => Task.Run(() => Admin.Associate(CustomApiTables.Api, other, new Relationship(CustomApiTables.RequestParametersRelationship),
+        await InvalidAsync(() => Task.Run(() => AdminSync.Associate(CustomApiTables.Api, other, new Relationship(CustomApiTables.RequestParametersRelationship),
                 new EntityReferenceCollection { new(CustomApiTables.RequestParameter, parameter) })),
             "customapiid of custom API 'new_Ping' request parameter 'Text' cannot be changed once created.");
-        await InvalidAsync(() => Task.Run(() => Admin.Disassociate(CustomApiTables.Api, api, new Relationship(CustomApiTables.RequestParametersRelationship),
+        await InvalidAsync(() => Task.Run(() => AdminSync.Disassociate(CustomApiTables.Api, api, new Relationship(CustomApiTables.RequestParametersRelationship),
                 new EntityReferenceCollection { new(CustomApiTables.RequestParameter, parameter) })),
             "customapiid of custom API 'new_Ping' request parameter 'Text' cannot be changed once created.");
-        await InvalidAsync(() => Task.Run(() => Admin.Associate(CustomApiTables.Api, other, new Relationship(CustomApiTables.ResponsePropertiesRelationship),
+        await InvalidAsync(() => Task.Run(() => AdminSync.Associate(CustomApiTables.Api, other, new Relationship(CustomApiTables.ResponsePropertiesRelationship),
                 new EntityReferenceCollection { new(CustomApiTables.ResponseProperty, property) })),
             "customapiid of custom API 'new_Ping' response property 'Count' cannot be changed once created.");
         (await CountAsync("SELECT COUNT(*) FROM data.customapirequestparameter WHERE customapiid = @api", ("@api", api))).Should().Be(1);

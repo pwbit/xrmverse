@@ -907,7 +907,7 @@ public class UnboundDoorRequestTests
         fault.Should().NotBeNull(label);
         var stack = fault!.StackTrace ?? "";
         var model = stack.Contains("OrganizationService.ExecuteModelAsync(", StringComparison.Ordinal);
-        var sdk = stack.Contains("OrganizationService.ExecuteAsync(OrganizationRequest", StringComparison.Ordinal);
+        var sdk = stack.Contains("OrganizationServiceSdk.ExecuteAsync(", StringComparison.Ordinal);
         return (model, sdk) switch
         {
             (true, false) => "model door",

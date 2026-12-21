@@ -427,7 +427,8 @@ public sealed class WebApiComponentProbeTests(XrmdFixture fx, Xunit.Abstractions
     /// <summary>
     /// <c>answers.txt</c>. Section <c>http</c>: the four operations as the administrator and as each member (valid bodies, an instance
     /// annotation, <c>IEEE754Compatible=true</c>, no body, the nullable and the collection parameters, a component added twice and removed
-    /// twice). Section <c>organization service</c>: the same messages through <see cref="OrganizationService.ExecuteAsync(OrganizationRequest, CancellationToken)"/>
+    /// twice). Section <c>organization service</c>: the same messages through
+    /// <see cref="OrganizationServiceSdk.ExecuteAsync(OrganizationService, OrganizationRequest, CancellationToken)"/>
     /// (typed and plain requests, names in other casings, as each member) and through <see cref="MetadataOperations.ExecuteAsync"/> (no
     /// session, a caller's session committed and one rolled back), each answer as response type, <c>ResponseName</c> and results
     /// (S.2f6c5b1, Decisions 3, 5 and 8).

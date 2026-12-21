@@ -26,6 +26,7 @@ public sealed class PipelineMessagesTests(XrmdFixture fx) : IAsyncLifetime
     private const string Plugins = "Xrmd.TestPlugins.";
 
     private OrganizationService _svc = null!;
+    private IOrganizationService _sync = null!;
     private Guid _assemblyId;
     private Guid _adminId;
     private Guid _businessUnitId;
@@ -40,6 +41,7 @@ public sealed class PipelineMessagesTests(XrmdFixture fx) : IAsyncLifetime
         await PluginTestHelper.ClearAsync(fx);
         await ExecAsync($"DELETE FROM data.{Pipe}; DELETE FROM data.{PipeLog}; DELETE FROM data.{PipeParent};");
         _svc = TestServices.NewOrganizationService(fx.App.Services, fx.AdminObjectId);
+        _sync = new SdkOrganizationService(_svc);
         _assemblyId = await PluginTestHelper.RegisterAssemblyAsync(_svc, PluginTestHelper.TestPluginBytes);
 
         await using var conn = await TestProvider.OpenAsync(fx.ConnectionString);
@@ -225,7 +227,7 @@ public sealed class PipelineMessagesTests(XrmdFixture fx) : IAsyncLifetime
         var a = await CreatePipeAsync("a");
         var b = await CreatePipeAsync("b");
 
-        _svc.Associate(PipeParent, parent, new Relationship(Relationship),
+        _sync.Associate(PipeParent, parent, new Relationship(Relationship),
             new EntityReferenceCollection { new(Pipe, a), new(Pipe, b) });
 
         (await ParentOfAsync(a)).Should().Be(parent);
@@ -257,7 +259,7 @@ public sealed class PipelineMessagesTests(XrmdFixture fx) : IAsyncLifetime
         var parent = await _svc.CreateAsync(new Entity(PipeParent) { ["pb_name"] = "parent" });
         var a = await _svc.CreateAsync(new Entity(Pipe) { ["pb_name"] = "a", ["pb_parentid"] = new EntityReference(PipeParent, parent) });
 
-        _svc.Disassociate(PipeParent, parent, new Relationship(Relationship), new EntityReferenceCollection { new(Pipe, a) });
+        _sync.Disassociate(PipeParent, parent, new Relationship(Relationship), new EntityReferenceCollection { new(Pipe, a) });
 
         (await ParentOfAsync(a)).Should().BeNull();
         (await LogsAsync()).Should().ContainKey("Disassociate|40|0|1");
@@ -271,7 +273,7 @@ public sealed class PipelineMessagesTests(XrmdFixture fx) : IAsyncLifetime
         var a = await _svc.CreateAsync(new Entity(Pipe) { ["pb_name"] = "a", ["pb_parentid"] = new EntityReference(PipeParent, parent) });
         var b = await _svc.CreateAsync(new Entity(Pipe) { ["pb_name"] = "b", ["pb_parentid"] = new EntityReference(PipeParent, other) });
 
-        _svc.Disassociate(PipeParent, parent, new Relationship(Relationship),
+        _sync.Disassociate(PipeParent, parent, new Relationship(Relationship),
             new EntityReferenceCollection { new(Pipe, a), new(Pipe, b) });
 
         (await ParentOfAsync(a)).Should().BeNull();

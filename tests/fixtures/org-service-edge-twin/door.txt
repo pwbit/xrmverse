@@ -1,0 +1,57 @@
+=== Upsert of a new row
+  door: ok String "Upsert" unread: n/a
+    result RecordCreated: Boolean True
+    result Target: RecordReference(pb_pipe) {pipe11}
+    caller's Target after: Record(pb_pipe) {pipe11} {pb_name: String "e3b eleven"}
+=== Upsert of an existing row
+  door: ok String "Upsert" unread: n/a
+    result RecordCreated: Boolean False
+    result Target: RecordReference(pb_pipe) {pipe11}
+    caller's Target after: Record(pb_pipe) {pipe11} {pb_name: String "e3b eleven upserted"}
+  stored pb_pipe: id Guid {pipe11}, pb_name String "e3b eleven upserted", pb_count null, pb_parentid null
+=== CreateMultiple on the elastic table, targets 1 and 2 sharing one value, InPlaceOptionPlugin at 40 on target 1
+  door: ok String "CreateMultiple" unread: n/a
+    result Ids: Guid[] [{elastic1}, {elastic2}, {elastic3}]
+    result x-ms-session-token: {token}
+    target 1: ChoiceValue 100000001
+    target 2: ChoiceValue 100000001
+    target 3: ChoiceValue 100000000
+    targets 1 and 2 share one new_choice: True
+  stored new_ed2cosmos: id Guid {elastic1}, pb_name String "e3b elastic 1", new_choice Int32 100000000
+  stored new_ed2cosmos: id Guid {elastic2}, pb_name String "e3b elastic 2", new_choice Int32 100000001
+  stored new_ed2cosmos: id Guid {elastic3}, pb_name String "e3b elastic 3", new_choice Int32 100000000
+=== UpdateMultiple on the elastic table, targets 1 and 2 sharing one value, InPlaceOptionPlugin at 40 on target 1
+  door: ok String "UpdateMultiple" unread: n/a
+    result x-ms-session-token: {token}
+    target 1: ChoiceValue 100000001
+    target 2: ChoiceValue 100000001
+    target 3: ChoiceValue 100000000
+    targets 1 and 2 share one new_choice: True
+  stored new_ed2cosmos: id Guid {elastic1}, pb_name String "e3b elastic 1", new_choice Int32 100000000
+  stored new_ed2cosmos: id Guid {elastic2}, pb_name String "e3b elastic 2", new_choice Int32 100000001
+  stored new_ed2cosmos: id Guid {elastic3}, pb_name String "e3b elastic 3", new_choice Int32 100000000
+  stored new_ed2cosmos: id Guid {elastic4}, pb_name String "e3b elastic 4 updated", new_choice Int32 100000000
+  stored new_ed2cosmos: id Guid {elastic5}, pb_name String "e3b elastic 5 updated", new_choice Int32 100000001
+  stored new_ed2cosmos: id Guid {elastic6}, pb_name String "e3b elastic 6 updated", new_choice Int32 100000000
+=== UpdateMultiple on the elastic table, the third target a missing row
+  door: fault 404 0x80040217 String "new_ed2cosmos With Id = {elastic7} Does Not Exist"
+    target 1: ChoiceValue 100000001
+    target 2: ChoiceValue 100000001
+    target 3: ChoiceValue 100000000
+    targets 1 and 2 share one new_choice: True
+  stored new_ed2cosmos: id Guid {elastic1}, pb_name String "e3b elastic 1", new_choice Int32 100000000
+  stored new_ed2cosmos: id Guid {elastic2}, pb_name String "e3b elastic 2", new_choice Int32 100000001
+  stored new_ed2cosmos: id Guid {elastic3}, pb_name String "e3b elastic 3", new_choice Int32 100000000
+  stored new_ed2cosmos: id Guid {elastic4}, pb_name String "e3b elastic 4 updated", new_choice Int32 100000000
+  stored new_ed2cosmos: id Guid {elastic5}, pb_name String "e3b elastic 5 again", new_choice Int32 100000001
+  stored new_ed2cosmos: id Guid {elastic6}, pb_name String "e3b elastic 6 updated", new_choice Int32 100000000
+=== DeleteMultiple on the elastic table
+  door: ok String "DeleteMultiple" unread: n/a
+    results: none
+  stored new_ed2cosmos: id Guid {elastic1}, pb_name String "e3b elastic 1", new_choice Int32 100000000
+  stored new_ed2cosmos: id Guid {elastic2}, pb_name String "e3b elastic 2", new_choice Int32 100000001
+  stored new_ed2cosmos: id Guid {elastic3}, pb_name String "e3b elastic 3", new_choice Int32 100000000
+  stored new_ed2cosmos: id Guid {elastic4}, pb_name String "e3b elastic 4 updated", new_choice Int32 100000000
+=== RetrieveRecordsAsync twice with one RecordQuery
+  door run 1: ok RecordCollection(pb_pipe)[1] [Record(pb_pipe) {pipe11} {pb_name: String "e3b eleven upserted", pb_pipeid: Guid {pipe11}}]
+  door run 2: ok RecordCollection(pb_pipe)[1] [Record(pb_pipe) {pipe11} {pb_name: String "e3b eleven upserted", pb_pipeid: Guid {pipe11}}]
