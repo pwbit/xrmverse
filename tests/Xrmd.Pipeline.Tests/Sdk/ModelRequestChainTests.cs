@@ -10,7 +10,7 @@ using Record = Xrmd.Model.Records.Record;
 namespace Xrmd.Pipeline.Tests.Sdk;
 
 /// <summary>
-/// S.2e4c2 (plan amendment of Task 2): the model entry's crossing (<c>PipelineExecutor.CrossOut</c>). Two model requests run on one
+/// S.2e4c2 (plan amendment of Task 2): the model entry's crossing (<c>PipelineExecutorSdk.CrossOut</c>). Two model requests run on one
 /// <see cref="ModelRequestChain"/> that share a <see cref="RecordReference"/> reach the SDK side with one instance for it; without a
 /// chain each request has a mirror of its own and gets its own copy (today's behaviour).
 /// </summary>
@@ -37,8 +37,8 @@ public class ModelRequestChainTests
         var chain = new ModelRequestChain();
         var (create, add, shared) = Requests();
 
-        var (createMirror, createSdk) = PipelineExecutor.CrossOut(create, Invocation(chain));
-        var (addMirror, addSdk) = PipelineExecutor.CrossOut(add, Invocation(chain));
+        var (createMirror, createSdk) = PipelineExecutorSdk.CrossOut(create, Invocation(chain));
+        var (addMirror, addSdk) = PipelineExecutorSdk.CrossOut(add, Invocation(chain));
 
         addMirror.Should().BeSameAs(createMirror);
         var objectId = ((CreateRequest)createSdk).Target.GetAttributeValue<EntityReference>("objectid");
@@ -53,8 +53,8 @@ public class ModelRequestChainTests
     {
         var (create, add, shared) = Requests();
 
-        var (createMirror, createSdk) = PipelineExecutor.CrossOut(create, Invocation(null));
-        var (addMirror, addSdk) = PipelineExecutor.CrossOut(add, Invocation(null));
+        var (createMirror, createSdk) = PipelineExecutorSdk.CrossOut(create, Invocation(null));
+        var (addMirror, addSdk) = PipelineExecutorSdk.CrossOut(add, Invocation(null));
 
         addMirror.Should().NotBeSameAs(createMirror);
         var objectId = ((CreateRequest)createSdk).Target.GetAttributeValue<EntityReference>("objectid");
@@ -69,10 +69,10 @@ public class ModelRequestChainTests
     {
         var chain = new ModelRequestChain();
         var (create, add, _) = Requests();
-        var (chainMirror, _) = PipelineExecutor.CrossOut(create, Invocation(chain));
+        var (chainMirror, _) = PipelineExecutorSdk.CrossOut(create, Invocation(chain));
         var own = new Xrmd.Abstractions.Sdk.SdkMirror();
 
-        var (mirror, _) = PipelineExecutor.CrossOut(add, Invocation(chain) with { Mirror = own });
+        var (mirror, _) = PipelineExecutorSdk.CrossOut(add, Invocation(chain) with { Mirror = own });
 
         mirror.Should().BeSameAs(own).And.NotBeSameAs(chainMirror);
     }
@@ -90,7 +90,7 @@ public class ModelRequestChainTests
         var twin = ((RecordCollection)bulk.Parameters["Targets"]!).Records[0];
         var single = new Request { Name = "Create", Parameters = { ["Target"] = twin } };
 
-        var (mirror, sdk) = PipelineExecutor.CrossOut(single, Invocation(ModelRequestChain.Over(m)));
+        var (mirror, sdk) = PipelineExecutorSdk.CrossOut(single, Invocation(ModelRequestChain.Over(m)));
 
         mirror.Should().BeSameAs(m);
         sdk.Should().BeOfType<CreateRequest>().Subject.Target.Should().BeSameAs(e);
@@ -104,7 +104,7 @@ public class ModelRequestChainTests
     [Fact]
     public void CrossOut_refuses_a_chain_mirror_of_another_kind()
     {
-        FluentActions.Invoking(() => PipelineExecutor.CrossOut(new Request { Name = "WhoAmI" }, Invocation(null) with { Mirror = new OtherMirror() }))
+        FluentActions.Invoking(() => PipelineExecutorSdk.CrossOut(new Request { Name = "WhoAmI" }, Invocation(null) with { Mirror = new OtherMirror() }))
             .Should().ThrowExactly<InvalidCastException>();
     }
 

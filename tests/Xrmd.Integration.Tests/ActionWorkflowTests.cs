@@ -12,6 +12,7 @@ using Xrmd.Core;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
 using Xrmd.Model.Records;
+using Xrmd.Pipeline;
 using Xrmd.Security;
 using Xrmd.TestSupport;
 using Xrmd.Workflows;

@@ -1,0 +1,826 @@
+SetState of a pb_pipe row with Status 2 (a stage-20 ContextDumpPlugin step on Update)
+  sdk: ok SetStateResponse name String "SetState"
+    results: none
+    row pb_pipe: pb_name String "pe state", pb_count Int32 1, pb_data null, statecode Int32 1, statuscode Int32 2, id Guid {target}
+    audit {target}: none
+    --- dump Update|20|0|1 ---
+    Context: @1
+      Depth: Int32:1
+      InputParameters: ParameterCollection[1] @2
+        Target: Entity(pb_pipe) @3
+          Id: Guid:{target}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[2] @4
+            statecode: OptionSetValue @5
+              Value: Int32:1
+            statuscode: OptionSetValue @6
+              Value: Int32:2
+          FormattedValues: FormattedValueCollection[0] @7
+          KeyAttributes: KeyAttributeCollection[0] @8
+          RelatedEntities: RelatedEntityCollection[0] @9
+      MessageName: String:"Update"
+      ParentContext: null
+      PrimaryEntityName: String:"pb_pipe"
+      SharedVariables: ParameterCollection[1] @10
+        dump: Int32:20
+      Stage: Int32:20
+    log: none
+  model: exception System.NotSupportedException String "The model door of the organization service does not take 'SetState' yet: use the SDK member."
+    row pb_pipe: pb_name String "pe state", pb_count Int32 1, pb_data null, statecode Int32 0, statuscode Int32 1, id Guid {target}
+    audit {target}: none
+    dumps: none
+    log: none
+SetState of a pb_pipe row with Status -1 (a stage-20 ContextDumpPlugin step on Update)
+  sdk: ok SetStateResponse name String "SetState"
+    results: none
+    row pb_pipe: pb_name String "pe state", pb_count Int32 1, pb_data null, statecode Int32 1, statuscode Int32 2, id Guid {target}
+    audit {target}: none
+    --- dump Update|20|0|1 ---
+    Context: @1
+      Depth: Int32:1
+      InputParameters: ParameterCollection[1] @2
+        Target: Entity(pb_pipe) @3
+          Id: Guid:{target}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[1] @4
+            statecode: OptionSetValue @5
+              Value: Int32:1
+          FormattedValues: FormattedValueCollection[0] @6
+          KeyAttributes: KeyAttributeCollection[0] @7
+          RelatedEntities: RelatedEntityCollection[0] @8
+      MessageName: String:"Update"
+      ParentContext: null
+      PrimaryEntityName: String:"pb_pipe"
+      SharedVariables: ParameterCollection[1] @9
+        dump: Int32:20
+      Stage: Int32:20
+    log: none
+  model: exception System.NotSupportedException String "The model door of the organization service does not take 'SetState' yet: use the SDK member."
+    row pb_pipe: pb_name String "pe state", pb_count Int32 1, pb_data null, statecode Int32 0, statuscode Int32 1, id Guid {target}
+    audit {target}: none
+    dumps: none
+    log: none
+SetState of an account (audited) with Status 2
+  sdk: ok SetStateResponse name String "SetState"
+    results: none
+    account: statecode Int32 1, statuscode Int32 2
+    audit {account}: Int32 1, Int32 41
+    dumps: none
+    log: none
+  model: exception System.NotSupportedException String "The model door of the organization service does not take 'SetState' yet: use the SDK member."
+    account: statecode Int32 0, statuscode Int32 1
+    audit {account}: Int32 1
+    dumps: none
+    log: none
+SetState without EntityMoniker
+  sdk: fault 400 0x80040203 String "Required parameter 'EntityMoniker' of request 'SetState' is missing or not a EntityReference."
+    row pb_pipe: pb_name String "pe state", pb_count Int32 1, pb_data null, statecode Int32 0, statuscode Int32 1, id Guid {target}
+    dumps: none
+    log: none
+  model: exception System.NotSupportedException String "The model door of the organization service does not take 'SetState' yet: use the SDK member."
+    row pb_pipe: pb_name String "pe state", pb_count Int32 1, pb_data null, statecode Int32 0, statuscode Int32 1, id Guid {target}
+    dumps: none
+    log: none
+  nested: ok CreateResponse name String "Create"
+    result id: Guid {target}
+    row pb_pipe: pb_name String "pe nested set state", pb_count null, pb_data String "caught -2147220989|Required parameter 'EntityMoniker' of request 'SetState' is missing or not a EntityReference.", statecode Int32 0, statuscode Int32 1, id Guid {target}
+    dumps: none
+    log: none
+SetState with a State of another type (Int32)
+  sdk: fault 400 0x80040203 String "Required parameter 'State' of request 'SetState' is missing or not a OptionSetValue."
+    row pb_pipe: pb_name String "pe state", pb_count Int32 1, pb_data null, statecode Int32 0, statuscode Int32 1, id Guid {target}
+    dumps: none
+    log: none
+  model: exception System.NotSupportedException String "The model door of the organization service does not take 'SetState' yet: use the SDK member."
+    row pb_pipe: pb_name String "pe state", pb_count Int32 1, pb_data null, statecode Int32 0, statuscode Int32 1, id Guid {target}
+    dumps: none
+    log: none
+The refused activity message Book
+  sdk: exception System.NotSupportedException String "The message 'Book' is not supported by xrmverse: appointment scheduling and recurrence are not replicated; create or update the appointment instead."
+    rows: none
+    dumps: none
+    log: none
+  model: exception System.NotSupportedException String "The model door of the organization service does not take 'Book' yet: use the SDK member."
+    rows: none
+    dumps: none
+    log: none
+  nested: ok CreateResponse name String "Create"
+    result id: Guid {target}
+    row pb_pipe: pb_name String "pe nested refused", pb_count null, pb_data String "caught -2147220970|The message 'Book' is not supported by xrmverse: appointment scheduling and recurrence are not replicated; create or update the appointment instead.", statecode Int32 0, statuscode Int32 1, id Guid {target}
+    dumps: none
+    log: none
+The unknown message new_peNope
+  sdk: exception System.NotSupportedException String "Request 'new_peNope' is not supported yet."
+    rows: none
+    dumps: none
+    log: none
+  model: exception System.NotSupportedException String "The model door of the organization service does not take 'new_peNope' yet: use the SDK member."
+    rows: none
+    dumps: none
+    log: none
+  nested: ok CreateResponse name String "Create"
+    result id: Guid {target}
+    row pb_pipe: pb_name String "pe nested unknown", pb_count null, pb_data String "caught -2147220970|Request 'new_peNope' is not supported yet.", statecode Int32 0, statuscode Int32 1, id Guid {target}
+    dumps: none
+    log: none
+A CreateMultiple issued by a stage-10 TryBulkPlugin step on Create
+  nested: ok CreateResponse name String "Create"
+    result id: Guid {target}
+    row pb_pipe: pb_name String "pe nested bulk", pb_count null, pb_data String "caught -2147220989|CreateMultiple cannot be called from plug-in code.", statecode Int32 0, statuscode Int32 1, id Guid {target}
+    dumps: none
+    log: none
+An Update with a stage-40 UpdateSelfPlugin step on Update (past the depth limit)
+  sdk: fault 400 0x80044182 String "This workflow job was canceled because the workflow that started it included an infinite loop. Correct the workflow logic and try again."
+    row pb_pipe: pb_name String "pe self", pb_count Int32 1, pb_data null, statecode Int32 0, statuscode Int32 1, id Guid {target}
+    dumps: none
+    log: none
+  model: fault 400 0x80044182 String "This workflow job was canceled because the workflow that started it included an infinite loop. Correct the workflow logic and try again."
+    row pb_pipe: pb_name String "pe self", pb_count Int32 1, pb_data null, statecode Int32 0, statuscode Int32 1, id Guid {target}
+    dumps: none
+    log: none
+A Create whose stage-20 SharedVariablePlugin step sets the reserved shared variable, then creates a pb_pipelog row
+  sdk: fault 400 0x80040203 String "The plug-in or workflow that issued this 'Create' request added, changed or removed a shared variable only the server sets: the shared variable 'xrmverse_MailboxDeliveryId' is reserved."
+    rows: none
+    dumps: none
+    log: none
+  model: fault 400 0x80040203 String "The plug-in or workflow that issued this 'Create' request added, changed or removed a shared variable only the server sets: the shared variable 'xrmverse_MailboxDeliveryId' is reserved."
+    rows: none
+    dumps: none
+    log: none
+Two faults at once: a CreateMultiple issued past the depth limit (stage-10 TryBulkPlugin, asynchronous stage-40 UpdateSelfPlugin on Update)
+  sdk: ok UpdateResponse name String "Update"
+    results: none
+    job: name String "Update:pb_pipe:40:1", statecode Int32 3, statuscode Int32 30, message null
+    job: name String "Update:pb_pipe:40:1", statecode Int32 3, statuscode Int32 30, message null
+    job: name String "Update:pb_pipe:40:1", statecode Int32 3, statuscode Int32 30, message null
+    job: name String "Update:pb_pipe:40:1", statecode Int32 3, statuscode Int32 30, message null
+    job: name String "Update:pb_pipe:40:1", statecode Int32 3, statuscode Int32 30, message null
+    job: name String "Update:pb_pipe:40:1", statecode Int32 3, statuscode Int32 30, message null
+    job: name String "Update:pb_pipe:40:1", statecode Int32 3, statuscode Int32 30, message null
+    job: name String "Update:pb_pipe:40:1", statecode Int32 3, statuscode Int32 31, message String "This workflow job was canceled because the workflow that started it included an infinite loop. Correct the workflow logic and try again."
+    row pb_pipe: pb_name String "pe deep updated", pb_count Int32 7, pb_data String "caught -2147204734|This workflow job was canceled because the workflow that started it included an infinite loop. Correct the workflow logic and try again.", statecode Int32 0, statuscode Int32 1, id Guid {target}
+    dumps: none
+    log: none
+  model: ok name String "Update", unread: n/a
+    results: none
+    job: name String "Update:pb_pipe:40:1", statecode Int32 3, statuscode Int32 30, message null
+    job: name String "Update:pb_pipe:40:1", statecode Int32 3, statuscode Int32 30, message null
+    job: name String "Update:pb_pipe:40:1", statecode Int32 3, statuscode Int32 30, message null
+    job: name String "Update:pb_pipe:40:1", statecode Int32 3, statuscode Int32 30, message null
+    job: name String "Update:pb_pipe:40:1", statecode Int32 3, statuscode Int32 30, message null
+    job: name String "Update:pb_pipe:40:1", statecode Int32 3, statuscode Int32 30, message null
+    job: name String "Update:pb_pipe:40:1", statecode Int32 3, statuscode Int32 30, message null
+    job: name String "Update:pb_pipe:40:1", statecode Int32 3, statuscode Int32 31, message String "This workflow job was canceled because the workflow that started it included an infinite loop. Correct the workflow logic and try again."
+    row pb_pipe: pb_name String "pe deep updated", pb_count Int32 7, pb_data String "caught -2147204734|This workflow job was canceled because the workflow that started it included an infinite loop. Correct the workflow logic and try again.", statecode Int32 0, statuscode Int32 1, id Guid {target}
+    dumps: none
+    log: none
+Two faults at once: a SetState without parameters issued past the depth limit (stage-10 TryExecutePlugin, asynchronous stage-40 UpdateSelfPlugin on Update)
+  sdk: ok UpdateResponse name String "Update"
+    results: none
+    job: name String "Update:pb_pipe:40:1", statecode Int32 3, statuscode Int32 30, message null
+    job: name String "Update:pb_pipe:40:1", statecode Int32 3, statuscode Int32 30, message null
+    job: name String "Update:pb_pipe:40:1", statecode Int32 3, statuscode Int32 30, message null
+    job: name String "Update:pb_pipe:40:1", statecode Int32 3, statuscode Int32 30, message null
+    job: name String "Update:pb_pipe:40:1", statecode Int32 3, statuscode Int32 30, message null
+    job: name String "Update:pb_pipe:40:1", statecode Int32 3, statuscode Int32 30, message null
+    job: name String "Update:pb_pipe:40:1", statecode Int32 3, statuscode Int32 30, message null
+    job: name String "Update:pb_pipe:40:1", statecode Int32 3, statuscode Int32 31, message String "This workflow job was canceled because the workflow that started it included an infinite loop. Correct the workflow logic and try again."
+    row pb_pipe: pb_name String "pe deep updated", pb_count Int32 7, pb_data String "caught -2147204734|This workflow job was canceled because the workflow that started it included an infinite loop. Correct the workflow logic and try again.", statecode Int32 0, statuscode Int32 1, id Guid {target}
+    dumps: none
+    log: none
+  model: ok name String "Update", unread: n/a
+    results: none
+    job: name String "Update:pb_pipe:40:1", statecode Int32 3, statuscode Int32 30, message null
+    job: name String "Update:pb_pipe:40:1", statecode Int32 3, statuscode Int32 30, message null
+    job: name String "Update:pb_pipe:40:1", statecode Int32 3, statuscode Int32 30, message null
+    job: name String "Update:pb_pipe:40:1", statecode Int32 3, statuscode Int32 30, message null
+    job: name String "Update:pb_pipe:40:1", statecode Int32 3, statuscode Int32 30, message null
+    job: name String "Update:pb_pipe:40:1", statecode Int32 3, statuscode Int32 30, message null
+    job: name String "Update:pb_pipe:40:1", statecode Int32 3, statuscode Int32 30, message null
+    job: name String "Update:pb_pipe:40:1", statecode Int32 3, statuscode Int32 31, message String "This workflow job was canceled because the workflow that started it included an infinite loop. Correct the workflow logic and try again."
+    row pb_pipe: pb_name String "pe deep updated", pb_count Int32 7, pb_data String "caught -2147204734|This workflow job was canceled because the workflow that started it included an infinite loop. Correct the workflow logic and try again.", statecode Int32 0, statuscode Int32 1, id Guid {target}
+    dumps: none
+    log: none
+The parent's view across a nested call: stage-20 steps on Create set pb_name, call the custom action (whose stage-20 step sets a ParentContext shared variable), then dump
+  sdk: ok CreateResponse name String "Create"
+    result id: Guid {target}
+    row pb_pipe: pb_name String "pe set by the step", pb_count null, pb_data String "ok", statecode Int32 0, statuscode Int32 1, id Guid {target}
+    --- dump Create|20|0|1 ---
+    Context: @1
+      Depth: Int32:1
+      InputParameters: ParameterCollection[1] @2
+        Target: Entity(pb_pipe) @3
+          Id: Guid:{target}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[2] @4
+            pb_data: String:"ok"
+            pb_name: String:"pe set by the step"
+          FormattedValues: FormattedValueCollection[0] @5
+          KeyAttributes: KeyAttributeCollection[0] @6
+          RelatedEntities: RelatedEntityCollection[0] @7
+      MessageName: String:"Create"
+      ParentContext: null
+      PrimaryEntityName: String:"pb_pipe"
+      SharedVariables: ParameterCollection[2] @8
+        dump: Int32:20
+        pe_nested: String:"from the nested call"
+      Stage: Int32:20
+    --- dump new_peAction|20|0|2 ---
+    Context: @9
+      Depth: Int32:2
+      InputParameters: ParameterCollection[0] @10
+      MessageName: String:"new_peAction"
+      ParentContext: Context @11
+        Depth: Int32:1
+        InputParameters: ParameterCollection[1] @2
+          Target: Entity(pb_pipe) @3
+            Id: Guid:{target}
+            EntityState: null
+            RowVersion: null
+            Attributes: AttributeCollection[1] @4
+              pb_name: String:"pe set by the step"
+            FormattedValues: FormattedValueCollection[0] @5
+            KeyAttributes: KeyAttributeCollection[0] @6
+            RelatedEntities: RelatedEntityCollection[0] @7
+        MessageName: String:"Create"
+        ParentContext: null
+        PrimaryEntityName: String:"pb_pipe"
+        SharedVariables: ParameterCollection[1] @8
+          pe_nested: String:"from the nested call"
+        Stage: Int32:20
+      PrimaryEntityName: String:"none"
+      SharedVariables: ParameterCollection[1] @12
+        dump: Int32:20
+      Stage: Int32:20
+    log: none
+  model: ok name String "Create", unread: n/a
+    result id: Guid {target}
+    row pb_pipe: pb_name String "pe set by the step", pb_count null, pb_data String "ok", statecode Int32 0, statuscode Int32 1, id Guid {target}
+    --- dump Create|20|0|1 ---
+    Context: @1
+      Depth: Int32:1
+      InputParameters: ParameterCollection[1] @2
+        Target: Entity(pb_pipe) @3
+          Id: Guid:{target}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[2] @4
+            pb_data: String:"ok"
+            pb_name: String:"pe set by the step"
+          FormattedValues: FormattedValueCollection[0] @5
+          KeyAttributes: KeyAttributeCollection[0] @6
+          RelatedEntities: RelatedEntityCollection[0] @7
+      MessageName: String:"Create"
+      ParentContext: null
+      PrimaryEntityName: String:"pb_pipe"
+      SharedVariables: ParameterCollection[2] @8
+        dump: Int32:20
+        pe_nested: String:"from the nested call"
+      Stage: Int32:20
+    --- dump new_peAction|20|0|2 ---
+    Context: @9
+      Depth: Int32:2
+      InputParameters: ParameterCollection[0] @10
+      MessageName: String:"new_peAction"
+      ParentContext: Context @11
+        Depth: Int32:1
+        InputParameters: ParameterCollection[1] @2
+          Target: Entity(pb_pipe) @3
+            Id: Guid:{target}
+            EntityState: null
+            RowVersion: null
+            Attributes: AttributeCollection[1] @4
+              pb_name: String:"pe set by the step"
+            FormattedValues: FormattedValueCollection[0] @5
+            KeyAttributes: KeyAttributeCollection[0] @6
+            RelatedEntities: RelatedEntityCollection[0] @7
+        MessageName: String:"Create"
+        ParentContext: null
+        PrimaryEntityName: String:"pb_pipe"
+        SharedVariables: ParameterCollection[1] @8
+          pe_nested: String:"from the nested call"
+        Stage: Int32:20
+      PrimaryEntityName: String:"none"
+      SharedVariables: ParameterCollection[1] @12
+        dump: Int32:20
+      Stage: Int32:20
+    log: none
+The parent's view across a failing nested call: as above at stage 10, the custom action's stage-20 ThrowPlugin step fails after it
+  sdk: ok CreateResponse name String "Create"
+    result id: Guid {target}
+    row pb_pipe: pb_name String "pe set by the step", pb_count null, pb_data String "caught -2147220891|pe nested call failed", statecode Int32 0, statuscode Int32 1, id Guid {target}
+    --- dump Create|10|0|1 ---
+    Context: @1
+      Depth: Int32:1
+      InputParameters: ParameterCollection[1] @2
+        Target: Entity(pb_pipe) @3
+          Id: Guid:{target}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[2] @4
+            pb_data: String:"caught -2147220891|pe nested call failed"
+            pb_name: String:"pe set by the step"
+          FormattedValues: FormattedValueCollection[0] @5
+          KeyAttributes: KeyAttributeCollection[0] @6
+          RelatedEntities: RelatedEntityCollection[0] @7
+      MessageName: String:"Create"
+      ParentContext: null
+      PrimaryEntityName: String:"pb_pipe"
+      SharedVariables: ParameterCollection[2] @8
+        dump: Int32:10
+        pe_nested: String:"from the nested call"
+      Stage: Int32:10
+    log: none
+  model: ok name String "Create", unread: n/a
+    result id: Guid {target}
+    row pb_pipe: pb_name String "pe set by the step", pb_count null, pb_data String "caught -2147220891|pe nested call failed", statecode Int32 0, statuscode Int32 1, id Guid {target}
+    --- dump Create|10|0|1 ---
+    Context: @1
+      Depth: Int32:1
+      InputParameters: ParameterCollection[1] @2
+        Target: Entity(pb_pipe) @3
+          Id: Guid:{target}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[2] @4
+            pb_data: String:"caught -2147220891|pe nested call failed"
+            pb_name: String:"pe set by the step"
+          FormattedValues: FormattedValueCollection[0] @5
+          KeyAttributes: KeyAttributeCollection[0] @6
+          RelatedEntities: RelatedEntityCollection[0] @7
+      MessageName: String:"Create"
+      ParentContext: null
+      PrimaryEntityName: String:"pb_pipe"
+      SharedVariables: ParameterCollection[2] @8
+        dump: Int32:10
+        pe_nested: String:"from the nested call"
+      Stage: Int32:10
+    log: none
+A request on the plug-in's own InputParameters (ForwardInputsPlugin at stages 20 and 40 of Create)
+  sdk: ok CreateResponse name String "Create"
+    result id: Guid {id1}
+    row pb_pipe: pb_name String "pe forwarded", pb_count null, pb_data String "same=True;key=True;view=True", statecode Int32 0, statuscode Int32 1, id Guid {id1}
+    row pb_pipe: pb_name String "pe forwarded", pb_count null, pb_data null, statecode Int32 0, statuscode Int32 1, id Guid {id2}
+    row pb_pipelog: pb_name String "post", pb_data String "AddedByNested,Late,Target"
+    dumps: none
+    log: none
+  model: ok name String "Create", unread: n/a
+    result id: Guid {id3}
+    row pb_pipe: pb_name String "pe forwarded", pb_count null, pb_data String "same=True;key=True;view=True", statecode Int32 0, statuscode Int32 1, id Guid {id3}
+    row pb_pipe: pb_name String "pe forwarded", pb_count null, pb_data null, statecode Int32 0, statuscode Int32 1, id Guid {id4}
+    row pb_pipelog: pb_name String "post", pb_data String "AddedByNested,Late,Target"
+    dumps: none
+    log: none
+The inner runs of an Upsert that creates (stage-20 ContextDumpPlugin steps on Create and Update)
+  sdk: ok UpsertResponse name String "Upsert"
+    result RecordCreated: Boolean True
+    result Target: EntityReference(pb_pipe) {target}
+    row pb_pipe: pb_name String "pe upserted", pb_count null, pb_data null, statecode Int32 0, statuscode Int32 1, id Guid {target}
+    --- dump Create|20|0|1 ---
+    Context: @1
+      Depth: Int32:1
+      InputParameters: ParameterCollection[1] @2
+        Target: Entity(pb_pipe) @3
+          Id: Guid:{target}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[1] @4
+            pb_name: String:"pe upserted"
+          FormattedValues: FormattedValueCollection[0] @5
+          KeyAttributes: KeyAttributeCollection[0] @6
+          RelatedEntities: RelatedEntityCollection[0] @7
+      MessageName: String:"Create"
+      ParentContext: Context @8
+        Depth: Int32:1
+        InputParameters: ParameterCollection[1] @9
+          Target: Entity(pb_pipe) @10
+            Id: Guid:{target}
+            EntityState: null
+            RowVersion: null
+            Attributes: AttributeCollection[1] @11
+              pb_name: String:"pe upserted"
+            FormattedValues: FormattedValueCollection[0] @12
+            KeyAttributes: KeyAttributeCollection[0] @13
+            RelatedEntities: RelatedEntityCollection[0] @14
+        MessageName: String:"Upsert"
+        ParentContext: null
+        PrimaryEntityName: String:"pb_pipe"
+        SharedVariables: ParameterCollection[0] @15
+        Stage: Int32:30
+      PrimaryEntityName: String:"pb_pipe"
+      SharedVariables: ParameterCollection[1] @16
+        dump: Int32:20
+      Stage: Int32:20
+    log: none
+  model: ok name String "Upsert", unread: n/a
+    result RecordCreated: Boolean True
+    result Target: RecordReference(pb_pipe) {target}
+    row pb_pipe: pb_name String "pe upserted", pb_count null, pb_data null, statecode Int32 0, statuscode Int32 1, id Guid {target}
+    --- dump Create|20|0|1 ---
+    Context: @1
+      Depth: Int32:1
+      InputParameters: ParameterCollection[1] @2
+        Target: Entity(pb_pipe) @3
+          Id: Guid:{target}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[1] @4
+            pb_name: String:"pe upserted"
+          FormattedValues: FormattedValueCollection[0] @5
+          KeyAttributes: KeyAttributeCollection[0] @6
+          RelatedEntities: RelatedEntityCollection[0] @7
+      MessageName: String:"Create"
+      ParentContext: Context @8
+        Depth: Int32:1
+        InputParameters: ParameterCollection[1] @9
+          Target: Entity(pb_pipe) @10
+            Id: Guid:{target}
+            EntityState: null
+            RowVersion: null
+            Attributes: AttributeCollection[1] @11
+              pb_name: String:"pe upserted"
+            FormattedValues: FormattedValueCollection[0] @12
+            KeyAttributes: KeyAttributeCollection[0] @13
+            RelatedEntities: RelatedEntityCollection[0] @14
+        MessageName: String:"Upsert"
+        ParentContext: null
+        PrimaryEntityName: String:"pb_pipe"
+        SharedVariables: ParameterCollection[0] @15
+        Stage: Int32:30
+      PrimaryEntityName: String:"pb_pipe"
+      SharedVariables: ParameterCollection[1] @16
+        dump: Int32:20
+      Stage: Int32:20
+    log: none
+The inner runs of an Upsert that updates (stage-20 ContextDumpPlugin steps on Create and Update)
+  sdk: ok UpsertResponse name String "Upsert"
+    result RecordCreated: Boolean False
+    result Target: EntityReference(pb_pipe) {target}
+    row pb_pipe: pb_name String "pe upserted", pb_count Int32 1, pb_data null, statecode Int32 0, statuscode Int32 1, id Guid {target}
+    --- dump Update|20|0|1 ---
+    Context: @1
+      Depth: Int32:1
+      InputParameters: ParameterCollection[1] @2
+        Target: Entity(pb_pipe) @3
+          Id: Guid:{target}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[1] @4
+            pb_name: String:"pe upserted"
+          FormattedValues: FormattedValueCollection[0] @5
+          KeyAttributes: KeyAttributeCollection[0] @6
+          RelatedEntities: RelatedEntityCollection[0] @7
+      MessageName: String:"Update"
+      ParentContext: Context @8
+        Depth: Int32:1
+        InputParameters: ParameterCollection[1] @9
+          Target: Entity(pb_pipe) @10
+            Id: Guid:{target}
+            EntityState: null
+            RowVersion: null
+            Attributes: AttributeCollection[1] @11
+              pb_name: String:"pe upserted"
+            FormattedValues: FormattedValueCollection[0] @12
+            KeyAttributes: KeyAttributeCollection[0] @13
+            RelatedEntities: RelatedEntityCollection[0] @14
+        MessageName: String:"Upsert"
+        ParentContext: null
+        PrimaryEntityName: String:"pb_pipe"
+        SharedVariables: ParameterCollection[0] @15
+        Stage: Int32:30
+      PrimaryEntityName: String:"pb_pipe"
+      SharedVariables: ParameterCollection[1] @16
+        dump: Int32:20
+      Stage: Int32:20
+    log: none
+  model: ok name String "Upsert", unread: n/a
+    result RecordCreated: Boolean False
+    result Target: RecordReference(pb_pipe) {target}
+    row pb_pipe: pb_name String "pe upserted", pb_count Int32 1, pb_data null, statecode Int32 0, statuscode Int32 1, id Guid {target}
+    --- dump Update|20|0|1 ---
+    Context: @1
+      Depth: Int32:1
+      InputParameters: ParameterCollection[1] @2
+        Target: Entity(pb_pipe) @3
+          Id: Guid:{target}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[1] @4
+            pb_name: String:"pe upserted"
+          FormattedValues: FormattedValueCollection[0] @5
+          KeyAttributes: KeyAttributeCollection[0] @6
+          RelatedEntities: RelatedEntityCollection[0] @7
+      MessageName: String:"Update"
+      ParentContext: Context @8
+        Depth: Int32:1
+        InputParameters: ParameterCollection[1] @9
+          Target: Entity(pb_pipe) @10
+            Id: Guid:{target}
+            EntityState: null
+            RowVersion: null
+            Attributes: AttributeCollection[1] @11
+              pb_name: String:"pe upserted"
+            FormattedValues: FormattedValueCollection[0] @12
+            KeyAttributes: KeyAttributeCollection[0] @13
+            RelatedEntities: RelatedEntityCollection[0] @14
+        MessageName: String:"Upsert"
+        ParentContext: null
+        PrimaryEntityName: String:"pb_pipe"
+        SharedVariables: ParameterCollection[0] @15
+        Stage: Int32:30
+      PrimaryEntityName: String:"pb_pipe"
+      SharedVariables: ParameterCollection[1] @16
+        dump: Int32:20
+      Stage: Int32:20
+    log: none
+The inner runs of a CreateMultiple of two rows (a stage-20 ContextDumpPlugin step on Create)
+  sdk: ok CreateMultipleResponse name String "CreateMultiple"
+    result Ids: Guid[] [{target}, {second}]
+    row pb_pipe: pb_name String "pe bulk 0", pb_count null, pb_data null, statecode Int32 0, statuscode Int32 1, id Guid {target}
+    row pb_pipe: pb_name String "pe bulk 1", pb_count Int32 2, pb_data null, statecode Int32 0, statuscode Int32 1, id Guid {second}
+    --- dump Create|20|0|1 ---
+    Context: @1
+      Depth: Int32:1
+      InputParameters: ParameterCollection[1] @2
+        Target: Entity(pb_pipe) @3
+          Id: Guid:{target}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[1] @4
+            pb_name: String:"pe bulk 0"
+          FormattedValues: FormattedValueCollection[0] @5
+          KeyAttributes: KeyAttributeCollection[0] @6
+          RelatedEntities: RelatedEntityCollection[0] @7
+      MessageName: String:"Create"
+      ParentContext: Context @8
+        Depth: Int32:1
+        InputParameters: ParameterCollection[1] @9
+          Targets: EntityCollection @10
+            EntityName: String:"pb_pipe"
+            Entities: DataCollection[2] @11
+              [0]: Entity(pb_pipe) @3
+                Id: Guid:{target}
+                EntityState: null
+                RowVersion: null
+                Attributes: AttributeCollection[1] @4
+                  pb_name: String:"pe bulk 0"
+                FormattedValues: FormattedValueCollection[0] @5
+                KeyAttributes: KeyAttributeCollection[0] @6
+                RelatedEntities: RelatedEntityCollection[0] @7
+              [1]: Entity(pb_pipe) @12
+                Id: Guid:{second}
+                EntityState: null
+                RowVersion: null
+                Attributes: AttributeCollection[2] @13
+                  pb_count: Int32:2
+                  pb_name: String:"pe bulk 1"
+                FormattedValues: FormattedValueCollection[0] @14
+                KeyAttributes: KeyAttributeCollection[0] @15
+                RelatedEntities: RelatedEntityCollection[0] @16
+            MoreRecords: Boolean:False
+            PagingCookie: null
+            TotalRecordCount: Int32:0
+            TotalRecordCountLimitExceeded: Boolean:False
+        MessageName: String:"CreateMultiple"
+        ParentContext: null
+        PrimaryEntityName: String:"pb_pipe"
+        SharedVariables: ParameterCollection[0] @17
+        Stage: Int32:30
+      PrimaryEntityName: String:"pb_pipe"
+      SharedVariables: ParameterCollection[1] @18
+        dump: Int32:20
+      Stage: Int32:20
+    --- dump Create|20|0|1 ---
+    Context: @19
+      Depth: Int32:1
+      InputParameters: ParameterCollection[1] @20
+        Target: Entity(pb_pipe) @12
+          Id: Guid:{second}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[2] @13
+            pb_count: Int32:2
+            pb_name: String:"pe bulk 1"
+          FormattedValues: FormattedValueCollection[0] @14
+          KeyAttributes: KeyAttributeCollection[0] @15
+          RelatedEntities: RelatedEntityCollection[0] @16
+      MessageName: String:"Create"
+      ParentContext: Context @21
+        Depth: Int32:1
+        InputParameters: ParameterCollection[1] @9
+          Targets: EntityCollection @10
+            EntityName: String:"pb_pipe"
+            Entities: DataCollection[2] @11
+              [0]: Entity(pb_pipe) @3
+                Id: Guid:{target}
+                EntityState: null
+                RowVersion: null
+                Attributes: AttributeCollection[1] @4
+                  pb_name: String:"pe bulk 0"
+                FormattedValues: FormattedValueCollection[0] @5
+                KeyAttributes: KeyAttributeCollection[0] @6
+                RelatedEntities: RelatedEntityCollection[0] @7
+              [1]: Entity(pb_pipe) @12
+                Id: Guid:{second}
+                EntityState: null
+                RowVersion: null
+                Attributes: AttributeCollection[2] @13
+                  pb_count: Int32:2
+                  pb_name: String:"pe bulk 1"
+                FormattedValues: FormattedValueCollection[0] @14
+                KeyAttributes: KeyAttributeCollection[0] @15
+                RelatedEntities: RelatedEntityCollection[0] @16
+            MoreRecords: Boolean:False
+            PagingCookie: null
+            TotalRecordCount: Int32:0
+            TotalRecordCountLimitExceeded: Boolean:False
+        MessageName: String:"CreateMultiple"
+        ParentContext: null
+        PrimaryEntityName: String:"pb_pipe"
+        SharedVariables: ParameterCollection[0] @17
+        Stage: Int32:30
+      PrimaryEntityName: String:"pb_pipe"
+      SharedVariables: ParameterCollection[1] @22
+        dump: Int32:20
+      Stage: Int32:20
+    log: none
+  model: ok name String "CreateMultiple", unread: n/a
+    result Ids: Guid[] [{target}, {second}]
+    row pb_pipe: pb_name String "pe bulk 0", pb_count null, pb_data null, statecode Int32 0, statuscode Int32 1, id Guid {target}
+    row pb_pipe: pb_name String "pe bulk 1", pb_count Int32 2, pb_data null, statecode Int32 0, statuscode Int32 1, id Guid {second}
+    --- dump Create|20|0|1 ---
+    Context: @1
+      Depth: Int32:1
+      InputParameters: ParameterCollection[1] @2
+        Target: Entity(pb_pipe) @3
+          Id: Guid:{target}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[1] @4
+            pb_name: String:"pe bulk 0"
+          FormattedValues: FormattedValueCollection[0] @5
+          KeyAttributes: KeyAttributeCollection[0] @6
+          RelatedEntities: RelatedEntityCollection[0] @7
+      MessageName: String:"Create"
+      ParentContext: Context @8
+        Depth: Int32:1
+        InputParameters: ParameterCollection[1] @9
+          Targets: EntityCollection @10
+            EntityName: String:"pb_pipe"
+            Entities: DataCollection[2] @11
+              [0]: Entity(pb_pipe) @3
+                Id: Guid:{target}
+                EntityState: null
+                RowVersion: null
+                Attributes: AttributeCollection[1] @4
+                  pb_name: String:"pe bulk 0"
+                FormattedValues: FormattedValueCollection[0] @5
+                KeyAttributes: KeyAttributeCollection[0] @6
+                RelatedEntities: RelatedEntityCollection[0] @7
+              [1]: Entity(pb_pipe) @12
+                Id: Guid:{second}
+                EntityState: null
+                RowVersion: null
+                Attributes: AttributeCollection[2] @13
+                  pb_count: Int32:2
+                  pb_name: String:"pe bulk 1"
+                FormattedValues: FormattedValueCollection[0] @14
+                KeyAttributes: KeyAttributeCollection[0] @15
+                RelatedEntities: RelatedEntityCollection[0] @16
+            MoreRecords: Boolean:False
+            PagingCookie: null
+            TotalRecordCount: Int32:0
+            TotalRecordCountLimitExceeded: Boolean:False
+        MessageName: String:"CreateMultiple"
+        ParentContext: null
+        PrimaryEntityName: String:"pb_pipe"
+        SharedVariables: ParameterCollection[0] @17
+        Stage: Int32:30
+      PrimaryEntityName: String:"pb_pipe"
+      SharedVariables: ParameterCollection[1] @18
+        dump: Int32:20
+      Stage: Int32:20
+    --- dump Create|20|0|1 ---
+    Context: @19
+      Depth: Int32:1
+      InputParameters: ParameterCollection[1] @20
+        Target: Entity(pb_pipe) @12
+          Id: Guid:{second}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[2] @13
+            pb_count: Int32:2
+            pb_name: String:"pe bulk 1"
+          FormattedValues: FormattedValueCollection[0] @14
+          KeyAttributes: KeyAttributeCollection[0] @15
+          RelatedEntities: RelatedEntityCollection[0] @16
+      MessageName: String:"Create"
+      ParentContext: Context @21
+        Depth: Int32:1
+        InputParameters: ParameterCollection[1] @9
+          Targets: EntityCollection @10
+            EntityName: String:"pb_pipe"
+            Entities: DataCollection[2] @11
+              [0]: Entity(pb_pipe) @3
+                Id: Guid:{target}
+                EntityState: null
+                RowVersion: null
+                Attributes: AttributeCollection[1] @4
+                  pb_name: String:"pe bulk 0"
+                FormattedValues: FormattedValueCollection[0] @5
+                KeyAttributes: KeyAttributeCollection[0] @6
+                RelatedEntities: RelatedEntityCollection[0] @7
+              [1]: Entity(pb_pipe) @12
+                Id: Guid:{second}
+                EntityState: null
+                RowVersion: null
+                Attributes: AttributeCollection[2] @13
+                  pb_count: Int32:2
+                  pb_name: String:"pe bulk 1"
+                FormattedValues: FormattedValueCollection[0] @14
+                KeyAttributes: KeyAttributeCollection[0] @15
+                RelatedEntities: RelatedEntityCollection[0] @16
+            MoreRecords: Boolean:False
+            PagingCookie: null
+            TotalRecordCount: Int32:0
+            TotalRecordCountLimitExceeded: Boolean:False
+        MessageName: String:"CreateMultiple"
+        ParentContext: null
+        PrimaryEntityName: String:"pb_pipe"
+        SharedVariables: ParameterCollection[0] @17
+        Stage: Int32:30
+      PrimaryEntityName: String:"pb_pipe"
+      SharedVariables: ParameterCollection[1] @22
+        dump: Int32:20
+      Stage: Int32:20
+    log: none
+The Delete of an email with an attachment: the core's cascade Delete (a stage-20 ContextDumpPlugin step on its Delete)
+  sdk: ok DeleteResponse name String "Delete"
+    results: none
+    attachments left: Int32 0
+    --- dump Delete|20|0|2 ---
+    Context: @1
+      Depth: Int32:2
+      InputParameters: ParameterCollection[1] @2
+        Target: EntityReference @3
+          LogicalName: String:"activitymimeattachment"
+          Id: Guid:{attachment}
+          Name: null
+          KeyAttributes: KeyAttributeCollection[0] @4
+          RowVersion: null
+      MessageName: String:"Delete"
+      ParentContext: Context @5
+        Depth: Int32:1
+        InputParameters: ParameterCollection[1] @6
+          Target: EntityReference @7
+            LogicalName: String:"email"
+            Id: Guid:{email}
+            Name: null
+            KeyAttributes: KeyAttributeCollection[0] @8
+            RowVersion: null
+        MessageName: String:"Delete"
+        ParentContext: null
+        PrimaryEntityName: String:"email"
+        SharedVariables: ParameterCollection[0] @9
+        Stage: Int32:0
+      PrimaryEntityName: String:"activitymimeattachment"
+      SharedVariables: ParameterCollection[1] @10
+        dump: Int32:20
+      Stage: Int32:20
+    log: none
+  model: ok name String "Delete", unread: n/a
+    results: none
+    attachments left: Int32 0
+    --- dump Delete|20|0|2 ---
+    Context: @1
+      Depth: Int32:2
+      InputParameters: ParameterCollection[1] @2
+        Target: EntityReference @3
+          LogicalName: String:"activitymimeattachment"
+          Id: Guid:{attachment}
+          Name: null
+          KeyAttributes: KeyAttributeCollection[0] @4
+          RowVersion: null
+      MessageName: String:"Delete"
+      ParentContext: Context @5
+        Depth: Int32:1
+        InputParameters: ParameterCollection[1] @6
+          Target: EntityReference @7
+            LogicalName: String:"email"
+            Id: Guid:{email}
+            Name: null
+            KeyAttributes: KeyAttributeCollection[0] @8
+            RowVersion: null
+        MessageName: String:"Delete"
+        ParentContext: null
+        PrimaryEntityName: String:"email"
+        SharedVariables: ParameterCollection[0] @9
+        Stage: Int32:0
+      PrimaryEntityName: String:"activitymimeattachment"
+      SharedVariables: ParameterCollection[1] @10
+        dump: Int32:20
+      Stage: Int32:20
+    log: none

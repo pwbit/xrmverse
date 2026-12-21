@@ -27,8 +27,8 @@ namespace Xrmd.Integration.Tests;
 /// <summary>
 /// S.2e3a, Task 1: golden dumps of what the core answers, captured on the code before <c>IPipelineCore</c> moved onto the model. One
 /// scenario per message of <c>CoreOperations.CoreMessages</c> and <c>NonPipelineMessages</c> that a test fixture can run (the skip list
-/// with reasons is in <c>tests/fixtures/core-response-golden/README.md</c>); each runs (a) through <see cref="PipelineExecutor.ExecuteAsync"/>
-/// and (b) through the core's interface directly, inside a transaction: the SDK signatures
+/// with reasons is in <c>tests/fixtures/core-response-golden/README.md</c>); each runs (a) through
+/// <see cref="PipelineExecutorSdk.ExecuteAsync"/> and (b) through the core's interface directly, inside a transaction: the SDK signatures
 /// <see cref="PipelineCoreSdk.ExecuteCoreAsync(IPipelineCore, OrganizationRequest, Caller, DataSession, SdkNestedRequest?, CancellationToken)"/>
 /// or <see cref="PipelineCoreSdk.ExecuteNonPipelineAsync"/> (since S.2e3a, extension methods over the model members). It writes the
 /// response CLR type, its <c>ResponseName</c> and its results (ordinal key order, values as <c>Type:value</c>), or the fault. The files are the contract of the

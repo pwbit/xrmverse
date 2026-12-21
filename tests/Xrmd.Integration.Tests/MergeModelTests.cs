@@ -104,7 +104,7 @@ public sealed class MergeModelTests(XrmdFixture fx)
 
     /// <summary>
     /// Decision 6: the inner request of an Upsert is assembled from the SDK twins the chain mirror holds, as the SDK <c>Copy</c> built it.
-    /// The request the <see cref="PipelineExecutor.InnerRequest"/> seam sees is a <see cref="CreateRequest"/> (an
+    /// The request the <see cref="SdkChainEdge.InnerRequest"/> seam sees is a <see cref="CreateRequest"/> (an
     /// <see cref="UpdateRequest"/> for an existing row) whose Target holds, key by key in the caller's order (without the primary id
     /// column on an Update), the caller's own instances: an <see cref="OptionSetValue"/>, a <see cref="Money"/>, an
     /// <see cref="EntityReference"/> and a <c>string</c>. A PreOperation step on the inner message (<c>ContextDumpPlugin</c>, which
@@ -147,7 +147,7 @@ public sealed class MergeModelTests(XrmdFixture fx)
     private static async Task AssertBuiltFromTwinsAsync(CoreScenarioKit kit, Entity target, Type innerType, string[] keys, string step)
     {
         var seen = new List<(Type Type, List<(string Key, bool Same)> Values)>();
-        PipelineExecutor.InnerRequest.Value = r =>
+        SdkChainEdge.InnerRequest.Value = r =>
         {
             var inner = (Entity)r.Parameters["Target"];
             seen.Add((r.GetType(), [.. inner.Attributes.Select(a => (a.Key, ReferenceEquals(a.Value, target[a.Key])))]));
@@ -158,7 +158,7 @@ public sealed class MergeModelTests(XrmdFixture fx)
         }
         finally
         {
-            PipelineExecutor.InnerRequest.Value = null;
+            SdkChainEdge.InnerRequest.Value = null;
         }
 
         seen.Should().ContainSingle();
@@ -315,7 +315,7 @@ public sealed class MergeModelTests(XrmdFixture fx)
         var held = new List<string?>();
         var inner = new List<string>();
         CoreHandOff.Held.Value = r => held.Add(r.Name);
-        PipelineExecutor.InnerRequest.Value = r => inner.Add(r.RequestName);
+        SdkChainEdge.InnerRequest.Value = r => inner.Add(r.RequestName);
         try
         {
             var (created, createFault) = await CoreScenarios.ViaPipelineAsync(kit, new CreateMultipleRequest
@@ -339,7 +339,7 @@ public sealed class MergeModelTests(XrmdFixture fx)
         finally
         {
             CoreHandOff.Held.Value = null;
-            PipelineExecutor.InnerRequest.Value = null;
+            SdkChainEdge.InnerRequest.Value = null;
         }
         held.Should().BeEmpty("a bulk message and its inner Create, Update and Upsert run on the model request");
         inner.Should().Equal(["Create", "Create", "Update", "Update", "Upsert", "Update", "Upsert", "Create"],
@@ -348,7 +348,7 @@ public sealed class MergeModelTests(XrmdFixture fx)
 
     /// <summary>
     /// Decision 6: the inner request of each target of a CreateMultiple is a <see cref="CreateRequest"/> whose Target is the caller's
-    /// <see cref="Entity"/> of that row (the <see cref="PipelineExecutor.InnerRequest"/> seam, <c>ReferenceEquals</c>), and a PreOperation
+    /// <see cref="Entity"/> of that row (the <see cref="SdkChainEdge.InnerRequest"/> seam, <c>ReferenceEquals</c>), and a PreOperation
     /// step on the inner Create (<c>ContextDumpPlugin</c>, which writes an identity token after each instance) sees as its Target the
     /// instance its <c>ParentContext</c> holds at that row of <c>Targets</c>, which is the caller's.
     /// </summary>
@@ -369,7 +369,7 @@ public sealed class MergeModelTests(XrmdFixture fx)
             new Entity(Project) { ["pb_name"] = "mrgm bulk 1", ["pb_priority"] = new OptionSetValue(3) },
         };
         var seen = new List<(Type Type, bool Same)>();
-        PipelineExecutor.InnerRequest.Value = r => seen.Add((r.GetType(), ReferenceEquals(r.Parameters["Target"], rows[seen.Count])));
+        SdkChainEdge.InnerRequest.Value = r => seen.Add((r.GetType(), ReferenceEquals(r.Parameters["Target"], rows[seen.Count])));
         try
         {
             (await CoreScenarios.ViaPipelineAsync(kit, new CreateMultipleRequest
@@ -379,7 +379,7 @@ public sealed class MergeModelTests(XrmdFixture fx)
         }
         finally
         {
-            PipelineExecutor.InnerRequest.Value = null;
+            SdkChainEdge.InnerRequest.Value = null;
         }
 
         seen.Should().Equal([(typeof(CreateRequest), true), (typeof(CreateRequest), true)], "each inner Target is the caller's Entity of its row");
@@ -417,14 +417,14 @@ public sealed class MergeModelTests(XrmdFixture fx)
         var first = ((EntityCollection)call.Request["Targets"]).Entities[0];
         var second = ((EntityCollection)call.Request["Targets"]).Entities[1].Id;
         var inner = new List<OrganizationRequest>();
-        PipelineExecutor.InnerRequest.Value = inner.Add;
+        SdkChainEdge.InnerRequest.Value = inner.Add;
         try
         {
             (await m.RunAsAdminAsync(call.Request)).Item2.Should().BeNull();
         }
         finally
         {
-            PipelineExecutor.InnerRequest.Value = null;
+            SdkChainEdge.InnerRequest.Value = null;
         }
 
         inner.Should().ContainSingle().Which.Should().BeOfType<UpdateRequest>().Which.Target.Should().BeSameAs(first);

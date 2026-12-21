@@ -241,47 +241,6 @@ public sealed class PipelineRunTwinTests(XrmdFixture fx) : IAsyncLifetime
         return id;
     }
 
-    /// <summary>The executor's log lines, each with the category the provider received.</summary>
-    private sealed class LogProvider : ILoggerProvider
-    {
-        public List<(string Category, LogLevel Level, string Text)> Entries { get; } = [];
-
-        public ILogger CreateLogger(string categoryName) => new Logger(this, categoryName);
-
-        public void Dispose() { }
-
-        private sealed class Logger(LogProvider provider, string category) : ILogger
-        {
-            public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
-
-            public bool IsEnabled(LogLevel logLevel) => true;
-
-            public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
-            {
-                lock (provider.Entries) provider.Entries.Add((category, logLevel, formatter(state, exception)));
-            }
-        }
-    }
-
-    /// <summary>
-    /// The administrator's organization service as <see cref="TestServices.NewOrganizationService"/> builds it, with the host's custom
-    /// API catalog (so that the model entry takes a custom API), its executor logging through <paramref name="factory"/>.
-    /// </summary>
-    private OrganizationService LoggedService(ILoggerFactory factory)
-    {
-        var sp = fx.App.Services;
-        GitCallerScope.BeginRequest();
-        var (ops, executor) = TestServices.NewCore(sp, logger: factory.CreateLogger<PipelineExecutor>());
-        var connections = sp.GetRequiredService<IDbConnectionFactory>();
-        var importer = TestServices.NewImporter(sp, ops, executor);
-        return new OrganizationService(connections,
-            new CallerResolver(connections, new TestServices.StubUser(fx.AdminObjectId), sp.GetRequiredService<SecurityCache>()), ops, executor,
-            sp.GetRequiredService<MetadataOperations>(), importer, TestServices.NewExporter(sp),
-            sp.GetRequiredService<AuditMessages>(), sp.GetRequiredService<FieldSecurity>(), sp.GetRequiredService<AutoNumberMessages>(),
-            TestServices.NewUninstaller(sp, ops, importer), TestServices.NewPromoter(sp, ops, importer), sp.GetRequiredService<AccessMessages>(),
-            customApis: sp.GetRequiredService<CustomApiRegistry>());
-    }
-
     /// <summary>The results of an answer, one line each, by key.</summary>
     private static void Results(StringBuilder text, Ids ids, IEnumerable<KeyValuePair<string, object?>> results)
     {
@@ -356,9 +315,8 @@ public sealed class PipelineRunTwinTests(XrmdFixture fx) : IAsyncLifetime
             }
             await c.Arrange();
             await TestSql.ExecAsync(fx.ConnectionString, $"DELETE FROM data.{DumpLog}; DELETE FROM data.asyncoperation");
-            var provider = new LogProvider();
-            using var factory = LoggerFactory.Create(b => b.AddProvider(provider).SetMinimumLevel(LogLevel.Trace));
-            var service = LoggedService(factory);
+            var provider = new TwinHarness.LogProvider();
+            var service = TwinHarness.LoggedService(fx, provider);
             try
             {
                 if (model)
@@ -398,18 +356,6 @@ public sealed class PipelineRunTwinTests(XrmdFixture fx) : IAsyncLifetime
     };
 
     private static Func<Task> None() => () => Task.CompletedTask;
-
-    /// <summary>
-    /// A new early-bound <c>Xrmd.TestPlugins.EarlyBound.Pipe</c> named <paramref name="name"/>, of the process's one copy of that assembly
-    /// (<see cref="PluginAssemblyLoader"/> keys its copies by content).
-    /// </summary>
-    private Entity EarlyBoundPipe(string name)
-    {
-        var assembly = fx.App.Services.GetRequiredService<PluginAssemblyLoader>().Load(EarlyBoundLoadId, 0, () => PluginTestHelper.EarlyBoundPluginBytes);
-        var pipe = (Entity)Activator.CreateInstance(assembly.GetType("Xrmd.TestPlugins.EarlyBound.Pipe", throwOnError: true)!)!;
-        pipe["pb_name"] = name;
-        return pipe;
-    }
 
     /// <summary>The provisional create step of <c>realtime-create-update.xaml</c> alone, made to create a <c>pb_pipelog</c> row named <paramref name="marker"/>.</summary>
     private static string LogRow(string marker)
@@ -484,7 +430,7 @@ public sealed class PipelineRunTwinTests(XrmdFixture fx) : IAsyncLifetime
             new("A custom API with declared outputs (pr_textOut set, pr_recordOut and pr_countOut unset, Context undeclared)", None(),
                 () => new OrganizationRequest(EchoApi) { ["pr_text"] = "pr echo" }, StepMessage: EchoApi),
             new("The custom API with pr_record an early-bound entity, echoed into pr_recordOut", None(),
-                () => new OrganizationRequest(EchoApi) { ["pr_text"] = "pr early", ["pr_record"] = EarlyBoundPipe("pr early bound") },
+                () => new OrganizationRequest(EchoApi) { ["pr_text"] = "pr early", ["pr_record"] = TwinHarness.EarlyBoundPipe(fx, EarlyBoundLoadId, "pr early bound") },
                 ModelSends: false, StepMessage: EchoApi),
             new("A custom API whose plug-in sets a wrong-typed output, called directly", None(),
                 () => new OrganizationRequest(WrongApi), StepMessage: WrongApi),

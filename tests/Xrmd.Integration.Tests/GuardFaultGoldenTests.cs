@@ -19,7 +19,7 @@ namespace Xrmd.Integration.Tests;
 /// <summary>
 /// S.2e3c2a, Task 1: golden dumps of the faults of the <see cref="SecurityGuard"/> and of the Security row rules it runs, captured on
 /// the code before they move onto the model types (plan S.2e3c2a, Review Focus 1 to 3). Each scenario arranges its rows as the
-/// administrator, then runs one request through <see cref="PipelineExecutor.ExecuteAsync"/> as a user with only the Basic User role, or
+/// administrator, then runs one request through <see cref="PipelineExecutorSdk.ExecuteAsync"/> as a user with only the Basic User role, or
 /// the caller it names, and writes the request, the fault (or <c>none</c>), the request as the caller holds it afterwards and the number
 /// of rows the request would have written. The conventions are in <c>tests/fixtures/guard-fault-golden/README.md</c>; a missing file is
 /// written once and the test fails, an existing file is never rewritten.

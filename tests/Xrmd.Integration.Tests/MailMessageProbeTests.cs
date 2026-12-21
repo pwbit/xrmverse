@@ -1929,8 +1929,9 @@ public sealed class MailMessageProbeTests(XrmdFixture fx)
     /// <summary>
     /// Decision 2: server values given as model values (<see cref="ChoiceValue"/>, <see cref="RecordReference"/>) on a Create through
     /// <see cref="PipelineExecutor.ExecuteModelAsync"/> store what the SDK values store on a Create through
-    /// <see cref="PipelineExecutor.ExecuteAsync(OrganizationRequest, InvocationContext, CancellationToken)"/> (the assertions of
-    /// <c>MailboxDeliveryContextTests.ServerSetValues_WrittenOnCreate_NotInTarget_InPostImage</c>), and neither reaches the Target.
+    /// <see cref="PipelineExecutorSdk.ExecuteAsync(PipelineExecutor, OrganizationRequest, InvocationContext, CancellationToken)"/>
+    /// (the assertions of <c>MailboxDeliveryContextTests.ServerSetValues_WrittenOnCreate_NotInTarget_InPostImage</c>), and neither
+    /// reaches the Target.
     /// </summary>
     [Fact]
     public async Task Server_values_take_model_values()

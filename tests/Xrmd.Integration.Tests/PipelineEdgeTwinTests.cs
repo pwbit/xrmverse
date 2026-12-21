@@ -416,65 +416,12 @@ public sealed class PipelineEdgeTwinTests(XrmdFixture fx) : IAsyncLifetime
 
     // ==== (b) the held window ========================================================================================================
 
-    /// <summary>The executor's log lines, each with the category the provider received.</summary>
-    private sealed class LogProvider : ILoggerProvider
-    {
-        public List<(string Category, LogLevel Level, string Text)> Entries { get; } = [];
-
-        public ILogger CreateLogger(string categoryName) => new Logger(this, categoryName);
-
-        public void Dispose() { }
-
-        private sealed class Logger(LogProvider provider, string category) : ILogger
-        {
-            public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
-
-            public bool IsEnabled(LogLevel logLevel) => true;
-
-            public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
-            {
-                lock (provider.Entries) provider.Entries.Add((category, logLevel, formatter(state, exception)));
-            }
-        }
-    }
-
-    /// <summary>
-    /// The administrator's organization service as <see cref="TestServices.NewOrganizationService"/> builds it, with the host's custom
-    /// API catalog (so that the model entry takes a custom API), its executor logging through <paramref name="factory"/>.
-    /// </summary>
-    private OrganizationService LoggedService(ILoggerFactory factory)
-    {
-        var sp = fx.App.Services;
-        GitCallerScope.BeginRequest();
-        var (ops, executor) = TestServices.NewCore(sp, logger: factory.CreateLogger<PipelineExecutor>());
-        var connections = sp.GetRequiredService<IDbConnectionFactory>();
-        var importer = TestServices.NewImporter(sp, ops, executor);
-        return new OrganizationService(connections,
-            new CallerResolver(connections, new TestServices.StubUser(fx.AdminObjectId), sp.GetRequiredService<SecurityCache>()), ops, executor,
-            sp.GetRequiredService<MetadataOperations>(), importer, TestServices.NewExporter(sp),
-            sp.GetRequiredService<AuditMessages>(), sp.GetRequiredService<FieldSecurity>(), sp.GetRequiredService<AutoNumberMessages>(),
-            TestServices.NewUninstaller(sp, ops, importer), TestServices.NewPromoter(sp, ops, importer), sp.GetRequiredService<AccessMessages>(),
-            customApis: sp.GetRequiredService<CustomApiRegistry>());
-    }
-
     /// <summary>A value of a type that cannot be a data contract (no parameterless constructor).</summary>
     private sealed class Opaque(string value)
     {
         public string Value { get; } = value;
 
         public override string ToString() => Value;
-    }
-
-    /// <summary>
-    /// A new early-bound <c>Xrmd.TestPlugins.EarlyBound.Pipe</c> named <paramref name="name"/>, of the process's one copy of that assembly
-    /// (<see cref="PluginAssemblyLoader"/> keys its copies by content).
-    /// </summary>
-    private Entity EarlyBoundPipe(string name)
-    {
-        var assembly = fx.App.Services.GetRequiredService<PluginAssemblyLoader>().Load(EarlyBoundLoadId, 0, () => PluginTestHelper.EarlyBoundPluginBytes);
-        var pipe = (Entity)Activator.CreateInstance(assembly.GetType("Xrmd.TestPlugins.EarlyBound.Pipe", throwOnError: true)!)!;
-        pipe["pb_name"] = name;
-        return pipe;
     }
 
     private Task<Guid> EndpointAsync(WebhookDeliveryTests.Receiver receiver) =>
@@ -521,7 +468,7 @@ public sealed class PipelineEdgeTwinTests(XrmdFixture fx) : IAsyncLifetime
         await WindowCaseAsync(text, ids, receiver, "plain values", () => new OrganizationRequest(WindowApi) { ["pe_text"] = "pe plain", ["Call"] = InnerApi },
             modelSends: true);
         await WindowCaseAsync(text, ids, receiver, "pe_record an early-bound entity",
-            () => new OrganizationRequest(WindowApi) { ["pe_text"] = "pe early", ["pe_record"] = EarlyBoundPipe("pe early bound"), ["Call"] = InnerApi },
+            () => new OrganizationRequest(WindowApi) { ["pe_text"] = "pe early", ["pe_record"] = TwinHarness.EarlyBoundPipe(fx, EarlyBoundLoadId, "pe early bound"), ["Call"] = InnerApi },
             modelSends: false);
         await WindowCaseAsync(text, ids, receiver, "pe_record holding an Int32[] (outside the model set)",
             () => new OrganizationRequest(WindowApi)
@@ -538,7 +485,7 @@ public sealed class PipelineEdgeTwinTests(XrmdFixture fx) : IAsyncLifetime
         // Without Call the echo plug-in calls no inner API: the outer API's stage-40 webhook is the first to fail, and its fault is the
         // answer as the webhook step builds it, not one mapped again by a nested call.
         await WindowCaseAsync(text, ids, receiver, "pe_record an early-bound entity, no inner call",
-            () => new OrganizationRequest(WindowApi) { ["pe_text"] = "pe early direct", ["pe_record"] = EarlyBoundPipe("pe early bound direct") },
+            () => new OrganizationRequest(WindowApi) { ["pe_text"] = "pe early direct", ["pe_record"] = TwinHarness.EarlyBoundPipe(fx, EarlyBoundLoadId, "pe early bound direct") },
             modelSends: false);
         await WindowCaseAsync(text, ids, receiver, "pe_record holding a value that cannot be serialized, no inner call",
             () => new OrganizationRequest(WindowApi)
@@ -569,9 +516,8 @@ public sealed class PipelineEdgeTwinTests(XrmdFixture fx) : IAsyncLifetime
             }
             await TestSql.ExecAsync(fx.ConnectionString, $"DELETE FROM data.{DumpLog}; DELETE FROM data.asyncoperation");
             while (receiver.Requests.TryDequeue(out _)) { }
-            var provider = new LogProvider();
-            using var factory = LoggerFactory.Create(b => b.AddProvider(provider).SetMinimumLevel(LogLevel.Trace));
-            var service = LoggedService(factory);
+            var provider = new TwinHarness.LogProvider();
+            var service = TwinHarness.LoggedService(fx, provider);
             var answer = await RunAsync(async () =>
             {
                 object? output;

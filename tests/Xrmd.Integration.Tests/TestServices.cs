@@ -144,7 +144,7 @@ public static class TestServices
 
     internal static (CoreOperations Ops, PipelineExecutor Executor) NewCore(IServiceProvider sp, PluginRunner? runner = null,
         Xrmd.Files.FileColumnService? files = null, ILogger<PipelineExecutor>? logger = null,
-        ILogger<Xrmd.Pipeline.CustomApis.CustomApiAuthoring>? authoringLogger = null)
+        ILogger<Xrmd.Pipeline.CustomApis.CustomApiAuthoring>? authoringLogger = null, IChainEdge? edge = null)
     {
         var store = sp.GetRequiredService<IMetadataStore>();
         var factory = sp.GetRequiredService<IDbConnectionFactory>();
@@ -175,7 +175,7 @@ public static class TestServices
             sp.GetRequiredService<Xrmd.Pipeline.CustomApis.CustomApiRegistry>(),
             new Xrmd.Pipeline.CustomApis.CustomApiAuthoring(ops, store, sp.GetRequiredService<Xrmd.Metadata.PublisherPrefixRule>(), authoringLogger), store,
             sp.GetRequiredService<Xrmd.Pipeline.Webhooks.WebhookSecrets>(), sp.GetRequiredService<Xrmd.Pipeline.Webhooks.WebhookSender>(),
-            new SdkChainEdge(sp.GetRequiredService<Xrmd.Pipeline.Webhooks.WebhookSender>()), logger,
+            edge ?? new SdkChainEdge(sp.GetRequiredService<Xrmd.Pipeline.Webhooks.WebhookSender>()), logger,
             NewWorkflowHook(sp, ops),
             // X.12b: the flow notifications, reading through these core operations (as the host's scoped hook reads through its scope's).
             new Xrmd.WebApi.Connector.FlowSubscriptionHook(new CoreOverride(sp, ops), sp.GetRequiredService<Xrmd.WebApi.Connector.FlowSubscriptionCache>(),

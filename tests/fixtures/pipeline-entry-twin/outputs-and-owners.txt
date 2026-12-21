@@ -1,0 +1,62 @@
+The custom API with stage-40 steps: CustomApiEchoPlugin appends to TextOut and rewrites Context, BridgeProbePlugin adds pe_extra
+  sdk: ok OrganizationResponse name String "new_peEchoApi"
+    result Count: Int32 0
+    result RecordOut: null
+    result TextOut: String "pe echo!"
+    dumps: none
+    log: Xrmd.Pipeline.PipelineExecutor Warning String "Custom API new_peEchoApi does not declare the response key(s) Context, pe_extra that its plug-ins set; they are left out of the response."
+  model: ok name String "new_peEchoApi", unread: false
+    result Count: Int32 0
+    result RecordOut: null
+    result TextOut: String "pe echo!"
+    dumps: none
+    log: Xrmd.Pipeline.PipelineExecutor Warning String "Custom API new_peEchoApi does not declare the response key(s) Context, pe_extra that its plug-ins set; they are left out of the response."
+The same with Record an early-bound entity, echoed into RecordOut
+  sdk: ok OrganizationResponse name String "new_peEchoApi"
+    result Count: Int32 0
+    result RecordOut: Pipe(pb_pipe) {empty} {pb_name: String "pe early bound"}
+    result TextOut: String "pe early!"
+    dumps: none
+    log: Xrmd.Pipeline.PipelineExecutor Warning String "Custom API new_peEchoApi does not declare the response key(s) Context, pe_extra that its plug-ins set; they are left out of the response."
+  model: n/a
+A Retrieve with stage-40 steps: OutputEditorPlugin sets pb_name on BusinessEntity, BridgeProbePlugin adds pe_extra
+  sdk: ok RetrieveResponse name String "Retrieve"
+    result Entity: Entity(pb_pipe) {target} {pb_count: Int32 1, pb_name: String "pe edited", pb_pipeid: Guid {target}}
+    dumps: none
+    log: none
+  model: ok name String "Retrieve", unread: n/a
+    result Entity: Record(pb_pipe) {target} {pb_count: Int32 1, pb_name: String "pe edited", pb_pipeid: Guid {target}}
+    dumps: none
+    log: none
+A custom action with no step after stage 30 (an answer nobody reads)
+  sdk: ok OrganizationResponse name String "new_peAction"
+    results: none
+    dumps: none
+    log: none
+  model: exception System.NotSupportedException String "The model door of the organization service does not take 'new_peAction' yet: use the SDK member."
+    dumps: none
+    log: none
+A real-time on-demand process definition on pb_pipe, owned by {user}
+  sdk:
+    activated: definition owner Guid {user}, activation owner Guid {user}
+    Update of description while Activated: fault 400 0x80040203 String "The process 'pe definition' is Activated: a process is edited only while Draft; deactivate it with SetState first."
+      definition owner Guid {user}, activation owner Guid {user}
+    Update of ownerid to its current owner {user} while Activated: ok UpdateResponse name String "Update"
+      definition owner Guid {user}, activation owner Guid {user}
+    deactivated: definition owner Guid {user}, activation owner none
+    Update of ownerid to {other} while Draft: ok UpdateResponse name String "Update"
+      definition owner Guid {other}, activation owner none
+    SetState to Activated: ok SetStateResponse name String "SetState"
+      definition owner Guid {other}, activation owner Guid {other}
+  model:
+    activated: definition owner Guid {user}, activation owner Guid {user}
+    Update of description while Activated: fault 400 0x80040203 String "The process 'pe definition' is Activated: a process is edited only while Draft; deactivate it with SetState first."
+      definition owner Guid {user}, activation owner Guid {user}
+    Update of ownerid to its current owner {user} while Activated: ok name String "Update"
+      definition owner Guid {user}, activation owner Guid {user}
+    deactivated: definition owner Guid {user}, activation owner none
+    Update of ownerid to {other} while Draft: ok name String "Update"
+      definition owner Guid {other}, activation owner none
+    SetState to Activated: exception System.NotSupportedException String "The model door of the organization service does not take 'SetState' yet: use the SDK member."
+      definition owner Guid {other}, activation owner none
+    activated through the SDK entry: definition owner Guid {other}, activation owner Guid {other}

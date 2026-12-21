@@ -16,7 +16,9 @@ public sealed partial class PipelineExecutor
     /// <param name="Owner">The record's owner before the operation; null for a table without owner.</param>
     private sealed record WorkflowTrigger(string Message, IReadOnlyCollection<string> Columns, RecordOwner? Owner);
 
-    /// <summary>The messages real-time workflows run on; SetState arrives as an Update (<see cref="SetStateAsUpdate"/>).</summary>
+    /// <summary>
+    /// The messages real-time workflows run on; SetState arrives as an Update (<see cref="Sandbox.IChainEdge.SetStateUpdate"/>).
+    /// </summary>
     private static readonly HashSet<string> WorkflowMessages = new(StringComparer.OrdinalIgnoreCase) { "Create", "Update", "Assign", "Delete" };
 
     /// <summary>

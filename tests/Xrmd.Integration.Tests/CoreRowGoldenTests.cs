@@ -25,7 +25,7 @@ namespace Xrmd.Integration.Tests;
 
 /// <summary>
 /// S.2e3b, Task 1: golden dumps of what the CRUD handlers store and answer, captured on the code before they move onto the model types
-/// (plan S.2e3b, Review Focus 1 and 2). A write scenario runs its request through <see cref="PipelineExecutor.ExecuteAsync"/> as the
+/// (plan S.2e3b, Review Focus 1 and 2). A write scenario runs its request through <see cref="PipelineExecutorSdk.ExecuteAsync"/> as the
 /// administrator (the migration scenario through the core inside a <see cref="MigrationScope"/>, where the pipeline refuses to run) and
 /// writes the response or fault, then every column of the rows it touched, read with plain SQL (columns in name order, values as
 /// <c>Type:value</c>): the data rows, the <c>activityparty</c>, <c>activitypointer</c> and <c>audit</c> rows, the match codes and the

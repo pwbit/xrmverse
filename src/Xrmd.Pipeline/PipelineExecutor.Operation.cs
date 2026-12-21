@@ -1,3 +1,4 @@
+using Xrmd.Abstractions;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
 using Xrmd.Model.Messages;
@@ -93,7 +94,7 @@ public sealed partial class PipelineExecutor
             : run.UpsertTable is { } upsertTable
             ? await StandardUpsertAsync(run, upsertTable, ct)
             : await CoreOperationAsync(run, ct);
-        // Plan 2.14 (final review I2): the activation of an assigned definition follows its owner, in the same transaction;
+        // Plan 2.14: the activation of an assigned definition follows its owner, in the same transaction;
         // so does it after an Update of ownerid, which plan 2.21 (A16) accepts on an Activated definition.
         if (!run.CustomAction && run.EntityName == WorkflowSchema.Table && run.EntityId != Guid.Empty
             && (string.Equals(message, "Assign", StringComparison.OrdinalIgnoreCase)
@@ -156,6 +157,55 @@ public sealed partial class PipelineExecutor
     {
         var singles = await BulkStage.ExecuteAsync(run.Request, table, inner => RunInnerAsync(inner, InnerKind.Bulk, run, ct), ct);
         return edge.BulkResponse(run.Mirror, run.Message, singles);
+    }
+
+    /// <summary>
+    /// A request the core issues (the record Update of CommitFileBlocksUpload, a delete cascade) runs as a plug-in-issued request would:
+    /// one level deeper, with (a copy of) this message's context as its ParentContext. Plan 4.1c: it keeps the server shared variables
+    /// (the queueitem Create of a delivery's AddToQueue carries the delivery's), not the server values. The boundary's nested delegate
+    /// has just paired the request (S.2f4: the file messages' Update too, built on the model), so its twin in the chain is the typed
+    /// request of its name (<see cref="IChainEdge.NestedEntry"/>, S.2i3b2b2, Decision 6). The guard reads the core's marks, such as
+    /// <see cref="CascadeHint"/>, on <paramref name="nested"/> itself, the model twin of that request (S.2e3c2a, Decision 5). The answer
+    /// goes back as the model twin of the nested execution's response (an unread shell when nothing converted it), so the core gets
+    /// that response unchanged and filled.
+    /// </summary>
+    private async Task<Response> CoreNestedAsync(Request nested, Run run, CancellationToken ct)
+    {
+        var (answer, _) = await ExecuteAsync(edge.NestedEntry(run.Mirror, nested),
+            run.Invocation with
+            {
+                // A copy of this context (same stage and values, shared bags) per call, as for the inner executions: the view
+                // of a copy lent once is never lent again with values of a later stage.
+                Session = run.Session, Parent = run.Context.Clone(run.Context.Stage), Depth = run.Invocation.Depth + 1,
+                IsCoreCascade = CascadeHint.IsMarked(nested),
+                ServerSetValues = null,
+            }, null, ct);
+        // The nested execution answered with its core's typed response (paired with an unread shell in this chain's mirror when nothing
+        // observed it) or with the response it wrote out of its model (FinishResponse): the model answer is that pair's (S.2i3b2b2,
+        // Decision 5).
+        return answer;
+    }
+
+    /// <summary>
+    /// Runs the model request <paramref name="inner"/> as an inner execution of <paramref name="run"/> (#76, ruling B4): marked with
+    /// <paramref name="kind"/> (<see cref="InnerExecution"/>), in its session and transaction (which it never commits or rolls back:
+    /// the outer execution owns it), at the <b>same</b> depth (unlike a plug-in's call), with the outer context as its
+    /// <c>ParentContext</c> (a copy that reports the outer's current stage, <see cref="MainOperation"/>: inner runs only happen
+    /// there). Its failure propagates to the outer execution, which rolls the whole transaction back. An Upsert's inner run gets the
+    /// outer model Target, whose mail secrets its own Target takes when it crosses in (Decision 6).
+    /// </summary>
+    /// <remarks>
+    /// The entry is built by the chain's edge (<see cref="IChainEdge.InnerEntry"/>, S.2i3b2b2, Decision 6), whose implementation says
+    /// how the inner crossing reads it in. The answer is the model twin of the inner response (an unread shell when nothing converted
+    /// it).
+    /// </remarks>
+    private async Task<Response> RunInnerAsync(Request inner, InnerKind kind, Run run, CancellationToken ct)
+    {
+        var outerTarget = kind == InnerKind.Upsert && run.Request.Parameters.TryGetValue(Target, out var t) ? t as Record : null;
+        var (answer, _) = await ExecuteAsync(edge.InnerEntry(run.Mirror, inner, outerTarget),
+            run.Invocation with { Session = run.Session, Parent = run.Context.Clone(MainOperation), ServerSetValues = null },
+            new InnerRun(kind, outerTarget), ct);
+        return answer;
     }
 }
 

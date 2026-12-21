@@ -93,6 +93,8 @@ public sealed record InvocationContext(Caller Caller, Guid InitiatingUserId, int
 /// A Create, Update or Delete of the custom API tables by a caller other than <see cref="Caller.Internal"/> goes through the
 /// <see cref="CustomApiAuthoring"/> rules right before the core operation (and, for the Delete of an API, right after it).
 /// The executor calls the <see cref="SecurityGuard"/> for a message at every depth.
+/// The class is model code in every file (S.2i3b2b2, Decision 7): it reaches the SDK side of its chain through <see cref="IChainEdge"/>,
+/// and its SDK entry is the extension <c>PipelineExecutorSdk.ExecuteAsync</c>.
 /// </summary>
 public sealed partial class PipelineExecutor(IPipelineCore core, StepRegistry registry, IPluginStepHost steps,
     PluginTraceWriter traces, AsyncOperationQueue asyncQueue, IDbConnectionFactory factory, IOptions<PipelineOptions> options,

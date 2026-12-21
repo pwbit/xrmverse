@@ -11,7 +11,7 @@ namespace Xrmd.Pipeline;
 
 /// <summary>
 /// The <see cref="IOrganizationServiceFactory"/> handed to one plug-in execution: its services run their messages
-/// through the pipeline with <c>PipelineExecutor.ExecuteAsync(request, new InvocationContext(user, initiating,
+/// through the pipeline with <c>PipelineExecutorSdk.ExecuteAsync(request, new InvocationContext(user, initiating,
 /// parent.Depth + 1, parent, session, parent.CorrelationId) { Mirror = mirror })</c> on the plug-in's <see cref="DataSession"/> (same
 /// transaction), synchronously (<paramref name="parent"/> is the model context of the calling step, whose view the executor reads
 /// back before the call and writes again after it; <paramref name="mirror"/> is the chain's), and turn an <see cref="XrmdFaultException"/> into a

@@ -58,3 +58,4 @@ tests/fixtures/sdk-halves-twin/** -text
 tests/fixtures/pipeline-engine-twin/** -text
 tests/fixtures/pipeline-edge-twin/** -text
 tests/fixtures/pipeline-run-twin/** -text
+tests/fixtures/pipeline-entry-twin/** -text

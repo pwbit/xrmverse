@@ -8,6 +8,7 @@ using Microsoft.Xrm.Sdk.Query;
 using Xrmd.Core;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
+using Xrmd.Pipeline;
 using Xrmd.Security;
 using static Xrmd.Integration.Tests.SecurityTestHelper;
 using static Xrmd.Integration.Tests.TestHelpers;

@@ -22,7 +22,7 @@ namespace Xrmd.Integration.Tests;
 /// S.2e3c3a, Task 1: golden dumps of the merged messages, standard-table <c>Upsert</c> and <c>CreateMultiple</c>,
 /// <c>UpdateMultiple</c> and <c>UpsertMultiple</c>, whose stage 30 runs inner single-record executions (<c>StandardUpsert</c>,
 /// <c>BulkStage</c>), captured on the code before that stage moves onto the model request (plan S.2e3c3a, Review Focus 1–5). Each
-/// scenario arranges its rows and steps as the administrator, then runs one request through <see cref="PipelineExecutor.ExecuteAsync"/>
+/// scenario arranges its rows and steps as the administrator, then runs one request through <see cref="PipelineExecutorSdk.ExecuteAsync"/>
 /// as the System Administrator at depth 1 with no session (or, where it says so, through <see cref="OrganizationService"/>), and
 /// writes the request, the fault (or <c>none</c>), the request as the caller holds it afterwards (with the identity of the value
 /// instances the scenario shares), the response, the rows written, what the recorder steps saw and the payloads of the asynchronous

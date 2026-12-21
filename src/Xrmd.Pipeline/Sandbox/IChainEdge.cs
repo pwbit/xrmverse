@@ -7,8 +7,8 @@ using Xrmd.Pipeline.Webhooks;
 namespace Xrmd.Pipeline.Sandbox;
 
 /// <summary>
-/// The SDK side of an execution chain for the pipeline (S.2i3b2a, Decision 2): what the engine does with the SDK side of its chain,
-/// through the chain's handle.
+/// What the engine does on the SDK side of its chain: its twins, held levels, the core call, the answers and the response (S.2i3b2a,
+/// Decision 2), the crossing and the parent's view (S.2i3b2b2, Decision 3), through the chain's handle and the entry's handle.
 /// </summary>
 public interface IChainEdge
 {
@@ -139,4 +139,72 @@ public interface IChainEdge
     /// </summary>
     /// <exception cref="InvalidOperationException"><paramref name="response"/> has no twin in <paramref name="chain"/>.</exception>
     Guid[]? CreatedIds(IChainMirror chain, Response? response);
+
+    /// <summary>A new chain handle (S.2i3b2b2, Decision 3): the mirror of a chain that starts at this entry.</summary>
+    IChainMirror NewChain();
+
+    /// <summary>
+    /// Before a call made by a running plug-in or workflow (S.2i3b2b2, Decision 3): when the view of <paramref name="parent"/> in
+    /// <paramref name="chain"/> is running, reads it back into the model and returns true; else false, and nothing is read.
+    /// </summary>
+    bool EnterParent(IChainMirror chain, StepContext parent);
+
+    /// <summary>
+    /// After that call, also when it fails (S.2i3b2b2, Decision 3): writes the model of <paramref name="parent"/> into its view in
+    /// <paramref name="chain"/> again, a level the core holds first read from its request.
+    /// </summary>
+    void LeaveParent(IChainMirror chain, StepContext parent);
+
+    /// <summary>
+    /// The model request of <paramref name="entry"/> in <paramref name="chain"/> (S.2i3b2b2, Decision 3): the request that crossed
+    /// already, else the entry's request read in; the audit action marked on the entry's request is marked on the model request.
+    /// </summary>
+    /// <exception cref="InvalidCastException"><paramref name="entry"/> is not an entry of this edge.</exception>
+    Request CrossIn(IChainMirror chain, IChainEntry entry);
+
+    /// <summary>
+    /// Binds <paramref name="model"/>, the model request of <paramref name="entry"/>, to <paramref name="chain"/> (S.2i3b2b2, Decision 3):
+    /// it is registered with the chain, and its parameters are paired with those of the entry's request, or share the bag already
+    /// paired with them.
+    /// </summary>
+    /// <exception cref="InvalidCastException"><paramref name="entry"/> is not an entry of this edge.</exception>
+    void Bind(IChainMirror chain, IChainEntry entry, Request model);
+
+    /// <summary>
+    /// The entry of the Update a <c>SetState</c> <paramref name="entry"/> runs as (S.2i3b2b2, Decision 4): <c>statecode</c> and
+    /// <c>statuscode</c> of its <c>EntityMoniker</c> (no <c>statuscode</c> for a <c>Status</c> of -1), audited as Set State.
+    /// </summary>
+    /// <exception cref="Xrmd.Core.Errors.XrmdFaultException">400 when a parameter is missing or of another type.</exception>
+    /// <exception cref="InvalidCastException"><paramref name="entry"/> is not an entry of this edge.</exception>
+    IChainEntry SetStateUpdate(IChainEntry entry);
+
+    /// <summary>The answer of a <c>SetState</c> (S.2i3b2b2, Decision 4), held in <paramref name="chain"/> as an unread shell of today's typed twin.</summary>
+    Response SetStateResponse(IChainMirror chain);
+
+    /// <summary>
+    /// The entry of the request <paramref name="nested"/> the core issues (S.2i3b2b2, Decision 6): its twin in <paramref name="chain"/>,
+    /// else <paramref name="nested"/> written out; the crossing reads it in again.
+    /// </summary>
+    /// <exception cref="InvalidCastException"><paramref name="chain"/> is not a chain of this edge.</exception>
+    IChainEntry NestedEntry(IChainMirror chain, Request nested);
+
+    /// <summary>
+    /// The entry of the inner execution <paramref name="inner"/> of a merge run (S.2i3b2b2, Decision 6): today's typed request of its
+    /// message with its <c>RequestId</c>, each parameter the value's twin in <paramref name="chain"/>, else the value written out. An
+    /// Upsert's copy of its Target without a twin (<paramref name="upsertTarget"/> set) first gets the twin of a copy of that Target's
+    /// twin. Neither <paramref name="inner"/> nor its bag is paired: the crossing reads the request in.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">A message other than Create, Update or Upsert, or an Upsert Target whose twin is
+    /// missing or lacks a key of the copy (a server bug).</exception>
+    /// <exception cref="InvalidCastException"><paramref name="chain"/> is not a chain of this edge.</exception>
+    IChainEntry InnerEntry(IChainMirror chain, Request inner, Record? upsertTarget);
+
+    /// <summary>
+    /// The chain and the entry of the model request <paramref name="request"/> at the model entry (S.2i3b2b2, Decision 6): the chain is
+    /// the invocation's, else that of its request chain, else the one the request is registered with, else a new one; the request is
+    /// registered with it, and the entry's crossing gives the request itself.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">The request is already registered with a different chain.</exception>
+    /// <exception cref="InvalidCastException">The invocation's chain is not a chain of this edge.</exception>
+    (IChainMirror Chain, IChainEntry Entry) ModelEntry(Request request, InvocationContext invocation);
 }

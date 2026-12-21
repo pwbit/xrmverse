@@ -7,7 +7,9 @@ using Xrmd.Abstractions;
 using Xrmd.Abstractions.Sdk;
 using Xrmd.Model.Messages;
 using MR = Xrmd.Model.Records;
+using Xrmd.Core.Errors;
 using Xrmd.Pipeline.CustomApis;
+using Xrmd.Pipeline.Sandbox;
 using Xrmd.Pipeline.Webhooks;
 
 namespace Xrmd.Pipeline.Tests.Sdk;
@@ -58,6 +60,145 @@ public class SdkChainEdgeTests
         ((Action)(() => edge.CreatedId(new OtherMirror(), response))).Should().ThrowExactly<InvalidCastException>();
         ((Action)(() => edge.UpsertedId(new OtherMirror(), response))).Should().ThrowExactly<InvalidCastException>();
         ((Action)(() => edge.CreatedIds(new OtherMirror(), response))).Should().ThrowExactly<InvalidCastException>();
+        var entry = new SdkEntry(new WhoAmIRequest(), null);
+        ((Action)(() => edge.EnterParent(new OtherMirror(), context))).Should().ThrowExactly<InvalidCastException>();
+        ((Action)(() => edge.LeaveParent(new OtherMirror(), context))).Should().ThrowExactly<InvalidCastException>();
+        ((Action)(() => edge.CrossIn(new OtherMirror(), entry))).Should().ThrowExactly<InvalidCastException>();
+        ((Action)(() => edge.Bind(new OtherMirror(), entry, new Request { Name = "WhoAmI" }))).Should().ThrowExactly<InvalidCastException>();
+        ((Action)(() => edge.SetStateResponse(new OtherMirror()))).Should().ThrowExactly<InvalidCastException>();
+        ((Action)(() => edge.NestedEntry(new OtherMirror(), new Request { Name = "Update" }))).Should().ThrowExactly<InvalidCastException>();
+        ((Action)(() => edge.InnerEntry(new OtherMirror(), new Request { Name = "Create" }, null))).Should().ThrowExactly<InvalidCastException>();
+        ((Action)(() => edge.ModelEntry(new Request { Name = "Create" }, Invocation() with { Mirror = new OtherMirror() })))
+            .Should().ThrowExactly<InvalidCastException>();
+    }
+
+    private static InvocationContext Invocation() =>
+        new(new Caller(Guid.NewGuid(), Guid.NewGuid()), Guid.NewGuid(), 1, null, null, Guid.NewGuid());
+
+    /// <summary>An entry handle that is not the SDK entry.</summary>
+    private sealed class OtherEntry : IChainEntry
+    {
+        public string Name => "WhoAmI";
+    }
+
+    [Fact]
+    public void The_chain_edge_refuses_an_entry_of_another_kind()
+    {
+        using var sender = new WebhookSender(new PipelineOptions { WebhookTimeout = TimeSpan.FromSeconds(10) },
+            NullLogger<WebhookSender>.Instance);
+        var edge = new SdkChainEdge(sender);
+        var mirror = new SdkMirror();
+
+        ((Action)(() => edge.CrossIn(mirror, new OtherEntry()))).Should().ThrowExactly<InvalidCastException>();
+        ((Action)(() => edge.Bind(mirror, new OtherEntry(), new Request { Name = "WhoAmI" }))).Should().ThrowExactly<InvalidCastException>();
+        ((Action)(() => edge.SetStateUpdate(new OtherEntry()))).Should().ThrowExactly<InvalidCastException>();
+    }
+
+    [Fact]
+    public void SetState_becomes_todays_update()
+    {
+        using var sender = new WebhookSender(new PipelineOptions { WebhookTimeout = TimeSpan.FromSeconds(10) },
+            NullLogger<WebhookSender>.Instance);
+        var edge = new SdkChainEdge(sender);
+        var id = Guid.NewGuid();
+        var requestId = Guid.NewGuid();
+        var state = new OptionSetValue(1);
+        var status = new OptionSetValue(2);
+        var request = new SetStateRequest
+        {
+            EntityMoniker = new EntityReference("account", id), State = state, Status = status, RequestId = requestId,
+        };
+
+        var entry = edge.SetStateUpdate(new SdkEntry(request, null));
+
+        entry.Name.Should().Be("Update");
+        var update = ((SdkEntry)entry).Request.Should().BeOfType<UpdateRequest>().Subject;
+        update.RequestId.Should().Be(requestId);
+        update.Target.LogicalName.Should().Be("account");
+        update.Target.Id.Should().Be(id);
+        update.Target["statecode"].Should().BeSameAs(state);
+        update.Target["statuscode"].Should().BeSameAs(status);
+        AuditActionHintSdk.Of(update).Should().Be(Xrmd.Audit.AuditActions.SetState);
+
+        request.Status = new OptionSetValue(-1);
+        var byDefault = (UpdateRequest)((SdkEntry)edge.SetStateUpdate(new SdkEntry(request, null))).Request;
+        byDefault.Target.Attributes.ContainsKey("statuscode").Should().BeFalse();
+        byDefault.Target["statecode"].Should().BeSameAs(state);
+
+        var missing = new SetStateRequest { State = state, Status = status };
+        var fault = ((Action)(() => edge.SetStateUpdate(new SdkEntry(missing, null)))).Should().ThrowExactly<XrmdFaultException>().Which;
+        fault.HttpStatus.Should().Be(400);
+        fault.Message.Should().Be("Required parameter 'EntityMoniker' of request 'SetState' is missing or not a EntityReference.");
+
+        var mirror = new SdkMirror();
+        var answer = edge.SetStateResponse(mirror);
+        mirror.IsUnread(answer).Should().BeTrue();
+        mirror.TryGetSdk(answer, out var twin).Should().BeTrue();
+        twin.Should().BeOfType<SetStateResponse>().Which.ResponseName.Should().Be("SetState");
+    }
+
+    [Fact]
+    public async Task A_parent_is_synced_and_refreshed_only_when_running()
+    {
+        using var sender = new WebhookSender(new PipelineOptions { WebhookTimeout = TimeSpan.FromSeconds(10) },
+            NullLogger<WebhookSender>.Instance);
+        var edge = new SdkChainEdge(sender);
+        var mirror = new SdkMirror();
+        var idle = new StepContext { MessageName = "Update", PrimaryEntityName = "account", Stage = 20 };
+        var idleTarget = new MR.Record("account", Guid.NewGuid()) { ["name"] = "n" };
+        idle.InputParameters["Target"] = idleTarget;
+
+        edge.EnterParent(mirror, idle).Should().BeFalse();
+        idle.InputParameters["Target"].Should().BeSameAs(idleTarget);
+        idleTarget["name"].Should().Be("n");
+
+        var parent = new StepContext { MessageName = "Update", PrimaryEntityName = "account", Stage = 20 };
+        parent.InputParameters["Target"] = new MR.Record("account", Guid.NewGuid()) { ["name"] = "n" };
+        await SdkChainEdge.LendViewAsync(parent, mirror, view =>
+        {
+            ((Entity)view.InputParameters["Target"])["name"] = "view";
+
+            edge.EnterParent(mirror, parent).Should().BeTrue();
+            ((MR.Record)parent.InputParameters["Target"]!)["name"].Should().Be("view");
+
+            ((MR.Record)parent.InputParameters["Target"]!)["name"] = "model";
+            edge.LeaveParent(mirror, parent);
+            ((Entity)view.InputParameters["Target"])["name"].Should().Be("model");
+            return Task.FromResult(0);
+        });
+    }
+
+    [Fact]
+    public void The_crossing_reads_in_once_and_binds_the_bag()
+    {
+        using var sender = new WebhookSender(new PipelineOptions { WebhookTimeout = TimeSpan.FromSeconds(10) },
+            NullLogger<WebhookSender>.Instance);
+        var edge = new SdkChainEdge(sender);
+        var mirror = new SdkMirror();
+
+        var crossed = new Request { Name = "WhoAmI" };
+        var sdkCrossed = new WhoAmIRequest();
+        edge.CrossIn(mirror, new SdkEntry(sdkCrossed, crossed)).Should().BeSameAs(crossed);
+        mirror.TryGetModel(sdkCrossed, out _).Should().BeFalse();
+
+        var request = new UpdateRequest { Target = new Entity("account", Guid.NewGuid()) { ["name"] = "n" } };
+        AuditActionHintSdk.Mark(request, Xrmd.Audit.AuditActions.SetState);
+        var entry = new SdkEntry(request, null);
+        var model = edge.CrossIn(mirror, entry);
+        mirror.TryGetModel(request, out var twin).Should().BeTrue();
+        twin.Should().BeSameAs(model);
+        AuditActionHint.Of(model).Should().Be(Xrmd.Audit.AuditActions.SetState);
+
+        edge.Bind(mirror, entry, model);
+        SdkMirror.For(model).Should().BeSameAs(mirror);
+        mirror.TryGetModel(request.Parameters, out var bag).Should().BeTrue();
+        bag.Should().BeSameAs(model.Parameters);
+
+        var second = new OrganizationRequest("Update") { Parameters = request.Parameters };
+        var secondEntry = new SdkEntry(second, null);
+        var secondModel = edge.CrossIn(mirror, secondEntry);
+        edge.Bind(mirror, secondEntry, secondModel);
+        secondModel.Parameters.Should().BeSameAs(model.Parameters);
     }
 
     [Fact]
@@ -132,5 +273,215 @@ public class SdkChainEdgeTests
         edge.ReleaseLevel(mirror, model, owned: true);
 
         ((Action)(() => edge.HoldLevel(mirror, new Request { Name = "Update" }))).Should().ThrowExactly<InvalidOperationException>();
+    }
+
+    [Fact]
+    public void A_level_not_owned_is_read_back_and_stays_held()
+    {
+        using var sender = new WebhookSender(new PipelineOptions { WebhookTimeout = TimeSpan.FromSeconds(10) },
+            NullLogger<WebhookSender>.Instance);
+        var edge = new SdkChainEdge(sender);
+        var mirror = new SdkMirror();
+        var sdk = new UpdateRequest { Target = new Entity("account", Guid.NewGuid()) { ["name"] = "a" } };
+        var model = mirror.In(sdk)!;
+        edge.HoldLevel(mirror, model).Should().BeTrue();
+
+        sdk.Target["name"] = "inner";
+        edge.ReleaseLevel(mirror, model, owned: false);
+        ((MR.Record)model.Parameters["Target"]!)["name"].Should().Be("inner");
+        edge.HoldLevel(mirror, model).Should().BeFalse("a release that does not own the level leaves it held");
+
+        sdk.Target["name"] = "still held";
+        edge.SyncHeld(mirror, new StepContext { InputParameters = model.Parameters });
+        ((MR.Record)model.Parameters["Target"]!)["name"].Should().Be("still held");
+        edge.ReleaseLevel(mirror, model, owned: true);
+        edge.HoldLevel(mirror, model).Should().BeTrue();
+        edge.ReleaseLevel(mirror, model, owned: true);
+    }
+
+    /// <summary>A core that knows no message and answers with a model response of its own.</summary>
+    private sealed class OwnAnswerCore(Response answer) : IPipelineCore
+    {
+        public Task<Response> ExecuteCoreAsync(Request request, CoreCall call, CancellationToken ct) => Task.FromResult(answer);
+
+        public bool IsCoreMessage(string messageName) => false;
+
+        public IReadOnlyCollection<string> WrittenEntities(Request request) => [];
+
+        public bool IsNonPipelineMessage(string messageName) => false;
+
+        public Task<Response> ExecuteNonPipelineAsync(Request request, Caller caller, DataSession session, CancellationToken ct) =>
+            throw new NotSupportedException();
+
+        public Task<bool> LockExistsAsync(MR.RecordReference target, DataSession session, CancellationToken ct) => throw new NotSupportedException();
+
+        public Task<MR.Record?> RetrieveImageAsync(MR.RecordReference target, string[]? attributes, DataSession session, CancellationToken ct) =>
+            throw new NotSupportedException();
+
+        public Task<Caller> ResolveUserAsync(Guid systemUserId, DataSession session, CancellationToken ct) =>
+            throw new NotSupportedException();
+
+        public Task<Guid> SystemUserIdAsync(DataSession session, CancellationToken ct) => throw new NotSupportedException();
+
+        public Task<(Guid Id, string Name)> OrganizationAsync(DataSession session, CancellationToken ct) => throw new NotSupportedException();
+
+        public Task<int> PluginTraceLogSettingAsync(DataSession session, CancellationToken ct) => throw new NotSupportedException();
+    }
+
+    [Fact]
+    public async Task A_core_answer_without_a_twin_is_written_out()
+    {
+        using var sender = new WebhookSender(new PipelineOptions { WebhookTimeout = TimeSpan.FromSeconds(10) },
+            NullLogger<WebhookSender>.Instance);
+        var edge = new SdkChainEdge(sender);
+        var mirror = new SdkMirror();
+        var own = new Response { Name = "new_prOwn" };
+        own.Results["Text"] = "answered";
+
+        var answer = await edge.CoreAsync(mirror, new OwnAnswerCore(own), new Request { Name = "new_prOwn" }, new CoreCall(null!, null!),
+            CancellationToken.None);
+
+        answer.Should().BeSameAs(own);
+        mirror.TryGetSdk(answer, out var twin).Should().BeTrue();
+        var sdk = twin.Should().BeAssignableTo<OrganizationResponse>().Subject;
+        sdk.ResponseName.Should().Be("new_prOwn");
+        sdk.Results["Text"].Should().Be("answered");
+        edge.IsUnread(mirror, answer).Should().BeFalse();
+    }
+
+    [Fact]
+    public void A_kept_output_instance_stays_the_result_and_a_changed_one_does_not()
+    {
+        using var sender = new WebhookSender(new PipelineOptions { WebhookTimeout = TimeSpan.FromSeconds(10) },
+            NullLogger<WebhookSender>.Instance);
+        var edge = new SdkChainEdge(sender);
+        var mirror = new SdkMirror();
+        var response = new Response { Name = "new_prApi" };
+        var sdkResponse = new OrganizationResponse { ResponseName = "new_prApi" };
+        mirror.Pair(response, sdkResponse);
+        var kept = new Entity("account", Guid.NewGuid()) { ["name"] = "kept" };
+        var stepOutput = new ParameterCollection { ["Kept"] = kept, ["Changed"] = new Entity("account", Guid.NewGuid()) };
+        var outputs = mirror.In(stepOutput)!;
+        outputs["Changed"] = new MR.Record("account", Guid.NewGuid());
+
+        edge.KeepResultInstances(mirror, response, outputs, key => "result:" + key);
+
+        sdkResponse.Results.Keys.Should().Equal("result:Kept");
+        sdkResponse.Results["result:Kept"].Should().BeSameAs(kept);
+    }
+
+    [Fact]
+    public void A_custom_api_answer_is_completed_to_its_declared_properties()
+    {
+        using var sender = new WebhookSender(new PipelineOptions { WebhookTimeout = TimeSpan.FromSeconds(10) },
+            NullLogger<WebhookSender>.Instance);
+        var edge = new SdkChainEdge(sender);
+        var mirror = new SdkMirror();
+        var api = new CustomApiDefinition(Guid.NewGuid(), "new_prApi", 0, null, false, false, 0, null, null, [],
+            [new CustomApiField("Text", Xrmd.Metadata.CustomApiType.String, null, false),
+                new CustomApiField("Count", Xrmd.Metadata.CustomApiType.Integer, null, false)]);
+        var outputs = new ParameterBag { ["Text"] = "set", ["Extra"] = "undeclared" };
+        var dropped = new SortedSet<string>(StringComparer.Ordinal);
+
+        edge.CompleteCustomApi(mirror, api, outputs, dropped);
+
+        dropped.Should().Equal("Extra");
+        outputs.Keys.Should().BeEquivalentTo("Text", "Count");
+        outputs["Text"].Should().Be("set");
+        outputs["Count"].Should().Be(0);
+    }
+
+    [Fact]
+    public void The_created_id_is_read_from_the_twin_of_the_answer()
+    {
+        using var sender = new WebhookSender(new PipelineOptions { WebhookTimeout = TimeSpan.FromSeconds(10) },
+            NullLogger<WebhookSender>.Instance);
+        var edge = new SdkChainEdge(sender);
+        var mirror = new SdkMirror();
+        var id = Guid.NewGuid();
+        var created = new Response { Name = "Create" };
+        mirror.Pair(created, new CreateResponse { ResponseName = "Create", Results = { ["id"] = id } });
+        var other = new Response { Name = "Update" };
+        mirror.Pair(other, new UpdateResponse { ResponseName = "Update" });
+
+        edge.CreatedId(mirror, created).Should().Be(id);
+        edge.CreatedId(mirror, other).Should().BeNull();
+    }
+
+    [Fact]
+    public void The_inner_and_nested_entries_are_todays_requests()
+    {
+        using var sender = new WebhookSender(new PipelineOptions { WebhookTimeout = TimeSpan.FromSeconds(10) },
+            NullLogger<WebhookSender>.Instance);
+        var edge = new SdkChainEdge(sender);
+        var mirror = new SdkMirror();
+
+        // A nested request the core paired: its SDK twin; one without a twin: the request written out (a plain request of its name).
+        var pairedSdk = new UpdateRequest { Target = new Entity("account", Guid.NewGuid()) { ["name"] = "n" } };
+        var paired = mirror.In(pairedSdk)!;
+        ((SdkEntry)edge.NestedEntry(mirror, paired)).Request.Should().BeSameAs(pairedSdk);
+        var unpaired = new Request
+        {
+            Name = "Delete", Parameters = { ["Target"] = new MR.RecordReference { LogicalName = "account", Id = Guid.NewGuid() } },
+        };
+        var nested = (SdkEntry)edge.NestedEntry(mirror, unpaired);
+        nested.Request.RequestName.Should().Be("Delete");
+        nested.Request.Parameters["Target"].Should().BeOfType<EntityReference>().Which.LogicalName.Should().Be("account");
+        nested.Crossed.Should().BeNull();
+        mirror.TryGetSdk(unpaired, out var unpairedTwin).Should().BeTrue();
+        unpairedTwin.Should().BeSameAs(nested.Request);
+
+        // An inner Create: today's typed request, its RequestId, each parameter's SDK twin, seen once by the seam.
+        var heldReference = new EntityReference("account", Guid.NewGuid());
+        var reference = (MR.RecordReference)mirror.In(heldReference)!;
+        var requestId = Guid.NewGuid();
+        var create = new Request
+        {
+            Name = "Create", RequestId = requestId,
+            Parameters = { ["Target"] = new MR.Record("contact") { ["parentcustomerid"] = reference }, ["Ref"] = reference, ["Flag"] = true },
+        };
+        var seen = new List<OrganizationRequest>();
+        SdkChainEdge.InnerRequest.Value = seen.Add;
+        SdkEntry inner;
+        try
+        {
+            inner = (SdkEntry)edge.InnerEntry(mirror, create, null);
+        }
+        finally
+        {
+            SdkChainEdge.InnerRequest.Value = null;
+        }
+        seen.Should().ContainSingle().Which.Should().BeSameAs(inner.Request);
+        inner.Crossed.Should().BeNull();
+        var createSdk = inner.Request.Should().BeOfType<CreateRequest>().Subject;
+        createSdk.RequestId.Should().Be(requestId);
+        createSdk.Parameters["Ref"].Should().BeSameAs(heldReference);
+        createSdk.Parameters["Flag"].Should().Be(true);
+        createSdk.Target.LogicalName.Should().Be("contact");
+        createSdk.Target["parentcustomerid"].Should().BeSameAs(heldReference);
+
+        // An Upsert's copy of its Target: the copy's twin holds the instances of the outer Target's twin.
+        var outerSdk = new Entity("account", Guid.NewGuid()) { ["name"] = "outer", ["primarycontactid"] = new EntityReference("contact", Guid.NewGuid()) };
+        var outer = (MR.Record)mirror.In(outerSdk)!;
+        var copy = new MR.Record("account", outer.Id) { ["name"] = "outer", ["primarycontactid"] = outer["primarycontactid"] };
+        var upsert = new Request { Name = "Upsert", Parameters = { ["Target"] = copy } };
+        var upsertSdk = ((SdkEntry)edge.InnerEntry(mirror, upsert, outer)).Request.Should().BeOfType<UpsertRequest>().Subject;
+        mirror.TryGetSdk(copy, out var copyTwin).Should().BeTrue();
+        upsertSdk.Target.Should().BeSameAs(copyTwin);
+        upsertSdk.Target.Should().NotBeSameAs(outerSdk);
+        upsertSdk.Target["primarycontactid"].Should().BeSameAs(outerSdk["primarycontactid"]);
+        upsertSdk.Target["name"].Should().BeSameAs(outerSdk["name"]);
+
+        ((Action)(() => edge.InnerEntry(mirror, new Request { Name = "Delete" }, null))).Should().ThrowExactly<InvalidOperationException>()
+            .WithMessage("'Delete' is not the message of an inner execution.");
+
+        // The model entry: the request is registered with the chain's mirror, and the crossing gives the request itself.
+        var model = new Request { Name = "Create", Parameters = { ["Target"] = new MR.Record("account") { ["name"] = "m" } } };
+        var (chain, entry) = edge.ModelEntry(model, Invocation() with { Mirror = mirror });
+        chain.Should().BeSameAs(mirror);
+        SdkMirror.For(model).Should().BeSameAs(mirror);
+        entry.Name.Should().Be("Create");
+        ((SdkEntry)entry).Request.Should().BeOfType<CreateRequest>();
+        edge.CrossIn(chain, entry).Should().BeSameAs(model);
     }
 }

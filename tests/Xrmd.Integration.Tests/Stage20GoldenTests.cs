@@ -18,7 +18,7 @@ namespace Xrmd.Integration.Tests;
 /// S.2e3c2b, Task 1: golden dumps of the internal checks of stage 20 (custom API authoring, registration validation, process writes,
 /// service endpoints, mail secrets, and the owner a real-time workflow is matched on), captured on the code before they move onto the
 /// model request (plan S.2e3c2b, Review Focus 1, 2 and 4). Each scenario arranges its rows as the administrator, then runs one request
-/// through <see cref="PipelineExecutor.ExecuteAsync"/> as the System Administrator, or the caller it names, and writes the request, the
+/// through <see cref="PipelineExecutorSdk.ExecuteAsync"/> as the System Administrator, or the caller it names, and writes the request, the
 /// fault (or <c>none</c>), the request as the caller holds it afterwards, the rows of the table written, the secrets of the record and,
 /// where named, what a PostOperation step and its asynchronous payload saw of the Target. The conventions are in
 /// <c>tests/fixtures/stage20-golden/README.md</c>; a missing file is written once and the test fails, an existing file is never rewritten.
