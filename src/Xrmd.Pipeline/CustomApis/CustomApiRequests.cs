@@ -9,7 +9,8 @@ namespace Xrmd.Pipeline.CustomApis;
 /// <summary>
 /// The request rules of a custom API and of a XAML action on the model request (S.2i3b1, Decision 5): the model counterparts of
 /// <see cref="CustomApiValidator.Validate"/> and <see cref="CustomApiValidator.ValidateRequest"/>, which share one rule body,
-/// <see cref="ValidateValues"/>. A text that names a value's type names the SDK type the caller sent (<see cref="SdkTypeNames.Of"/>).
+/// <see cref="ValidateValues"/>. A text that names a value's type names it with the type namer the caller gives (S.2i3b2a,
+/// Decision 5): in the pipeline the chain's edge (<c>IChainEdge.TypeName</c>), which names the SDK type the caller sent.
 /// </summary>
 public static class CustomApiRequests
 {
@@ -24,12 +25,13 @@ public static class CustomApiRequests
     /// parameter present and not null; every present value of its model type, and of the declared table for the record types; no
     /// other parameter than the declared ones, <c>tag</c>, and <c>Target</c> on an entity-bound API.
     /// </summary>
+    /// <param name="typeName">The name a text gives a refused value's type (S.2i3b2a, Decision 5).</param>
     /// <exception cref="XrmdFaultException">400 <c>0x80040203</c> naming the parameter.</exception>
-    public static void Validate(CustomApiDefinition api, Request request)
+    public static void Validate(CustomApiDefinition api, Request request, Func<object, string> typeName)
     {
         ArgumentNullException.ThrowIfNull(api);
         ValidateRequest(api.BindingType == 1 ? api.BoundEntity : null, api.RequestParameters, request,
-            problem => XrmdFaultException.CustomApiInvalidArgument(api.UniqueName, problem));
+            problem => XrmdFaultException.CustomApiInvalidArgument(api.UniqueName, problem), typeName);
     }
 
     /// <summary>
@@ -37,13 +39,15 @@ public static class CustomApiRequests
     /// <paramref name="parameters"/> (a custom API, or a XAML action).
     /// </summary>
     /// <param name="invalid">The fault of a problem (its text says which parameter and how).</param>
+    /// <param name="typeName">The name a text gives a refused value's type (S.2i3b2a, Decision 5).</param>
     public static void ValidateRequest(string? boundEntity, IReadOnlyList<CustomApiField> parameters, Request request,
-        Func<string, Exception> invalid)
+        Func<string, Exception> invalid, Func<object, string> typeName)
     {
         ArgumentNullException.ThrowIfNull(parameters);
         ArgumentNullException.ThrowIfNull(request);
         ArgumentNullException.ThrowIfNull(invalid);
-        ValidateValues(boundEntity, parameters, [.. request.Parameters], invalid, CustomApiValueRules.Model);
+        ArgumentNullException.ThrowIfNull(typeName);
+        ValidateValues(boundEntity, parameters, [.. request.Parameters], invalid, CustomApiValueRules.Model with { TypeName = typeName });
     }
 
     /// <summary>

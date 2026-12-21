@@ -402,10 +402,10 @@ public static partial class WorkflowCompiler
                 Error(output.Span, $"The step '{output.StepId}' has no output named '{output.Name}' (outputs: {Names(outputs)}).");
                 return null;
             }
-            // A perform action's output is read from its result by name (the message's response property, review fix 4).
+            // A perform action's output is read from its result by name (the message's response property).
             if (declared.Kind == "performAction")
                 return new D.Output($"{output.StepId}({Vb.String(output.Name)})");
-            // The variable is named after the step the writer names (review I1): resolved when written.
+            // The variable is named after the step the writer names: resolved when written.
             return new D.StepOutput(output.StepId, output.Name);
         }
 
@@ -1008,7 +1008,7 @@ public static partial class WorkflowCompiler
         }
 
         /// <summary>
-        /// A step id (review M3): the XAML uses it as a VB variable (a perform action's result) or a created record's key next to the
+        /// A step id: the XAML uses it as a VB variable (a perform action's result) or a created record's key next to the
         /// designer's own names, so it must be a VB identifier that is no VB keyword and no name the designer generates. VB names
         /// ignore case.
         /// </summary>

@@ -6,6 +6,7 @@ using Xrmd.Metadata;
 using Xrmd.Model.Messages;
 using Xrmd.Model.Records;
 using Xrmd.Pipeline.CustomApis;
+using Xrmd.Security;
 using Record = Xrmd.Model.Records.Record;
 
 namespace Xrmd.Pipeline.Tests;
@@ -45,7 +46,7 @@ public class CustomApiRequestsTests
 
         var model = Refused(() => CustomApiRequests.Validate(api, ModelRequest(
             ("Target", new RecordReference { LogicalName = "account", Id = target }), ("r", "x"),
-            ("p", new RecordReference { LogicalName = "account", Id = id }))));
+            ("p", new RecordReference { LogicalName = "account", Id = id })), value => SdkTypeNames.Of(value.GetType())));
         var sdk = Refused(() => CustomApiValidator.Validate(api, SdkRequest(
             ("Target", new EntityReference("account", target)), ("r", "x"), ("p", new EntityReference("account", id)))));
 
@@ -59,7 +60,8 @@ public class CustomApiRequestsTests
     {
         var target = new RecordReference { LogicalName = "account", Id = Guid.NewGuid() };
 
-        var fault = Refused(() => CustomApiRequests.Validate(Api(), ModelRequest(("Target", target), ("r", "x"), ("zz", 1), ("aa", 2))));
+        var fault = Refused(() => CustomApiRequests.Validate(Api(), ModelRequest(("Target", target), ("r", "x"), ("zz", 1), ("aa", 2)),
+            value => SdkTypeNames.Of(value.GetType())));
 
         fault.Message.Should().Contain("'zz'").And.NotContain("'aa'");
     }
@@ -69,7 +71,8 @@ public class CustomApiRequestsTests
     {
         var api = Api();
 
-        var model = Refused(() => CustomApiRequests.Validate(api, ModelRequest(("Target", new Record("account")), ("r", "x"))));
+        var model = Refused(() => CustomApiRequests.Validate(api, ModelRequest(("Target", new Record("account")), ("r", "x")),
+            value => SdkTypeNames.Of(value.GetType())));
         var sdk = Refused(() => CustomApiValidator.Validate(api, SdkRequest(("Target", new Entity("account")), ("r", "x"))));
 
         model.Message.Should().Be(sdk.Message).And.Contain("EntityReference to a 'account' record");
@@ -99,7 +102,8 @@ public class CustomApiRequestsTests
 
         var sdk = Refused(() => CustomApiValidator.Validate(api, request));
         var entry = Refused(() => CustomApiRequests.ValidateValues(api.BoundEntity, api.RequestParameters, [.. model.Parameters],
-            problem => XrmdFaultException.CustomApiInvalidArgument(api.UniqueName, problem), PipelineExecutor.SdkEntryRules(mirror)));
+            problem => XrmdFaultException.CustomApiInvalidArgument(api.UniqueName, problem),
+            CustomApiValueRules.Model with { TypeName = value => SdkChainEdge.TwinTypeName(mirror, value) }));
 
         entry.Message.Should().Be(sdk.Message).And.Contain($"not {value.GetType().Name}.");
         entry.HttpStatus.Should().Be(sdk.HttpStatus);
@@ -116,7 +120,8 @@ public class CustomApiRequestsTests
 
         var sdk = Refused(() => CustomApiValidator.Validate(api, request));
         var entry = Refused(() => CustomApiRequests.ValidateValues(api.BoundEntity, api.RequestParameters, [.. model.Parameters],
-            problem => XrmdFaultException.CustomApiInvalidArgument(api.UniqueName, problem), PipelineExecutor.SdkEntryRules(mirror)));
+            problem => XrmdFaultException.CustomApiInvalidArgument(api.UniqueName, problem),
+            CustomApiValueRules.Model with { TypeName = value => SdkChainEdge.TwinTypeName(mirror, value) }));
 
         entry.Message.Should().Be(sdk.Message).And.Contain("not String.");
     }
@@ -126,7 +131,8 @@ public class CustomApiRequestsTests
     {
         var target = new RecordReference { LogicalName = "account", Id = Guid.NewGuid() };
 
-        var act = () => CustomApiRequests.Validate(Api(), ModelRequest(("Target", target), ("r", "x"), ("p", 1), ("tag", "t")));
+        var act = () => CustomApiRequests.Validate(Api(), ModelRequest(("Target", target), ("r", "x"), ("p", 1), ("tag", "t")),
+            value => SdkTypeNames.Of(value.GetType()));
 
         act.Should().NotThrow();
     }

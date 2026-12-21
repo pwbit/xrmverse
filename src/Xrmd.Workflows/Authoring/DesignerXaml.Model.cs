@@ -82,7 +82,7 @@ internal sealed partial class DesignerXaml
 
     /// <summary>
     /// An output of an earlier custom activity step (the step's YAML id): the variable <c>{step name}_{name}</c> the writer named
-    /// when it wrote that step (fixture custom-activity, review I1).
+    /// when it wrote that step (fixture custom-activity).
     /// </summary>
     internal sealed record StepOutput(string StepId, string Name) : Value;
 

@@ -110,7 +110,7 @@ public static partial class WorkflowDecompiler
         foreach (var (column, expected, actual) in columns)
             if (!Equals(expected, actual))
                 yield return $"The column {column} is {Show(expected)}, but its YAML gives {Show(actual)}.";
-        // Final review I2: no YAML key holds the run order of a process; an apply writes rank 0.
+        // No YAML key holds the run order of a process; an apply writes rank 0.
         if (e.Rank != 0) yield return $"The rank {e.Rank.ToString(CultureInfo.InvariantCulture)} (run order) has no YAML form.";
     }
 
@@ -423,7 +423,7 @@ public static partial class WorkflowDecompiler
         {
             _customActivities++;
             var inputs = custom.Inputs.Select(i => (i.Key, Value(custom, i.Value, $"the input '{i.Key}'"))).ToList();
-            // The variable of an output is "{step name}_{name}" (A8, review I1 of Task 2); the YAML id is not in the XAML: a step whose
+            // The variable of an output is "{step name}_{name}" (A8); the YAML id is not in the XAML: a step whose
             // outputs are read gets "activity{k}", k its rank among the custom activities.
             var prefix = DisplayNamePrefix(custom.DisplayName);
             var read = custom.Outputs.Values.Any(_read.Contains);

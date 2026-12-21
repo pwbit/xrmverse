@@ -68,7 +68,7 @@ internal sealed partial class DesignerXaml
     /// <summary>The designer name of each step with a YAML id, as written (the variables of its outputs are named after it).</summary>
     private readonly Dictionary<string, string> _stepNames = new(StringComparer.Ordinal);
 
-    /// <summary>The shapes written that no real export showed and the catalog does not name (review M1, M7).</summary>
+    /// <summary>The shapes written that no real export showed and the catalog does not name.</summary>
     private readonly SortedSet<string> _assumed = new(StringComparer.Ordinal);
 
     private DesignerXaml(Process process) => _process = process;

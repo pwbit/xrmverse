@@ -233,6 +233,8 @@ public static class XrmdHost
         // Posts the context to a webhook (plan 3.2), with its own handler: no redirects, connections renewed every 5 minutes.
         services.AddSingleton(sp => new Xrmd.Pipeline.Webhooks.WebhookSender(sp.GetRequiredService<IOptions<PipelineOptions>>().Value,
             sp.GetRequiredService<ILogger<Xrmd.Pipeline.Webhooks.WebhookSender>>()));
+        // S.2i3b2a (Decision 4): the model webhook sender the pipeline posts the model context with.
+        services.AddSingleton<Xrmd.Pipeline.Webhooks.IWebhookSender>(sp => sp.GetRequiredService<Xrmd.Pipeline.Webhooks.WebhookSender>());
         services.AddSingleton(sp => new PluginRunner(sp.GetRequiredService<IOptions<PipelineOptions>>().Value));
         services.AddSingleton<PluginTraceWriter>();
         services.AddSingleton<AsyncOperationQueue>();
@@ -266,6 +268,8 @@ public static class XrmdHost
         services.AddScoped<PipelineExecutor>();
         // S.2i3b1 (Decision 3): the run of a plug-in step; one SDK step host in every organization.
         services.AddScoped<IPluginStepHost, SdkPluginStepHost>();
+        // S.2i3b2a (Decision 2): the SDK edge of the execution chains; one edge in every organization, as there is one step host.
+        services.AddSingleton<IChainEdge, SdkChainEdge>();
         services.AddSingleton<Xrmd.Solution.Layers.ComponentLayerStore>();
         services.AddSingleton<SolutionComponentTracker>();
         services.AddSingleton<PublisherPrefixRule>();

@@ -21,7 +21,7 @@ namespace Xrmd.Pipeline.Webhooks;
 /// after the extra attempt), a timeout or a connection error, final otherwise (3xx, 4xx). Faults and log lines name the endpoint and <c>scheme://host/path</c> of its url
 /// only, never its query, headers or auth value.
 /// </summary>
-public sealed class WebhookSender : IDisposable
+public sealed class WebhookSender : IWebhookSender, IDisposable
 {
     private readonly PipelineOptions _options;
     private readonly ILogger<WebhookSender> _logger;

@@ -136,7 +136,7 @@ public sealed class SdkPluginStepHost(PluginAssemblyLoader loader, PluginRunner 
         // times out (its thread may live on) or the request is cancelled, before the transaction is rolled back.
         using var revocation = CancellationTokenSource.CreateLinkedTokenSource(ct);
         var factory = new PluginOrganizationServiceFactory(executor, core, context, twins, session, revocation.Token);
-        var view = PluginContextAdapter.Lend(context, twins, PipelineExecutor.HeldLevels(twins));
+        var view = PluginContextAdapter.Lend(context, twins, SdkChainEdge.HeldLevels(twins));
         var services = new PluginServiceProvider(view, tracing, factory, new PluginLogger(tracing, _logger));
 
         var start = DateTime.UtcNow;

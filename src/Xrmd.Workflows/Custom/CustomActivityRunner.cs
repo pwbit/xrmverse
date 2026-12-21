@@ -45,7 +45,7 @@ namespace Xrmd.Workflows.Custom;
 /// Framework-only APIs fail as in a plug-in.</para>
 /// <para>The engine's <see cref="ICustomActivityHost"/> (S.2h1d, Decision 9), and its SDK edge: the engine gives model values, each
 /// input is converted to its SDK value before the checks above (so their texts name the SDK types), the view of the run's parent
-/// context is lent for the activity's duration (<see cref="PipelineExecutor.LendViewAsync"/>; a background run has none), and each
+/// context is lent for the activity's duration (<see cref="SdkChainEdge.LendViewAsync"/>; a background run has none), and each
 /// output is converted back to its model value. It also reads the arguments of a registered activity for workflow authoring
 /// (<see cref="ArgumentsAsync"/>, S.2i3a, Decision 6).</para>
 /// </remarks>
@@ -112,7 +112,7 @@ public sealed class CustomActivityRunner(PluginAssemblyLoader loader, StepRegist
             // (S.2h1d, Decision 9): the view of the run's parent context is lent while the activity runs (its context's bags, the parent
             // its service's calls read back and refresh); a background run has no parent.
             result = run.Invocation is { Parent: { } parent, Mirror: { } chain }
-                ? await PipelineExecutor.LendViewAsync(parent, (SdkMirror)chain, _ => InvokeActivityAsync())
+                ? await SdkChainEdge.LendViewAsync(parent, (SdkMirror)chain, _ => InvokeActivityAsync())
                 : await InvokeActivityAsync();
         }
         catch (PluginExecutionException ex)

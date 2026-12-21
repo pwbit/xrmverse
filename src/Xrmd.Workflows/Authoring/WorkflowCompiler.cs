@@ -51,7 +51,7 @@ public static partial class WorkflowCompiler
         var binder = new Binder(d, env, ct);
         var process = await binder.BindAsync(id);
         var errors = binder.Errors;
-        // The introduced version is the solution's when the workflow is compiled into one (review I3).
+        // The introduced version is the solution's when the workflow is compiled into one.
         var version = DefaultIntroducedVersion;
         if (solution is not null)
         {
@@ -206,7 +206,7 @@ public static partial class WorkflowCompiler
             throw new WorkflowCompileException(errors);
 
         // The shapes no real export has confirmed (A10): catalog entries of source assumed, the Learn types the export never used,
-        // and the shapes the writer reports (review M1, M7).
+        // and the shapes the writer reports.
         var assumed = ActivityCatalog.Entries
             .Where(e => e.Source != "export" && used.Contains(e.Element))
             .Select(e => ShapeName(e.Element))

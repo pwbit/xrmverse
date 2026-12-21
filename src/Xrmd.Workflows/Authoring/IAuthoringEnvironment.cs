@@ -13,7 +13,7 @@ public interface IAuthoringEnvironment
     /// <remarks>The model table (S.2h1b, Decision 2).</remarks>
     TableDefinition? GetTable(string logicalName);
 
-    /// <summary>The primary name of a record, or null when the record does not exist (or, on the server, the caller cannot read it).</summary>
+    /// <summary>The primary name of a record, or null when none is found.</summary>
     Task<string?> PrimaryNameAsync(string entity, Guid id, CancellationToken ct);
 
     /// <summary>The process definitions (<c>type</c> 1) whose name is <paramref name="nameOrId"/>, or whose id it is.</summary>

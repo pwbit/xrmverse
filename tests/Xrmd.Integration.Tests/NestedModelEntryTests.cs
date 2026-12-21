@@ -302,7 +302,7 @@ public sealed class NestedModelEntryTests(XrmdFixture fx)
                 invocation.Mirror.Should().NotBeNull("the stage's invocation carries the chain's mirror");
                 state.Mirror = (SdkMirror?)invocation.Mirror;
                 // The hook gets the model context (S.2h1d, Decision 5): the spy lends itself the running view the calls come from.
-                await PipelineExecutor.LendViewAsync(model, (SdkMirror)invocation.Mirror!, context => CallsAsync(executor, entry, context, model, invocation, s, ct));
+                await SdkChainEdge.LendViewAsync(model, (SdkMirror)invocation.Mirror!, context => CallsAsync(executor, entry, context, model, invocation, s, ct));
             }
             await inner.RunRealtimeAsync(executor, w, model, invocation, s, ct);
         }

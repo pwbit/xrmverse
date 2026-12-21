@@ -143,7 +143,7 @@ public sealed class AsyncOperationQueue
     /// serializer carries it and <paramref name="mirror"/> (the chain's) holds no twin of its values that is not plain, else as the plug-in
     /// view the mirror lends (an early-bound entity keeps its type, a value of a type the model does not know is written as itself), so the
     /// payload is the one the plug-in context of today gives. The caller makes sure no level of the chain is held by the core when it
-    /// calls this (the executor's <c>SyncBoundaries</c>): internal for that reason, the executor is its only caller.
+    /// calls this (<see cref="Sandbox.IChainEdge.SyncHeld"/>): internal for that reason, the executor is its only caller.
     /// </remarks>
     /// <exception cref="XrmdFaultException">500 when the context cannot be serialized (e.g. a shared variable of a type that
     /// is not a known data contract or is outside the <see cref="Serialization.SdkTypeAllowlist"/>).</exception>

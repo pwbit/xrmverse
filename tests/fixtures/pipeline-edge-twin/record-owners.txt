@@ -1,0 +1,78 @@
+account (a real-time workflow of scope User owned by {user}, on Create and Update at 40, Delete at 20)
+  activation: ok
+  Create as the administrator
+    sdk: ok id Guid {target} | workflow rows Int32 1
+    model: ok id Guid {target} | workflow rows Int32 1
+  Create with ownerid another user
+    sdk: ok id Guid {target} | workflow rows Int32 0
+    model: ok id Guid {target} | workflow rows Int32 0
+  Create with owningbusinessunit set
+    sdk: ok id Guid {target} | workflow rows Int32 1
+    model: ok id Guid {target} | workflow rows Int32 1
+  Create with ownerid of the wrong type (a String)
+    sdk: fault 400 0x80040203 String "Attribute 'ownerid' of entity 'account' expects a value of type EntityReference, got String." | workflow rows Int32 0
+    model: fault 400 0x80040203 String "Attribute 'ownerid' of entity 'account' expects a value of type EntityReference, got String." | workflow rows Int32 0
+  Update of a row another user owns (account) or of a row (the others)
+    sdk: ok | workflow rows Int32 0
+    model: ok | workflow rows Int32 0
+  Update of a row the administrator owns (account) or of a row (the others)
+    sdk: ok | workflow rows Int32 1
+    model: ok | workflow rows Int32 1
+  Update of a missing row
+    sdk: fault 404 0x80040217 String "account With Id = {target} Does Not Exist" | workflow rows Int32 0
+    model: fault 404 0x80040217 String "account With Id = {target} Does Not Exist" | workflow rows Int32 0
+  Delete
+    sdk: ok | workflow rows Int32 1
+    model: ok | workflow rows Int32 1
+post (a real-time workflow of scope User owned by {user}, on Create and Update at 40, Delete at 20)
+  activation: ok
+  Create as the administrator
+    sdk: ok id Guid {target} | workflow rows Int32 1
+    model: ok id Guid {target} | workflow rows Int32 1
+  Create with ownerid another user
+    sdk: fault 400 0x80040203 String "Attribute 'ownerid' not found on entity 'post'." | workflow rows Int32 0
+    model: fault 400 0x80040203 String "Attribute 'ownerid' not found on entity 'post'." | workflow rows Int32 0
+  Create with owningbusinessunit set
+    sdk: ok id Guid {target} | workflow rows Int32 1
+    model: ok id Guid {target} | workflow rows Int32 1
+  Create with ownerid of the wrong type (a String)
+    sdk: fault 400 0x80040203 String "Attribute 'ownerid' not found on entity 'post'." | workflow rows Int32 0
+    model: fault 400 0x80040203 String "Attribute 'ownerid' not found on entity 'post'." | workflow rows Int32 0
+  Update of a row another user owns (account) or of a row (the others)
+    sdk: fault 400 0x80040203 String "Posts and comments cannot be updated" | workflow rows Int32 0
+    model: fault 400 0x80040203 String "Posts and comments cannot be updated" | workflow rows Int32 0
+  Update of a row the administrator owns (account) or of a row (the others)
+    sdk: fault 400 0x80040203 String "Posts and comments cannot be updated" | workflow rows Int32 0
+    model: fault 400 0x80040203 String "Posts and comments cannot be updated" | workflow rows Int32 0
+  Update of a missing row
+    sdk: fault 400 0x80040203 String "Posts and comments cannot be updated" | workflow rows Int32 0
+    model: fault 400 0x80040203 String "Posts and comments cannot be updated" | workflow rows Int32 0
+  Delete
+    sdk: ok | workflow rows Int32 1
+    model: ok | workflow rows Int32 1
+queueitem (a real-time workflow of scope User owned by {user}, on Create and Update at 40, Delete at 20)
+  activation: ok
+  Create as the administrator
+    sdk: ok id Guid {target} | workflow rows Int32 1
+    model: ok id Guid {target} | workflow rows Int32 1
+  Create with ownerid another user
+    sdk: fault 400 0x80040203 String "Attribute 'ownerid' not found on entity 'queueitem'." | workflow rows Int32 0
+    model: fault 400 0x80040203 String "Attribute 'ownerid' not found on entity 'queueitem'." | workflow rows Int32 0
+  Create with owningbusinessunit set
+    sdk: ok id Guid {target} | workflow rows Int32 1
+    model: ok id Guid {target} | workflow rows Int32 1
+  Create with ownerid of the wrong type (a String)
+    sdk: fault 400 0x80040203 String "Attribute 'ownerid' not found on entity 'queueitem'." | workflow rows Int32 0
+    model: fault 400 0x80040203 String "Attribute 'ownerid' not found on entity 'queueitem'." | workflow rows Int32 0
+  Update of a row another user owns (account) or of a row (the others)
+    sdk: ok | workflow rows Int32 1
+    model: ok | workflow rows Int32 1
+  Update of a row the administrator owns (account) or of a row (the others)
+    sdk: ok | workflow rows Int32 1
+    model: ok | workflow rows Int32 1
+  Update of a missing row
+    sdk: fault 404 0x80040217 String "queueitem With Id = {target} Does Not Exist" | workflow rows Int32 0
+    model: fault 404 0x80040217 String "queueitem With Id = {target} Does Not Exist" | workflow rows Int32 0
+  Delete
+    sdk: ok | workflow rows Int32 1
+    model: ok | workflow rows Int32 1

@@ -1,6 +1,7 @@
 using System.Data.Common;
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
+using System.Runtime.Serialization;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
@@ -10,6 +11,7 @@ using Xrmd.Core.Errors;
 using Xrmd.Metadata;
 using Xrmd.Model.Messages;
 using Xrmd.Model.Records;
+using Xrmd.Model.Serialization;
 using Xrmd.Pipeline.Async;
 using Xrmd.Pipeline.CustomApis;
 using Xrmd.Pipeline.Connector;
@@ -96,8 +98,8 @@ public sealed partial class PipelineExecutor(IPipelineCore core, StepRegistry re
     PluginTraceWriter traces, AsyncOperationQueue asyncQueue, IDbConnectionFactory factory, IOptions<PipelineOptions> options,
     RegistrationValidator validator, SecurityCache security, SecurityGuard guard, PublisherPrefixRule publisherPrefixes,
     AuditSettings auditSettings, CustomApiRegistry customApis, CustomApiAuthoring customApiAuthoring,
-    IMetadataStore metadata, WebhookSecrets webhookSecrets, WebhookSender webhookSender, ILogger<PipelineExecutor>? logger = null,
-    IWorkflowPipelineHook? workflows = null, IRowChangeHook? rowChanges = null)
+    IMetadataStore metadata, WebhookSecrets webhookSecrets, IWebhookSender webhooks, IChainEdge edge,
+    ILogger<PipelineExecutor>? logger = null, IWorkflowPipelineHook? workflows = null, IRowChangeHook? rowChanges = null)
 {
     /// <summary>The deepest call chain allowed; a call at <c>Depth</c> 9 fails as an infinite loop.</summary>
     public const int MaxDepth = 8;
@@ -305,7 +307,7 @@ public sealed partial class PipelineExecutor(IPipelineCore core, StepRegistry re
                     queued.Mode = Asynchronous;
                     queued.OwningExtension = StepReference(entry.Step);
                     AddImages(queued, entry, images, post: true, run.Mirror);
-                    SyncBoundaries(queued, run.Mirror);
+                    edge.SyncHeld(run.Mirror, queued);
                     await asyncQueue.EnqueueAsync(session, entry.Step, queued, run.Mirror, ct);
                     if (state is not null) state.Enqueued = true;
                 }
@@ -339,6 +341,17 @@ public sealed partial class PipelineExecutor(IPipelineCore core, StepRegistry re
     /// </summary>
     private async Task<IReadOnlyList<StageStep>> StepsAsync(Run run, int stage, int mode, CancellationToken ct) =>
         run.IsEvent ? await MergedSteps.ForStageAsync(registry, run.Request, run.EntityName, stage, mode, run.StandardTable, run.BulkInner, ct) : [];
+
+    /// <summary>True when a first-level write on an elastic table commits after each of stages 20, 30 and 40 (ruling E3).</summary>
+    private bool CommitsPerStage(Run run, bool owned) =>
+        ElasticStages.CommitPerStage(run.Message, owned && run.EntityName is not null ? metadata.GetTable(run.Session, run.EntityName) : null, owned);
+
+    /// <summary>The tables the message wrote, for the caches invalidated at the commit.</summary>
+    private void AddWrittenEntities(Run run, HashSet<string> written)
+    {
+        if (run.EntityName is not null) written.Add(run.EntityName);
+        if (!run.CustomAction) written.UnionWith(core.WrittenEntities(run.Request));
+    }
 
 
     /// <summary>
@@ -592,6 +605,16 @@ public sealed partial class PipelineExecutor(IPipelineCore core, StepRegistry re
         CancellationToken ct) =>
         trigger is null ? [] : await _workflows.GetRealtimeAsync(trigger.Message, entityName, stage, trigger.Columns, trigger.Owner, ct);
 
+    /// <summary>
+    /// After a real-time workflow ran on a stage's bag (S.2h1d, Decision 5): what the run wrote in <paramref name="parameters"/> reaches
+    /// the caller's SDK parameters (its Target in place) once, as the lent view did (S.2i3b1, Decision 2), through the chain's edge
+    /// (S.2i3b2a, Decision 5).
+    /// </summary>
+    private void WriteOutParameters(Run run, ParameterBag parameters)
+    {
+        if (edge.HasTwin(run.Mirror, parameters)) edge.WriteOut(run.Mirror, parameters);
+    }
+
     /// <summary>Runs one synchronous step, writes its trace per the organization setting and rethrows its failure.</summary>
     /// <exception cref="PluginExecutionException">The plug-in failed (also when it could not be loaded or created).</exception>
     private async Task RunStepAsync(StageStep entry, int stage, StepContext baseContext, Run run, StepImages images,
@@ -675,5 +698,39 @@ public sealed partial class PipelineExecutor(IPipelineCore core, StepRegistry re
         }
 
         if (failure is not null) throw failure;
+    }
+
+    /// <summary>
+    /// Posts the context of a step on a <c>serviceendpoint</c> (plan 3.2) to its webhook: the model's remote context written by the own
+    /// serializer when the model set carries it and no value has an SDK twin that is not plain (<see cref="IChainEdge.IsPlainTwin"/>),
+    /// else, as before, the remote context of the view the chain lends (<see cref="IChainEdge.SendWebhookAsync"/>: an early-bound
+    /// entity keeps its contract, a value the model does not know is written as itself). Either way the levels the core holds are read
+    /// first (<see cref="IChainEdge.SyncHeld"/>). No trace is written (Dataverse writes none for a webhook). A context that cannot be
+    /// serialized (<see cref="SerializationException"/> or <see cref="InvalidDataContractException"/>) fails as a final 500
+    /// <c>0x80040224</c> whose message names the endpoint only (never the value that could not be serialized). The model branch is the
+    /// engine's, the SDK fallback the edge's (S.2i3b2a, Decision 4).
+    /// </summary>
+    /// <exception cref="PluginExecutionException">The delivery failed (<see cref="IWebhookSender.SendAsync"/>).</exception>
+    private async Task SendWebhookAsync(WebhookEndpoint endpoint, StepContext context, IChainMirror chain, CancellationToken ct)
+    {
+        try
+        {
+            edge.SyncHeld(chain, context);
+            var model = context.ToRemote();
+            if (ModelSet.CanCarry(model, value => edge.IsPlainTwin(chain, value)))
+            {
+                await webhooks.SendAsync(endpoint, model, context.OrganizationName!, ct);
+                return;
+            }
+
+            await edge.SendWebhookAsync(chain, endpoint, context, context.OrganizationName!, ct);
+        }
+        catch (Exception ex) when (ex is SerializationException or InvalidDataContractException)
+        {
+            _logger.LogWarning("The context for webhook {Endpoint} could not be serialized: {Error}.", endpoint.Name, ex.GetType().Name);
+            throw new PluginExecutionException(new XrmdFaultException(ErrorCodes.UnexpectedPluginException,
+                $"Endpoint unavailable: webhook '{endpoint.Name}' could not be sent the context: it holds a value that cannot be serialized.",
+                500), unexpected: false);
+        }
     }
 }

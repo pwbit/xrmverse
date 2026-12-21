@@ -1,27 +1,20 @@
 using System.Runtime.CompilerServices;
-using System.Runtime.Serialization;
 using Microsoft.Crm.Sdk.Messages;
-using Microsoft.Extensions.Logging;
 using Microsoft.Xrm.Sdk;
 using Microsoft.Xrm.Sdk.Messages;
-using Microsoft.Xrm.Sdk.Metadata;
-using Microsoft.Xrm.Sdk.Query;
 using Xrmd.Abstractions;
 using Xrmd.Abstractions.Sdk;
 using Xrmd.Audit;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
-using Xrmd.Metadata.Sdk;
 using Xrmd.Model.Messages;
 using Xrmd.Model.Records;
-using Xrmd.Model.Serialization;
 using Xrmd.Pipeline.Async;
 using Xrmd.Pipeline.Bulk;
 using Xrmd.Pipeline.CustomApis;
 using Xrmd.Pipeline.EnvironmentVariables;
 using Xrmd.Pipeline.Mail;
 using Xrmd.Pipeline.Merge;
-using Xrmd.Pipeline.Registration;
 using Xrmd.Pipeline.Sandbox;
 using Xrmd.Pipeline.Webhooks;
 using Xrmd.Pipeline.Workflows;
@@ -36,18 +29,13 @@ namespace Xrmd.Pipeline;
 /// (the custom API and action validation, the primary entity); the boundary of stages 20 and 30, where the internal checks run on the
 /// model request (S.2e3c2b) and, for a message the core does not answer on the model and that is no merge run (<see cref="Run.MergeOnModel"/>:
 /// a standard-table Upsert or bulk message, S.2e3c3a), the core and the hooks work on the SDK request (<see cref="HoldAtCoreAsync"/>
-/// writes the model into it once, <see cref="ReleaseCore"/> reads it back once); the images the core reads; the response.
+/// writes the model into it once, <see cref="ReleaseCore"/> reads it back once); the inner executions; the post images; the response.
+/// What reads neither the SDK request nor the SDK response (the internal checks of stage 20, the image reads, the real-time workflow
+/// triggers, the webhook's model branch) is in the model files of the class, and reaches the chain's twins through
+/// <see cref="IChainEdge"/>, whose one implementation, <see cref="SdkChainEdge"/>, is at the end of this file (S.2i3b2a, Decision 6).
 /// </summary>
 public sealed partial class PipelineExecutor
 {
-    /// <summary>
-    /// The <c>InputParameters</c> of the executions whose SDK request the core holds, or that are registered for a merge run
-    /// (<see cref="Run.MergeOnModel"/>, S.2e3c3a: no window, but the two reads stay), between <see cref="HoldAtCoreAsync"/> and
-    /// <see cref="ReleaseCore"/>, with that request's parameters: a level of a nested chain lent meanwhile is first read from it
-    /// (<see cref="HeldLevels"/>, <see cref="SyncBoundaries"/>), so the view never writes stale model values over what the core did.
-    /// </summary>
-    private static readonly ConditionalWeakTable<ParameterBag, ParameterCollection> AtCore = new();
-
     /// <summary>One execution of a message: its SDK request and model twin, who runs it, what it runs on, and its model context.</summary>
     private sealed class Run
     {
@@ -55,7 +43,11 @@ public sealed partial class PipelineExecutor
         public required Request Request { get; init; }
         public required InvocationContext Invocation { get; init; }
         public required DataSession Session { get; init; }
-        public required SdkMirror Mirror { get; init; }
+        public required IChainMirror Mirror { get; init; }
+
+        /// <summary>The chain's <see cref="SdkMirror"/>, for the SDK half (S.2i3b2a, Decision 6); S.2i3b2b removes it.</summary>
+        public SdkMirror Twins => (SdkMirror)Mirror;
+
         public required StepContext Context { get; init; }
         public required string Message { get; init; }
         public required string? EntityName { get; init; }
@@ -100,8 +92,8 @@ public sealed partial class PipelineExecutor
 
         /// <summary>
         /// S.2e3c3a (Decision 7): true when stage 30 merges inner executions on the model request (a standard-table Upsert or bulk
-        /// message): no window is held at the core for it, but its bag is still registered in <see cref="AtCore"/> and the SDK request
-        /// is still read back once after stage 30 (<see cref="ReleaseCore"/>).
+        /// message): no window is held at the core for it, but its bag is still registered in <see cref="SdkChainEdge.AtCore"/> and
+        /// the SDK request is still read back once after stage 30 (<see cref="ReleaseCore"/>).
         /// </summary>
         public required bool MergeOnModel { get; init; }
 
@@ -115,7 +107,9 @@ public sealed partial class PipelineExecutor
         /// </summary>
         public bool HeldAtCore { get; set; }
 
-        /// <summary>True when this execution registered its bag in <see cref="AtCore"/> (not one sharing its caller's held bag).</summary>
+        /// <summary>
+        /// True when this execution registered its bag in <see cref="SdkChainEdge.AtCore"/> (not one sharing its caller's held bag).
+        /// </summary>
         public bool OwnsAtCore { get; set; }
 
         public Guid? ApiMessage { get; set; }
@@ -291,7 +285,7 @@ public sealed partial class PipelineExecutor
         {
             if (parent is not null)
             {
-                PluginContextAdapter.Refresh(parent, mirror, HeldLevels(mirror));
+                PluginContextAdapter.Refresh(parent, mirror, SdkChainEdge.HeldLevels(mirror));
             }
         }
     }
@@ -322,7 +316,8 @@ public sealed partial class PipelineExecutor
 
     /// <summary>
     /// Runs the stages of one message. For a custom API (<paramref name="api"/> set), the request is validated against the definition
-    /// (<see cref="CustomApiRequests.Validate"/>), stage 30 runs its plug-in type (<see cref="RunMainOperationAsync"/>), and the outputs
+    /// (<see cref="CustomApiRequests.Validate"/>, a refused value named by the chain's edge, <see cref="IChainEdge.TypeName"/>: the
+    /// type the caller sent, S.2i3b2a Decision 5), stage 30 runs its plug-in type (<see cref="RunMainOperationAsync"/>), and the outputs
     /// are brought to the declared response properties after stage 30 and again after the synchronous PostOperation steps.
     /// </summary>
     /// <remarks>
@@ -371,22 +366,20 @@ public sealed partial class PipelineExecutor
         }
         else if (!mirror.TryGetSdk(model.Parameters, out _)) mirror.Pair(model.Parameters, request.Parameters);
 
-        // Before anything of the message runs (stage 10 included), with the parameters as the caller sent them. What the guard writes
-        // (the Target of a field share Create gets its objectid, objecttypecode and access flags) is written out into the SDK request
-        // the steps and the caller see, on a refusal after the fill too (ruling 4a).
+        // What this call writes on the model request is written out into the SDK request the steps and the caller see.
         if (!customAction) await AuthorizeCrossedAsync(guard, model, mirror, invocation.Caller, session, ct);
-        // The rules read the model request; a refused value is named by the type the caller sent (SdkEntryRules).
+        // The rules read the model request; a refused value is named by the chain's edge, the type the caller sent (S.2i3b2a,
+        // Decision 5).
+        Func<object, string> typeName = value => edge.TypeName(mirror, value);
         if (api is not null)
         {
-            CustomApiRequests.ValidateValues(api.BindingType == 1 ? api.BoundEntity : null, api.RequestParameters, [.. model.Parameters],
-                problem => XrmdFaultException.CustomApiInvalidArgument(api.UniqueName, problem), SdkEntryRules(mirror));
+            CustomApiRequests.Validate(api, model, typeName);
             if (api.ExecutePrivilegeName is { } privilege)
                 await guard.DemandPrivilegeAsync(invocation.Caller, privilege, api.BoundEntity ?? NoEntity, ct);
         }
         if (action is not null)
-            CustomApiRequests.ValidateValues(action.BoundEntity, action.Inputs, [.. model.Parameters],
-                problem => XrmdFaultException.InvalidArgument($"Request to action '{action.Message}' is invalid: {problem}"),
-                SdkEntryRules(mirror));
+            CustomApiRequests.ValidateRequest(action.BoundEntity, action.Inputs, model,
+                problem => XrmdFaultException.InvalidArgument($"Request to action '{action.Message}' is invalid: {problem}"), typeName);
 
         var message = request.RequestName;
         // The primary entity is read on the model request (S.2i3b1, Decision 4).
@@ -435,78 +428,13 @@ public sealed partial class PipelineExecutor
         return FinishResponse(run);
     }
 
-    /// <summary>
-    /// The request rules of a custom API or a XAML action on the model twin of an SDK request: <see cref="CustomApiValueRules.Model"/>,
-    /// with a refused value named by its SDK twin in <paramref name="mirror"/>, the value the caller sent (an early-bound subclass
-    /// keeps its own name, as on the SDK request); a value with no twin by <see cref="SdkTypeNames.Of"/>.
-    /// </summary>
-    internal static CustomApiValueRules SdkEntryRules(SdkMirror mirror) => CustomApiValueRules.Model with
-    {
-        TypeName = value => mirror.TryGetSdk(value, out var sdk) && sdk is not null ? sdk.GetType().Name : SdkTypeNames.Of(value.GetType()),
-    };
-
-    /// <summary>
-    /// <see cref="SecurityGuard.AuthorizeAsync(Request, Caller, DataSession, CancellationToken)"/> on the model request
-    /// <paramref name="request"/> that <paramref name="mirror"/> read in (the pipeline's crossing, S.2e3c2a Decision 5), which then
-    /// writes what the guard changed out into its SDK twin: once after a check that changed it (a field share Create, whose Target gets
-    /// <c>objectid</c>, <c>objecttypecode</c> and the access flags), and on a refusal of a request the guard may have changed before
-    /// refusing it (ruling 4a: a field share refused after its Target was filled leaves the caller's Target filled, as the guard did on
-    /// the SDK request). Nothing is written otherwise. Moved here from <c>SecurityGuard.Sdk.cs</c>, its one caller (S.2i1, Decision 4).
-    /// </summary>
-    /// <exception cref="XrmdFaultException">As the model member.</exception>
-    /// <exception cref="InvalidOperationException">As the model member.</exception>
-    private static async Task AuthorizeCrossedAsync(SecurityGuard guard, Request request, SdkMirror mirror, Caller caller,
-        DataSession session, CancellationToken ct)
-    {
-        ArgumentNullException.ThrowIfNull(request);
-        ArgumentNullException.ThrowIfNull(mirror);
-        bool changed;
-        try
-        {
-            changed = await guard.AuthorizeAsync(request, caller, session, ct);
-        }
-        catch (Exception) when (SecurityGuard.MayChange(request))
-        {
-            mirror.Out(request);
-            throw;
-        }
-        if (changed) mirror.Out(request);
-    }
-
-    /// <summary>True when a first-level write on an elastic table commits after each of stages 20, 30 and 40 (ruling E3).</summary>
-    private bool CommitsPerStage(Run run, bool owned) =>
-        ElasticStages.CommitPerStage(run.Message, owned && run.EntityName is not null ? metadata.GetTable(run.Session, run.EntityName) : null, owned);
-
     // ---- the stage-20/30 boundary -----------------------------------------------------------------------------------------------
-
-    /// <summary>Test seam: called with each model request the internal checks of stage 20 run on (<see cref="HoldAtCoreAsync"/>).</summary>
-    internal static readonly AsyncLocal<Action<Request>?> StageChecked = new();
 
     /// <summary>
     /// Test seam: called by <see cref="RunInnerAsync"/> with each SDK request it assembled for an inner execution (S.2e3c3a, Decision 6),
     /// before that execution runs.
     /// </summary>
     internal static readonly AsyncLocal<Action<OrganizationRequest>?> InnerRequest = new();
-
-    /// <summary>
-    /// The check of a public write of a process before the pre-operation plug-ins see it (plan 2.21, A16), on the model request (which
-    /// the views of stage 10 left current). S.2e3c2b (Decision 4): the model is written out once when the check changed its Target (a
-    /// workflow's <c>type</c> 1), and on a refusal (<see cref="StageCheckTables"/>), so the caller's Target holds what it holds today.
-    /// </summary>
-    private async Task ValidateProcessWriteAsync(Run run, CancellationToken ct)
-    {
-        bool wrote;
-        try
-        {
-            (_, wrote) = await ValidateWorkflowWriteAsync(run, ct);
-        }
-        catch (Exception) when (StageCheckTables.Contains(run.EntityName))
-        {
-            run.Mirror.Out(run.Request);
-            throw;
-        }
-        if (wrote) run.Mirror.Out(run.Request);
-    }
 
     /// <summary>
     /// The start of the boundary (Decision 4), after the pre-operation steps: the internal checks of stage 20 run on the model request
@@ -531,77 +459,20 @@ public sealed partial class PipelineExecutor
     /// <see cref="CoreHandOff.Held"/> seam sees its model request.
     /// S.2e3c3a (Decision 7): a merge run (<see cref="Run.MergeOnModel"/>) holds no window either: the SDK request is current here (every
     /// view's bags are its own collections and were read back; the guard and the checks wrote out what they changed), so nothing is
-    /// written out and <see cref="CoreHandOff.Held"/> is not called. Its bag is still registered in <see cref="AtCore"/>, so a lend or a
-    /// serialization of this level during stage 30 reads the SDK request first, and <see cref="ReleaseCore"/> still reads it back once:
-    /// an inner step that changes in place an SDK instance the caller shares changes the caller's objects as today.
+    /// written out and <see cref="CoreHandOff.Held"/> is not called. Its bag is still registered in <see cref="SdkChainEdge.AtCore"/>,
+    /// so a lend or a serialization of this level during stage 30 reads the SDK request first, and <see cref="ReleaseCore"/> still
+    /// reads it back once: an inner step that changes in place an SDK instance the caller shares changes the caller's objects as today.
     /// </remarks>
     private async Task HoldAtCoreAsync(Run run, CancellationToken ct)
     {
         if (!run.CustomAction) await StageChecksAsync(run, ct);
         if (run.CoreOnModel || run.HooksOnModel) return;
-        if (!run.MergeOnModel) run.Mirror.Out(run.Request);
+        if (!run.MergeOnModel) run.Twins.Out(run.Request);
         // A nested request on the caller's own collection shares the caller's bag: only the execution that registered it removes it.
         run.HeldAtCore = true;
-        run.OwnsAtCore = !AtCore.TryGetValue(run.Request.Parameters, out _);
-        if (run.OwnsAtCore) AtCore.Add(run.Request.Parameters, run.Sdk.Parameters);
+        run.OwnsAtCore = !SdkChainEdge.AtCore.TryGetValue(run.Request.Parameters, out _);
+        if (run.OwnsAtCore) SdkChainEdge.AtCore.Add(run.Request.Parameters, run.Sdk.Parameters);
         if (!run.MergeOnModel) CoreHandOff.Held.Value?.Invoke(run.Request);
-    }
-
-    /// <summary>
-    /// The internal checks of stage 20 on <see cref="Run.Request"/> (<see cref="HoldAtCoreAsync"/>), with the write-back of Decision 4:
-    /// one <c>Out</c> of the model when a check changed it and the core answers on the model or stage 30 merges on it (the window's own
-    /// <c>Out</c> carries it otherwise), one on a refusal of a request of <see cref="StageCheckTables"/>.
-    /// </summary>
-    private async Task StageChecksAsync(Run run, CancellationToken ct)
-    {
-        StageChecked.Value?.Invoke(run.Request);
-        bool changed;
-        try
-        {
-            changed = await AuthorCustomApiAsync(run, ct);
-            changed |= await ValidateRegistrationAsync(run, ct);
-            changed |= await CheckWorkflowWriteAsync(run, ct);
-            changed |= await AuthorServiceEndpointAsync(run, ct);
-            changed |= StripMailSecrets(run);
-            changed |= run.EntityName == EnvironmentVariableSchema.Value
-                       && await PendingEnvironmentVariableSecrets.StripRequestAsync(run.Request, run.Session, ct,
-                           PendingEnvironmentVariableSecrets.EffectiveMaxLength(metadata.GetTable(run.Session, EnvironmentVariableSchema.Value)));
-        }
-        catch (Exception) when (StageCheckTables.Contains(run.EntityName))
-        {
-            run.Mirror.Out(run.Request);
-            throw;
-        }
-        if (changed && (run.CoreOnModel || run.HooksOnModel || run.MergeOnModel)) run.Mirror.Out(run.Request);
-    }
-
-    /// <summary>
-    /// Plan 4.1b: a mail secret leaves the Target (or the Targets of a bulk message) for good here, whatever the message that writes it:
-    /// the stage-40, asynchronous and webhook contexts, and the <c>ParentContext</c> of an inner Create, Update or Upsert, never hold it
-    /// (an Upsert's inner Create or Update gets the value when its request crosses in, <see cref="PendingMailSecrets.Carry"/>). S.2e3c2b
-    /// (Decision 6): the strip runs on the model request. Returns true when a Target changed.
-    /// </summary>
-    /// <exception cref="Core.Errors.XrmdFaultException">A secret that is not a string or is too long (<see cref="PendingMailSecrets.Extract"/>).</exception>
-    private bool StripMailSecrets(Run run) =>
-        run.EntityName is not null && metadata.GetTable(run.Session, run.EntityName) is { } mailTable
-        && PendingMailSecrets.StripRequest(run.Request, mailTable);
-
-    /// <summary>
-    /// The tables whose internal checks of stage 20 may change the Target (Decision 4, pre-flight ruling P5): the custom API tables
-    /// (<see cref="AuthorCustomApiAsync"/>), the registration entities (<see cref="ValidateRegistrationAsync"/>), <c>workflow</c> and
-    /// <c>processtrigger</c> (<see cref="CheckWorkflowWriteAsync"/>), <c>serviceendpoint</c> (<see cref="AuthorServiceEndpointAsync"/>)
-    /// every table with mail secret columns (<see cref="StripMailSecrets"/>) and <c>environmentvariablevalue</c> (X.18,
-    /// <see cref="PendingEnvironmentVariableSecrets"/>). A refusal of a write of one of them writes the model out
-    /// (a check may change the Target before it refuses); the other checks only read the request.
-    /// </summary>
-    private static class StageCheckTables
-    {
-        public static bool Contains(string? entityName) =>
-            entityName is not null
-            && (CustomApiTables.All.Contains(entityName) || StepRegistry.RegistrationEntities.Contains(entityName)
-                || entityName is WorkflowSchema.Table or WorkflowSchema.TriggerTable or ServiceEndpointSchema.Table
-                    or EnvironmentVariableSchema.Value
-                || MailSchema.SecretColumns.Keys.Any(k => k.StartsWith(entityName + ".", StringComparison.Ordinal)));
     }
 
     /// <summary>
@@ -611,60 +482,8 @@ public sealed partial class PipelineExecutor
     {
         if (!run.HeldAtCore) return;
         run.HeldAtCore = false;
-        if (run.OwnsAtCore) AtCore.Remove(run.Request.Parameters);
-        run.Mirror.In(run.Sdk);
-    }
-
-    /// <summary>
-    /// Before a context is serialized whole (the asynchronous queue and a webhook write every level, from the model or from the view the
-    /// mirror lends): each level of its chain whose request the core holds is first read from the SDK request, so the model, and the write
-    /// of the view (an <c>Out</c>), carry what the core did.
-    /// </summary>
-    private static void SyncBoundaries(StepContext context, SdkMirror mirror)
-    {
-        for (var level = context; level is not null; level = level.ParentContext)
-            if (AtCore.TryGetValue(level.InputParameters, out var held)) mirror.In(held);
-    }
-
-    /// <summary>
-    /// Runs <paramref name="action"/> with the plug-in view of <paramref name="context"/>, then reads the view back into the model, also
-    /// when it fails. A level the core holds is read into the model before it is lent (<see cref="HeldLevels"/>). Public (S.2h1d,
-    /// Decision 5) for the custom workflow activity host, which lends the view of its run's parent context while the activity runs.
-    /// </summary>
-    public static async Task<T> LendViewAsync<T>(StepContext context, SdkMirror mirror, Func<XrmdPluginExecutionContext, Task<T>> action)
-    {
-        ArgumentNullException.ThrowIfNull(context);
-        ArgumentNullException.ThrowIfNull(mirror);
-        ArgumentNullException.ThrowIfNull(action);
-        var view = PluginContextAdapter.Lend(context, mirror, HeldLevels(mirror));
-        try
-        {
-            return await action(view);
-        }
-        finally
-        {
-            PluginContextAdapter.Return(view, mirror);
-        }
-    }
-
-    /// <summary>
-    /// The <c>beforeLevel</c> of a lend (<see cref="PluginContextAdapter.Lend"/>, <see cref="PluginContextAdapter.Refresh"/>): a level
-    /// whose SDK request the core holds is read from it right before the level is written into its view. The adapter lends a parent
-    /// level only when the plug-in reads it, so a step that never reads its parent converts nothing of the held request (a bulk
-    /// message's inner steps stay linear in the targets). Internal for the plug-in step host (S.2i3b1, Decision 3).
-    /// </summary>
-    internal static Action<StepContext> HeldLevels(SdkMirror mirror) => level =>
-    {
-        if (AtCore.TryGetValue(level.InputParameters, out var held)) mirror.In(held);
-    };
-
-    /// <summary>
-    /// After a real-time workflow ran on a stage's bag (S.2h1d, Decision 5): what the run wrote in <paramref name="parameters"/> reaches
-    /// the caller's SDK parameters (its Target in place) once, as the lent view did (S.2i3b1, Decision 2).
-    /// </summary>
-    private static void WriteOutParameters(Run run, ParameterBag parameters)
-    {
-        if (run.Mirror.TryGetSdk(parameters, out _)) run.Mirror.Out(parameters);
+        if (run.OwnsAtCore) SdkChainEdge.AtCore.Remove(run.Request.Parameters);
+        run.Twins.In(run.Sdk);
     }
 
     /// <summary>
@@ -721,12 +540,12 @@ public sealed partial class PipelineExecutor
     private async Task<OrganizationResponse> CoreOperationAsync(Run run, CancellationToken ct)
     {
         var invocation = run.Invocation;
-        var paired = await CoreSdkBoundary.CoreAsync(core, run.Request, run.Mirror,
+        var paired = await CoreSdkBoundary.CoreAsync(core, run.Request, run.Twins,
             new CoreCall(invocation.Caller, run.Session, (nested, c) => CoreNestedAsync(nested, run, c), invocation.ServerSetValues), ct);
         run.CoreResponse = paired;
-        return run.Mirror.TryGetSdk(paired, out var twin) && twin is OrganizationResponse response
+        return run.Twins.TryGetSdk(paired, out var twin) && twin is OrganizationResponse response
             ? response
-            : run.Mirror.Out(paired)!; // a core that answers with a model response of its own
+            : run.Twins.Out(paired)!; // a core that answers with a model response of its own
     }
 
     /// <summary>
@@ -741,7 +560,7 @@ public sealed partial class PipelineExecutor
     /// </summary>
     private async Task<Response> CoreNestedAsync(Request nested, Run run, CancellationToken ct)
     {
-        var mirror = run.Mirror;
+        var mirror = run.Twins;
         var request = mirror.TryGetSdk(nested, out var twin) && twin is OrganizationRequest held ? held : mirror.Out(nested)!;
         var response = await ExecuteAsync(request,
             run.Invocation with
@@ -774,7 +593,7 @@ public sealed partial class PipelineExecutor
         var (created, id) = await StandardUpsert.ExecuteAsync(target, table, core, run.Session, async inner =>
         {
             var answer = await RunInnerAsync(StandardUpsert.CarryParameters(run.Request, inner), InnerKind.Upsert, run, ct);
-            if (run.Mirror.IsUnread(answer) && run.Mirror.TryGetSdk(answer, out var sdk)) run.Mirror.In((OrganizationResponse)sdk!);
+            if (run.Twins.IsUnread(answer) && run.Twins.TryGetSdk(answer, out var sdk)) run.Twins.In((OrganizationResponse)sdk!);
             return answer;
         }, StandardUpsert.IsCreateOnly(run.Request), ct);
         return new UpsertResponse
@@ -793,7 +612,7 @@ public sealed partial class PipelineExecutor
     private async Task<OrganizationResponse> BulkAsync(Run run, TableDefinition table, CancellationToken ct)
     {
         var singles = await BulkStage.ExecuteAsync(run.Request, table, inner => RunInnerAsync(inner, InnerKind.Bulk, run, ct), ct);
-        var mirror = run.Mirror;
+        var mirror = run.Twins;
         // Each inner run answers with its own response (RunInnerAsync: the paired model response or a shell, which pairs), so the bulk
         // response holds the inner runs' own instances; a response without its SDK twin is a server bug, never a silent copy.
         return BulkTargetsSdk.Response(run.Message, [.. singles.Select(single => single is null ? null
@@ -820,7 +639,7 @@ public sealed partial class PipelineExecutor
     /// </remarks>
     private async Task<Response> RunInnerAsync(Request inner, InnerKind kind, Run run, CancellationToken ct)
     {
-        var mirror = run.Mirror;
+        var mirror = run.Twins;
         var outerTarget = kind == InnerKind.Upsert && run.Request.Parameters.TryGetValue(Target, out var t) ? t as Record : null;
         if (outerTarget is not null && inner.Parameters.TryGetValue(Target, out var it) && it is Record copy && !mirror.TryGetSdk(copy, out _))
             PairUpsertCopy(copy, outerTarget, mirror);
@@ -878,32 +697,6 @@ public sealed partial class PipelineExecutor
         : throw new InvalidOperationException(
             $"The SDK twin of the Upsert Target lacks '{name}': every change of the Target before stage 30 must be written out (a server bug).");
 
-    /// <summary>
-    /// A create-only Upsert (Web API <c>If-None-Match: *</c>, its model request marked, <see cref="StandardUpsert.IsCreateOnly(Request)"/>)
-    /// may answer 412 for an existing row, so the caller first passes the guard of the Create it would otherwise run: one without the
-    /// right gets the same 403 whether the row exists or not. S.2e3c2b (Decision 7): the guard runs on a model Create of the Upsert's
-    /// model Target, as the checks of stage 20 left it; S.2e3c3a: what the guard changes is written out into the Target's SDK twin, the
-    /// caller's, once when it answers true and on a refusal of a request it may have changed first (<see cref="SecurityGuard.MayChange"/>,
-    /// as the guard's crossing form).
-    /// </summary>
-    private async Task CreateOnlyGuardedAsync(Run run, CancellationToken ct)
-    {
-        if (!StandardUpsert.IsCreateOnly(run.Request)) return;
-        var model = (Record)run.Request.Parameters[Target]!;
-        var create = new Request { Name = "Create", Parameters = { [Target] = model } };
-        bool changed;
-        try
-        {
-            changed = await guard.AuthorizeAsync(create, run.Invocation.Caller, run.Session, ct);
-        }
-        catch (Exception) when (SecurityGuard.MayChange(create))
-        {
-            run.Mirror.Out(model);
-            throw;
-        }
-        if (changed) run.Mirror.Out(model);
-    }
-
     // ---- the response ------------------------------------------------------------------------------------------------------------
 
     /// <summary>
@@ -920,10 +713,10 @@ public sealed partial class PipelineExecutor
         {
             // S.2e3b (Decision 7): a CRUD response is the core's model response, already written into its typed twin (an ordinary twin,
             // current): it is not read back. Any other core response is an unread shell, read in here.
-            run.ModelResponse = run.CoreResponse is { } answered && !run.Mirror.IsUnread(answered)
-                                && run.Mirror.TryGetSdk(answered, out var answeredTwin) && ReferenceEquals(answeredTwin, response)
+            run.ModelResponse = run.CoreResponse is { } answered && !run.Twins.IsUnread(answered)
+                                && run.Twins.TryGetSdk(answered, out var answeredTwin) && ReferenceEquals(answeredTwin, response)
                 ? answered
-                : run.Mirror.In(response)!;
+                : run.Twins.In(response)!;
             foreach (var (key, value) in run.ModelResponse.Results)
                 context.OutputParameters[run.MapsOutput ? PluginOutputKeys.GetValueOrDefault(key, key) : key] = value;
             if (run.Api is not null) CompleteCustomApi(run, dropped);
@@ -938,16 +731,9 @@ public sealed partial class PipelineExecutor
     /// <summary>The custom API's outputs brought to its declared response properties (<see cref="CustomApiValidator.Complete"/>).</summary>
     private static void CompleteCustomApi(Run run, SortedSet<string> dropped)
     {
-        var output = run.Mirror.Out(run.Context.OutputParameters)!;
+        var output = run.Twins.Out(run.Context.OutputParameters)!;
         dropped.UnionWith(CustomApiValidator.Complete(run.Api!, output));
-        run.Mirror.In(output);
-    }
-
-    /// <summary>The tables the message wrote, for the caches invalidated at the commit.</summary>
-    private void AddWrittenEntities(Run run, HashSet<string> written)
-    {
-        if (run.EntityName is not null) written.Add(run.EntityName);
-        if (!run.CustomAction) written.UnionWith(core.WrittenEntities(run.Request));
+        run.Twins.In(output);
     }
 
     /// <summary>
@@ -962,7 +748,7 @@ public sealed partial class PipelineExecutor
     private OrganizationResponse FinishResponse(Run run)
     {
         if (run.ModelResponse is not { } model) return run.Response!;
-        var mirror = run.Mirror;
+        var mirror = run.Twins;
         var response = run.Response!;
         var stepOutput = mirror.TryGetSdk(run.Context.OutputParameters, out var lent) ? lent as ParameterCollection : null;
         model.Results.Clear();
@@ -977,159 +763,7 @@ public sealed partial class PipelineExecutor
         return mirror.Out(model)!;
     }
 
-    // ---- the internal checks of stage 20 ----------------------------------------------------------------------------------------
-
-    /// <summary>
-    /// The custom API rules of stage 20 (<see cref="CustomApiAuthoring"/>, plan 3.1), for every caller but
-    /// <see cref="Caller.Internal"/>: before a Create, Update or Delete of the custom API tables, on the model request. A Delete of an API
-    /// keeps its message in <see cref="Run.ApiMessage"/>, which <see cref="CustomApiAuthoring.AfterDeleteAsync"/> removes after the core
-    /// Delete. An Update of a missing record is left to the core operation's 404. Returns true when the Target changed.
-    /// </summary>
-    private async Task<bool> AuthorCustomApiAsync(Run run, CancellationToken ct)
-    {
-        var entityName = run.EntityName;
-        if (run.Invocation.Caller == Caller.Internal || entityName is null || !CustomApiTables.All.Contains(entityName)
-            || !run.Request.Parameters.TryGetValue(Target, out var target)) return false;
-        switch (run.Request.Name?.ToLowerInvariant())
-        {
-            case "create" when target is Record created:
-                return await customApiAuthoring.BeforeCreateAsync(run.Request, created, run.Session, ct);
-            case "update" when target is Record updated && run.EntityId != Guid.Empty
-                               && await StoredImageAsync(entityName, run.EntityId, null, run.Session, ct) is { } existing:
-                return await customApiAuthoring.BeforeUpdateAsync(updated, existing, run.Session, ct);
-            case "delete" when target is RecordReference deleted:
-                run.ApiMessage = await customApiAuthoring.BeforeDeleteAsync(deleted, run.Session, ct);
-                return false;
-            default:
-                return false;
-        }
-    }
-
-    /// <summary>
-    /// The internal check of stage 20 on the model request: a Create/Update of a registration entity goes through the
-    /// <see cref="RegistrationValidator"/> (an Update on the stored record overlaid with the target; a missing record is
-    /// left to the core operation's 404); an Associate or Disassociate over <c>eventhandler</c> is refused. Returns true when the Target
-    /// changed.
-    /// </summary>
-    private async Task<bool> ValidateRegistrationAsync(Run run, CancellationToken ct)
-    {
-        RegistrationValidator.DemandNotEventHandlerAssociate(run.Request);
-        var entityName = run.EntityName;
-        if (entityName is null || !StepRegistry.RegistrationEntities.Contains(entityName)
-            || !run.Request.Parameters.TryGetValue(Target, out var t) || t is not Record target) return false;
-        if (string.Equals(run.Request.Name, "Create", StringComparison.OrdinalIgnoreCase))
-            return await validator.ValidateAsync(entityName, target, null, run.Session, ct);
-        if (string.Equals(run.Request.Name, "Update", StringComparison.OrdinalIgnoreCase) && run.EntityId != Guid.Empty
-            && await StoredImageAsync(entityName, run.EntityId, null, run.Session, ct) is { } existing)
-            return await validator.ValidateAsync(entityName, target, existing, run.Session, ct);
-        return false;
-    }
-
-    /// <summary>
-    /// The checks of a public Create or Update of <c>workflow</c> or <c>processtrigger</c> (plan 2.21, ruling A16) on the model Target as
-    /// it is now: <see cref="SystemTableRules.DemandValidProcessWrite(string, Record, Caller)"/>, then <see cref="IWorkflowPipelineHook.ValidateWriteAsync"/>
-    /// (the stored row, the XAML). A Create of <c>workflow</c> without a <c>type</c> is a definition: the Target gets <c>type</c> 1 (Dataverse's
-    /// default from memory, checklist 1a), so the registry and the activation, which read definitions by their type, find it.
-    /// <see cref="Caller.Internal"/> is exempt from every rule.
-    /// </summary>
-    /// <remarks>
-    /// (S.2h1d, Decision 5): the hook takes the model Target of the request as it is now. The <c>type</c> 1 (<see cref="ChoiceValue"/> 1)
-    /// is set on the model before the hook; the write-out keeps the caller's attributes in today's order (<c>SdkRecords.Refill</c> removes
-    /// and sets by key, so <c>type</c> takes a slot the caller freed, as a direct write did).
-    /// </remarks>
-    /// <returns>The message (Create or Update) of a <c>workflow</c> write, else null; and whether the Target changed (<c>type</c> 1).</returns>
-    private async Task<(string? Message, bool Wrote)> ValidateWorkflowWriteAsync(Run run, CancellationToken ct)
-    {
-        var entityName = run.EntityName;
-        if (entityName is not (WorkflowSchema.Table or WorkflowSchema.TriggerTable)
-            || !run.Request.Parameters.TryGetValue(Target, out var t) || t is not Record target) return (null, false);
-        var message = run.Request.Name?.ToLowerInvariant() switch { "create" => "Create", "update" => "Update", _ => null };
-        if (message is null) return (null, false);
-        var caller = run.Invocation.Caller;
-        SystemTableRules.DemandValidProcessWrite(message, target, caller);
-        if (entityName != WorkflowSchema.Table) return (null, false);
-        var wrote = caller != Caller.Internal && message == "Create" && !target.Contains(WorkflowSchema.TypeColumn);
-        if (wrote) target[WorkflowSchema.TypeColumn] = new ChoiceValue((int)WorkflowSchema.Type.Definition);
-        await _workflows.ValidateWriteAsync(run.Session, caller, message, target, ct);
-        return (message, wrote);
-    }
-
-    /// <summary>
-    /// The workflow part of the internal check of stage 20, after the pre-operation plug-ins: a public write of a process is checked
-    /// again (<see cref="ValidateWorkflowWriteAsync"/>: a plug-in may have widened the Target), then an Update of <c>workflow</c>
-    /// (SetState arrives as one) whose <c>statecode</c> differs from the stored one activates or deactivates the definition through
-    /// the <see cref="IWorkflowPipelineHook"/> (plan 2.14, ruling W4), in the Update's transaction. A missing record is left to the
-    /// core operation's 404. Returns true when the Target changed.
-    /// </summary>
-    private async Task<bool> CheckWorkflowWriteAsync(Run run, CancellationToken ct)
-    {
-        var (message, wrote) = await ValidateWorkflowWriteAsync(run, ct);
-        if (message != "Update" || run.EntityId == Guid.Empty
-            || run.Request.Parameters[Target] is not Record target
-            || (!target.Contains("statecode") && !target.Contains("statuscode"))) return wrote;
-        if (await StoredImageAsync(run.EntityName!, run.EntityId, ["statecode", WorkflowSchema.TypeColumn], run.Session, ct)
-            is not { } stored) return wrote;
-        // Only a definition changes state: a state or status Update of an activation (or any other type) is 400, even when it asks
-        // for the state the row already has (final review M5).
-        if (stored.SdkValue<ChoiceValue>(WorkflowSchema.TypeColumn)?.Value is { } type and not (int)WorkflowSchema.Type.Definition)
-            throw XrmdFaultException.InvalidArgument(
-                $"The process {run.EntityId} is not a definition (type {type}): only a definition (type 1) is activated or deactivated.");
-        if (target.SdkValue<ChoiceValue>("statecode") is not { } state
-            || stored.SdkValue<ChoiceValue>("statecode")?.Value == state.Value) return wrote;
-        await _workflows.OnSetStateAsync(run.Session, run.Invocation.Caller, run.EntityId, state.Value, ct);
-        return wrote;
-    }
-
-    /// <summary>
-    /// The internal check of stage 20 for <c>serviceendpoint</c> (plan 3.2), for every caller, on the model request: a Create or Update
-    /// must give an accepted webhook as the row will be (<see cref="ServiceEndpointRules.ValidateAsync(Record, Record?, bool, WebhookSecrets, DataSession, CancellationToken)"/>),
-    /// then its <c>authvalue</c> is taken out of the target into the secret table (<see cref="WebhookSecrets.TakeAsync(Record, DataSession, CancellationToken)"/>),
-    /// the endpoint kept in <see cref="Run.WebhookSecret"/>; a Delete removes the secret (its steps and their images go through the Delete
-    /// Cascade relationship). An Update of a missing record is left to the core operation's 404. Returns true when the Target changed:
-    /// when a value was taken (pre-flight ruling P6).
-    /// </summary>
-    private async Task<bool> AuthorServiceEndpointAsync(Run run, CancellationToken ct)
-    {
-        var entityName = run.EntityName;
-        if (entityName != ServiceEndpointSchema.Table || !run.Request.Parameters.TryGetValue(Target, out var target)) return false;
-        switch (run.Request.Name?.ToLowerInvariant())
-        {
-            case "create" when target is Record created:
-                await ServiceEndpointRules.ValidateAsync(created, null, Options.WebhookAllowAnyPort, webhookSecrets, run.Session, ct);
-                run.WebhookSecret = await webhookSecrets.TakeAsync(created, run.Session, ct);
-                return run.WebhookSecret is not null;
-            case "update" when target is Record updated && run.EntityId != Guid.Empty
-                               && await StoredImageAsync(entityName, run.EntityId, null, run.Session, ct) is { } existing:
-                await ServiceEndpointRules.ValidateAsync(updated, existing, Options.WebhookAllowAnyPort, webhookSecrets, run.Session, ct);
-                run.WebhookSecret = await webhookSecrets.TakeAsync(updated, run.Session, ct);
-                return run.WebhookSecret is not null;
-            case "delete" when target is RecordReference deleted:
-                await webhookSecrets.DeleteAsync(deleted.Id, run.Session, ct);
-                return false;
-            default:
-                return false;
-        }
-    }
-
     // ---- images --------------------------------------------------------------------------------------------------------------------
-
-    /// <summary>
-    /// The pre images of an execution, read before stage 20: the record's, and for a bulk execution (#76, ruling B6) one per target
-    /// (none is registered on CreateMultiple), whose ids are read on the model request (S.2e3c3a, Decision 8).
-    /// </summary>
-    private async Task<StepImages> PreImagesAsync(Run run, IReadOnlyList<StageStep>[] stages, CancellationToken ct)
-    {
-        Record? pre = null;
-        if (PreImageMessages.Contains(run.Message) && run.EntityName is not null)
-            pre = await ReadImageAsync(run.EntityName, run.EntityId, stages, pre: true, run, ct);
-        Record?[]? preList = null;
-        if (run.BulkTable is { } bulkTable)
-        {
-            // The model request is current: the views of stage 10 were read back into it when they returned.
-            preList = await ReadImagesAsync(bulkTable.LogicalName!, BulkTargets.TargetIds(run.Request, bulkTable, null), stages, pre: true, run, ct);
-        }
-        return new StepImages(pre, null, preList, null);
-    }
 
     /// <summary>
     /// <paramref name="images"/> with the post images, read after stage 30: the record's, and for a bulk execution one per target (a
@@ -1151,210 +785,6 @@ public sealed partial class PipelineExecutor
     /// <summary>The <c>Ids</c> of a CreateMultiple's response; null for any other response.</summary>
     private static Guid[]? CreatedIds(OrganizationResponse? response) =>
         response is not null && response.Results.TryGetValue("Ids", out var ids) ? ids as Guid[] : null;
-
-    /// <summary>
-    /// Reads the record once with the union of the attributes the steps' pre (type 0/2) or post (type 1/2) images ask
-    /// for; null when no step wants such an image or the record does not exist. The SDK boundary converts the image once, into the
-    /// chain's mirror (<see cref="ImageAsync"/>), so the record's SDK twin is the one <c>Entity</c> <see cref="AddImages"/> projects from.
-    /// </summary>
-    private async Task<Record?> ReadImageAsync(string entityName, Guid id, IReadOnlyList<StageStep>[] stages, bool pre, Run run,
-        CancellationToken ct)
-    {
-        var images = stages.SelectMany(s => s).SelectMany(s => s.Step.Images).Where(i => Wants(i, pre)).ToList();
-        if (images.Count == 0 || id == Guid.Empty) return null;
-        var attributes = images.Any(i => i.Attributes is null)
-            ? null
-            : images.SelectMany(i => i.Attributes!).Distinct(StringComparer.Ordinal).ToArray();
-        return await ImageAsync(entityName, id, attributes, run.Mirror, run.Session, ct);
-    }
-
-    /// <summary>
-    /// The record <paramref name="entityName"/> <paramref name="id"/> as an image (S.2e3a): read by the core and converted once into
-    /// <paramref name="mirror"/> by the SDK boundary (S.2e3c3b1, Decision 6: <see cref="CoreSdkBoundary.ImageAsync"/>), so its SDK
-    /// twin there is the boundary's own <c>Entity</c>.
-    /// </summary>
-    private Task<Record?> ImageAsync(string entityName, Guid id, string[]? attributes, SdkMirror mirror, DataSession session,
-        CancellationToken ct) =>
-        CoreSdkBoundary.ImageAsync(core, new RecordReference { LogicalName = entityName, Id = id }, attributes, session, mirror, ct);
-
-    /// <summary>
-    /// A stored row the internal checks of stage 20 and the owner lookup of the real-time workflows read (S.2e3c2b, Decision 2): read by
-    /// the core on the model with no mirror named, so nothing is converted.
-    /// </summary>
-    private Task<Record?> StoredImageAsync(string entityName, Guid id, string[]? attributes, DataSession session, CancellationToken ct) =>
-        core.RetrieveImageAsync(new RecordReference { LogicalName = entityName, Id = id }, attributes, session, ct);
-
-    /// <summary>
-    /// The image of each record of <paramref name="ids"/>, in order, for the image collections of a bulk execution (#76, ruling
-    /// B6): one read per record (<see cref="ReadImageAsync"/>; none when no step wants such an image).
-    /// </summary>
-    private async Task<Record?[]> ReadImagesAsync(string entityName, Guid[] ids, IReadOnlyList<StageStep>[] stages, bool pre, Run run,
-        CancellationToken ct)
-    {
-        var images = new Record?[ids.Length];
-        for (var i = 0; i < ids.Length; i++) images[i] = await ReadImageAsync(entityName, ids[i], stages, pre, run, ct);
-        return images;
-    }
-
-    /// <summary>
-    /// Gives <paramref name="context"/> the images of <paramref name="entry"/>'s step (post images only when <paramref name="post"/>).
-    /// A bulk execution's step and a step merged into a single-record execution (#76, ruling B6) get them only in
-    /// <c>PreEntityImagesCollection</c>/<c>PostEntityImagesCollection</c>, one collection per target (one for a merged step);
-    /// any other step in <c>PreEntityImages</c>/<c>PostEntityImages</c>. Each image is projected from the record the core read (its
-    /// SDK twin, so the values stay the instances every step's image shares), then crosses into the model.
-    /// </summary>
-    private static void AddImages(StepContext context, StageStep entry, StepImages images, bool post, SdkMirror mirror)
-    {
-        var step = entry.Step;
-        var preImage = Sdk(images.Pre, mirror);
-        var postImage = post ? Sdk(images.Post, mirror) : null;
-        if (images.PreList is not null || entry.MultipleView)
-        {
-            context.PreEntityImagesCollection =
-                [.. (images.PreList?.Select(r => Sdk(r, mirror)) ?? [preImage]).Select(e => ImageCollection(step, e, pre: true, mirror))];
-            if (post)
-                context.PostEntityImagesCollection =
-                    [.. (images.PostList?.Select(r => Sdk(r, mirror)) ?? [postImage]).Select(e => ImageCollection(step, e, pre: false, mirror))];
-            return;
-        }
-        foreach (var image in step.Images)
-        {
-            if (preImage is not null && Wants(image, pre: true)) context.PreEntityImages[image.Alias] = Image(preImage, image.Attributes, mirror);
-            if (postImage is not null && Wants(image, pre: false)) context.PostEntityImages[image.Alias] = Image(postImage, image.Attributes, mirror);
-        }
-    }
-
-    private static Entity? Sdk(Record? record, SdkMirror mirror) =>
-        record is not null && mirror.TryGetSdk(record, out var sdk) ? (Entity)sdk! : null;
-
-    /// <summary>The pre or post images <paramref name="step"/> asks for, taken from <paramref name="record"/> (empty when null).</summary>
-    private static IDictionary<string, Record> ImageCollection(PluginStep step, Entity? record, bool pre, SdkMirror mirror)
-    {
-        var collection = new Dictionary<string, Record>(StringComparer.Ordinal);
-        if (record is null) return collection;
-        foreach (var image in step.Images)
-            if (Wants(image, pre)) collection[image.Alias] = Image(record, image.Attributes, mirror);
-        return collection;
-    }
-
-    private static Record Image(Entity source, string[]? attributes, SdkMirror mirror) => (Record)mirror.In(Project(source, attributes))!;
-
-    /// <summary>A copy of <paramref name="source"/> with only <paramref name="attributes"/> (null: all of them).</summary>
-    private static Entity Project(Entity source, string[]? attributes)
-    {
-        var copy = new Entity(source.LogicalName, source.Id);
-        foreach (var (name, value) in source.Attributes)
-            if (attributes is null || attributes.Contains(name, StringComparer.Ordinal)) copy[name] = value;
-        foreach (var (name, value) in source.FormattedValues)
-            if (copy.Attributes.ContainsKey(name)) copy.FormattedValues[name] = value;
-        return copy;
-    }
-
-    // ---- real-time workflows -----------------------------------------------------------------------------------------------------
-
-    /// <summary>What a write is matched against the real-time workflows on (plan 2.14, ruling W5).</summary>
-    /// <param name="Message">Create, Update, Assign, SetState or Delete.</param>
-    /// <param name="Columns">The columns of the <c>Target</c> as the request sent them.</param>
-    /// <param name="Owner">The record's owner before the operation; null for a table without owner.</param>
-    private sealed record WorkflowTrigger(string Message, IReadOnlyCollection<string> Columns, RecordOwner? Owner);
-
-    /// <summary>The messages real-time workflows run on; SetState arrives as an Update (<see cref="SetStateAsUpdate"/>).</summary>
-    private static readonly HashSet<string> WorkflowMessages = new(StringComparer.OrdinalIgnoreCase) { "Create", "Update", "Assign", "Delete" };
-
-    /// <summary>
-    /// The <see cref="WorkflowTrigger"/> of a write, or null when no activated real-time workflow, server-side business rule or
-    /// background workflow has the table as its primary entity: then nothing is read (<see cref="IWorkflowPipelineHook.HasRealtimeAsync"/>
-    /// and <see cref="IWorkflowPipelineHook.HasBackgroundAsync"/> answer from memory). Read on the model request (S.2e3c2b), which the
-    /// views of stage 10 left current.
-    /// </summary>
-    private async Task<WorkflowTrigger?> WorkflowTriggerAsync(Run run, CancellationToken ct)
-    {
-        var request = run.Request;
-        var entityName = run.EntityName;
-        if (entityName is null || !WorkflowMessages.TryGetValue(request.Name!, out var message)
-            || !(await _workflows.HasRealtimeAsync(entityName, ct) || await _workflows.HasBackgroundAsync(entityName, ct))) return null;
-        var target = request.Parameters.TryGetValue(Target, out var t) ? t as Record : null;
-        // W5: a SetState triggers as SetState (its columns are statecode and statuscode), not as an Update of any column.
-        if (message == "Update" && AuditActionHint.Of(request) == AuditActions.SetState) message = "SetState";
-        IReadOnlyCollection<string> columns = target is null ? [] : target.Attributes.Keys.ToList();
-        return new WorkflowTrigger(message, columns,
-            await RecordOwnerAsync(message, entityName, run.EntityId, target, run.Invocation.Caller, run.Session, ct));
-    }
-
-    /// <summary>
-    /// The owner of the record and its business unit, as the scope of a workflow compares them (W5): on a Create the <c>ownerid</c>
-    /// the model Target sets (else the caller), otherwise the stored owner, read by the core with no mirror. Null for a table without
-    /// owner or a missing record (the core operation reports it). A wrong-typed <c>ownerid</c> or <c>owningbusinessunit</c> fails with
-    /// the SDK's cast text (<c>SdkValue</c>, S.2e3c2a Decision 2).
-    /// </summary>
-    private async Task<RecordOwner?> RecordOwnerAsync(string message, string entityName, Guid entityId, Record? target, Caller caller,
-        DataSession session, CancellationToken ct)
-    {
-        var entity = metadata.GetEntity(session, entityName);
-        if (entity?.OwnershipType is not { } ownership || (ownership & (OwnershipTypes.UserOwned | OwnershipTypes.TeamOwned)) == 0) return null;
-        if (message == "Create")
-        {
-            var owner = target?.SdkValue<RecordReference>("ownerid") ?? new RecordReference { LogicalName = "systemuser", Id = caller.UserId };
-            if (target?.SdkValue<RecordReference>("owningbusinessunit") is { } unit) return new RecordOwner(owner.Id, unit.Id);
-            if (owner.Id == caller.UserId) return new RecordOwner(owner.Id, caller.BusinessUnitId);
-            var principal = await StoredImageAsync(owner.LogicalName, owner.Id, ["businessunitid"], session, ct);
-            return new RecordOwner(owner.Id, principal?.SdkValue<RecordReference>("businessunitid")?.Id ?? Guid.Empty);
-        }
-        // No owner can be read (no id, or the record does not exist): the matcher then applies no scope. That is safe: a write of a
-        // missing record fails in the core operation (404) and rolls back what a stage 20 workflow did before it; a Create has no id
-        // here but takes the branch above.
-        if (entityId == Guid.Empty
-            || await StoredImageAsync(entityName, entityId, ["ownerid", "owningbusinessunit"], session, ct) is not { } stored
-            || stored.SdkValue<RecordReference>("ownerid") is not { } storedOwner) return null;
-        return new RecordOwner(storedOwner.Id, stored.SdkValue<RecordReference>("owningbusinessunit")?.Id ?? Guid.Empty);
-    }
-
-    // ---- the step's SDK parts ----------------------------------------------------------------------------------------------------
-
-    /// <summary>
-    /// Posts the context of a step on a <c>serviceendpoint</c> (plan 3.2) to its webhook: the model's remote context written by the own
-    /// serializer when the model set carries it and no value has an SDK twin that is not plain (<see cref="SdkMirror.IsPlainTwin"/>),
-    /// else, as before, the remote context of the view the mirror lends (an early-bound entity keeps its contract, a value the model
-    /// does not know is written as itself). Either way the levels the core holds are read first. No trace is written (Dataverse writes
-    /// none for a webhook). A context that cannot be serialized
-    /// (<see cref="SerializationException"/> or <see cref="InvalidDataContractException"/>) fails as a final 500 <c>0x80040224</c>
-    /// whose message names the endpoint only (never the value that could not be serialized). <paramref name="chain"/> is read with an
-    /// explicit cast (S.2i3b1, Decision 2).
-    /// </summary>
-    /// <exception cref="PluginExecutionException">The delivery failed (<see cref="WebhookSender.SendAsync"/>).</exception>
-    private async Task SendWebhookAsync(WebhookEndpoint endpoint, StepContext context, IChainMirror chain, CancellationToken ct)
-    {
-        var mirror = (SdkMirror)chain;
-        try
-        {
-            SyncBoundaries(context, mirror);
-            var model = context.ToRemote();
-            if (ModelSet.CanCarry(model, mirror.IsPlainTwin))
-            {
-                await webhookSender.SendAsync(endpoint, model, context.OrganizationName!, ct);
-                return;
-            }
-
-            RemoteExecutionContext remote;
-            var view = PluginContextAdapter.Lend(context, mirror, HeldLevels(mirror));
-            try
-            {
-                remote = AsyncContextSerializer.ToRemote(view);
-            }
-            finally
-            {
-                PluginContextAdapter.Return(view, mirror);
-            }
-            await webhookSender.SendAsync(endpoint, remote, context.OrganizationName!, ct);
-        }
-        catch (Exception ex) when (ex is SerializationException or InvalidDataContractException)
-        {
-            _logger.LogWarning("The context for webhook {Endpoint} could not be serialized: {Error}.", endpoint.Name, ex.GetType().Name);
-            throw new PluginExecutionException(new XrmdFaultException(ErrorCodes.UnexpectedPluginException,
-                $"Endpoint unavailable: webhook '{endpoint.Name}' could not be sent the context: it holds a value that cannot be serialized.",
-                500), unexpected: false);
-        }
-    }
 }
 
 /// <summary>
@@ -1370,4 +800,132 @@ internal static class CoreHandOff
     /// Decision 8; S.2f4: only a stage 30 that is not the core's dispatch).
     /// </summary>
     internal static readonly AsyncLocal<Action<Request>?> Held = new();
+}
+
+/// <summary>
+/// The SDK edge of an execution chain (S.2i3b2a, Decision 2): the one <see cref="IChainEdge"/>, over the chain's
+/// <see cref="SdkMirror"/>, read from the handle with an explicit cast (a handle of another kind is an
+/// <see cref="InvalidCastException"/>). It also holds the registry of the levels the core holds and their readers, and the lending
+/// of a view (S.2i3b2a, Decision 3).
+/// </summary>
+public sealed class SdkChainEdge(WebhookSender webhooks) : IChainEdge
+{
+    /// <summary>
+    /// The <c>InputParameters</c> of the executions whose SDK request the core holds, or that are registered for a merge run
+    /// (<c>Run.MergeOnModel</c>, S.2e3c3a: no window, but the two reads stay), between the executor's <c>HoldAtCoreAsync</c> and
+    /// <c>ReleaseCore</c>, with that request's parameters: a level of a nested chain lent meanwhile is first read from it
+    /// (<see cref="HeldLevels"/>, <see cref="SyncBoundaries"/>), so the view never writes stale model values over what the core did.
+    /// Internal for those two, which stay in the SDK half of the executor (S.2i3b2a, Decision 3).
+    /// </summary>
+    internal static readonly ConditionalWeakTable<ParameterBag, ParameterCollection> AtCore = new();
+
+    /// <inheritdoc/>
+    public bool HasTwin(IChainMirror chain, object model) => ((SdkMirror)chain).TryGetSdk(model, out _);
+
+    /// <inheritdoc/>
+    public void WriteOut(IChainMirror chain, object model) => ((SdkMirror)chain).Out(model);
+
+    /// <inheritdoc/>
+    public bool IsPlainTwin(IChainMirror chain, object model) => ((SdkMirror)chain).IsPlainTwin(model);
+
+    /// <inheritdoc/>
+    public string TypeName(IChainMirror chain, object value) => TwinTypeName((SdkMirror)chain, value);
+
+    /// <inheritdoc/>
+    public void SyncHeld(IChainMirror chain, StepContext context) => SyncBoundaries(context, (SdkMirror)chain);
+
+    /// <inheritdoc/>
+    public Task<Record?> ImageAsync(IChainMirror chain, IPipelineCore core, RecordReference record, string[]? attributes,
+        DataSession session, CancellationToken ct) =>
+        CoreSdkBoundary.ImageAsync(core, record, attributes, session, (SdkMirror)chain, ct);
+
+    /// <inheritdoc/>
+    public Record ProjectImage(IChainMirror chain, Record image, string[]? attributes)
+    {
+        var mirror = (SdkMirror)chain;
+        if (!mirror.TryGetSdk(image, out var sdk))
+            throw new InvalidOperationException("The image has no SDK twin: it must be read through the chain's edge (a server bug).");
+        return (Record)mirror.In(Project((Entity)sdk!, attributes))!;
+    }
+
+    /// <inheritdoc/>
+    public async Task SendWebhookAsync(IChainMirror chain, WebhookEndpoint endpoint, StepContext context, string organizationName,
+        CancellationToken ct)
+    {
+        var mirror = (SdkMirror)chain;
+        RemoteExecutionContext remote;
+        var view = PluginContextAdapter.Lend(context, mirror, HeldLevels(mirror));
+        try
+        {
+            remote = AsyncContextSerializer.ToRemote(view);
+        }
+        finally
+        {
+            PluginContextAdapter.Return(view, mirror);
+        }
+        await webhooks.SendAsync(endpoint, remote, organizationName, ct);
+    }
+
+    /// <summary>
+    /// The name a refusal text gives <paramref name="value"/> (S.2i3b2a, Decision 5): the type of its SDK twin in
+    /// <paramref name="mirror"/>, the value the caller sent (an early-bound subclass keeps its own name, as on the SDK request); a
+    /// value with no twin by <see cref="SdkTypeNames.Of"/>.
+    /// </summary>
+    internal static string TwinTypeName(SdkMirror mirror, object value) =>
+        mirror.TryGetSdk(value, out var sdk) && sdk is not null ? sdk.GetType().Name : SdkTypeNames.Of(value.GetType());
+
+    /// <summary>
+    /// The <c>beforeLevel</c> of a lend (<see cref="PluginContextAdapter.Lend"/>, <see cref="PluginContextAdapter.Refresh"/>): a level
+    /// whose SDK request the core holds is read from it right before the level is written into its view. The adapter lends a parent
+    /// level only when the plug-in reads it, so a step that never reads its parent converts nothing of the held request (a bulk
+    /// message's inner steps stay linear in the targets). Internal for the plug-in step host (S.2i3b1, Decision 3).
+    /// </summary>
+    internal static Action<StepContext> HeldLevels(SdkMirror mirror) => level =>
+    {
+        if (AtCore.TryGetValue(level.InputParameters, out var held)) mirror.In(held);
+    };
+
+    /// <summary>
+    /// Before a context is serialized whole (the asynchronous queue and a webhook write every level, from the model or from the view the
+    /// mirror lends): each level of its chain whose request the core holds is first read from the SDK request, so the model, and the write
+    /// of the view (an <c>Out</c>), carry what the core did.
+    /// </summary>
+    private static void SyncBoundaries(StepContext context, SdkMirror mirror)
+    {
+        for (var level = context; level is not null; level = level.ParentContext)
+            if (AtCore.TryGetValue(level.InputParameters, out var held)) mirror.In(held);
+    }
+
+    /// <summary>
+    /// Runs <paramref name="action"/> with the plug-in view of <paramref name="context"/>, then reads the view back into the model, also
+    /// when it fails. A level the core holds is read into the model before it is lent (<see cref="HeldLevels"/>). Public (S.2h1d,
+    /// Decision 5) for the custom workflow activity host, which lends the view of its run's parent context while the activity runs; on
+    /// the chain's edge since S.2i3b2a (Decision 3).
+    /// </summary>
+    public static async Task<T> LendViewAsync<T>(StepContext context, SdkMirror mirror, Func<XrmdPluginExecutionContext, Task<T>> action)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        ArgumentNullException.ThrowIfNull(mirror);
+        ArgumentNullException.ThrowIfNull(action);
+        var view = PluginContextAdapter.Lend(context, mirror, HeldLevels(mirror));
+        try
+        {
+            return await action(view);
+        }
+        finally
+        {
+            PluginContextAdapter.Return(view, mirror);
+        }
+    }
+
+    /// <summary>A copy of <paramref name="source"/> with only <paramref name="attributes"/> (null: all of them).</summary>
+    private static Entity Project(Entity source, string[]? attributes)
+    {
+        var copy = new Entity(source.LogicalName, source.Id);
+        foreach (var (name, value) in source.Attributes)
+            if (attributes is null || attributes.Contains(name, StringComparer.Ordinal)) copy[name] = value;
+        foreach (var (name, value) in source.FormattedValues)
+            if (copy.Attributes.ContainsKey(name)) copy.FormattedValues[name] = value;
+        return copy;
+    }
 }

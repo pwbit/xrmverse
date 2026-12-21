@@ -1,0 +1,2034 @@
+plain values
+  sdk: ok pe_textOut String "changed"
+    job: {job} name String "new_peInnerApi::40:1", statecode Int32 3, statuscode Int32 30, message null
+    job: {job} name String "new_peWindowApi::40:1", statecode Int32 3, statuscode Int32 30, message null
+    --- dump Create|20|0|3 ---
+    Context: @1
+      AuthenticatedUserId: Guid:{user}
+      BusinessUnitId: Guid:{id1}
+      CorrelationId: Guid:{id2}
+      Depth: Int32:3
+      EnvironmentId: null
+      InitiatingUserAgent: null
+      InitiatingUserApplicationId: Guid:{empty}
+      InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+      InitiatingUserId: Guid:{user}
+      InputParameters: ParameterCollection[1] @2
+        Target: Entity(pb_pipe) @3
+          Id: Guid:{empty}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[1] @4
+            pb_name: String:"new_peInnerApi|40|2|{empty}"
+          FormattedValues: FormattedValueCollection[0] @5
+          KeyAttributes: KeyAttributeCollection[0] @6
+          RelatedEntities: RelatedEntityCollection[0] @7
+      IsApplicationUser: Boolean:False
+      IsExecutingOffline: Boolean:False
+      IsInTransaction: Boolean:True
+      IsOfflinePlayback: Boolean:False
+      IsPortalsClientCall: Boolean:False
+      IsolationMode: Int32:2
+      MessageName: String:"Create"
+      Mode: Int32:0
+      OperationCreatedOn: DateTime:{date}
+      OperationId: Guid:{id3}
+      OrganizationId: Guid:{id4}
+      OrganizationName: String:"Test Org"
+      OutputParameters: ParameterCollection[0] @8
+      OwningExtension: EntityReference @9
+        LogicalName: String:"sdkmessageprocessingstep"
+        Id: Guid:{id5}
+        Name: String:"Create:pb_pipe:20:1"
+        KeyAttributes: KeyAttributeCollection[0] @10
+        RowVersion: null
+      ParentContext: Context @11
+        AuthenticatedUserId: Guid:{user}
+        BusinessUnitId: Guid:{id1}
+        CorrelationId: Guid:{id2}
+        Depth: Int32:2
+        EnvironmentId: null
+        InitiatingUserAgent: null
+        InitiatingUserApplicationId: Guid:{empty}
+        InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+        InitiatingUserId: Guid:{user}
+        InputParameters: ParameterCollection[1] @12
+          Text: String:"nested"
+        IsApplicationUser: Boolean:False
+        IsExecutingOffline: Boolean:False
+        IsInTransaction: Boolean:True
+        IsOfflinePlayback: Boolean:False
+        IsPortalsClientCall: Boolean:False
+        IsolationMode: Int32:2
+        MessageName: String:"new_peInnerApi"
+        Mode: Int32:0
+        OperationCreatedOn: DateTime:{date}
+        OperationId: Guid:{id6}
+        OrganizationId: Guid:{id4}
+        OrganizationName: String:"Test Org"
+        OutputParameters: ParameterCollection[1] @13
+          TextOut: String:"nested"
+        OwningExtension: EntityReference @14
+          LogicalName: String:"sdkmessageprocessingstep"
+          Id: Guid:{id7}
+          Name: String:"new_peInnerApi::40:2"
+          KeyAttributes: KeyAttributeCollection[0] @15
+          RowVersion: null
+        ParentContext: Context @16
+          AuthenticatedUserId: Guid:{user}
+          BusinessUnitId: Guid:{id1}
+          CorrelationId: Guid:{id2}
+          Depth: Int32:1
+          EnvironmentId: null
+          InitiatingUserAgent: null
+          InitiatingUserApplicationId: Guid:{empty}
+          InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+          InitiatingUserId: Guid:{user}
+          InputParameters: ParameterCollection[2] @17
+            Call: String:"new_peInnerApi"
+            pe_text: String:"changed"
+          IsApplicationUser: Boolean:False
+          IsExecutingOffline: Boolean:False
+          IsInTransaction: Boolean:True
+          IsOfflinePlayback: Boolean:False
+          IsPortalsClientCall: Boolean:False
+          IsolationMode: Int32:2
+          MessageName: String:"new_peWindowApi"
+          Mode: Int32:0
+          OperationCreatedOn: DateTime:{date}
+          OperationId: Guid:{id8}
+          OrganizationId: Guid:{id4}
+          OrganizationName: String:"Test Org"
+          OutputParameters: ParameterCollection[2] @18
+            CallOut: String:"new_peInnerApi"
+            pe_textOut: String:"changed"
+          OwningExtension: EntityReference @19
+            LogicalName: String:"sdkmessageprocessingstep"
+            Id: Guid:{empty}
+            Name: String:"new_peWindowApi"
+            KeyAttributes: KeyAttributeCollection[0] @20
+            RowVersion: null
+          ParentContext: null
+          PortalsContactId: Guid:{empty}
+          PostEntityImages: EntityImageCollection[0] @21
+          PostEntityImagesCollection: EntityImageCollection[][0] @22
+          PreEntityImages: EntityImageCollection[0] @23
+          PreEntityImagesCollection: EntityImageCollection[][0] @24
+          PrimaryEntityId: Guid:{empty}
+          PrimaryEntityName: String:"none"
+          RequestId: Guid:{id9}
+          SecondaryEntityName: String:"none"
+          SharedVariables: ParameterCollection[0] @25
+          Stage: Int32:30
+          TenantId: Guid:{empty}
+          UserAzureActiveDirectoryObjectId: Guid:{empty}
+          UserId: Guid:{user}
+        PortalsContactId: Guid:{empty}
+        PostEntityImages: EntityImageCollection[0] @26
+        PostEntityImagesCollection: EntityImageCollection[][0] @27
+        PreEntityImages: EntityImageCollection[0] @28
+        PreEntityImagesCollection: EntityImageCollection[][0] @29
+        PrimaryEntityId: Guid:{empty}
+        PrimaryEntityName: String:"none"
+        RequestId: Guid:{id10}
+        SecondaryEntityName: String:"none"
+        SharedVariables: ParameterCollection[2] @30
+          dump: Int32:20
+          dumped: String:"20"
+        Stage: Int32:40
+        TenantId: Guid:{empty}
+        UserAzureActiveDirectoryObjectId: Guid:{empty}
+        UserId: Guid:{user}
+      PortalsContactId: Guid:{empty}
+      PostEntityImages: EntityImageCollection[0] @31
+      PostEntityImagesCollection: EntityImageCollection[][0] @32
+      PreEntityImages: EntityImageCollection[0] @33
+      PreEntityImagesCollection: EntityImageCollection[][0] @34
+      PrimaryEntityId: Guid:{empty}
+      PrimaryEntityName: String:"pb_pipe"
+      RequestId: Guid:{id11}
+      SecondaryEntityName: String:"none"
+      SharedVariables: ParameterCollection[1] @35
+        dump: Int32:20
+      Stage: Int32:20
+      TenantId: Guid:{empty}
+      UserAzureActiveDirectoryObjectId: Guid:{empty}
+      UserId: Guid:{user}
+    --- dump new_peInnerApi|20|0|2 ---
+    Context: @36
+      AuthenticatedUserId: Guid:{user}
+      BusinessUnitId: Guid:{id1}
+      CorrelationId: Guid:{id2}
+      Depth: Int32:2
+      EnvironmentId: null
+      InitiatingUserAgent: null
+      InitiatingUserApplicationId: Guid:{empty}
+      InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+      InitiatingUserId: Guid:{user}
+      InputParameters: ParameterCollection[1] @12
+        Text: String:"nested"
+      IsApplicationUser: Boolean:False
+      IsExecutingOffline: Boolean:False
+      IsInTransaction: Boolean:True
+      IsOfflinePlayback: Boolean:False
+      IsPortalsClientCall: Boolean:False
+      IsolationMode: Int32:2
+      MessageName: String:"new_peInnerApi"
+      Mode: Int32:0
+      OperationCreatedOn: DateTime:{date}
+      OperationId: Guid:{id6}
+      OrganizationId: Guid:{id4}
+      OrganizationName: String:"Test Org"
+      OutputParameters: ParameterCollection[0] @13
+      OwningExtension: EntityReference @37
+        LogicalName: String:"sdkmessageprocessingstep"
+        Id: Guid:{id12}
+        Name: String:"new_peInnerApi::20:2"
+        KeyAttributes: KeyAttributeCollection[0] @38
+        RowVersion: null
+      ParentContext: Context @16
+        AuthenticatedUserId: Guid:{user}
+        BusinessUnitId: Guid:{id1}
+        CorrelationId: Guid:{id2}
+        Depth: Int32:1
+        EnvironmentId: null
+        InitiatingUserAgent: null
+        InitiatingUserApplicationId: Guid:{empty}
+        InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+        InitiatingUserId: Guid:{user}
+        InputParameters: ParameterCollection[2] @17
+          Call: String:"new_peInnerApi"
+          pe_text: String:"changed"
+        IsApplicationUser: Boolean:False
+        IsExecutingOffline: Boolean:False
+        IsInTransaction: Boolean:True
+        IsOfflinePlayback: Boolean:False
+        IsPortalsClientCall: Boolean:False
+        IsolationMode: Int32:2
+        MessageName: String:"new_peWindowApi"
+        Mode: Int32:0
+        OperationCreatedOn: DateTime:{date}
+        OperationId: Guid:{id8}
+        OrganizationId: Guid:{id4}
+        OrganizationName: String:"Test Org"
+        OutputParameters: ParameterCollection[2] @18
+          CallOut: String:"new_peInnerApi"
+          pe_textOut: String:"changed"
+        OwningExtension: EntityReference @19
+          LogicalName: String:"sdkmessageprocessingstep"
+          Id: Guid:{empty}
+          Name: String:"new_peWindowApi"
+          KeyAttributes: KeyAttributeCollection[0] @20
+          RowVersion: null
+        ParentContext: null
+        PortalsContactId: Guid:{empty}
+        PostEntityImages: EntityImageCollection[0] @21
+        PostEntityImagesCollection: EntityImageCollection[][0] @22
+        PreEntityImages: EntityImageCollection[0] @23
+        PreEntityImagesCollection: EntityImageCollection[][0] @24
+        PrimaryEntityId: Guid:{empty}
+        PrimaryEntityName: String:"none"
+        RequestId: Guid:{id9}
+        SecondaryEntityName: String:"none"
+        SharedVariables: ParameterCollection[0] @25
+        Stage: Int32:30
+        TenantId: Guid:{empty}
+        UserAzureActiveDirectoryObjectId: Guid:{empty}
+        UserId: Guid:{user}
+      PortalsContactId: Guid:{empty}
+      PostEntityImages: EntityImageCollection[0] @39
+      PostEntityImagesCollection: EntityImageCollection[][0] @40
+      PreEntityImages: EntityImageCollection[0] @41
+      PreEntityImagesCollection: EntityImageCollection[][0] @42
+      PrimaryEntityId: Guid:{empty}
+      PrimaryEntityName: String:"none"
+      RequestId: Guid:{id10}
+      SecondaryEntityName: String:"none"
+      SharedVariables: ParameterCollection[1] @30
+        dump: Int32:20
+      Stage: Int32:20
+      TenantId: Guid:{empty}
+      UserAzureActiveDirectoryObjectId: Guid:{empty}
+      UserId: Guid:{user}
+    --- dump new_peInnerApi|40|1|2 ---
+    Context: @43
+      AuthenticatedUserId: Guid:{empty}
+      BusinessUnitId: Guid:{id1}
+      CorrelationId: Guid:{id2}
+      Depth: Int32:2
+      EnvironmentId: null
+      InitiatingUserAgent: null
+      InitiatingUserApplicationId: Guid:{empty}
+      InitiatingUserAzureActiveDirectoryObjectId: Guid:{id13}
+      InitiatingUserId: Guid:{user}
+      InputParameters: ParameterCollection[1] @44
+        Text: String:"nested"
+      IsApplicationUser: Boolean:False
+      IsExecutingOffline: Boolean:False
+      IsInTransaction: Boolean:False
+      IsOfflinePlayback: Boolean:False
+      IsPortalsClientCall: Boolean:False
+      IsolationMode: Int32:2
+      MessageName: String:"new_peInnerApi"
+      Mode: Int32:1
+      OperationCreatedOn: DateTime:{date}
+      OperationId: Guid:{job}
+      OrganizationId: Guid:{id4}
+      OrganizationName: String:"Test Org"
+      OutputParameters: ParameterCollection[1] @45
+        TextOut: String:"nested"
+      OwningExtension: EntityReference @46
+        LogicalName: String:"sdkmessageprocessingstep"
+        Id: Guid:{id14}
+        Name: String:"new_peInnerApi::40:1"
+        KeyAttributes: KeyAttributeCollection[0] @47
+        RowVersion: null
+      ParentContext: Context @48
+        AuthenticatedUserId: throws TargetException
+        BusinessUnitId: Guid:{id1}
+        CorrelationId: Guid:{id2}
+        Depth: Int32:1
+        EnvironmentId: throws TargetException
+        InitiatingUserAgent: throws TargetException
+        InitiatingUserApplicationId: throws TargetException
+        InitiatingUserAzureActiveDirectoryObjectId: throws TargetException
+        InitiatingUserId: Guid:{user}
+        InputParameters: ParameterCollection[2] @49
+          Call: String:"new_peInnerApi"
+          pe_text: String:"changed"
+        IsApplicationUser: throws TargetException
+        IsExecutingOffline: Boolean:False
+        IsInTransaction: Boolean:True
+        IsOfflinePlayback: Boolean:False
+        IsPortalsClientCall: throws TargetException
+        IsolationMode: Int32:2
+        MessageName: String:"new_peWindowApi"
+        Mode: Int32:0
+        OperationCreatedOn: DateTime:{date}
+        OperationId: Guid:{id8}
+        OrganizationId: Guid:{id4}
+        OrganizationName: String:"Test Org"
+        OutputParameters: ParameterCollection[2] @50
+          CallOut: String:"new_peInnerApi"
+          pe_textOut: String:"changed"
+        OwningExtension: EntityReference @51
+          LogicalName: String:"sdkmessageprocessingstep"
+          Id: Guid:{empty}
+          Name: String:"new_peWindowApi"
+          KeyAttributes: KeyAttributeCollection[0] @52
+          RowVersion: null
+        ParentContext: null
+        PortalsContactId: throws TargetException
+        PostEntityImages: EntityImageCollection[0] @53
+        PostEntityImagesCollection: throws TargetException
+        PreEntityImages: EntityImageCollection[0] @54
+        PreEntityImagesCollection: throws TargetException
+        PrimaryEntityId: Guid:{empty}
+        PrimaryEntityName: String:"none"
+        RequestId: Guid:{id9}
+        SecondaryEntityName: String:"none"
+        SharedVariables: ParameterCollection[0] @55
+        Stage: Int32:30
+        TenantId: throws TargetException
+        UserAzureActiveDirectoryObjectId: throws TargetException
+        UserId: Guid:{user}
+      PortalsContactId: Guid:{empty}
+      PostEntityImages: EntityImageCollection[0] @56
+      PostEntityImagesCollection: EntityImageCollection[][0] @57
+      PreEntityImages: EntityImageCollection[0] @58
+      PreEntityImagesCollection: EntityImageCollection[][0] @57
+      PrimaryEntityId: Guid:{empty}
+      PrimaryEntityName: String:"none"
+      RequestId: Guid:{id10}
+      SecondaryEntityName: String:"none"
+      SharedVariables: ParameterCollection[2] @59
+        dump: Int32:40
+        dumped: String:"20"
+      Stage: Int32:40
+      TenantId: Guid:{empty}
+      UserAzureActiveDirectoryObjectId: Guid:{id13}
+      UserId: Guid:{user}
+    --- dump new_peWindowApi|40|0|1 ---
+    Context: @60
+      AuthenticatedUserId: Guid:{user}
+      BusinessUnitId: Guid:{id1}
+      CorrelationId: Guid:{id2}
+      Depth: Int32:1
+      EnvironmentId: null
+      InitiatingUserAgent: null
+      InitiatingUserApplicationId: Guid:{empty}
+      InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+      InitiatingUserId: Guid:{user}
+      InputParameters: ParameterCollection[2] @17
+        Call: String:"new_peInnerApi"
+        pe_text: String:"changed"
+      IsApplicationUser: Boolean:False
+      IsExecutingOffline: Boolean:False
+      IsInTransaction: Boolean:True
+      IsOfflinePlayback: Boolean:False
+      IsPortalsClientCall: Boolean:False
+      IsolationMode: Int32:2
+      MessageName: String:"new_peWindowApi"
+      Mode: Int32:0
+      OperationCreatedOn: DateTime:{date}
+      OperationId: Guid:{id8}
+      OrganizationId: Guid:{id4}
+      OrganizationName: String:"Test Org"
+      OutputParameters: ParameterCollection[1] @18
+        pe_textOut: String:"changed"
+      OwningExtension: EntityReference @61
+        LogicalName: String:"sdkmessageprocessingstep"
+        Id: Guid:{id15}
+        Name: String:"new_peWindowApi::40:2"
+        KeyAttributes: KeyAttributeCollection[0] @62
+        RowVersion: null
+      ParentContext: null
+      PortalsContactId: Guid:{empty}
+      PostEntityImages: EntityImageCollection[0] @63
+      PostEntityImagesCollection: EntityImageCollection[][0] @64
+      PreEntityImages: EntityImageCollection[0] @65
+      PreEntityImagesCollection: EntityImageCollection[][0] @66
+      PrimaryEntityId: Guid:{empty}
+      PrimaryEntityName: String:"none"
+      RequestId: Guid:{id9}
+      SecondaryEntityName: String:"none"
+      SharedVariables: ParameterCollection[1] @25
+        dump: Int32:40
+      Stage: Int32:40
+      TenantId: Guid:{empty}
+      UserAzureActiveDirectoryObjectId: Guid:{empty}
+      UserId: Guid:{user}
+    --- dump new_peWindowApi|40|1|1 ---
+    Context: @67
+      AuthenticatedUserId: Guid:{empty}
+      BusinessUnitId: Guid:{id1}
+      CorrelationId: Guid:{id2}
+      Depth: Int32:1
+      EnvironmentId: null
+      InitiatingUserAgent: null
+      InitiatingUserApplicationId: Guid:{empty}
+      InitiatingUserAzureActiveDirectoryObjectId: Guid:{id13}
+      InitiatingUserId: Guid:{user}
+      InputParameters: ParameterCollection[2] @68
+        Call: String:"new_peInnerApi"
+        pe_text: String:"changed"
+      IsApplicationUser: Boolean:False
+      IsExecutingOffline: Boolean:False
+      IsInTransaction: Boolean:False
+      IsOfflinePlayback: Boolean:False
+      IsPortalsClientCall: Boolean:False
+      IsolationMode: Int32:2
+      MessageName: String:"new_peWindowApi"
+      Mode: Int32:1
+      OperationCreatedOn: DateTime:{date}
+      OperationId: Guid:{job}
+      OrganizationId: Guid:{id4}
+      OrganizationName: String:"Test Org"
+      OutputParameters: ParameterCollection[1] @69
+        pe_textOut: String:"changed"
+      OwningExtension: EntityReference @70
+        LogicalName: String:"sdkmessageprocessingstep"
+        Id: Guid:{id16}
+        Name: String:"new_peWindowApi::40:1"
+        KeyAttributes: KeyAttributeCollection[0] @71
+        RowVersion: null
+      ParentContext: null
+      PortalsContactId: Guid:{empty}
+      PostEntityImages: EntityImageCollection[0] @72
+      PostEntityImagesCollection: EntityImageCollection[][0] @73
+      PreEntityImages: EntityImageCollection[0] @74
+      PreEntityImagesCollection: EntityImageCollection[][0] @73
+      PrimaryEntityId: Guid:{empty}
+      PrimaryEntityName: String:"none"
+      RequestId: Guid:{id9}
+      SecondaryEntityName: String:"none"
+      SharedVariables: ParameterCollection[2] @75
+        dump: Int32:40
+        dumped: String:"40"
+      Stage: Int32:40
+      TenantId: Guid:{empty}
+      UserAzureActiveDirectoryObjectId: Guid:{id13}
+      UserId: Guid:{user}
+    webhook bodies: 2
+    body {"BusinessUnitId":"{id1}","CorrelationId":"{id2}","Depth":2,"InitiatingUserAgent":null,"InitiatingUserAzureActiveDirectoryObjectId":"{empty}","InitiatingUserId":"{user}","InputParameters":[{"key":"Text","value":"nested"}],"IsExecutingOffline":false,"IsInTransaction":true,"IsOfflinePlayback":false,"IsolationMode":2,"MessageName":"new_peInnerApi","Mode":0,"OperationCreatedOn":"{date}","OperationId":"{id6}","OrganizationId":"{id4}","OrganizationName":"Test Org","OutputParameters":[],"OwningExtension":{"Id":"{id17}","KeyAttributes":[],"LogicalName":"sdkmessageprocessingstep","Name":"hook new_peInnerApi  20 0","RowVersion":null},"ParentContext":{"BusinessUnitId":"{id1}","CorrelationId":"{id2}","Depth":1,"InitiatingUserAgent":null,"InitiatingUserAzureActiveDirectoryObjectId":"{empty}","InitiatingUserId":"{user}","InputParameters":[{"key":"pe_text","value":"changed"},{"key":"Call","value":"new_peInnerApi"}],"IsExecutingOffline":false,"IsInTransaction":true,"IsOfflinePlayback":false,"IsolationMode":2,"MessageName":"new_peWindowApi","Mode":0,"OperationCreatedOn":"{date}","OperationId":"{id8}","OrganizationId":"{id4}","OrganizationName":"Test Org","OutputParameters":[{"key":"pe_textOut","value":"changed"},{"key":"CallOut","value":"new_peInnerApi"}],"OwningExtension":{"Id":"{empty}","KeyAttributes":[],"LogicalName":"sdkmessageprocessingstep","Name":"new_peWindowApi","RowVersion":null},"ParentContext":null,"PostEntityImages":[],"PreEntityImages":[],"PrimaryEntityId":"{empty}","PrimaryEntityName":"none","RequestId":"{id9}","SecondaryEntityName":"none","SharedVariables":[],"Stage":30,"UserAzureActiveDirectoryObjectId":"{empty}","UserId":"{user}"},"PostEntityImages":[],"PreEntityImages":[],"PrimaryEntityId":"{empty}","PrimaryEntityName":"none","RequestId":"{id10}","SecondaryEntityName":"none","SharedVariables":[],"Stage":20,"UserAzureActiveDirectoryObjectId":"{empty}","UserId":"{user}"}
+    body {"BusinessUnitId":"{id1}","CorrelationId":"{id2}","Depth":1,"InitiatingUserAgent":null,"InitiatingUserAzureActiveDirectoryObjectId":"{empty}","InitiatingUserId":"{user}","InputParameters":[{"key":"pe_text","value":"changed"},{"key":"Call","value":"new_peInnerApi"}],"IsExecutingOffline":false,"IsInTransaction":true,"IsOfflinePlayback":false,"IsolationMode":2,"MessageName":"new_peWindowApi","Mode":0,"OperationCreatedOn":"{date}","OperationId":"{id8}","OrganizationId":"{id4}","OrganizationName":"Test Org","OutputParameters":[{"key":"pe_textOut","value":"changed"}],"OwningExtension":{"Id":"{id18}","KeyAttributes":[],"LogicalName":"sdkmessageprocessingstep","Name":"hook new_peWindowApi  40 0","RowVersion":null},"ParentContext":null,"PostEntityImages":[],"PreEntityImages":[],"PrimaryEntityId":"{empty}","PrimaryEntityName":"none","RequestId":"{id9}","SecondaryEntityName":"none","SharedVariables":[],"Stage":40,"UserAzureActiveDirectoryObjectId":"{empty}","UserId":"{user}"}
+    log: Xrmd.Pipeline.PipelineExecutor Warning String "Custom API new_peInnerApi does not declare the response key(s) Context that its plug-ins set; they are left out of the response."
+    log: Xrmd.Pipeline.PipelineExecutor Warning String "Custom API new_peWindowApi does not declare the response key(s) CallOut, Context that its plug-ins set; they are left out of the response."
+  model: ok pe_textOut String "changed"
+    job: {job} name String "new_peInnerApi::40:1", statecode Int32 3, statuscode Int32 30, message null
+    job: {job} name String "new_peWindowApi::40:1", statecode Int32 3, statuscode Int32 30, message null
+    --- dump Create|20|0|3 ---
+    Context: @1
+      AuthenticatedUserId: Guid:{user}
+      BusinessUnitId: Guid:{id1}
+      CorrelationId: Guid:{id19}
+      Depth: Int32:3
+      EnvironmentId: null
+      InitiatingUserAgent: null
+      InitiatingUserApplicationId: Guid:{empty}
+      InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+      InitiatingUserId: Guid:{user}
+      InputParameters: ParameterCollection[1] @2
+        Target: Entity(pb_pipe) @3
+          Id: Guid:{empty}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[1] @4
+            pb_name: String:"new_peInnerApi|40|2|{empty}"
+          FormattedValues: FormattedValueCollection[0] @5
+          KeyAttributes: KeyAttributeCollection[0] @6
+          RelatedEntities: RelatedEntityCollection[0] @7
+      IsApplicationUser: Boolean:False
+      IsExecutingOffline: Boolean:False
+      IsInTransaction: Boolean:True
+      IsOfflinePlayback: Boolean:False
+      IsPortalsClientCall: Boolean:False
+      IsolationMode: Int32:2
+      MessageName: String:"Create"
+      Mode: Int32:0
+      OperationCreatedOn: DateTime:{date}
+      OperationId: Guid:{id20}
+      OrganizationId: Guid:{id4}
+      OrganizationName: String:"Test Org"
+      OutputParameters: ParameterCollection[0] @8
+      OwningExtension: EntityReference @9
+        LogicalName: String:"sdkmessageprocessingstep"
+        Id: Guid:{id5}
+        Name: String:"Create:pb_pipe:20:1"
+        KeyAttributes: KeyAttributeCollection[0] @10
+        RowVersion: null
+      ParentContext: Context @11
+        AuthenticatedUserId: Guid:{user}
+        BusinessUnitId: Guid:{id1}
+        CorrelationId: Guid:{id19}
+        Depth: Int32:2
+        EnvironmentId: null
+        InitiatingUserAgent: null
+        InitiatingUserApplicationId: Guid:{empty}
+        InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+        InitiatingUserId: Guid:{user}
+        InputParameters: ParameterCollection[1] @12
+          Text: String:"nested"
+        IsApplicationUser: Boolean:False
+        IsExecutingOffline: Boolean:False
+        IsInTransaction: Boolean:True
+        IsOfflinePlayback: Boolean:False
+        IsPortalsClientCall: Boolean:False
+        IsolationMode: Int32:2
+        MessageName: String:"new_peInnerApi"
+        Mode: Int32:0
+        OperationCreatedOn: DateTime:{date}
+        OperationId: Guid:{id21}
+        OrganizationId: Guid:{id4}
+        OrganizationName: String:"Test Org"
+        OutputParameters: ParameterCollection[1] @13
+          TextOut: String:"nested"
+        OwningExtension: EntityReference @14
+          LogicalName: String:"sdkmessageprocessingstep"
+          Id: Guid:{id7}
+          Name: String:"new_peInnerApi::40:2"
+          KeyAttributes: KeyAttributeCollection[0] @15
+          RowVersion: null
+        ParentContext: Context @16
+          AuthenticatedUserId: Guid:{user}
+          BusinessUnitId: Guid:{id1}
+          CorrelationId: Guid:{id19}
+          Depth: Int32:1
+          EnvironmentId: null
+          InitiatingUserAgent: null
+          InitiatingUserApplicationId: Guid:{empty}
+          InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+          InitiatingUserId: Guid:{user}
+          InputParameters: ParameterCollection[2] @17
+            Call: String:"new_peInnerApi"
+            pe_text: String:"changed"
+          IsApplicationUser: Boolean:False
+          IsExecutingOffline: Boolean:False
+          IsInTransaction: Boolean:True
+          IsOfflinePlayback: Boolean:False
+          IsPortalsClientCall: Boolean:False
+          IsolationMode: Int32:2
+          MessageName: String:"new_peWindowApi"
+          Mode: Int32:0
+          OperationCreatedOn: DateTime:{date}
+          OperationId: Guid:{id22}
+          OrganizationId: Guid:{id4}
+          OrganizationName: String:"Test Org"
+          OutputParameters: ParameterCollection[2] @18
+            CallOut: String:"new_peInnerApi"
+            pe_textOut: String:"changed"
+          OwningExtension: EntityReference @19
+            LogicalName: String:"sdkmessageprocessingstep"
+            Id: Guid:{empty}
+            Name: String:"new_peWindowApi"
+            KeyAttributes: KeyAttributeCollection[0] @20
+            RowVersion: null
+          ParentContext: null
+          PortalsContactId: Guid:{empty}
+          PostEntityImages: EntityImageCollection[0] @21
+          PostEntityImagesCollection: EntityImageCollection[][0] @22
+          PreEntityImages: EntityImageCollection[0] @23
+          PreEntityImagesCollection: EntityImageCollection[][0] @24
+          PrimaryEntityId: Guid:{empty}
+          PrimaryEntityName: String:"none"
+          RequestId: Guid:{id23}
+          SecondaryEntityName: String:"none"
+          SharedVariables: ParameterCollection[0] @25
+          Stage: Int32:30
+          TenantId: Guid:{empty}
+          UserAzureActiveDirectoryObjectId: Guid:{empty}
+          UserId: Guid:{user}
+        PortalsContactId: Guid:{empty}
+        PostEntityImages: EntityImageCollection[0] @26
+        PostEntityImagesCollection: EntityImageCollection[][0] @27
+        PreEntityImages: EntityImageCollection[0] @28
+        PreEntityImagesCollection: EntityImageCollection[][0] @29
+        PrimaryEntityId: Guid:{empty}
+        PrimaryEntityName: String:"none"
+        RequestId: Guid:{id24}
+        SecondaryEntityName: String:"none"
+        SharedVariables: ParameterCollection[2] @30
+          dump: Int32:20
+          dumped: String:"20"
+        Stage: Int32:40
+        TenantId: Guid:{empty}
+        UserAzureActiveDirectoryObjectId: Guid:{empty}
+        UserId: Guid:{user}
+      PortalsContactId: Guid:{empty}
+      PostEntityImages: EntityImageCollection[0] @31
+      PostEntityImagesCollection: EntityImageCollection[][0] @32
+      PreEntityImages: EntityImageCollection[0] @33
+      PreEntityImagesCollection: EntityImageCollection[][0] @34
+      PrimaryEntityId: Guid:{empty}
+      PrimaryEntityName: String:"pb_pipe"
+      RequestId: Guid:{id25}
+      SecondaryEntityName: String:"none"
+      SharedVariables: ParameterCollection[1] @35
+        dump: Int32:20
+      Stage: Int32:20
+      TenantId: Guid:{empty}
+      UserAzureActiveDirectoryObjectId: Guid:{empty}
+      UserId: Guid:{user}
+    --- dump new_peInnerApi|20|0|2 ---
+    Context: @36
+      AuthenticatedUserId: Guid:{user}
+      BusinessUnitId: Guid:{id1}
+      CorrelationId: Guid:{id19}
+      Depth: Int32:2
+      EnvironmentId: null
+      InitiatingUserAgent: null
+      InitiatingUserApplicationId: Guid:{empty}
+      InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+      InitiatingUserId: Guid:{user}
+      InputParameters: ParameterCollection[1] @12
+        Text: String:"nested"
+      IsApplicationUser: Boolean:False
+      IsExecutingOffline: Boolean:False
+      IsInTransaction: Boolean:True
+      IsOfflinePlayback: Boolean:False
+      IsPortalsClientCall: Boolean:False
+      IsolationMode: Int32:2
+      MessageName: String:"new_peInnerApi"
+      Mode: Int32:0
+      OperationCreatedOn: DateTime:{date}
+      OperationId: Guid:{id21}
+      OrganizationId: Guid:{id4}
+      OrganizationName: String:"Test Org"
+      OutputParameters: ParameterCollection[0] @13
+      OwningExtension: EntityReference @37
+        LogicalName: String:"sdkmessageprocessingstep"
+        Id: Guid:{id12}
+        Name: String:"new_peInnerApi::20:2"
+        KeyAttributes: KeyAttributeCollection[0] @38
+        RowVersion: null
+      ParentContext: Context @16
+        AuthenticatedUserId: Guid:{user}
+        BusinessUnitId: Guid:{id1}
+        CorrelationId: Guid:{id19}
+        Depth: Int32:1
+        EnvironmentId: null
+        InitiatingUserAgent: null
+        InitiatingUserApplicationId: Guid:{empty}
+        InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+        InitiatingUserId: Guid:{user}
+        InputParameters: ParameterCollection[2] @17
+          Call: String:"new_peInnerApi"
+          pe_text: String:"changed"
+        IsApplicationUser: Boolean:False
+        IsExecutingOffline: Boolean:False
+        IsInTransaction: Boolean:True
+        IsOfflinePlayback: Boolean:False
+        IsPortalsClientCall: Boolean:False
+        IsolationMode: Int32:2
+        MessageName: String:"new_peWindowApi"
+        Mode: Int32:0
+        OperationCreatedOn: DateTime:{date}
+        OperationId: Guid:{id22}
+        OrganizationId: Guid:{id4}
+        OrganizationName: String:"Test Org"
+        OutputParameters: ParameterCollection[2] @18
+          CallOut: String:"new_peInnerApi"
+          pe_textOut: String:"changed"
+        OwningExtension: EntityReference @19
+          LogicalName: String:"sdkmessageprocessingstep"
+          Id: Guid:{empty}
+          Name: String:"new_peWindowApi"
+          KeyAttributes: KeyAttributeCollection[0] @20
+          RowVersion: null
+        ParentContext: null
+        PortalsContactId: Guid:{empty}
+        PostEntityImages: EntityImageCollection[0] @21
+        PostEntityImagesCollection: EntityImageCollection[][0] @22
+        PreEntityImages: EntityImageCollection[0] @23
+        PreEntityImagesCollection: EntityImageCollection[][0] @24
+        PrimaryEntityId: Guid:{empty}
+        PrimaryEntityName: String:"none"
+        RequestId: Guid:{id23}
+        SecondaryEntityName: String:"none"
+        SharedVariables: ParameterCollection[0] @25
+        Stage: Int32:30
+        TenantId: Guid:{empty}
+        UserAzureActiveDirectoryObjectId: Guid:{empty}
+        UserId: Guid:{user}
+      PortalsContactId: Guid:{empty}
+      PostEntityImages: EntityImageCollection[0] @39
+      PostEntityImagesCollection: EntityImageCollection[][0] @40
+      PreEntityImages: EntityImageCollection[0] @41
+      PreEntityImagesCollection: EntityImageCollection[][0] @42
+      PrimaryEntityId: Guid:{empty}
+      PrimaryEntityName: String:"none"
+      RequestId: Guid:{id24}
+      SecondaryEntityName: String:"none"
+      SharedVariables: ParameterCollection[1] @30
+        dump: Int32:20
+      Stage: Int32:20
+      TenantId: Guid:{empty}
+      UserAzureActiveDirectoryObjectId: Guid:{empty}
+      UserId: Guid:{user}
+    --- dump new_peInnerApi|40|1|2 ---
+    Context: @43
+      AuthenticatedUserId: Guid:{empty}
+      BusinessUnitId: Guid:{id1}
+      CorrelationId: Guid:{id19}
+      Depth: Int32:2
+      EnvironmentId: null
+      InitiatingUserAgent: null
+      InitiatingUserApplicationId: Guid:{empty}
+      InitiatingUserAzureActiveDirectoryObjectId: Guid:{id13}
+      InitiatingUserId: Guid:{user}
+      InputParameters: ParameterCollection[1] @44
+        Text: String:"nested"
+      IsApplicationUser: Boolean:False
+      IsExecutingOffline: Boolean:False
+      IsInTransaction: Boolean:False
+      IsOfflinePlayback: Boolean:False
+      IsPortalsClientCall: Boolean:False
+      IsolationMode: Int32:2
+      MessageName: String:"new_peInnerApi"
+      Mode: Int32:1
+      OperationCreatedOn: DateTime:{date}
+      OperationId: Guid:{job}
+      OrganizationId: Guid:{id4}
+      OrganizationName: String:"Test Org"
+      OutputParameters: ParameterCollection[1] @45
+        TextOut: String:"nested"
+      OwningExtension: EntityReference @46
+        LogicalName: String:"sdkmessageprocessingstep"
+        Id: Guid:{id14}
+        Name: String:"new_peInnerApi::40:1"
+        KeyAttributes: KeyAttributeCollection[0] @47
+        RowVersion: null
+      ParentContext: Context @48
+        AuthenticatedUserId: throws TargetException
+        BusinessUnitId: Guid:{id1}
+        CorrelationId: Guid:{id19}
+        Depth: Int32:1
+        EnvironmentId: throws TargetException
+        InitiatingUserAgent: throws TargetException
+        InitiatingUserApplicationId: throws TargetException
+        InitiatingUserAzureActiveDirectoryObjectId: throws TargetException
+        InitiatingUserId: Guid:{user}
+        InputParameters: ParameterCollection[2] @49
+          Call: String:"new_peInnerApi"
+          pe_text: String:"changed"
+        IsApplicationUser: throws TargetException
+        IsExecutingOffline: Boolean:False
+        IsInTransaction: Boolean:True
+        IsOfflinePlayback: Boolean:False
+        IsPortalsClientCall: throws TargetException
+        IsolationMode: Int32:2
+        MessageName: String:"new_peWindowApi"
+        Mode: Int32:0
+        OperationCreatedOn: DateTime:{date}
+        OperationId: Guid:{id22}
+        OrganizationId: Guid:{id4}
+        OrganizationName: String:"Test Org"
+        OutputParameters: ParameterCollection[2] @50
+          CallOut: String:"new_peInnerApi"
+          pe_textOut: String:"changed"
+        OwningExtension: EntityReference @51
+          LogicalName: String:"sdkmessageprocessingstep"
+          Id: Guid:{empty}
+          Name: String:"new_peWindowApi"
+          KeyAttributes: KeyAttributeCollection[0] @52
+          RowVersion: null
+        ParentContext: null
+        PortalsContactId: throws TargetException
+        PostEntityImages: EntityImageCollection[0] @53
+        PostEntityImagesCollection: throws TargetException
+        PreEntityImages: EntityImageCollection[0] @54
+        PreEntityImagesCollection: throws TargetException
+        PrimaryEntityId: Guid:{empty}
+        PrimaryEntityName: String:"none"
+        RequestId: Guid:{id23}
+        SecondaryEntityName: String:"none"
+        SharedVariables: ParameterCollection[0] @55
+        Stage: Int32:30
+        TenantId: throws TargetException
+        UserAzureActiveDirectoryObjectId: throws TargetException
+        UserId: Guid:{user}
+      PortalsContactId: Guid:{empty}
+      PostEntityImages: EntityImageCollection[0] @56
+      PostEntityImagesCollection: EntityImageCollection[][0] @57
+      PreEntityImages: EntityImageCollection[0] @58
+      PreEntityImagesCollection: EntityImageCollection[][0] @57
+      PrimaryEntityId: Guid:{empty}
+      PrimaryEntityName: String:"none"
+      RequestId: Guid:{id24}
+      SecondaryEntityName: String:"none"
+      SharedVariables: ParameterCollection[2] @59
+        dump: Int32:40
+        dumped: String:"20"
+      Stage: Int32:40
+      TenantId: Guid:{empty}
+      UserAzureActiveDirectoryObjectId: Guid:{id13}
+      UserId: Guid:{user}
+    --- dump new_peWindowApi|40|0|1 ---
+    Context: @60
+      AuthenticatedUserId: Guid:{user}
+      BusinessUnitId: Guid:{id1}
+      CorrelationId: Guid:{id19}
+      Depth: Int32:1
+      EnvironmentId: null
+      InitiatingUserAgent: null
+      InitiatingUserApplicationId: Guid:{empty}
+      InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+      InitiatingUserId: Guid:{user}
+      InputParameters: ParameterCollection[2] @17
+        Call: String:"new_peInnerApi"
+        pe_text: String:"changed"
+      IsApplicationUser: Boolean:False
+      IsExecutingOffline: Boolean:False
+      IsInTransaction: Boolean:True
+      IsOfflinePlayback: Boolean:False
+      IsPortalsClientCall: Boolean:False
+      IsolationMode: Int32:2
+      MessageName: String:"new_peWindowApi"
+      Mode: Int32:0
+      OperationCreatedOn: DateTime:{date}
+      OperationId: Guid:{id22}
+      OrganizationId: Guid:{id4}
+      OrganizationName: String:"Test Org"
+      OutputParameters: ParameterCollection[1] @18
+        pe_textOut: String:"changed"
+      OwningExtension: EntityReference @61
+        LogicalName: String:"sdkmessageprocessingstep"
+        Id: Guid:{id15}
+        Name: String:"new_peWindowApi::40:2"
+        KeyAttributes: KeyAttributeCollection[0] @62
+        RowVersion: null
+      ParentContext: null
+      PortalsContactId: Guid:{empty}
+      PostEntityImages: EntityImageCollection[0] @63
+      PostEntityImagesCollection: EntityImageCollection[][0] @64
+      PreEntityImages: EntityImageCollection[0] @65
+      PreEntityImagesCollection: EntityImageCollection[][0] @66
+      PrimaryEntityId: Guid:{empty}
+      PrimaryEntityName: String:"none"
+      RequestId: Guid:{id23}
+      SecondaryEntityName: String:"none"
+      SharedVariables: ParameterCollection[1] @25
+        dump: Int32:40
+      Stage: Int32:40
+      TenantId: Guid:{empty}
+      UserAzureActiveDirectoryObjectId: Guid:{empty}
+      UserId: Guid:{user}
+    --- dump new_peWindowApi|40|1|1 ---
+    Context: @67
+      AuthenticatedUserId: Guid:{empty}
+      BusinessUnitId: Guid:{id1}
+      CorrelationId: Guid:{id19}
+      Depth: Int32:1
+      EnvironmentId: null
+      InitiatingUserAgent: null
+      InitiatingUserApplicationId: Guid:{empty}
+      InitiatingUserAzureActiveDirectoryObjectId: Guid:{id13}
+      InitiatingUserId: Guid:{user}
+      InputParameters: ParameterCollection[2] @68
+        Call: String:"new_peInnerApi"
+        pe_text: String:"changed"
+      IsApplicationUser: Boolean:False
+      IsExecutingOffline: Boolean:False
+      IsInTransaction: Boolean:False
+      IsOfflinePlayback: Boolean:False
+      IsPortalsClientCall: Boolean:False
+      IsolationMode: Int32:2
+      MessageName: String:"new_peWindowApi"
+      Mode: Int32:1
+      OperationCreatedOn: DateTime:{date}
+      OperationId: Guid:{job}
+      OrganizationId: Guid:{id4}
+      OrganizationName: String:"Test Org"
+      OutputParameters: ParameterCollection[1] @69
+        pe_textOut: String:"changed"
+      OwningExtension: EntityReference @70
+        LogicalName: String:"sdkmessageprocessingstep"
+        Id: Guid:{id16}
+        Name: String:"new_peWindowApi::40:1"
+        KeyAttributes: KeyAttributeCollection[0] @71
+        RowVersion: null
+      ParentContext: null
+      PortalsContactId: Guid:{empty}
+      PostEntityImages: EntityImageCollection[0] @72
+      PostEntityImagesCollection: EntityImageCollection[][0] @73
+      PreEntityImages: EntityImageCollection[0] @74
+      PreEntityImagesCollection: EntityImageCollection[][0] @73
+      PrimaryEntityId: Guid:{empty}
+      PrimaryEntityName: String:"none"
+      RequestId: Guid:{id23}
+      SecondaryEntityName: String:"none"
+      SharedVariables: ParameterCollection[2] @75
+        dump: Int32:40
+        dumped: String:"40"
+      Stage: Int32:40
+      TenantId: Guid:{empty}
+      UserAzureActiveDirectoryObjectId: Guid:{id13}
+      UserId: Guid:{user}
+    webhook bodies: 2
+    body {"BusinessUnitId":"{id1}","CorrelationId":"{id19}","Depth":2,"InitiatingUserAgent":null,"InitiatingUserAzureActiveDirectoryObjectId":"{empty}","InitiatingUserId":"{user}","InputParameters":[{"key":"Text","value":"nested"}],"IsExecutingOffline":false,"IsInTransaction":true,"IsOfflinePlayback":false,"IsolationMode":2,"MessageName":"new_peInnerApi","Mode":0,"OperationCreatedOn":"{date}","OperationId":"{id21}","OrganizationId":"{id4}","OrganizationName":"Test Org","OutputParameters":[],"OwningExtension":{"Id":"{id17}","KeyAttributes":[],"LogicalName":"sdkmessageprocessingstep","Name":"hook new_peInnerApi  20 0","RowVersion":null},"ParentContext":{"BusinessUnitId":"{id1}","CorrelationId":"{id19}","Depth":1,"InitiatingUserAgent":null,"InitiatingUserAzureActiveDirectoryObjectId":"{empty}","InitiatingUserId":"{user}","InputParameters":[{"key":"pe_text","value":"changed"},{"key":"Call","value":"new_peInnerApi"}],"IsExecutingOffline":false,"IsInTransaction":true,"IsOfflinePlayback":false,"IsolationMode":2,"MessageName":"new_peWindowApi","Mode":0,"OperationCreatedOn":"{date}","OperationId":"{id22}","OrganizationId":"{id4}","OrganizationName":"Test Org","OutputParameters":[{"key":"pe_textOut","value":"changed"},{"key":"CallOut","value":"new_peInnerApi"}],"OwningExtension":{"Id":"{empty}","KeyAttributes":[],"LogicalName":"sdkmessageprocessingstep","Name":"new_peWindowApi","RowVersion":null},"ParentContext":null,"PostEntityImages":[],"PreEntityImages":[],"PrimaryEntityId":"{empty}","PrimaryEntityName":"none","RequestId":"{id23}","SecondaryEntityName":"none","SharedVariables":[],"Stage":30,"UserAzureActiveDirectoryObjectId":"{empty}","UserId":"{user}"},"PostEntityImages":[],"PreEntityImages":[],"PrimaryEntityId":"{empty}","PrimaryEntityName":"none","RequestId":"{id24}","SecondaryEntityName":"none","SharedVariables":[],"Stage":20,"UserAzureActiveDirectoryObjectId":"{empty}","UserId":"{user}"}
+    body {"BusinessUnitId":"{id1}","CorrelationId":"{id19}","Depth":1,"InitiatingUserAgent":null,"InitiatingUserAzureActiveDirectoryObjectId":"{empty}","InitiatingUserId":"{user}","InputParameters":[{"key":"pe_text","value":"changed"},{"key":"Call","value":"new_peInnerApi"}],"IsExecutingOffline":false,"IsInTransaction":true,"IsOfflinePlayback":false,"IsolationMode":2,"MessageName":"new_peWindowApi","Mode":0,"OperationCreatedOn":"{date}","OperationId":"{id22}","OrganizationId":"{id4}","OrganizationName":"Test Org","OutputParameters":[{"key":"pe_textOut","value":"changed"}],"OwningExtension":{"Id":"{id18}","KeyAttributes":[],"LogicalName":"sdkmessageprocessingstep","Name":"hook new_peWindowApi  40 0","RowVersion":null},"ParentContext":null,"PostEntityImages":[],"PreEntityImages":[],"PrimaryEntityId":"{empty}","PrimaryEntityName":"none","RequestId":"{id23}","SecondaryEntityName":"none","SharedVariables":[],"Stage":40,"UserAzureActiveDirectoryObjectId":"{empty}","UserId":"{user}"}
+    log: Xrmd.Pipeline.PipelineExecutor Warning String "Custom API new_peInnerApi does not declare the response key(s) Context that its plug-ins set; they are left out of the response."
+    log: Xrmd.Pipeline.PipelineExecutor Warning String "Custom API new_peWindowApi does not declare the response key(s) CallOut, Context that its plug-ins set; they are left out of the response."
+pe_record an early-bound entity
+  sdk: fault 400 0x80040224 String "Endpoint unavailable: webhook 'pe hook' could not be sent the context: it holds a value that cannot be serialized."
+    jobs: none
+    dumps: none
+    webhook bodies: 0
+    log: Xrmd.Pipeline.PipelineExecutor Warning String "The context for webhook pe hook could not be serialized: SerializationException."
+  model: n/a
+pe_record holding an Int32[] (outside the model set)
+  sdk: ok pe_textOut String "changed"
+    job: {job} name String "new_peInnerApi::40:1", statecode Int32 3, statuscode Int32 30, message null
+    job: {job} name String "new_peWindowApi::40:1", statecode Int32 3, statuscode Int32 30, message null
+    --- dump Create|20|0|3 ---
+    Context: @1
+      AuthenticatedUserId: Guid:{user}
+      BusinessUnitId: Guid:{id1}
+      CorrelationId: Guid:{id26}
+      Depth: Int32:3
+      EnvironmentId: null
+      InitiatingUserAgent: null
+      InitiatingUserApplicationId: Guid:{empty}
+      InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+      InitiatingUserId: Guid:{user}
+      InputParameters: ParameterCollection[1] @2
+        Target: Entity(pb_pipe) @3
+          Id: Guid:{empty}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[1] @4
+            pb_name: String:"new_peInnerApi|40|2|{empty}"
+          FormattedValues: FormattedValueCollection[0] @5
+          KeyAttributes: KeyAttributeCollection[0] @6
+          RelatedEntities: RelatedEntityCollection[0] @7
+      IsApplicationUser: Boolean:False
+      IsExecutingOffline: Boolean:False
+      IsInTransaction: Boolean:True
+      IsOfflinePlayback: Boolean:False
+      IsPortalsClientCall: Boolean:False
+      IsolationMode: Int32:2
+      MessageName: String:"Create"
+      Mode: Int32:0
+      OperationCreatedOn: DateTime:{date}
+      OperationId: Guid:{id27}
+      OrganizationId: Guid:{id4}
+      OrganizationName: String:"Test Org"
+      OutputParameters: ParameterCollection[0] @8
+      OwningExtension: EntityReference @9
+        LogicalName: String:"sdkmessageprocessingstep"
+        Id: Guid:{id5}
+        Name: String:"Create:pb_pipe:20:1"
+        KeyAttributes: KeyAttributeCollection[0] @10
+        RowVersion: null
+      ParentContext: Context @11
+        AuthenticatedUserId: Guid:{user}
+        BusinessUnitId: Guid:{id1}
+        CorrelationId: Guid:{id26}
+        Depth: Int32:2
+        EnvironmentId: null
+        InitiatingUserAgent: null
+        InitiatingUserApplicationId: Guid:{empty}
+        InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+        InitiatingUserId: Guid:{user}
+        InputParameters: ParameterCollection[1] @12
+          Text: String:"nested"
+        IsApplicationUser: Boolean:False
+        IsExecutingOffline: Boolean:False
+        IsInTransaction: Boolean:True
+        IsOfflinePlayback: Boolean:False
+        IsPortalsClientCall: Boolean:False
+        IsolationMode: Int32:2
+        MessageName: String:"new_peInnerApi"
+        Mode: Int32:0
+        OperationCreatedOn: DateTime:{date}
+        OperationId: Guid:{id28}
+        OrganizationId: Guid:{id4}
+        OrganizationName: String:"Test Org"
+        OutputParameters: ParameterCollection[1] @13
+          TextOut: String:"nested"
+        OwningExtension: EntityReference @14
+          LogicalName: String:"sdkmessageprocessingstep"
+          Id: Guid:{id7}
+          Name: String:"new_peInnerApi::40:2"
+          KeyAttributes: KeyAttributeCollection[0] @15
+          RowVersion: null
+        ParentContext: Context @16
+          AuthenticatedUserId: Guid:{user}
+          BusinessUnitId: Guid:{id1}
+          CorrelationId: Guid:{id26}
+          Depth: Int32:1
+          EnvironmentId: null
+          InitiatingUserAgent: null
+          InitiatingUserApplicationId: Guid:{empty}
+          InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+          InitiatingUserId: Guid:{user}
+          InputParameters: ParameterCollection[3] @17
+            Call: String:"new_peInnerApi"
+            pe_record: Entity(pb_pipe) @18
+              Id: Guid:{empty}
+              EntityState: null
+              RowVersion: null
+              Attributes: AttributeCollection[1] @19
+                pb_data: Int32[][2] @20
+                  [0]: Int32:1
+                  [1]: Int32:2
+              FormattedValues: FormattedValueCollection[0] @21
+              KeyAttributes: KeyAttributeCollection[0] @22
+              RelatedEntities: RelatedEntityCollection[0] @23
+            pe_text: String:"changed"
+          IsApplicationUser: Boolean:False
+          IsExecutingOffline: Boolean:False
+          IsInTransaction: Boolean:True
+          IsOfflinePlayback: Boolean:False
+          IsPortalsClientCall: Boolean:False
+          IsolationMode: Int32:2
+          MessageName: String:"new_peWindowApi"
+          Mode: Int32:0
+          OperationCreatedOn: DateTime:{date}
+          OperationId: Guid:{id29}
+          OrganizationId: Guid:{id4}
+          OrganizationName: String:"Test Org"
+          OutputParameters: ParameterCollection[3] @24
+            CallOut: String:"new_peInnerApi"
+            pe_recordOut: Entity(pb_pipe) @18
+              Id: Guid:{empty}
+              EntityState: null
+              RowVersion: null
+              Attributes: AttributeCollection[1] @19
+                pb_data: Int32[][2] @20
+                  [0]: Int32:1
+                  [1]: Int32:2
+              FormattedValues: FormattedValueCollection[0] @21
+              KeyAttributes: KeyAttributeCollection[0] @22
+              RelatedEntities: RelatedEntityCollection[0] @23
+            pe_textOut: String:"changed"
+          OwningExtension: EntityReference @25
+            LogicalName: String:"sdkmessageprocessingstep"
+            Id: Guid:{empty}
+            Name: String:"new_peWindowApi"
+            KeyAttributes: KeyAttributeCollection[0] @26
+            RowVersion: null
+          ParentContext: null
+          PortalsContactId: Guid:{empty}
+          PostEntityImages: EntityImageCollection[0] @27
+          PostEntityImagesCollection: EntityImageCollection[][0] @28
+          PreEntityImages: EntityImageCollection[0] @29
+          PreEntityImagesCollection: EntityImageCollection[][0] @30
+          PrimaryEntityId: Guid:{empty}
+          PrimaryEntityName: String:"none"
+          RequestId: Guid:{id30}
+          SecondaryEntityName: String:"none"
+          SharedVariables: ParameterCollection[0] @31
+          Stage: Int32:30
+          TenantId: Guid:{empty}
+          UserAzureActiveDirectoryObjectId: Guid:{empty}
+          UserId: Guid:{user}
+        PortalsContactId: Guid:{empty}
+        PostEntityImages: EntityImageCollection[0] @32
+        PostEntityImagesCollection: EntityImageCollection[][0] @33
+        PreEntityImages: EntityImageCollection[0] @34
+        PreEntityImagesCollection: EntityImageCollection[][0] @35
+        PrimaryEntityId: Guid:{empty}
+        PrimaryEntityName: String:"none"
+        RequestId: Guid:{id31}
+        SecondaryEntityName: String:"none"
+        SharedVariables: ParameterCollection[2] @36
+          dump: Int32:20
+          dumped: String:"20"
+        Stage: Int32:40
+        TenantId: Guid:{empty}
+        UserAzureActiveDirectoryObjectId: Guid:{empty}
+        UserId: Guid:{user}
+      PortalsContactId: Guid:{empty}
+      PostEntityImages: EntityImageCollection[0] @37
+      PostEntityImagesCollection: EntityImageCollection[][0] @38
+      PreEntityImages: EntityImageCollection[0] @39
+      PreEntityImagesCollection: EntityImageCollection[][0] @40
+      PrimaryEntityId: Guid:{empty}
+      PrimaryEntityName: String:"pb_pipe"
+      RequestId: Guid:{id32}
+      SecondaryEntityName: String:"none"
+      SharedVariables: ParameterCollection[1] @41
+        dump: Int32:20
+      Stage: Int32:20
+      TenantId: Guid:{empty}
+      UserAzureActiveDirectoryObjectId: Guid:{empty}
+      UserId: Guid:{user}
+    --- dump new_peInnerApi|20|0|2 ---
+    Context: @42
+      AuthenticatedUserId: Guid:{user}
+      BusinessUnitId: Guid:{id1}
+      CorrelationId: Guid:{id26}
+      Depth: Int32:2
+      EnvironmentId: null
+      InitiatingUserAgent: null
+      InitiatingUserApplicationId: Guid:{empty}
+      InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+      InitiatingUserId: Guid:{user}
+      InputParameters: ParameterCollection[1] @12
+        Text: String:"nested"
+      IsApplicationUser: Boolean:False
+      IsExecutingOffline: Boolean:False
+      IsInTransaction: Boolean:True
+      IsOfflinePlayback: Boolean:False
+      IsPortalsClientCall: Boolean:False
+      IsolationMode: Int32:2
+      MessageName: String:"new_peInnerApi"
+      Mode: Int32:0
+      OperationCreatedOn: DateTime:{date}
+      OperationId: Guid:{id28}
+      OrganizationId: Guid:{id4}
+      OrganizationName: String:"Test Org"
+      OutputParameters: ParameterCollection[0] @13
+      OwningExtension: EntityReference @43
+        LogicalName: String:"sdkmessageprocessingstep"
+        Id: Guid:{id12}
+        Name: String:"new_peInnerApi::20:2"
+        KeyAttributes: KeyAttributeCollection[0] @44
+        RowVersion: null
+      ParentContext: Context @16
+        AuthenticatedUserId: Guid:{user}
+        BusinessUnitId: Guid:{id1}
+        CorrelationId: Guid:{id26}
+        Depth: Int32:1
+        EnvironmentId: null
+        InitiatingUserAgent: null
+        InitiatingUserApplicationId: Guid:{empty}
+        InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+        InitiatingUserId: Guid:{user}
+        InputParameters: ParameterCollection[3] @17
+          Call: String:"new_peInnerApi"
+          pe_record: Entity(pb_pipe) @18
+            Id: Guid:{empty}
+            EntityState: null
+            RowVersion: null
+            Attributes: AttributeCollection[1] @19
+              pb_data: Int32[][2] @20
+                [0]: Int32:1
+                [1]: Int32:2
+            FormattedValues: FormattedValueCollection[0] @21
+            KeyAttributes: KeyAttributeCollection[0] @22
+            RelatedEntities: RelatedEntityCollection[0] @23
+          pe_text: String:"changed"
+        IsApplicationUser: Boolean:False
+        IsExecutingOffline: Boolean:False
+        IsInTransaction: Boolean:True
+        IsOfflinePlayback: Boolean:False
+        IsPortalsClientCall: Boolean:False
+        IsolationMode: Int32:2
+        MessageName: String:"new_peWindowApi"
+        Mode: Int32:0
+        OperationCreatedOn: DateTime:{date}
+        OperationId: Guid:{id29}
+        OrganizationId: Guid:{id4}
+        OrganizationName: String:"Test Org"
+        OutputParameters: ParameterCollection[3] @24
+          CallOut: String:"new_peInnerApi"
+          pe_recordOut: Entity(pb_pipe) @18
+            Id: Guid:{empty}
+            EntityState: null
+            RowVersion: null
+            Attributes: AttributeCollection[1] @19
+              pb_data: Int32[][2] @20
+                [0]: Int32:1
+                [1]: Int32:2
+            FormattedValues: FormattedValueCollection[0] @21
+            KeyAttributes: KeyAttributeCollection[0] @22
+            RelatedEntities: RelatedEntityCollection[0] @23
+          pe_textOut: String:"changed"
+        OwningExtension: EntityReference @25
+          LogicalName: String:"sdkmessageprocessingstep"
+          Id: Guid:{empty}
+          Name: String:"new_peWindowApi"
+          KeyAttributes: KeyAttributeCollection[0] @26
+          RowVersion: null
+        ParentContext: null
+        PortalsContactId: Guid:{empty}
+        PostEntityImages: EntityImageCollection[0] @27
+        PostEntityImagesCollection: EntityImageCollection[][0] @28
+        PreEntityImages: EntityImageCollection[0] @29
+        PreEntityImagesCollection: EntityImageCollection[][0] @30
+        PrimaryEntityId: Guid:{empty}
+        PrimaryEntityName: String:"none"
+        RequestId: Guid:{id30}
+        SecondaryEntityName: String:"none"
+        SharedVariables: ParameterCollection[0] @31
+        Stage: Int32:30
+        TenantId: Guid:{empty}
+        UserAzureActiveDirectoryObjectId: Guid:{empty}
+        UserId: Guid:{user}
+      PortalsContactId: Guid:{empty}
+      PostEntityImages: EntityImageCollection[0] @45
+      PostEntityImagesCollection: EntityImageCollection[][0] @46
+      PreEntityImages: EntityImageCollection[0] @47
+      PreEntityImagesCollection: EntityImageCollection[][0] @48
+      PrimaryEntityId: Guid:{empty}
+      PrimaryEntityName: String:"none"
+      RequestId: Guid:{id31}
+      SecondaryEntityName: String:"none"
+      SharedVariables: ParameterCollection[1] @36
+        dump: Int32:20
+      Stage: Int32:20
+      TenantId: Guid:{empty}
+      UserAzureActiveDirectoryObjectId: Guid:{empty}
+      UserId: Guid:{user}
+    --- dump new_peInnerApi|40|1|2 ---
+    Context: @49
+      AuthenticatedUserId: Guid:{empty}
+      BusinessUnitId: Guid:{id1}
+      CorrelationId: Guid:{id26}
+      Depth: Int32:2
+      EnvironmentId: null
+      InitiatingUserAgent: null
+      InitiatingUserApplicationId: Guid:{empty}
+      InitiatingUserAzureActiveDirectoryObjectId: Guid:{id13}
+      InitiatingUserId: Guid:{user}
+      InputParameters: ParameterCollection[1] @50
+        Text: String:"nested"
+      IsApplicationUser: Boolean:False
+      IsExecutingOffline: Boolean:False
+      IsInTransaction: Boolean:False
+      IsOfflinePlayback: Boolean:False
+      IsPortalsClientCall: Boolean:False
+      IsolationMode: Int32:2
+      MessageName: String:"new_peInnerApi"
+      Mode: Int32:1
+      OperationCreatedOn: DateTime:{date}
+      OperationId: Guid:{job}
+      OrganizationId: Guid:{id4}
+      OrganizationName: String:"Test Org"
+      OutputParameters: ParameterCollection[1] @51
+        TextOut: String:"nested"
+      OwningExtension: EntityReference @52
+        LogicalName: String:"sdkmessageprocessingstep"
+        Id: Guid:{id14}
+        Name: String:"new_peInnerApi::40:1"
+        KeyAttributes: KeyAttributeCollection[0] @53
+        RowVersion: null
+      ParentContext: Context @54
+        AuthenticatedUserId: throws TargetException
+        BusinessUnitId: Guid:{id1}
+        CorrelationId: Guid:{id26}
+        Depth: Int32:1
+        EnvironmentId: throws TargetException
+        InitiatingUserAgent: throws TargetException
+        InitiatingUserApplicationId: throws TargetException
+        InitiatingUserAzureActiveDirectoryObjectId: throws TargetException
+        InitiatingUserId: Guid:{user}
+        InputParameters: ParameterCollection[3] @55
+          Call: String:"new_peInnerApi"
+          pe_record: Entity(pb_pipe) @56
+            Id: Guid:{empty}
+            EntityState: null
+            RowVersion: null
+            Attributes: AttributeCollection[1] @57
+              pb_data: Int32[][2] @58
+                [0]: Int32:1
+                [1]: Int32:2
+            FormattedValues: FormattedValueCollection[0] @59
+            KeyAttributes: KeyAttributeCollection[0] @60
+            RelatedEntities: RelatedEntityCollection[0] @61
+          pe_text: String:"changed"
+        IsApplicationUser: throws TargetException
+        IsExecutingOffline: Boolean:False
+        IsInTransaction: Boolean:True
+        IsOfflinePlayback: Boolean:False
+        IsPortalsClientCall: throws TargetException
+        IsolationMode: Int32:2
+        MessageName: String:"new_peWindowApi"
+        Mode: Int32:0
+        OperationCreatedOn: DateTime:{date}
+        OperationId: Guid:{id29}
+        OrganizationId: Guid:{id4}
+        OrganizationName: String:"Test Org"
+        OutputParameters: ParameterCollection[3] @62
+          CallOut: String:"new_peInnerApi"
+          pe_recordOut: Entity(pb_pipe) @63
+            Id: Guid:{empty}
+            EntityState: null
+            RowVersion: null
+            Attributes: AttributeCollection[1] @64
+              pb_data: Int32[][2] @65
+                [0]: Int32:1
+                [1]: Int32:2
+            FormattedValues: FormattedValueCollection[0] @66
+            KeyAttributes: KeyAttributeCollection[0] @67
+            RelatedEntities: RelatedEntityCollection[0] @68
+          pe_textOut: String:"changed"
+        OwningExtension: EntityReference @69
+          LogicalName: String:"sdkmessageprocessingstep"
+          Id: Guid:{empty}
+          Name: String:"new_peWindowApi"
+          KeyAttributes: KeyAttributeCollection[0] @70
+          RowVersion: null
+        ParentContext: null
+        PortalsContactId: throws TargetException
+        PostEntityImages: EntityImageCollection[0] @71
+        PostEntityImagesCollection: throws TargetException
+        PreEntityImages: EntityImageCollection[0] @72
+        PreEntityImagesCollection: throws TargetException
+        PrimaryEntityId: Guid:{empty}
+        PrimaryEntityName: String:"none"
+        RequestId: Guid:{id30}
+        SecondaryEntityName: String:"none"
+        SharedVariables: ParameterCollection[0] @73
+        Stage: Int32:30
+        TenantId: throws TargetException
+        UserAzureActiveDirectoryObjectId: throws TargetException
+        UserId: Guid:{user}
+      PortalsContactId: Guid:{empty}
+      PostEntityImages: EntityImageCollection[0] @74
+      PostEntityImagesCollection: EntityImageCollection[][0] @75
+      PreEntityImages: EntityImageCollection[0] @76
+      PreEntityImagesCollection: EntityImageCollection[][0] @75
+      PrimaryEntityId: Guid:{empty}
+      PrimaryEntityName: String:"none"
+      RequestId: Guid:{id31}
+      SecondaryEntityName: String:"none"
+      SharedVariables: ParameterCollection[2] @77
+        dump: Int32:40
+        dumped: String:"20"
+      Stage: Int32:40
+      TenantId: Guid:{empty}
+      UserAzureActiveDirectoryObjectId: Guid:{id13}
+      UserId: Guid:{user}
+    --- dump new_peWindowApi|40|0|1 ---
+    Context: @78
+      AuthenticatedUserId: Guid:{user}
+      BusinessUnitId: Guid:{id1}
+      CorrelationId: Guid:{id26}
+      Depth: Int32:1
+      EnvironmentId: null
+      InitiatingUserAgent: null
+      InitiatingUserApplicationId: Guid:{empty}
+      InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+      InitiatingUserId: Guid:{user}
+      InputParameters: ParameterCollection[3] @17
+        Call: String:"new_peInnerApi"
+        pe_record: Entity(pb_pipe) @18
+          Id: Guid:{empty}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[1] @19
+            pb_data: Int32[][2] @20
+              [0]: Int32:1
+              [1]: Int32:2
+          FormattedValues: FormattedValueCollection[0] @21
+          KeyAttributes: KeyAttributeCollection[0] @22
+          RelatedEntities: RelatedEntityCollection[0] @23
+        pe_text: String:"changed"
+      IsApplicationUser: Boolean:False
+      IsExecutingOffline: Boolean:False
+      IsInTransaction: Boolean:True
+      IsOfflinePlayback: Boolean:False
+      IsPortalsClientCall: Boolean:False
+      IsolationMode: Int32:2
+      MessageName: String:"new_peWindowApi"
+      Mode: Int32:0
+      OperationCreatedOn: DateTime:{date}
+      OperationId: Guid:{id29}
+      OrganizationId: Guid:{id4}
+      OrganizationName: String:"Test Org"
+      OutputParameters: ParameterCollection[1] @24
+        pe_textOut: String:"changed"
+      OwningExtension: EntityReference @79
+        LogicalName: String:"sdkmessageprocessingstep"
+        Id: Guid:{id15}
+        Name: String:"new_peWindowApi::40:2"
+        KeyAttributes: KeyAttributeCollection[0] @80
+        RowVersion: null
+      ParentContext: null
+      PortalsContactId: Guid:{empty}
+      PostEntityImages: EntityImageCollection[0] @81
+      PostEntityImagesCollection: EntityImageCollection[][0] @82
+      PreEntityImages: EntityImageCollection[0] @83
+      PreEntityImagesCollection: EntityImageCollection[][0] @84
+      PrimaryEntityId: Guid:{empty}
+      PrimaryEntityName: String:"none"
+      RequestId: Guid:{id30}
+      SecondaryEntityName: String:"none"
+      SharedVariables: ParameterCollection[1] @31
+        dump: Int32:40
+      Stage: Int32:40
+      TenantId: Guid:{empty}
+      UserAzureActiveDirectoryObjectId: Guid:{empty}
+      UserId: Guid:{user}
+    --- dump new_peWindowApi|40|1|1 ---
+    Context: @85
+      AuthenticatedUserId: Guid:{empty}
+      BusinessUnitId: Guid:{id1}
+      CorrelationId: Guid:{id26}
+      Depth: Int32:1
+      EnvironmentId: null
+      InitiatingUserAgent: null
+      InitiatingUserApplicationId: Guid:{empty}
+      InitiatingUserAzureActiveDirectoryObjectId: Guid:{id13}
+      InitiatingUserId: Guid:{user}
+      InputParameters: ParameterCollection[3] @86
+        Call: String:"new_peInnerApi"
+        pe_record: Entity(pb_pipe) @87
+          Id: Guid:{empty}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[1] @88
+            pb_data: Int32[][2] @89
+              [0]: Int32:1
+              [1]: Int32:2
+          FormattedValues: FormattedValueCollection[0] @90
+          KeyAttributes: KeyAttributeCollection[0] @91
+          RelatedEntities: RelatedEntityCollection[0] @92
+        pe_text: String:"changed"
+      IsApplicationUser: Boolean:False
+      IsExecutingOffline: Boolean:False
+      IsInTransaction: Boolean:False
+      IsOfflinePlayback: Boolean:False
+      IsPortalsClientCall: Boolean:False
+      IsolationMode: Int32:2
+      MessageName: String:"new_peWindowApi"
+      Mode: Int32:1
+      OperationCreatedOn: DateTime:{date}
+      OperationId: Guid:{job}
+      OrganizationId: Guid:{id4}
+      OrganizationName: String:"Test Org"
+      OutputParameters: ParameterCollection[1] @93
+        pe_textOut: String:"changed"
+      OwningExtension: EntityReference @94
+        LogicalName: String:"sdkmessageprocessingstep"
+        Id: Guid:{id16}
+        Name: String:"new_peWindowApi::40:1"
+        KeyAttributes: KeyAttributeCollection[0] @95
+        RowVersion: null
+      ParentContext: null
+      PortalsContactId: Guid:{empty}
+      PostEntityImages: EntityImageCollection[0] @96
+      PostEntityImagesCollection: EntityImageCollection[][0] @97
+      PreEntityImages: EntityImageCollection[0] @98
+      PreEntityImagesCollection: EntityImageCollection[][0] @97
+      PrimaryEntityId: Guid:{empty}
+      PrimaryEntityName: String:"none"
+      RequestId: Guid:{id30}
+      SecondaryEntityName: String:"none"
+      SharedVariables: ParameterCollection[2] @99
+        dump: Int32:40
+        dumped: String:"40"
+      Stage: Int32:40
+      TenantId: Guid:{empty}
+      UserAzureActiveDirectoryObjectId: Guid:{id13}
+      UserId: Guid:{user}
+    webhook bodies: 2
+    body {"BusinessUnitId":"{id1}","CorrelationId":"{id26}","Depth":2,"InitiatingUserAgent":null,"InitiatingUserAzureActiveDirectoryObjectId":"{empty}","InitiatingUserId":"{user}","InputParameters":[{"key":"Text","value":"nested"}],"IsExecutingOffline":false,"IsInTransaction":true,"IsOfflinePlayback":false,"IsolationMode":2,"MessageName":"new_peInnerApi","Mode":0,"OperationCreatedOn":"{date}","OperationId":"{id28}","OrganizationId":"{id4}","OrganizationName":"Test Org","OutputParameters":[],"OwningExtension":{"Id":"{id17}","KeyAttributes":[],"LogicalName":"sdkmessageprocessingstep","Name":"hook new_peInnerApi  20 0","RowVersion":null},"ParentContext":{"BusinessUnitId":"{id1}","CorrelationId":"{id26}","Depth":1,"InitiatingUserAgent":null,"InitiatingUserAzureActiveDirectoryObjectId":"{empty}","InitiatingUserId":"{user}","InputParameters":[{"key":"pe_text","value":"changed"},{"key":"pe_record","value":{"__type":"Entity:http:\/\/schemas.microsoft.com\/xrm\/2011\/Contracts","Attributes":[{"key":"pb_data","value":[1,2]}],"EntityState":null,"FormattedValues":[],"Id":"{empty}","KeyAttributes":[],"LogicalName":"pb_pipe","RelatedEntities":[],"RowVersion":null}},{"key":"Call","value":"new_peInnerApi"}],"IsExecutingOffline":false,"IsInTransaction":true,"IsOfflinePlayback":false,"IsolationMode":2,"MessageName":"new_peWindowApi","Mode":0,"OperationCreatedOn":"{date}","OperationId":"{id29}","OrganizationId":"{id4}","OrganizationName":"Test Org","OutputParameters":[{"key":"pe_textOut","value":"changed"},{"key":"pe_recordOut","value":{"__type":"Entity:http:\/\/schemas.microsoft.com\/xrm\/2011\/Contracts","Attributes":[{"key":"pb_data","value":[1,2]}],"EntityState":null,"FormattedValues":[],"Id":"{empty}","KeyAttributes":[],"LogicalName":"pb_pipe","RelatedEntities":[],"RowVersion":null}},{"key":"CallOut","value":"new_peInnerApi"}],"OwningExtension":{"Id":"{empty}","KeyAttributes":[],"LogicalName":"sdkmessageprocessingstep","Name":"new_peWindowApi","RowVersion":null},"ParentContext":null,"PostEntityImages":[],"PreEntityImages":[],"PrimaryEntityId":"{empty}","PrimaryEntityName":"none","RequestId":"{id30}","SecondaryEntityName":"none","SharedVariables":[],"Stage":30,"UserAzureActiveDirectoryObjectId":"{empty}","UserId":"{user}"},"PostEntityImages":[],"PreEntityImages":[],"PrimaryEntityId":"{empty}","PrimaryEntityName":"none","RequestId":"{id31}","SecondaryEntityName":"none","SharedVariables":[],"Stage":20,"UserAzureActiveDirectoryObjectId":"{empty}","UserId":"{user}"}
+    body {"BusinessUnitId":"{id1}","CorrelationId":"{id26}","Depth":1,"InitiatingUserAgent":null,"InitiatingUserAzureActiveDirectoryObjectId":"{empty}","InitiatingUserId":"{user}","InputParameters":[{"key":"pe_text","value":"changed"},{"key":"pe_record","value":{"__type":"Entity:http:\/\/schemas.microsoft.com\/xrm\/2011\/Contracts","Attributes":[{"key":"pb_data","value":[1,2]}],"EntityState":null,"FormattedValues":[],"Id":"{empty}","KeyAttributes":[],"LogicalName":"pb_pipe","RelatedEntities":[],"RowVersion":null}},{"key":"Call","value":"new_peInnerApi"}],"IsExecutingOffline":false,"IsInTransaction":true,"IsOfflinePlayback":false,"IsolationMode":2,"MessageName":"new_peWindowApi","Mode":0,"OperationCreatedOn":"{date}","OperationId":"{id29}","OrganizationId":"{id4}","OrganizationName":"Test Org","OutputParameters":[{"key":"pe_textOut","value":"changed"}],"OwningExtension":{"Id":"{id18}","KeyAttributes":[],"LogicalName":"sdkmessageprocessingstep","Name":"hook new_peWindowApi  40 0","RowVersion":null},"ParentContext":null,"PostEntityImages":[],"PreEntityImages":[],"PrimaryEntityId":"{empty}","PrimaryEntityName":"none","RequestId":"{id30}","SecondaryEntityName":"none","SharedVariables":[],"Stage":40,"UserAzureActiveDirectoryObjectId":"{empty}","UserId":"{user}"}
+    log: Xrmd.Pipeline.PipelineExecutor Warning String "Custom API new_peInnerApi does not declare the response key(s) Context that its plug-ins set; they are left out of the response."
+    log: Xrmd.Pipeline.PipelineExecutor Warning String "Custom API new_peWindowApi does not declare the response key(s) CallOut, Context, pe_recordOut that its plug-ins set; they are left out of the response."
+  model: ok pe_textOut String "changed"
+    job: {job} name String "new_peInnerApi::40:1", statecode Int32 3, statuscode Int32 30, message null
+    job: {job} name String "new_peWindowApi::40:1", statecode Int32 3, statuscode Int32 30, message null
+    --- dump Create|20|0|3 ---
+    Context: @1
+      AuthenticatedUserId: Guid:{user}
+      BusinessUnitId: Guid:{id1}
+      CorrelationId: Guid:{id33}
+      Depth: Int32:3
+      EnvironmentId: null
+      InitiatingUserAgent: null
+      InitiatingUserApplicationId: Guid:{empty}
+      InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+      InitiatingUserId: Guid:{user}
+      InputParameters: ParameterCollection[1] @2
+        Target: Entity(pb_pipe) @3
+          Id: Guid:{empty}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[1] @4
+            pb_name: String:"new_peInnerApi|40|2|{empty}"
+          FormattedValues: FormattedValueCollection[0] @5
+          KeyAttributes: KeyAttributeCollection[0] @6
+          RelatedEntities: RelatedEntityCollection[0] @7
+      IsApplicationUser: Boolean:False
+      IsExecutingOffline: Boolean:False
+      IsInTransaction: Boolean:True
+      IsOfflinePlayback: Boolean:False
+      IsPortalsClientCall: Boolean:False
+      IsolationMode: Int32:2
+      MessageName: String:"Create"
+      Mode: Int32:0
+      OperationCreatedOn: DateTime:{date}
+      OperationId: Guid:{id34}
+      OrganizationId: Guid:{id4}
+      OrganizationName: String:"Test Org"
+      OutputParameters: ParameterCollection[0] @8
+      OwningExtension: EntityReference @9
+        LogicalName: String:"sdkmessageprocessingstep"
+        Id: Guid:{id5}
+        Name: String:"Create:pb_pipe:20:1"
+        KeyAttributes: KeyAttributeCollection[0] @10
+        RowVersion: null
+      ParentContext: Context @11
+        AuthenticatedUserId: Guid:{user}
+        BusinessUnitId: Guid:{id1}
+        CorrelationId: Guid:{id33}
+        Depth: Int32:2
+        EnvironmentId: null
+        InitiatingUserAgent: null
+        InitiatingUserApplicationId: Guid:{empty}
+        InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+        InitiatingUserId: Guid:{user}
+        InputParameters: ParameterCollection[1] @12
+          Text: String:"nested"
+        IsApplicationUser: Boolean:False
+        IsExecutingOffline: Boolean:False
+        IsInTransaction: Boolean:True
+        IsOfflinePlayback: Boolean:False
+        IsPortalsClientCall: Boolean:False
+        IsolationMode: Int32:2
+        MessageName: String:"new_peInnerApi"
+        Mode: Int32:0
+        OperationCreatedOn: DateTime:{date}
+        OperationId: Guid:{id35}
+        OrganizationId: Guid:{id4}
+        OrganizationName: String:"Test Org"
+        OutputParameters: ParameterCollection[1] @13
+          TextOut: String:"nested"
+        OwningExtension: EntityReference @14
+          LogicalName: String:"sdkmessageprocessingstep"
+          Id: Guid:{id7}
+          Name: String:"new_peInnerApi::40:2"
+          KeyAttributes: KeyAttributeCollection[0] @15
+          RowVersion: null
+        ParentContext: Context @16
+          AuthenticatedUserId: Guid:{user}
+          BusinessUnitId: Guid:{id1}
+          CorrelationId: Guid:{id33}
+          Depth: Int32:1
+          EnvironmentId: null
+          InitiatingUserAgent: null
+          InitiatingUserApplicationId: Guid:{empty}
+          InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+          InitiatingUserId: Guid:{user}
+          InputParameters: ParameterCollection[3] @17
+            Call: String:"new_peInnerApi"
+            pe_record: Entity(pb_pipe) @18
+              Id: Guid:{empty}
+              EntityState: null
+              RowVersion: null
+              Attributes: AttributeCollection[1] @19
+                pb_data: Int32[][2] @20
+                  [0]: Int32:1
+                  [1]: Int32:2
+              FormattedValues: FormattedValueCollection[0] @21
+              KeyAttributes: KeyAttributeCollection[0] @22
+              RelatedEntities: RelatedEntityCollection[0] @23
+            pe_text: String:"changed"
+          IsApplicationUser: Boolean:False
+          IsExecutingOffline: Boolean:False
+          IsInTransaction: Boolean:True
+          IsOfflinePlayback: Boolean:False
+          IsPortalsClientCall: Boolean:False
+          IsolationMode: Int32:2
+          MessageName: String:"new_peWindowApi"
+          Mode: Int32:0
+          OperationCreatedOn: DateTime:{date}
+          OperationId: Guid:{id36}
+          OrganizationId: Guid:{id4}
+          OrganizationName: String:"Test Org"
+          OutputParameters: ParameterCollection[3] @24
+            CallOut: String:"new_peInnerApi"
+            pe_recordOut: Entity(pb_pipe) @18
+              Id: Guid:{empty}
+              EntityState: null
+              RowVersion: null
+              Attributes: AttributeCollection[1] @19
+                pb_data: Int32[][2] @20
+                  [0]: Int32:1
+                  [1]: Int32:2
+              FormattedValues: FormattedValueCollection[0] @21
+              KeyAttributes: KeyAttributeCollection[0] @22
+              RelatedEntities: RelatedEntityCollection[0] @23
+            pe_textOut: String:"changed"
+          OwningExtension: EntityReference @25
+            LogicalName: String:"sdkmessageprocessingstep"
+            Id: Guid:{empty}
+            Name: String:"new_peWindowApi"
+            KeyAttributes: KeyAttributeCollection[0] @26
+            RowVersion: null
+          ParentContext: null
+          PortalsContactId: Guid:{empty}
+          PostEntityImages: EntityImageCollection[0] @27
+          PostEntityImagesCollection: EntityImageCollection[][0] @28
+          PreEntityImages: EntityImageCollection[0] @29
+          PreEntityImagesCollection: EntityImageCollection[][0] @30
+          PrimaryEntityId: Guid:{empty}
+          PrimaryEntityName: String:"none"
+          RequestId: Guid:{id37}
+          SecondaryEntityName: String:"none"
+          SharedVariables: ParameterCollection[0] @31
+          Stage: Int32:30
+          TenantId: Guid:{empty}
+          UserAzureActiveDirectoryObjectId: Guid:{empty}
+          UserId: Guid:{user}
+        PortalsContactId: Guid:{empty}
+        PostEntityImages: EntityImageCollection[0] @32
+        PostEntityImagesCollection: EntityImageCollection[][0] @33
+        PreEntityImages: EntityImageCollection[0] @34
+        PreEntityImagesCollection: EntityImageCollection[][0] @35
+        PrimaryEntityId: Guid:{empty}
+        PrimaryEntityName: String:"none"
+        RequestId: Guid:{id38}
+        SecondaryEntityName: String:"none"
+        SharedVariables: ParameterCollection[2] @36
+          dump: Int32:20
+          dumped: String:"20"
+        Stage: Int32:40
+        TenantId: Guid:{empty}
+        UserAzureActiveDirectoryObjectId: Guid:{empty}
+        UserId: Guid:{user}
+      PortalsContactId: Guid:{empty}
+      PostEntityImages: EntityImageCollection[0] @37
+      PostEntityImagesCollection: EntityImageCollection[][0] @38
+      PreEntityImages: EntityImageCollection[0] @39
+      PreEntityImagesCollection: EntityImageCollection[][0] @40
+      PrimaryEntityId: Guid:{empty}
+      PrimaryEntityName: String:"pb_pipe"
+      RequestId: Guid:{id39}
+      SecondaryEntityName: String:"none"
+      SharedVariables: ParameterCollection[1] @41
+        dump: Int32:20
+      Stage: Int32:20
+      TenantId: Guid:{empty}
+      UserAzureActiveDirectoryObjectId: Guid:{empty}
+      UserId: Guid:{user}
+    --- dump new_peInnerApi|20|0|2 ---
+    Context: @42
+      AuthenticatedUserId: Guid:{user}
+      BusinessUnitId: Guid:{id1}
+      CorrelationId: Guid:{id33}
+      Depth: Int32:2
+      EnvironmentId: null
+      InitiatingUserAgent: null
+      InitiatingUserApplicationId: Guid:{empty}
+      InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+      InitiatingUserId: Guid:{user}
+      InputParameters: ParameterCollection[1] @12
+        Text: String:"nested"
+      IsApplicationUser: Boolean:False
+      IsExecutingOffline: Boolean:False
+      IsInTransaction: Boolean:True
+      IsOfflinePlayback: Boolean:False
+      IsPortalsClientCall: Boolean:False
+      IsolationMode: Int32:2
+      MessageName: String:"new_peInnerApi"
+      Mode: Int32:0
+      OperationCreatedOn: DateTime:{date}
+      OperationId: Guid:{id35}
+      OrganizationId: Guid:{id4}
+      OrganizationName: String:"Test Org"
+      OutputParameters: ParameterCollection[0] @13
+      OwningExtension: EntityReference @43
+        LogicalName: String:"sdkmessageprocessingstep"
+        Id: Guid:{id12}
+        Name: String:"new_peInnerApi::20:2"
+        KeyAttributes: KeyAttributeCollection[0] @44
+        RowVersion: null
+      ParentContext: Context @16
+        AuthenticatedUserId: Guid:{user}
+        BusinessUnitId: Guid:{id1}
+        CorrelationId: Guid:{id33}
+        Depth: Int32:1
+        EnvironmentId: null
+        InitiatingUserAgent: null
+        InitiatingUserApplicationId: Guid:{empty}
+        InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+        InitiatingUserId: Guid:{user}
+        InputParameters: ParameterCollection[3] @17
+          Call: String:"new_peInnerApi"
+          pe_record: Entity(pb_pipe) @18
+            Id: Guid:{empty}
+            EntityState: null
+            RowVersion: null
+            Attributes: AttributeCollection[1] @19
+              pb_data: Int32[][2] @20
+                [0]: Int32:1
+                [1]: Int32:2
+            FormattedValues: FormattedValueCollection[0] @21
+            KeyAttributes: KeyAttributeCollection[0] @22
+            RelatedEntities: RelatedEntityCollection[0] @23
+          pe_text: String:"changed"
+        IsApplicationUser: Boolean:False
+        IsExecutingOffline: Boolean:False
+        IsInTransaction: Boolean:True
+        IsOfflinePlayback: Boolean:False
+        IsPortalsClientCall: Boolean:False
+        IsolationMode: Int32:2
+        MessageName: String:"new_peWindowApi"
+        Mode: Int32:0
+        OperationCreatedOn: DateTime:{date}
+        OperationId: Guid:{id36}
+        OrganizationId: Guid:{id4}
+        OrganizationName: String:"Test Org"
+        OutputParameters: ParameterCollection[3] @24
+          CallOut: String:"new_peInnerApi"
+          pe_recordOut: Entity(pb_pipe) @18
+            Id: Guid:{empty}
+            EntityState: null
+            RowVersion: null
+            Attributes: AttributeCollection[1] @19
+              pb_data: Int32[][2] @20
+                [0]: Int32:1
+                [1]: Int32:2
+            FormattedValues: FormattedValueCollection[0] @21
+            KeyAttributes: KeyAttributeCollection[0] @22
+            RelatedEntities: RelatedEntityCollection[0] @23
+          pe_textOut: String:"changed"
+        OwningExtension: EntityReference @25
+          LogicalName: String:"sdkmessageprocessingstep"
+          Id: Guid:{empty}
+          Name: String:"new_peWindowApi"
+          KeyAttributes: KeyAttributeCollection[0] @26
+          RowVersion: null
+        ParentContext: null
+        PortalsContactId: Guid:{empty}
+        PostEntityImages: EntityImageCollection[0] @27
+        PostEntityImagesCollection: EntityImageCollection[][0] @28
+        PreEntityImages: EntityImageCollection[0] @29
+        PreEntityImagesCollection: EntityImageCollection[][0] @30
+        PrimaryEntityId: Guid:{empty}
+        PrimaryEntityName: String:"none"
+        RequestId: Guid:{id37}
+        SecondaryEntityName: String:"none"
+        SharedVariables: ParameterCollection[0] @31
+        Stage: Int32:30
+        TenantId: Guid:{empty}
+        UserAzureActiveDirectoryObjectId: Guid:{empty}
+        UserId: Guid:{user}
+      PortalsContactId: Guid:{empty}
+      PostEntityImages: EntityImageCollection[0] @45
+      PostEntityImagesCollection: EntityImageCollection[][0] @46
+      PreEntityImages: EntityImageCollection[0] @47
+      PreEntityImagesCollection: EntityImageCollection[][0] @48
+      PrimaryEntityId: Guid:{empty}
+      PrimaryEntityName: String:"none"
+      RequestId: Guid:{id38}
+      SecondaryEntityName: String:"none"
+      SharedVariables: ParameterCollection[1] @36
+        dump: Int32:20
+      Stage: Int32:20
+      TenantId: Guid:{empty}
+      UserAzureActiveDirectoryObjectId: Guid:{empty}
+      UserId: Guid:{user}
+    --- dump new_peInnerApi|40|1|2 ---
+    Context: @49
+      AuthenticatedUserId: Guid:{empty}
+      BusinessUnitId: Guid:{id1}
+      CorrelationId: Guid:{id33}
+      Depth: Int32:2
+      EnvironmentId: null
+      InitiatingUserAgent: null
+      InitiatingUserApplicationId: Guid:{empty}
+      InitiatingUserAzureActiveDirectoryObjectId: Guid:{id13}
+      InitiatingUserId: Guid:{user}
+      InputParameters: ParameterCollection[1] @50
+        Text: String:"nested"
+      IsApplicationUser: Boolean:False
+      IsExecutingOffline: Boolean:False
+      IsInTransaction: Boolean:False
+      IsOfflinePlayback: Boolean:False
+      IsPortalsClientCall: Boolean:False
+      IsolationMode: Int32:2
+      MessageName: String:"new_peInnerApi"
+      Mode: Int32:1
+      OperationCreatedOn: DateTime:{date}
+      OperationId: Guid:{job}
+      OrganizationId: Guid:{id4}
+      OrganizationName: String:"Test Org"
+      OutputParameters: ParameterCollection[1] @51
+        TextOut: String:"nested"
+      OwningExtension: EntityReference @52
+        LogicalName: String:"sdkmessageprocessingstep"
+        Id: Guid:{id14}
+        Name: String:"new_peInnerApi::40:1"
+        KeyAttributes: KeyAttributeCollection[0] @53
+        RowVersion: null
+      ParentContext: Context @54
+        AuthenticatedUserId: throws TargetException
+        BusinessUnitId: Guid:{id1}
+        CorrelationId: Guid:{id33}
+        Depth: Int32:1
+        EnvironmentId: throws TargetException
+        InitiatingUserAgent: throws TargetException
+        InitiatingUserApplicationId: throws TargetException
+        InitiatingUserAzureActiveDirectoryObjectId: throws TargetException
+        InitiatingUserId: Guid:{user}
+        InputParameters: ParameterCollection[3] @55
+          Call: String:"new_peInnerApi"
+          pe_record: Entity(pb_pipe) @56
+            Id: Guid:{empty}
+            EntityState: null
+            RowVersion: null
+            Attributes: AttributeCollection[1] @57
+              pb_data: Int32[][2] @58
+                [0]: Int32:1
+                [1]: Int32:2
+            FormattedValues: FormattedValueCollection[0] @59
+            KeyAttributes: KeyAttributeCollection[0] @60
+            RelatedEntities: RelatedEntityCollection[0] @61
+          pe_text: String:"changed"
+        IsApplicationUser: throws TargetException
+        IsExecutingOffline: Boolean:False
+        IsInTransaction: Boolean:True
+        IsOfflinePlayback: Boolean:False
+        IsPortalsClientCall: throws TargetException
+        IsolationMode: Int32:2
+        MessageName: String:"new_peWindowApi"
+        Mode: Int32:0
+        OperationCreatedOn: DateTime:{date}
+        OperationId: Guid:{id36}
+        OrganizationId: Guid:{id4}
+        OrganizationName: String:"Test Org"
+        OutputParameters: ParameterCollection[3] @62
+          CallOut: String:"new_peInnerApi"
+          pe_recordOut: Entity(pb_pipe) @63
+            Id: Guid:{empty}
+            EntityState: null
+            RowVersion: null
+            Attributes: AttributeCollection[1] @64
+              pb_data: Int32[][2] @65
+                [0]: Int32:1
+                [1]: Int32:2
+            FormattedValues: FormattedValueCollection[0] @66
+            KeyAttributes: KeyAttributeCollection[0] @67
+            RelatedEntities: RelatedEntityCollection[0] @68
+          pe_textOut: String:"changed"
+        OwningExtension: EntityReference @69
+          LogicalName: String:"sdkmessageprocessingstep"
+          Id: Guid:{empty}
+          Name: String:"new_peWindowApi"
+          KeyAttributes: KeyAttributeCollection[0] @70
+          RowVersion: null
+        ParentContext: null
+        PortalsContactId: throws TargetException
+        PostEntityImages: EntityImageCollection[0] @71
+        PostEntityImagesCollection: throws TargetException
+        PreEntityImages: EntityImageCollection[0] @72
+        PreEntityImagesCollection: throws TargetException
+        PrimaryEntityId: Guid:{empty}
+        PrimaryEntityName: String:"none"
+        RequestId: Guid:{id37}
+        SecondaryEntityName: String:"none"
+        SharedVariables: ParameterCollection[0] @73
+        Stage: Int32:30
+        TenantId: throws TargetException
+        UserAzureActiveDirectoryObjectId: throws TargetException
+        UserId: Guid:{user}
+      PortalsContactId: Guid:{empty}
+      PostEntityImages: EntityImageCollection[0] @74
+      PostEntityImagesCollection: EntityImageCollection[][0] @75
+      PreEntityImages: EntityImageCollection[0] @76
+      PreEntityImagesCollection: EntityImageCollection[][0] @75
+      PrimaryEntityId: Guid:{empty}
+      PrimaryEntityName: String:"none"
+      RequestId: Guid:{id38}
+      SecondaryEntityName: String:"none"
+      SharedVariables: ParameterCollection[2] @77
+        dump: Int32:40
+        dumped: String:"20"
+      Stage: Int32:40
+      TenantId: Guid:{empty}
+      UserAzureActiveDirectoryObjectId: Guid:{id13}
+      UserId: Guid:{user}
+    --- dump new_peWindowApi|40|0|1 ---
+    Context: @78
+      AuthenticatedUserId: Guid:{user}
+      BusinessUnitId: Guid:{id1}
+      CorrelationId: Guid:{id33}
+      Depth: Int32:1
+      EnvironmentId: null
+      InitiatingUserAgent: null
+      InitiatingUserApplicationId: Guid:{empty}
+      InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+      InitiatingUserId: Guid:{user}
+      InputParameters: ParameterCollection[3] @17
+        Call: String:"new_peInnerApi"
+        pe_record: Entity(pb_pipe) @18
+          Id: Guid:{empty}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[1] @19
+            pb_data: Int32[][2] @20
+              [0]: Int32:1
+              [1]: Int32:2
+          FormattedValues: FormattedValueCollection[0] @21
+          KeyAttributes: KeyAttributeCollection[0] @22
+          RelatedEntities: RelatedEntityCollection[0] @23
+        pe_text: String:"changed"
+      IsApplicationUser: Boolean:False
+      IsExecutingOffline: Boolean:False
+      IsInTransaction: Boolean:True
+      IsOfflinePlayback: Boolean:False
+      IsPortalsClientCall: Boolean:False
+      IsolationMode: Int32:2
+      MessageName: String:"new_peWindowApi"
+      Mode: Int32:0
+      OperationCreatedOn: DateTime:{date}
+      OperationId: Guid:{id36}
+      OrganizationId: Guid:{id4}
+      OrganizationName: String:"Test Org"
+      OutputParameters: ParameterCollection[1] @24
+        pe_textOut: String:"changed"
+      OwningExtension: EntityReference @79
+        LogicalName: String:"sdkmessageprocessingstep"
+        Id: Guid:{id15}
+        Name: String:"new_peWindowApi::40:2"
+        KeyAttributes: KeyAttributeCollection[0] @80
+        RowVersion: null
+      ParentContext: null
+      PortalsContactId: Guid:{empty}
+      PostEntityImages: EntityImageCollection[0] @81
+      PostEntityImagesCollection: EntityImageCollection[][0] @82
+      PreEntityImages: EntityImageCollection[0] @83
+      PreEntityImagesCollection: EntityImageCollection[][0] @84
+      PrimaryEntityId: Guid:{empty}
+      PrimaryEntityName: String:"none"
+      RequestId: Guid:{id37}
+      SecondaryEntityName: String:"none"
+      SharedVariables: ParameterCollection[1] @31
+        dump: Int32:40
+      Stage: Int32:40
+      TenantId: Guid:{empty}
+      UserAzureActiveDirectoryObjectId: Guid:{empty}
+      UserId: Guid:{user}
+    --- dump new_peWindowApi|40|1|1 ---
+    Context: @85
+      AuthenticatedUserId: Guid:{empty}
+      BusinessUnitId: Guid:{id1}
+      CorrelationId: Guid:{id33}
+      Depth: Int32:1
+      EnvironmentId: null
+      InitiatingUserAgent: null
+      InitiatingUserApplicationId: Guid:{empty}
+      InitiatingUserAzureActiveDirectoryObjectId: Guid:{id13}
+      InitiatingUserId: Guid:{user}
+      InputParameters: ParameterCollection[3] @86
+        Call: String:"new_peInnerApi"
+        pe_record: Entity(pb_pipe) @87
+          Id: Guid:{empty}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[1] @88
+            pb_data: Int32[][2] @89
+              [0]: Int32:1
+              [1]: Int32:2
+          FormattedValues: FormattedValueCollection[0] @90
+          KeyAttributes: KeyAttributeCollection[0] @91
+          RelatedEntities: RelatedEntityCollection[0] @92
+        pe_text: String:"changed"
+      IsApplicationUser: Boolean:False
+      IsExecutingOffline: Boolean:False
+      IsInTransaction: Boolean:False
+      IsOfflinePlayback: Boolean:False
+      IsPortalsClientCall: Boolean:False
+      IsolationMode: Int32:2
+      MessageName: String:"new_peWindowApi"
+      Mode: Int32:1
+      OperationCreatedOn: DateTime:{date}
+      OperationId: Guid:{job}
+      OrganizationId: Guid:{id4}
+      OrganizationName: String:"Test Org"
+      OutputParameters: ParameterCollection[1] @93
+        pe_textOut: String:"changed"
+      OwningExtension: EntityReference @94
+        LogicalName: String:"sdkmessageprocessingstep"
+        Id: Guid:{id16}
+        Name: String:"new_peWindowApi::40:1"
+        KeyAttributes: KeyAttributeCollection[0] @95
+        RowVersion: null
+      ParentContext: null
+      PortalsContactId: Guid:{empty}
+      PostEntityImages: EntityImageCollection[0] @96
+      PostEntityImagesCollection: EntityImageCollection[][0] @97
+      PreEntityImages: EntityImageCollection[0] @98
+      PreEntityImagesCollection: EntityImageCollection[][0] @97
+      PrimaryEntityId: Guid:{empty}
+      PrimaryEntityName: String:"none"
+      RequestId: Guid:{id37}
+      SecondaryEntityName: String:"none"
+      SharedVariables: ParameterCollection[2] @99
+        dump: Int32:40
+        dumped: String:"40"
+      Stage: Int32:40
+      TenantId: Guid:{empty}
+      UserAzureActiveDirectoryObjectId: Guid:{id13}
+      UserId: Guid:{user}
+    webhook bodies: 2
+    body {"BusinessUnitId":"{id1}","CorrelationId":"{id33}","Depth":2,"InitiatingUserAgent":null,"InitiatingUserAzureActiveDirectoryObjectId":"{empty}","InitiatingUserId":"{user}","InputParameters":[{"key":"Text","value":"nested"}],"IsExecutingOffline":false,"IsInTransaction":true,"IsOfflinePlayback":false,"IsolationMode":2,"MessageName":"new_peInnerApi","Mode":0,"OperationCreatedOn":"{date}","OperationId":"{id35}","OrganizationId":"{id4}","OrganizationName":"Test Org","OutputParameters":[],"OwningExtension":{"Id":"{id17}","KeyAttributes":[],"LogicalName":"sdkmessageprocessingstep","Name":"hook new_peInnerApi  20 0","RowVersion":null},"ParentContext":{"BusinessUnitId":"{id1}","CorrelationId":"{id33}","Depth":1,"InitiatingUserAgent":null,"InitiatingUserAzureActiveDirectoryObjectId":"{empty}","InitiatingUserId":"{user}","InputParameters":[{"key":"pe_text","value":"changed"},{"key":"pe_record","value":{"__type":"Entity:http:\/\/schemas.microsoft.com\/xrm\/2011\/Contracts","Attributes":[{"key":"pb_data","value":[1,2]}],"EntityState":null,"FormattedValues":[],"Id":"{empty}","KeyAttributes":[],"LogicalName":"pb_pipe","RelatedEntities":[],"RowVersion":null}},{"key":"Call","value":"new_peInnerApi"}],"IsExecutingOffline":false,"IsInTransaction":true,"IsOfflinePlayback":false,"IsolationMode":2,"MessageName":"new_peWindowApi","Mode":0,"OperationCreatedOn":"{date}","OperationId":"{id36}","OrganizationId":"{id4}","OrganizationName":"Test Org","OutputParameters":[{"key":"pe_textOut","value":"changed"},{"key":"pe_recordOut","value":{"__type":"Entity:http:\/\/schemas.microsoft.com\/xrm\/2011\/Contracts","Attributes":[{"key":"pb_data","value":[1,2]}],"EntityState":null,"FormattedValues":[],"Id":"{empty}","KeyAttributes":[],"LogicalName":"pb_pipe","RelatedEntities":[],"RowVersion":null}},{"key":"CallOut","value":"new_peInnerApi"}],"OwningExtension":{"Id":"{empty}","KeyAttributes":[],"LogicalName":"sdkmessageprocessingstep","Name":"new_peWindowApi","RowVersion":null},"ParentContext":null,"PostEntityImages":[],"PreEntityImages":[],"PrimaryEntityId":"{empty}","PrimaryEntityName":"none","RequestId":"{id37}","SecondaryEntityName":"none","SharedVariables":[],"Stage":30,"UserAzureActiveDirectoryObjectId":"{empty}","UserId":"{user}"},"PostEntityImages":[],"PreEntityImages":[],"PrimaryEntityId":"{empty}","PrimaryEntityName":"none","RequestId":"{id38}","SecondaryEntityName":"none","SharedVariables":[],"Stage":20,"UserAzureActiveDirectoryObjectId":"{empty}","UserId":"{user}"}
+    body {"BusinessUnitId":"{id1}","CorrelationId":"{id33}","Depth":1,"InitiatingUserAgent":null,"InitiatingUserAzureActiveDirectoryObjectId":"{empty}","InitiatingUserId":"{user}","InputParameters":[{"key":"pe_text","value":"changed"},{"key":"pe_record","value":{"__type":"Entity:http:\/\/schemas.microsoft.com\/xrm\/2011\/Contracts","Attributes":[{"key":"pb_data","value":[1,2]}],"EntityState":null,"FormattedValues":[],"Id":"{empty}","KeyAttributes":[],"LogicalName":"pb_pipe","RelatedEntities":[],"RowVersion":null}},{"key":"Call","value":"new_peInnerApi"}],"IsExecutingOffline":false,"IsInTransaction":true,"IsOfflinePlayback":false,"IsolationMode":2,"MessageName":"new_peWindowApi","Mode":0,"OperationCreatedOn":"{date}","OperationId":"{id36}","OrganizationId":"{id4}","OrganizationName":"Test Org","OutputParameters":[{"key":"pe_textOut","value":"changed"}],"OwningExtension":{"Id":"{id18}","KeyAttributes":[],"LogicalName":"sdkmessageprocessingstep","Name":"hook new_peWindowApi  40 0","RowVersion":null},"ParentContext":null,"PostEntityImages":[],"PreEntityImages":[],"PrimaryEntityId":"{empty}","PrimaryEntityName":"none","RequestId":"{id37}","SecondaryEntityName":"none","SharedVariables":[],"Stage":40,"UserAzureActiveDirectoryObjectId":"{empty}","UserId":"{user}"}
+    log: Xrmd.Pipeline.PipelineExecutor Warning String "Custom API new_peInnerApi does not declare the response key(s) Context that its plug-ins set; they are left out of the response."
+    log: Xrmd.Pipeline.PipelineExecutor Warning String "Custom API new_peWindowApi does not declare the response key(s) CallOut, Context, pe_recordOut that its plug-ins set; they are left out of the response."
+pe_record holding a value that cannot be serialized
+  sdk: fault 400 0x80040224 String "Endpoint unavailable: webhook 'pe hook' could not be sent the context: it holds a value that cannot be serialized."
+    jobs: none
+    dumps: none
+    webhook bodies: 0
+    log: Xrmd.Pipeline.PipelineExecutor Warning String "The context for webhook pe hook could not be serialized: InvalidDataContractException."
+  model: fault 400 0x80040224 String "Endpoint unavailable: webhook 'pe hook' could not be sent the context: it holds a value that cannot be serialized."
+    jobs: none
+    dumps: none
+    webhook bodies: 0
+    log: Xrmd.Pipeline.PipelineExecutor Warning String "The context for webhook pe hook could not be serialized: InvalidDataContractException."
+pe_record an early-bound entity, no inner call
+  sdk: fault 500 0x80040224 String "Endpoint unavailable: webhook 'pe hook' could not be sent the context: it holds a value that cannot be serialized."
+    jobs: none
+    dumps: none
+    webhook bodies: 0
+    log: Xrmd.Pipeline.PipelineExecutor Warning String "The context for webhook pe hook could not be serialized: SerializationException."
+  model: n/a
+pe_record holding a value that cannot be serialized, no inner call
+  sdk: fault 500 0x80040224 String "Endpoint unavailable: webhook 'pe hook' could not be sent the context: it holds a value that cannot be serialized."
+    jobs: none
+    dumps: none
+    webhook bodies: 0
+    log: Xrmd.Pipeline.PipelineExecutor Warning String "The context for webhook pe hook could not be serialized: InvalidDataContractException."
+  model: fault 500 0x80040224 String "Endpoint unavailable: webhook 'pe hook' could not be sent the context: it holds a value that cannot be serialized."
+    jobs: none
+    dumps: none
+    webhook bodies: 0
+    log: Xrmd.Pipeline.PipelineExecutor Warning String "The context for webhook pe hook could not be serialized: InvalidDataContractException."

@@ -105,7 +105,7 @@ public static class AsyncContextSerializer
     /// <see cref="Serialize(RemoteExecutionContext)"/>): every value is then the SDK instance the steps of the chain see, never a
     /// rebuilt plain one.
     /// </summary>
-    /// <remarks>The caller makes sure no level of the chain is held by the core (the executor's <c>SyncBoundaries</c>), so the model is
+    /// <remarks>The caller makes sure no level of the chain is held by the core (<see cref="Sandbox.IChainEdge.SyncHeld"/>), so the model is
     /// current on both paths.</remarks>
     /// <exception cref="SerializationException">A value is not a known data contract, or its type is outside the
     /// <see cref="SdkTypeAllowlist"/>.</exception>

@@ -56,3 +56,4 @@ tests/fixtures/solution-admin-host-twin/** -text
 tests/fixtures/core-edge-twin/** -text
 tests/fixtures/sdk-halves-twin/** -text
 tests/fixtures/pipeline-engine-twin/** -text
+tests/fixtures/pipeline-edge-twin/** -text

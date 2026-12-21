@@ -1,0 +1,2803 @@
+Update of a row: pre images at 20 and 40, a post image at 40, an image of type 2 at 40
+  sdk: ok
+    jobs: none
+    --- dump Update|20|0|1 ---
+    Context: @1
+      AuthenticatedUserId: Guid:{user}
+      BusinessUnitId: Guid:{id1}
+      CorrelationId: Guid:{id2}
+      Depth: Int32:1
+      EnvironmentId: null
+      InitiatingUserAgent: null
+      InitiatingUserApplicationId: Guid:{empty}
+      InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+      InitiatingUserId: Guid:{user}
+      InputParameters: ParameterCollection[1] @2
+        Target: Entity(pb_pipe) @3
+          Id: Guid:{target}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[2] @4
+            pb_count: Int32:7
+            pb_name: String:"pe updated"
+          FormattedValues: FormattedValueCollection[0] @5
+          KeyAttributes: KeyAttributeCollection[0] @6
+          RelatedEntities: RelatedEntityCollection[0] @7
+      IsApplicationUser: Boolean:False
+      IsExecutingOffline: Boolean:False
+      IsInTransaction: Boolean:True
+      IsOfflinePlayback: Boolean:False
+      IsPortalsClientCall: Boolean:False
+      IsolationMode: Int32:2
+      MessageName: String:"Update"
+      Mode: Int32:0
+      OperationCreatedOn: DateTime:{date}
+      OperationId: Guid:{id3}
+      OrganizationId: Guid:{id4}
+      OrganizationName: String:"Test Org"
+      OutputParameters: ParameterCollection[0] @8
+      OwningExtension: EntityReference @9
+        LogicalName: String:"sdkmessageprocessingstep"
+        Id: Guid:{id5}
+        Name: String:"Update:pb_pipe:20:1"
+        KeyAttributes: KeyAttributeCollection[0] @10
+        RowVersion: null
+      ParentContext: null
+      PortalsContactId: Guid:{empty}
+      PostEntityImages: EntityImageCollection[0] @11
+      PostEntityImagesCollection: EntityImageCollection[][0] @12
+      PreEntityImages: EntityImageCollection[1] @13
+        pre: Entity(pb_pipe) @14
+          Id: Guid:{target}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[14] @15
+            createdby: EntityReference @16
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0] @17
+              RowVersion: null
+            createdon: DateTime:{date}
+            modifiedby: EntityReference @18
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0] @19
+              RowVersion: null
+            modifiedon: DateTime:{date}
+            ownerid: EntityReference @20
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0] @21
+              RowVersion: null
+            owningbusinessunit: EntityReference @22
+              LogicalName: String:"businessunit"
+              Id: Guid:{id1}
+              Name: String:"Test Org"
+              KeyAttributes: KeyAttributeCollection[0] @23
+              RowVersion: null
+            owninguser: EntityReference @24
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0] @25
+              RowVersion: null
+            pb_count: Int32:1
+            pb_data: String:"pe data 0"
+            pb_name: String:"pe row 0"
+            pb_pipeid: Guid:{target}
+            statecode: OptionSetValue @26
+              Value: Int32:0
+            statuscode: OptionSetValue @27
+              Value: Int32:1
+            versionnumber: Int64:{rowversion}
+          FormattedValues: FormattedValueCollection[10] @28
+            createdby: String:"Test Admin"
+            createdon: String:"{date}"
+            modifiedby: String:"Test Admin"
+            modifiedon: String:"{date}"
+            ownerid: String:"Test Admin"
+            owningbusinessunit: String:"Test Org"
+            owninguser: String:"Test Admin"
+            pb_count: String:"1"
+            statecode: String:"Active"
+            statuscode: String:"Active"
+          KeyAttributes: KeyAttributeCollection[0] @29
+          RelatedEntities: RelatedEntityCollection[0] @30
+      PreEntityImagesCollection: EntityImageCollection[][0] @31
+      PrimaryEntityId: Guid:{target}
+      PrimaryEntityName: String:"pb_pipe"
+      RequestId: Guid:{id6}
+      SecondaryEntityName: String:"none"
+      SharedVariables: ParameterCollection[1] @32
+        dump: Int32:20
+      Stage: Int32:20
+      TenantId: Guid:{empty}
+      UserAzureActiveDirectoryObjectId: Guid:{empty}
+      UserId: Guid:{user}
+    --- dump Update|40|0|1 ---
+    Context: @33
+      AuthenticatedUserId: Guid:{user}
+      BusinessUnitId: Guid:{id1}
+      CorrelationId: Guid:{id2}
+      Depth: Int32:1
+      EnvironmentId: null
+      InitiatingUserAgent: null
+      InitiatingUserApplicationId: Guid:{empty}
+      InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+      InitiatingUserId: Guid:{user}
+      InputParameters: ParameterCollection[1] @2
+        Target: Entity(pb_pipe) @3
+          Id: Guid:{target}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[2] @4
+            pb_count: Int32:7
+            pb_name: String:"pe updated"
+          FormattedValues: FormattedValueCollection[0] @5
+          KeyAttributes: KeyAttributeCollection[0] @6
+          RelatedEntities: RelatedEntityCollection[0] @7
+      IsApplicationUser: Boolean:False
+      IsExecutingOffline: Boolean:False
+      IsInTransaction: Boolean:True
+      IsOfflinePlayback: Boolean:False
+      IsPortalsClientCall: Boolean:False
+      IsolationMode: Int32:2
+      MessageName: String:"Update"
+      Mode: Int32:0
+      OperationCreatedOn: DateTime:{date}
+      OperationId: Guid:{id3}
+      OrganizationId: Guid:{id4}
+      OrganizationName: String:"Test Org"
+      OutputParameters: ParameterCollection[0] @8
+      OwningExtension: EntityReference @34
+        LogicalName: String:"sdkmessageprocessingstep"
+        Id: Guid:{id7}
+        Name: String:"Update:pb_pipe:40:1"
+        KeyAttributes: KeyAttributeCollection[0] @35
+        RowVersion: null
+      ParentContext: null
+      PortalsContactId: Guid:{empty}
+      PostEntityImages: EntityImageCollection[1] @36
+        post: Entity(pb_pipe) @37
+          Id: Guid:{target}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[14] @38
+            createdby: EntityReference @39
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0] @40
+              RowVersion: null
+            createdon: DateTime:{date}
+            modifiedby: EntityReference @41
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0] @42
+              RowVersion: null
+            modifiedon: DateTime:{date}
+            ownerid: EntityReference @43
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0] @44
+              RowVersion: null
+            owningbusinessunit: EntityReference @45
+              LogicalName: String:"businessunit"
+              Id: Guid:{id1}
+              Name: String:"Test Org"
+              KeyAttributes: KeyAttributeCollection[0] @46
+              RowVersion: null
+            owninguser: EntityReference @47
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0] @48
+              RowVersion: null
+            pb_count: Int32:7
+            pb_data: String:"pe data 0"
+            pb_name: String:"pe updated"
+            pb_pipeid: Guid:{target}
+            statecode: OptionSetValue @49
+              Value: Int32:0
+            statuscode: OptionSetValue @50
+              Value: Int32:1
+            versionnumber: Int64:{rowversion}
+          FormattedValues: FormattedValueCollection[10] @51
+            createdby: String:"Test Admin"
+            createdon: String:"{date}"
+            modifiedby: String:"Test Admin"
+            modifiedon: String:"{date}"
+            ownerid: String:"Test Admin"
+            owningbusinessunit: String:"Test Org"
+            owninguser: String:"Test Admin"
+            pb_count: String:"7"
+            statecode: String:"Active"
+            statuscode: String:"Active"
+          KeyAttributes: KeyAttributeCollection[0] @52
+          RelatedEntities: RelatedEntityCollection[0] @53
+      PostEntityImagesCollection: EntityImageCollection[][0] @54
+      PreEntityImages: EntityImageCollection[1] @55
+        pre: Entity(pb_pipe) @56
+          Id: Guid:{target}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[2] @57
+            pb_count: Int32:1
+            pb_name: String:"pe row 0"
+          FormattedValues: FormattedValueCollection[1] @58
+            pb_count: String:"1"
+          KeyAttributes: KeyAttributeCollection[0] @59
+          RelatedEntities: RelatedEntityCollection[0] @60
+      PreEntityImagesCollection: EntityImageCollection[][0] @61
+      PrimaryEntityId: Guid:{target}
+      PrimaryEntityName: String:"pb_pipe"
+      RequestId: Guid:{id6}
+      SecondaryEntityName: String:"none"
+      SharedVariables: ParameterCollection[2] @32
+        dump: Int32:40
+        dumped: String:"20"
+      Stage: Int32:40
+      TenantId: Guid:{empty}
+      UserAzureActiveDirectoryObjectId: Guid:{empty}
+      UserId: Guid:{user}
+    --- dump Update|40|0|1 ---
+    Context: @62
+      AuthenticatedUserId: Guid:{user}
+      BusinessUnitId: Guid:{id1}
+      CorrelationId: Guid:{id2}
+      Depth: Int32:1
+      EnvironmentId: null
+      InitiatingUserAgent: null
+      InitiatingUserApplicationId: Guid:{empty}
+      InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+      InitiatingUserId: Guid:{user}
+      InputParameters: ParameterCollection[1] @2
+        Target: Entity(pb_pipe) @3
+          Id: Guid:{target}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[2] @4
+            pb_count: Int32:7
+            pb_name: String:"pe updated"
+          FormattedValues: FormattedValueCollection[0] @5
+          KeyAttributes: KeyAttributeCollection[0] @6
+          RelatedEntities: RelatedEntityCollection[0] @7
+      IsApplicationUser: Boolean:False
+      IsExecutingOffline: Boolean:False
+      IsInTransaction: Boolean:True
+      IsOfflinePlayback: Boolean:False
+      IsPortalsClientCall: Boolean:False
+      IsolationMode: Int32:2
+      MessageName: String:"Update"
+      Mode: Int32:0
+      OperationCreatedOn: DateTime:{date}
+      OperationId: Guid:{id3}
+      OrganizationId: Guid:{id4}
+      OrganizationName: String:"Test Org"
+      OutputParameters: ParameterCollection[0] @8
+      OwningExtension: EntityReference @63
+        LogicalName: String:"sdkmessageprocessingstep"
+        Id: Guid:{id8}
+        Name: String:"Update:pb_pipe:40:2"
+        KeyAttributes: KeyAttributeCollection[0] @64
+        RowVersion: null
+      ParentContext: null
+      PortalsContactId: Guid:{empty}
+      PostEntityImages: EntityImageCollection[1] @65
+        both: Entity(pb_pipe) @66
+          Id: Guid:{target}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[1] @67
+            pb_data: String:"pe data 0"
+          FormattedValues: FormattedValueCollection[0] @68
+          KeyAttributes: KeyAttributeCollection[0] @69
+          RelatedEntities: RelatedEntityCollection[0] @70
+      PostEntityImagesCollection: EntityImageCollection[][0] @71
+      PreEntityImages: EntityImageCollection[1] @72
+        both: Entity(pb_pipe) @73
+          Id: Guid:{target}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[1] @74
+            pb_data: String:"pe data 0"
+          FormattedValues: FormattedValueCollection[0] @75
+          KeyAttributes: KeyAttributeCollection[0] @76
+          RelatedEntities: RelatedEntityCollection[0] @77
+      PreEntityImagesCollection: EntityImageCollection[][0] @78
+      PrimaryEntityId: Guid:{target}
+      PrimaryEntityName: String:"pb_pipe"
+      RequestId: Guid:{id6}
+      SecondaryEntityName: String:"none"
+      SharedVariables: ParameterCollection[2] @32
+        dump: Int32:40
+        dumped: String:"20;40"
+      Stage: Int32:40
+      TenantId: Guid:{empty}
+      UserAzureActiveDirectoryObjectId: Guid:{empty}
+      UserId: Guid:{user}
+  model: ok
+    jobs: none
+    --- dump Update|20|0|1 ---
+    Context: @1
+      AuthenticatedUserId: Guid:{user}
+      BusinessUnitId: Guid:{id1}
+      CorrelationId: Guid:{id9}
+      Depth: Int32:1
+      EnvironmentId: null
+      InitiatingUserAgent: null
+      InitiatingUserApplicationId: Guid:{empty}
+      InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+      InitiatingUserId: Guid:{user}
+      InputParameters: ParameterCollection[1] @2
+        Target: Entity(pb_pipe) @3
+          Id: Guid:{target}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[2] @4
+            pb_count: Int32:7
+            pb_name: String:"pe updated"
+          FormattedValues: FormattedValueCollection[0] @5
+          KeyAttributes: KeyAttributeCollection[0] @6
+          RelatedEntities: RelatedEntityCollection[0] @7
+      IsApplicationUser: Boolean:False
+      IsExecutingOffline: Boolean:False
+      IsInTransaction: Boolean:True
+      IsOfflinePlayback: Boolean:False
+      IsPortalsClientCall: Boolean:False
+      IsolationMode: Int32:2
+      MessageName: String:"Update"
+      Mode: Int32:0
+      OperationCreatedOn: DateTime:{date}
+      OperationId: Guid:{id10}
+      OrganizationId: Guid:{id4}
+      OrganizationName: String:"Test Org"
+      OutputParameters: ParameterCollection[0] @8
+      OwningExtension: EntityReference @9
+        LogicalName: String:"sdkmessageprocessingstep"
+        Id: Guid:{id5}
+        Name: String:"Update:pb_pipe:20:1"
+        KeyAttributes: KeyAttributeCollection[0] @10
+        RowVersion: null
+      ParentContext: null
+      PortalsContactId: Guid:{empty}
+      PostEntityImages: EntityImageCollection[0] @11
+      PostEntityImagesCollection: EntityImageCollection[][0] @12
+      PreEntityImages: EntityImageCollection[1] @13
+        pre: Entity(pb_pipe) @14
+          Id: Guid:{target}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[14] @15
+            createdby: EntityReference @16
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0] @17
+              RowVersion: null
+            createdon: DateTime:{date}
+            modifiedby: EntityReference @18
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0] @19
+              RowVersion: null
+            modifiedon: DateTime:{date}
+            ownerid: EntityReference @20
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0] @21
+              RowVersion: null
+            owningbusinessunit: EntityReference @22
+              LogicalName: String:"businessunit"
+              Id: Guid:{id1}
+              Name: String:"Test Org"
+              KeyAttributes: KeyAttributeCollection[0] @23
+              RowVersion: null
+            owninguser: EntityReference @24
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0] @25
+              RowVersion: null
+            pb_count: Int32:1
+            pb_data: String:"pe data 0"
+            pb_name: String:"pe row 0"
+            pb_pipeid: Guid:{target}
+            statecode: OptionSetValue @26
+              Value: Int32:0
+            statuscode: OptionSetValue @27
+              Value: Int32:1
+            versionnumber: Int64:{rowversion}
+          FormattedValues: FormattedValueCollection[10] @28
+            createdby: String:"Test Admin"
+            createdon: String:"{date}"
+            modifiedby: String:"Test Admin"
+            modifiedon: String:"{date}"
+            ownerid: String:"Test Admin"
+            owningbusinessunit: String:"Test Org"
+            owninguser: String:"Test Admin"
+            pb_count: String:"1"
+            statecode: String:"Active"
+            statuscode: String:"Active"
+          KeyAttributes: KeyAttributeCollection[0] @29
+          RelatedEntities: RelatedEntityCollection[0] @30
+      PreEntityImagesCollection: EntityImageCollection[][0] @31
+      PrimaryEntityId: Guid:{target}
+      PrimaryEntityName: String:"pb_pipe"
+      RequestId: Guid:{id11}
+      SecondaryEntityName: String:"none"
+      SharedVariables: ParameterCollection[1] @32
+        dump: Int32:20
+      Stage: Int32:20
+      TenantId: Guid:{empty}
+      UserAzureActiveDirectoryObjectId: Guid:{empty}
+      UserId: Guid:{user}
+    --- dump Update|40|0|1 ---
+    Context: @33
+      AuthenticatedUserId: Guid:{user}
+      BusinessUnitId: Guid:{id1}
+      CorrelationId: Guid:{id9}
+      Depth: Int32:1
+      EnvironmentId: null
+      InitiatingUserAgent: null
+      InitiatingUserApplicationId: Guid:{empty}
+      InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+      InitiatingUserId: Guid:{user}
+      InputParameters: ParameterCollection[1] @2
+        Target: Entity(pb_pipe) @3
+          Id: Guid:{target}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[2] @4
+            pb_count: Int32:7
+            pb_name: String:"pe updated"
+          FormattedValues: FormattedValueCollection[0] @5
+          KeyAttributes: KeyAttributeCollection[0] @6
+          RelatedEntities: RelatedEntityCollection[0] @7
+      IsApplicationUser: Boolean:False
+      IsExecutingOffline: Boolean:False
+      IsInTransaction: Boolean:True
+      IsOfflinePlayback: Boolean:False
+      IsPortalsClientCall: Boolean:False
+      IsolationMode: Int32:2
+      MessageName: String:"Update"
+      Mode: Int32:0
+      OperationCreatedOn: DateTime:{date}
+      OperationId: Guid:{id10}
+      OrganizationId: Guid:{id4}
+      OrganizationName: String:"Test Org"
+      OutputParameters: ParameterCollection[0] @8
+      OwningExtension: EntityReference @34
+        LogicalName: String:"sdkmessageprocessingstep"
+        Id: Guid:{id7}
+        Name: String:"Update:pb_pipe:40:1"
+        KeyAttributes: KeyAttributeCollection[0] @35
+        RowVersion: null
+      ParentContext: null
+      PortalsContactId: Guid:{empty}
+      PostEntityImages: EntityImageCollection[1] @36
+        post: Entity(pb_pipe) @37
+          Id: Guid:{target}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[14] @38
+            createdby: EntityReference @39
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0] @40
+              RowVersion: null
+            createdon: DateTime:{date}
+            modifiedby: EntityReference @41
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0] @42
+              RowVersion: null
+            modifiedon: DateTime:{date}
+            ownerid: EntityReference @43
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0] @44
+              RowVersion: null
+            owningbusinessunit: EntityReference @45
+              LogicalName: String:"businessunit"
+              Id: Guid:{id1}
+              Name: String:"Test Org"
+              KeyAttributes: KeyAttributeCollection[0] @46
+              RowVersion: null
+            owninguser: EntityReference @47
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0] @48
+              RowVersion: null
+            pb_count: Int32:7
+            pb_data: String:"pe data 0"
+            pb_name: String:"pe updated"
+            pb_pipeid: Guid:{target}
+            statecode: OptionSetValue @49
+              Value: Int32:0
+            statuscode: OptionSetValue @50
+              Value: Int32:1
+            versionnumber: Int64:{rowversion}
+          FormattedValues: FormattedValueCollection[10] @51
+            createdby: String:"Test Admin"
+            createdon: String:"{date}"
+            modifiedby: String:"Test Admin"
+            modifiedon: String:"{date}"
+            ownerid: String:"Test Admin"
+            owningbusinessunit: String:"Test Org"
+            owninguser: String:"Test Admin"
+            pb_count: String:"7"
+            statecode: String:"Active"
+            statuscode: String:"Active"
+          KeyAttributes: KeyAttributeCollection[0] @52
+          RelatedEntities: RelatedEntityCollection[0] @53
+      PostEntityImagesCollection: EntityImageCollection[][0] @54
+      PreEntityImages: EntityImageCollection[1] @55
+        pre: Entity(pb_pipe) @56
+          Id: Guid:{target}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[2] @57
+            pb_count: Int32:1
+            pb_name: String:"pe row 0"
+          FormattedValues: FormattedValueCollection[1] @58
+            pb_count: String:"1"
+          KeyAttributes: KeyAttributeCollection[0] @59
+          RelatedEntities: RelatedEntityCollection[0] @60
+      PreEntityImagesCollection: EntityImageCollection[][0] @61
+      PrimaryEntityId: Guid:{target}
+      PrimaryEntityName: String:"pb_pipe"
+      RequestId: Guid:{id11}
+      SecondaryEntityName: String:"none"
+      SharedVariables: ParameterCollection[2] @32
+        dump: Int32:40
+        dumped: String:"20"
+      Stage: Int32:40
+      TenantId: Guid:{empty}
+      UserAzureActiveDirectoryObjectId: Guid:{empty}
+      UserId: Guid:{user}
+    --- dump Update|40|0|1 ---
+    Context: @62
+      AuthenticatedUserId: Guid:{user}
+      BusinessUnitId: Guid:{id1}
+      CorrelationId: Guid:{id9}
+      Depth: Int32:1
+      EnvironmentId: null
+      InitiatingUserAgent: null
+      InitiatingUserApplicationId: Guid:{empty}
+      InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+      InitiatingUserId: Guid:{user}
+      InputParameters: ParameterCollection[1] @2
+        Target: Entity(pb_pipe) @3
+          Id: Guid:{target}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[2] @4
+            pb_count: Int32:7
+            pb_name: String:"pe updated"
+          FormattedValues: FormattedValueCollection[0] @5
+          KeyAttributes: KeyAttributeCollection[0] @6
+          RelatedEntities: RelatedEntityCollection[0] @7
+      IsApplicationUser: Boolean:False
+      IsExecutingOffline: Boolean:False
+      IsInTransaction: Boolean:True
+      IsOfflinePlayback: Boolean:False
+      IsPortalsClientCall: Boolean:False
+      IsolationMode: Int32:2
+      MessageName: String:"Update"
+      Mode: Int32:0
+      OperationCreatedOn: DateTime:{date}
+      OperationId: Guid:{id10}
+      OrganizationId: Guid:{id4}
+      OrganizationName: String:"Test Org"
+      OutputParameters: ParameterCollection[0] @8
+      OwningExtension: EntityReference @63
+        LogicalName: String:"sdkmessageprocessingstep"
+        Id: Guid:{id8}
+        Name: String:"Update:pb_pipe:40:2"
+        KeyAttributes: KeyAttributeCollection[0] @64
+        RowVersion: null
+      ParentContext: null
+      PortalsContactId: Guid:{empty}
+      PostEntityImages: EntityImageCollection[1] @65
+        both: Entity(pb_pipe) @66
+          Id: Guid:{target}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[1] @67
+            pb_data: String:"pe data 0"
+          FormattedValues: FormattedValueCollection[0] @68
+          KeyAttributes: KeyAttributeCollection[0] @69
+          RelatedEntities: RelatedEntityCollection[0] @70
+      PostEntityImagesCollection: EntityImageCollection[][0] @71
+      PreEntityImages: EntityImageCollection[1] @72
+        both: Entity(pb_pipe) @73
+          Id: Guid:{target}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[1] @74
+            pb_data: String:"pe data 0"
+          FormattedValues: FormattedValueCollection[0] @75
+          KeyAttributes: KeyAttributeCollection[0] @76
+          RelatedEntities: RelatedEntityCollection[0] @77
+      PreEntityImagesCollection: EntityImageCollection[][0] @78
+      PrimaryEntityId: Guid:{target}
+      PrimaryEntityName: String:"pb_pipe"
+      RequestId: Guid:{id11}
+      SecondaryEntityName: String:"none"
+      SharedVariables: ParameterCollection[2] @32
+        dump: Int32:40
+        dumped: String:"20;40"
+      Stage: Int32:40
+      TenantId: Guid:{empty}
+      UserAzureActiveDirectoryObjectId: Guid:{empty}
+      UserId: Guid:{user}
+Create: a post image at 40
+  sdk: ok id Guid {target}
+    jobs: none
+    --- dump Create|40|0|1 ---
+    Context: @1
+      AuthenticatedUserId: Guid:{user}
+      BusinessUnitId: Guid:{id1}
+      CorrelationId: Guid:{id12}
+      Depth: Int32:1
+      EnvironmentId: null
+      InitiatingUserAgent: null
+      InitiatingUserApplicationId: Guid:{empty}
+      InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+      InitiatingUserId: Guid:{user}
+      InputParameters: ParameterCollection[1] @2
+        Target: Entity(pb_pipe) @3
+          Id: Guid:{target}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[2] @4
+            pb_count: Int32:3
+            pb_name: String:"pe created"
+          FormattedValues: FormattedValueCollection[0] @5
+          KeyAttributes: KeyAttributeCollection[0] @6
+          RelatedEntities: RelatedEntityCollection[0] @7
+      IsApplicationUser: Boolean:False
+      IsExecutingOffline: Boolean:False
+      IsInTransaction: Boolean:True
+      IsOfflinePlayback: Boolean:False
+      IsPortalsClientCall: Boolean:False
+      IsolationMode: Int32:2
+      MessageName: String:"Create"
+      Mode: Int32:0
+      OperationCreatedOn: DateTime:{date}
+      OperationId: Guid:{id13}
+      OrganizationId: Guid:{id4}
+      OrganizationName: String:"Test Org"
+      OutputParameters: ParameterCollection[1] @8
+        id: Guid:{target}
+      OwningExtension: EntityReference @9
+        LogicalName: String:"sdkmessageprocessingstep"
+        Id: Guid:{id14}
+        Name: String:"Create:pb_pipe:40:1"
+        KeyAttributes: KeyAttributeCollection[0] @10
+        RowVersion: null
+      ParentContext: null
+      PortalsContactId: Guid:{empty}
+      PostEntityImages: EntityImageCollection[1] @11
+        post: Entity(pb_pipe) @12
+          Id: Guid:{target}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[13] @13
+            createdby: EntityReference @14
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0] @15
+              RowVersion: null
+            createdon: DateTime:{date}
+            modifiedby: EntityReference @16
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0] @17
+              RowVersion: null
+            modifiedon: DateTime:{date}
+            ownerid: EntityReference @18
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0] @19
+              RowVersion: null
+            owningbusinessunit: EntityReference @20
+              LogicalName: String:"businessunit"
+              Id: Guid:{id1}
+              Name: String:"Test Org"
+              KeyAttributes: KeyAttributeCollection[0] @21
+              RowVersion: null
+            owninguser: EntityReference @22
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0] @23
+              RowVersion: null
+            pb_count: Int32:3
+            pb_name: String:"pe created"
+            pb_pipeid: Guid:{target}
+            statecode: OptionSetValue @24
+              Value: Int32:0
+            statuscode: OptionSetValue @25
+              Value: Int32:1
+            versionnumber: Int64:{rowversion}
+          FormattedValues: FormattedValueCollection[10] @26
+            createdby: String:"Test Admin"
+            createdon: String:"{date}"
+            modifiedby: String:"Test Admin"
+            modifiedon: String:"{date}"
+            ownerid: String:"Test Admin"
+            owningbusinessunit: String:"Test Org"
+            owninguser: String:"Test Admin"
+            pb_count: String:"3"
+            statecode: String:"Active"
+            statuscode: String:"Active"
+          KeyAttributes: KeyAttributeCollection[0] @27
+          RelatedEntities: RelatedEntityCollection[0] @28
+      PostEntityImagesCollection: EntityImageCollection[][0] @29
+      PreEntityImages: EntityImageCollection[0] @30
+      PreEntityImagesCollection: EntityImageCollection[][0] @31
+      PrimaryEntityId: Guid:{target}
+      PrimaryEntityName: String:"pb_pipe"
+      RequestId: Guid:{id15}
+      SecondaryEntityName: String:"none"
+      SharedVariables: ParameterCollection[1] @32
+        dump: Int32:40
+      Stage: Int32:40
+      TenantId: Guid:{empty}
+      UserAzureActiveDirectoryObjectId: Guid:{empty}
+      UserId: Guid:{user}
+  model: ok id Guid {target}
+    jobs: none
+    --- dump Create|40|0|1 ---
+    Context: @1
+      AuthenticatedUserId: Guid:{user}
+      BusinessUnitId: Guid:{id1}
+      CorrelationId: Guid:{id16}
+      Depth: Int32:1
+      EnvironmentId: null
+      InitiatingUserAgent: null
+      InitiatingUserApplicationId: Guid:{empty}
+      InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+      InitiatingUserId: Guid:{user}
+      InputParameters: ParameterCollection[1] @2
+        Target: Entity(pb_pipe) @3
+          Id: Guid:{target}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[2] @4
+            pb_count: Int32:3
+            pb_name: String:"pe created"
+          FormattedValues: FormattedValueCollection[0] @5
+          KeyAttributes: KeyAttributeCollection[0] @6
+          RelatedEntities: RelatedEntityCollection[0] @7
+      IsApplicationUser: Boolean:False
+      IsExecutingOffline: Boolean:False
+      IsInTransaction: Boolean:True
+      IsOfflinePlayback: Boolean:False
+      IsPortalsClientCall: Boolean:False
+      IsolationMode: Int32:2
+      MessageName: String:"Create"
+      Mode: Int32:0
+      OperationCreatedOn: DateTime:{date}
+      OperationId: Guid:{id17}
+      OrganizationId: Guid:{id4}
+      OrganizationName: String:"Test Org"
+      OutputParameters: ParameterCollection[1] @8
+        id: Guid:{target}
+      OwningExtension: EntityReference @9
+        LogicalName: String:"sdkmessageprocessingstep"
+        Id: Guid:{id14}
+        Name: String:"Create:pb_pipe:40:1"
+        KeyAttributes: KeyAttributeCollection[0] @10
+        RowVersion: null
+      ParentContext: null
+      PortalsContactId: Guid:{empty}
+      PostEntityImages: EntityImageCollection[1] @11
+        post: Entity(pb_pipe) @12
+          Id: Guid:{target}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[13] @13
+            createdby: EntityReference @14
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0] @15
+              RowVersion: null
+            createdon: DateTime:{date}
+            modifiedby: EntityReference @16
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0] @17
+              RowVersion: null
+            modifiedon: DateTime:{date}
+            ownerid: EntityReference @18
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0] @19
+              RowVersion: null
+            owningbusinessunit: EntityReference @20
+              LogicalName: String:"businessunit"
+              Id: Guid:{id1}
+              Name: String:"Test Org"
+              KeyAttributes: KeyAttributeCollection[0] @21
+              RowVersion: null
+            owninguser: EntityReference @22
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0] @23
+              RowVersion: null
+            pb_count: Int32:3
+            pb_name: String:"pe created"
+            pb_pipeid: Guid:{target}
+            statecode: OptionSetValue @24
+              Value: Int32:0
+            statuscode: OptionSetValue @25
+              Value: Int32:1
+            versionnumber: Int64:{rowversion}
+          FormattedValues: FormattedValueCollection[10] @26
+            createdby: String:"Test Admin"
+            createdon: String:"{date}"
+            modifiedby: String:"Test Admin"
+            modifiedon: String:"{date}"
+            ownerid: String:"Test Admin"
+            owningbusinessunit: String:"Test Org"
+            owninguser: String:"Test Admin"
+            pb_count: String:"3"
+            statecode: String:"Active"
+            statuscode: String:"Active"
+          KeyAttributes: KeyAttributeCollection[0] @27
+          RelatedEntities: RelatedEntityCollection[0] @28
+      PostEntityImagesCollection: EntityImageCollection[][0] @29
+      PreEntityImages: EntityImageCollection[0] @30
+      PreEntityImagesCollection: EntityImageCollection[][0] @31
+      PrimaryEntityId: Guid:{target}
+      PrimaryEntityName: String:"pb_pipe"
+      RequestId: Guid:{id18}
+      SecondaryEntityName: String:"none"
+      SharedVariables: ParameterCollection[1] @32
+        dump: Int32:40
+      Stage: Int32:40
+      TenantId: Guid:{empty}
+      UserAzureActiveDirectoryObjectId: Guid:{empty}
+      UserId: Guid:{user}
+Delete: a pre image at 20
+  sdk: ok
+    jobs: none
+    --- dump Delete|20|0|1 ---
+    Context: @1
+      AuthenticatedUserId: Guid:{user}
+      BusinessUnitId: Guid:{id1}
+      CorrelationId: Guid:{id19}
+      Depth: Int32:1
+      EnvironmentId: null
+      InitiatingUserAgent: null
+      InitiatingUserApplicationId: Guid:{empty}
+      InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+      InitiatingUserId: Guid:{user}
+      InputParameters: ParameterCollection[1] @2
+        Target: EntityReference @3
+          LogicalName: String:"pb_pipe"
+          Id: Guid:{target}
+          Name: null
+          KeyAttributes: KeyAttributeCollection[0] @4
+          RowVersion: null
+      IsApplicationUser: Boolean:False
+      IsExecutingOffline: Boolean:False
+      IsInTransaction: Boolean:True
+      IsOfflinePlayback: Boolean:False
+      IsPortalsClientCall: Boolean:False
+      IsolationMode: Int32:2
+      MessageName: String:"Delete"
+      Mode: Int32:0
+      OperationCreatedOn: DateTime:{date}
+      OperationId: Guid:{id20}
+      OrganizationId: Guid:{id4}
+      OrganizationName: String:"Test Org"
+      OutputParameters: ParameterCollection[0] @5
+      OwningExtension: EntityReference @6
+        LogicalName: String:"sdkmessageprocessingstep"
+        Id: Guid:{id21}
+        Name: String:"Delete:pb_pipe:20:1"
+        KeyAttributes: KeyAttributeCollection[0] @7
+        RowVersion: null
+      ParentContext: null
+      PortalsContactId: Guid:{empty}
+      PostEntityImages: EntityImageCollection[0] @8
+      PostEntityImagesCollection: EntityImageCollection[][0] @9
+      PreEntityImages: EntityImageCollection[1] @10
+        pre: Entity(pb_pipe) @11
+          Id: Guid:{target}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[14] @12
+            createdby: EntityReference @13
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0] @14
+              RowVersion: null
+            createdon: DateTime:{date}
+            modifiedby: EntityReference @15
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0] @16
+              RowVersion: null
+            modifiedon: DateTime:{date}
+            ownerid: EntityReference @17
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0] @18
+              RowVersion: null
+            owningbusinessunit: EntityReference @19
+              LogicalName: String:"businessunit"
+              Id: Guid:{id1}
+              Name: String:"Test Org"
+              KeyAttributes: KeyAttributeCollection[0] @20
+              RowVersion: null
+            owninguser: EntityReference @21
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0] @22
+              RowVersion: null
+            pb_count: Int32:1
+            pb_data: String:"pe data 0"
+            pb_name: String:"pe row 0"
+            pb_pipeid: Guid:{target}
+            statecode: OptionSetValue @23
+              Value: Int32:0
+            statuscode: OptionSetValue @24
+              Value: Int32:1
+            versionnumber: Int64:{rowversion}
+          FormattedValues: FormattedValueCollection[10] @25
+            createdby: String:"Test Admin"
+            createdon: String:"{date}"
+            modifiedby: String:"Test Admin"
+            modifiedon: String:"{date}"
+            ownerid: String:"Test Admin"
+            owningbusinessunit: String:"Test Org"
+            owninguser: String:"Test Admin"
+            pb_count: String:"1"
+            statecode: String:"Active"
+            statuscode: String:"Active"
+          KeyAttributes: KeyAttributeCollection[0] @26
+          RelatedEntities: RelatedEntityCollection[0] @27
+      PreEntityImagesCollection: EntityImageCollection[][0] @28
+      PrimaryEntityId: Guid:{target}
+      PrimaryEntityName: String:"pb_pipe"
+      RequestId: Guid:{id22}
+      SecondaryEntityName: String:"none"
+      SharedVariables: ParameterCollection[1] @29
+        dump: Int32:20
+      Stage: Int32:20
+      TenantId: Guid:{empty}
+      UserAzureActiveDirectoryObjectId: Guid:{empty}
+      UserId: Guid:{user}
+  model: ok
+    jobs: none
+    --- dump Delete|20|0|1 ---
+    Context: @1
+      AuthenticatedUserId: Guid:{user}
+      BusinessUnitId: Guid:{id1}
+      CorrelationId: Guid:{id23}
+      Depth: Int32:1
+      EnvironmentId: null
+      InitiatingUserAgent: null
+      InitiatingUserApplicationId: Guid:{empty}
+      InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+      InitiatingUserId: Guid:{user}
+      InputParameters: ParameterCollection[1] @2
+        Target: EntityReference @3
+          LogicalName: String:"pb_pipe"
+          Id: Guid:{target}
+          Name: null
+          KeyAttributes: KeyAttributeCollection[0] @4
+          RowVersion: null
+      IsApplicationUser: Boolean:False
+      IsExecutingOffline: Boolean:False
+      IsInTransaction: Boolean:True
+      IsOfflinePlayback: Boolean:False
+      IsPortalsClientCall: Boolean:False
+      IsolationMode: Int32:2
+      MessageName: String:"Delete"
+      Mode: Int32:0
+      OperationCreatedOn: DateTime:{date}
+      OperationId: Guid:{id24}
+      OrganizationId: Guid:{id4}
+      OrganizationName: String:"Test Org"
+      OutputParameters: ParameterCollection[0] @5
+      OwningExtension: EntityReference @6
+        LogicalName: String:"sdkmessageprocessingstep"
+        Id: Guid:{id21}
+        Name: String:"Delete:pb_pipe:20:1"
+        KeyAttributes: KeyAttributeCollection[0] @7
+        RowVersion: null
+      ParentContext: null
+      PortalsContactId: Guid:{empty}
+      PostEntityImages: EntityImageCollection[0] @8
+      PostEntityImagesCollection: EntityImageCollection[][0] @9
+      PreEntityImages: EntityImageCollection[1] @10
+        pre: Entity(pb_pipe) @11
+          Id: Guid:{target}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[14] @12
+            createdby: EntityReference @13
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0] @14
+              RowVersion: null
+            createdon: DateTime:{date}
+            modifiedby: EntityReference @15
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0] @16
+              RowVersion: null
+            modifiedon: DateTime:{date}
+            ownerid: EntityReference @17
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0] @18
+              RowVersion: null
+            owningbusinessunit: EntityReference @19
+              LogicalName: String:"businessunit"
+              Id: Guid:{id1}
+              Name: String:"Test Org"
+              KeyAttributes: KeyAttributeCollection[0] @20
+              RowVersion: null
+            owninguser: EntityReference @21
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0] @22
+              RowVersion: null
+            pb_count: Int32:1
+            pb_data: String:"pe data 0"
+            pb_name: String:"pe row 0"
+            pb_pipeid: Guid:{target}
+            statecode: OptionSetValue @23
+              Value: Int32:0
+            statuscode: OptionSetValue @24
+              Value: Int32:1
+            versionnumber: Int64:{rowversion}
+          FormattedValues: FormattedValueCollection[10] @25
+            createdby: String:"Test Admin"
+            createdon: String:"{date}"
+            modifiedby: String:"Test Admin"
+            modifiedon: String:"{date}"
+            ownerid: String:"Test Admin"
+            owningbusinessunit: String:"Test Org"
+            owninguser: String:"Test Admin"
+            pb_count: String:"1"
+            statecode: String:"Active"
+            statuscode: String:"Active"
+          KeyAttributes: KeyAttributeCollection[0] @26
+          RelatedEntities: RelatedEntityCollection[0] @27
+      PreEntityImagesCollection: EntityImageCollection[][0] @28
+      PrimaryEntityId: Guid:{target}
+      PrimaryEntityName: String:"pb_pipe"
+      RequestId: Guid:{id25}
+      SecondaryEntityName: String:"none"
+      SharedVariables: ParameterCollection[1] @29
+        dump: Int32:20
+      Stage: Int32:20
+      TenantId: Guid:{empty}
+      UserAzureActiveDirectoryObjectId: Guid:{empty}
+      UserId: Guid:{user}
+Assign: pre and post images at 40
+  sdk: ok
+    jobs: none
+    --- dump Assign|40|0|1 ---
+    Context: @1
+      AuthenticatedUserId: Guid:{user}
+      BusinessUnitId: Guid:{id1}
+      CorrelationId: Guid:{id26}
+      Depth: Int32:1
+      EnvironmentId: null
+      InitiatingUserAgent: null
+      InitiatingUserApplicationId: Guid:{empty}
+      InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+      InitiatingUserId: Guid:{user}
+      InputParameters: ParameterCollection[2] @2
+        Assignee: EntityReference @3
+          LogicalName: String:"systemuser"
+          Id: Guid:{other}
+          Name: null
+          KeyAttributes: KeyAttributeCollection[0] @4
+          RowVersion: null
+        Target: EntityReference @5
+          LogicalName: String:"pb_pipe"
+          Id: Guid:{target}
+          Name: null
+          KeyAttributes: KeyAttributeCollection[0] @6
+          RowVersion: null
+      IsApplicationUser: Boolean:False
+      IsExecutingOffline: Boolean:False
+      IsInTransaction: Boolean:True
+      IsOfflinePlayback: Boolean:False
+      IsPortalsClientCall: Boolean:False
+      IsolationMode: Int32:2
+      MessageName: String:"Assign"
+      Mode: Int32:0
+      OperationCreatedOn: DateTime:{date}
+      OperationId: Guid:{id27}
+      OrganizationId: Guid:{id4}
+      OrganizationName: String:"Test Org"
+      OutputParameters: ParameterCollection[0] @7
+      OwningExtension: EntityReference @8
+        LogicalName: String:"sdkmessageprocessingstep"
+        Id: Guid:{id28}
+        Name: String:"Assign:pb_pipe:40:1"
+        KeyAttributes: KeyAttributeCollection[0] @9
+        RowVersion: null
+      ParentContext: null
+      PortalsContactId: Guid:{empty}
+      PostEntityImages: EntityImageCollection[1] @10
+        post: Entity(pb_pipe) @11
+          Id: Guid:{target}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[2] @12
+            ownerid: EntityReference @13
+              LogicalName: String:"systemuser"
+              Id: Guid:{other}
+              Name: String:"pe other"
+              KeyAttributes: KeyAttributeCollection[0] @14
+              RowVersion: null
+            pb_name: String:"pe row 0"
+          FormattedValues: FormattedValueCollection[1] @15
+            ownerid: String:"pe other"
+          KeyAttributes: KeyAttributeCollection[0] @16
+          RelatedEntities: RelatedEntityCollection[0] @17
+      PostEntityImagesCollection: EntityImageCollection[][0] @18
+      PreEntityImages: EntityImageCollection[1] @19
+        pre: Entity(pb_pipe) @20
+          Id: Guid:{target}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[2] @21
+            ownerid: EntityReference @22
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0] @23
+              RowVersion: null
+            pb_name: String:"pe row 0"
+          FormattedValues: FormattedValueCollection[1] @24
+            ownerid: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0] @25
+          RelatedEntities: RelatedEntityCollection[0] @26
+      PreEntityImagesCollection: EntityImageCollection[][0] @27
+      PrimaryEntityId: Guid:{target}
+      PrimaryEntityName: String:"pb_pipe"
+      RequestId: Guid:{id29}
+      SecondaryEntityName: String:"none"
+      SharedVariables: ParameterCollection[1] @28
+        dump: Int32:40
+      Stage: Int32:40
+      TenantId: Guid:{empty}
+      UserAzureActiveDirectoryObjectId: Guid:{empty}
+      UserId: Guid:{user}
+  model: exception System.NotSupportedException String "The model door of the organization service does not take 'Assign' yet: use the SDK member."
+    jobs: none
+    dumps: none
+UpdateMultiple of two rows: image collections, an Update step merged into it
+  sdk: ok
+    jobs: none
+    --- dump UpdateMultiple|20|0|1 ---
+    Context: @1
+      AuthenticatedUserId: Guid:{user}
+      BusinessUnitId: Guid:{id1}
+      CorrelationId: Guid:{id30}
+      Depth: Int32:1
+      EnvironmentId: null
+      InitiatingUserAgent: null
+      InitiatingUserApplicationId: Guid:{empty}
+      InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+      InitiatingUserId: Guid:{user}
+      InputParameters: ParameterCollection[1] @2
+        Targets: EntityCollection @3
+          EntityName: String:"pb_pipe"
+          Entities: DataCollection[2] @4
+            [0]: Entity(pb_pipe) @5
+              Id: Guid:{target}
+              EntityState: null
+              RowVersion: null
+              Attributes: AttributeCollection[1] @6
+                pb_name: String:"pe multi 0"
+              FormattedValues: FormattedValueCollection[0] @7
+              KeyAttributes: KeyAttributeCollection[0] @8
+              RelatedEntities: RelatedEntityCollection[0] @9
+            [1]: Entity(pb_pipe) @10
+              Id: Guid:{id31}
+              EntityState: null
+              RowVersion: null
+              Attributes: AttributeCollection[2] @11
+                pb_count: Int32:9
+                pb_name: String:"pe multi 1"
+              FormattedValues: FormattedValueCollection[0] @12
+              KeyAttributes: KeyAttributeCollection[0] @13
+              RelatedEntities: RelatedEntityCollection[0] @14
+          MoreRecords: Boolean:False
+          PagingCookie: null
+          TotalRecordCount: Int32:0
+          TotalRecordCountLimitExceeded: Boolean:False
+      IsApplicationUser: Boolean:False
+      IsExecutingOffline: Boolean:False
+      IsInTransaction: Boolean:True
+      IsOfflinePlayback: Boolean:False
+      IsPortalsClientCall: Boolean:False
+      IsolationMode: Int32:2
+      MessageName: String:"UpdateMultiple"
+      Mode: Int32:0
+      OperationCreatedOn: DateTime:{date}
+      OperationId: Guid:{id32}
+      OrganizationId: Guid:{id4}
+      OrganizationName: String:"Test Org"
+      OutputParameters: ParameterCollection[0] @15
+      OwningExtension: EntityReference @16
+        LogicalName: String:"sdkmessageprocessingstep"
+        Id: Guid:{id33}
+        Name: String:"UpdateMultiple:pb_pipe:20:1"
+        KeyAttributes: KeyAttributeCollection[0] @17
+        RowVersion: null
+      ParentContext: null
+      PortalsContactId: Guid:{empty}
+      PostEntityImages: EntityImageCollection[0] @18
+      PostEntityImagesCollection: EntityImageCollection[][0] @19
+      PreEntityImages: EntityImageCollection[0] @20
+      PreEntityImagesCollection: EntityImageCollection[][2] @21
+        [0]: EntityImageCollection[1] @22
+          pre: Entity(pb_pipe) @23
+            Id: Guid:{target}
+            EntityState: null
+            RowVersion: null
+            Attributes: AttributeCollection[1] @24
+              pb_name: String:"pe row 0"
+            FormattedValues: FormattedValueCollection[0] @25
+            KeyAttributes: KeyAttributeCollection[0] @26
+            RelatedEntities: RelatedEntityCollection[0] @27
+        [1]: EntityImageCollection[1] @28
+          pre: Entity(pb_pipe) @29
+            Id: Guid:{id31}
+            EntityState: null
+            RowVersion: null
+            Attributes: AttributeCollection[1] @30
+              pb_name: String:"pe row 1"
+            FormattedValues: FormattedValueCollection[0] @31
+            KeyAttributes: KeyAttributeCollection[0] @32
+            RelatedEntities: RelatedEntityCollection[0] @33
+      PrimaryEntityId: Guid:{empty}
+      PrimaryEntityName: String:"pb_pipe"
+      RequestId: Guid:{id34}
+      SecondaryEntityName: String:"none"
+      SharedVariables: ParameterCollection[1] @34
+        dump: Int32:20
+      Stage: Int32:20
+      TenantId: Guid:{empty}
+      UserAzureActiveDirectoryObjectId: Guid:{empty}
+      UserId: Guid:{user}
+    --- dump UpdateMultiple|40|0|1 ---
+    Context: @35
+      AuthenticatedUserId: Guid:{user}
+      BusinessUnitId: Guid:{id1}
+      CorrelationId: Guid:{id30}
+      Depth: Int32:1
+      EnvironmentId: null
+      InitiatingUserAgent: null
+      InitiatingUserApplicationId: Guid:{empty}
+      InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+      InitiatingUserId: Guid:{user}
+      InputParameters: ParameterCollection[1] @2
+        Targets: EntityCollection @3
+          EntityName: String:"pb_pipe"
+          Entities: DataCollection[2] @4
+            [0]: Entity(pb_pipe) @5
+              Id: Guid:{target}
+              EntityState: null
+              RowVersion: null
+              Attributes: AttributeCollection[1] @6
+                pb_name: String:"pe multi 0"
+              FormattedValues: FormattedValueCollection[0] @7
+              KeyAttributes: KeyAttributeCollection[0] @8
+              RelatedEntities: RelatedEntityCollection[0] @9
+            [1]: Entity(pb_pipe) @10
+              Id: Guid:{id31}
+              EntityState: null
+              RowVersion: null
+              Attributes: AttributeCollection[2] @11
+                pb_count: Int32:9
+                pb_name: String:"pe multi 1"
+              FormattedValues: FormattedValueCollection[0] @12
+              KeyAttributes: KeyAttributeCollection[0] @13
+              RelatedEntities: RelatedEntityCollection[0] @14
+          MoreRecords: Boolean:False
+          PagingCookie: null
+          TotalRecordCount: Int32:0
+          TotalRecordCountLimitExceeded: Boolean:False
+      IsApplicationUser: Boolean:False
+      IsExecutingOffline: Boolean:False
+      IsInTransaction: Boolean:True
+      IsOfflinePlayback: Boolean:False
+      IsPortalsClientCall: Boolean:False
+      IsolationMode: Int32:2
+      MessageName: String:"UpdateMultiple"
+      Mode: Int32:0
+      OperationCreatedOn: DateTime:{date}
+      OperationId: Guid:{id32}
+      OrganizationId: Guid:{id4}
+      OrganizationName: String:"Test Org"
+      OutputParameters: ParameterCollection[0] @15
+      OwningExtension: EntityReference @36
+        LogicalName: String:"sdkmessageprocessingstep"
+        Id: Guid:{id35}
+        Name: String:"UpdateMultiple:pb_pipe:40:1"
+        KeyAttributes: KeyAttributeCollection[0] @37
+        RowVersion: null
+      ParentContext: null
+      PortalsContactId: Guid:{empty}
+      PostEntityImages: EntityImageCollection[0] @38
+      PostEntityImagesCollection: EntityImageCollection[][2] @39
+        [0]: EntityImageCollection[1] @40
+          post: Entity(pb_pipe) @41
+            Id: Guid:{target}
+            EntityState: null
+            RowVersion: null
+            Attributes: AttributeCollection[2] @42
+              pb_count: Int32:1
+              pb_name: String:"pe multi 0"
+            FormattedValues: FormattedValueCollection[1] @43
+              pb_count: String:"1"
+            KeyAttributes: KeyAttributeCollection[0] @44
+            RelatedEntities: RelatedEntityCollection[0] @45
+        [1]: EntityImageCollection[1] @46
+          post: Entity(pb_pipe) @47
+            Id: Guid:{id31}
+            EntityState: null
+            RowVersion: null
+            Attributes: AttributeCollection[2] @48
+              pb_count: Int32:9
+              pb_name: String:"pe multi 1"
+            FormattedValues: FormattedValueCollection[1] @49
+              pb_count: String:"9"
+            KeyAttributes: KeyAttributeCollection[0] @50
+            RelatedEntities: RelatedEntityCollection[0] @51
+      PreEntityImages: EntityImageCollection[0] @52
+      PreEntityImagesCollection: EntityImageCollection[][2] @53
+        [0]: EntityImageCollection[0] @54
+        [1]: EntityImageCollection[0] @55
+      PrimaryEntityId: Guid:{empty}
+      PrimaryEntityName: String:"pb_pipe"
+      RequestId: Guid:{id34}
+      SecondaryEntityName: String:"none"
+      SharedVariables: ParameterCollection[2] @34
+        dump: Int32:40
+        dumped: String:"20"
+      Stage: Int32:40
+      TenantId: Guid:{empty}
+      UserAzureActiveDirectoryObjectId: Guid:{empty}
+      UserId: Guid:{user}
+    --- dump Update|20|0|1 ---
+    Context: @56
+      AuthenticatedUserId: Guid:{user}
+      BusinessUnitId: Guid:{id1}
+      CorrelationId: Guid:{id30}
+      Depth: Int32:1
+      EnvironmentId: null
+      InitiatingUserAgent: null
+      InitiatingUserApplicationId: Guid:{empty}
+      InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+      InitiatingUserId: Guid:{user}
+      InputParameters: ParameterCollection[1] @57
+        Target: Entity(pb_pipe) @5
+          Id: Guid:{target}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[1] @6
+            pb_name: String:"pe multi 0"
+          FormattedValues: FormattedValueCollection[0] @7
+          KeyAttributes: KeyAttributeCollection[0] @8
+          RelatedEntities: RelatedEntityCollection[0] @9
+      IsApplicationUser: Boolean:False
+      IsExecutingOffline: Boolean:False
+      IsInTransaction: Boolean:True
+      IsOfflinePlayback: Boolean:False
+      IsPortalsClientCall: Boolean:False
+      IsolationMode: Int32:2
+      MessageName: String:"Update"
+      Mode: Int32:0
+      OperationCreatedOn: DateTime:{date}
+      OperationId: Guid:{id36}
+      OrganizationId: Guid:{id4}
+      OrganizationName: String:"Test Org"
+      OutputParameters: ParameterCollection[0] @58
+      OwningExtension: EntityReference @59
+        LogicalName: String:"sdkmessageprocessingstep"
+        Id: Guid:{id37}
+        Name: String:"Update:pb_pipe:20:2"
+        KeyAttributes: KeyAttributeCollection[0] @60
+        RowVersion: null
+      ParentContext: Context @61
+        AuthenticatedUserId: Guid:{user}
+        BusinessUnitId: Guid:{id1}
+        CorrelationId: Guid:{id30}
+        Depth: Int32:1
+        EnvironmentId: null
+        InitiatingUserAgent: null
+        InitiatingUserApplicationId: Guid:{empty}
+        InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+        InitiatingUserId: Guid:{user}
+        InputParameters: ParameterCollection[1] @2
+          Targets: EntityCollection @3
+            EntityName: String:"pb_pipe"
+            Entities: DataCollection[2] @4
+              [0]: Entity(pb_pipe) @5
+                Id: Guid:{target}
+                EntityState: null
+                RowVersion: null
+                Attributes: AttributeCollection[1] @6
+                  pb_name: String:"pe multi 0"
+                FormattedValues: FormattedValueCollection[0] @7
+                KeyAttributes: KeyAttributeCollection[0] @8
+                RelatedEntities: RelatedEntityCollection[0] @9
+              [1]: Entity(pb_pipe) @10
+                Id: Guid:{id31}
+                EntityState: null
+                RowVersion: null
+                Attributes: AttributeCollection[2] @11
+                  pb_count: Int32:9
+                  pb_name: String:"pe multi 1"
+                FormattedValues: FormattedValueCollection[0] @12
+                KeyAttributes: KeyAttributeCollection[0] @13
+                RelatedEntities: RelatedEntityCollection[0] @14
+            MoreRecords: Boolean:False
+            PagingCookie: null
+            TotalRecordCount: Int32:0
+            TotalRecordCountLimitExceeded: Boolean:False
+        IsApplicationUser: Boolean:False
+        IsExecutingOffline: Boolean:False
+        IsInTransaction: Boolean:False
+        IsOfflinePlayback: Boolean:False
+        IsPortalsClientCall: Boolean:False
+        IsolationMode: Int32:2
+        MessageName: String:"UpdateMultiple"
+        Mode: Int32:0
+        OperationCreatedOn: DateTime:{date}
+        OperationId: Guid:{id32}
+        OrganizationId: Guid:{id4}
+        OrganizationName: String:"Test Org"
+        OutputParameters: ParameterCollection[0] @15
+        OwningExtension: EntityReference @62
+          LogicalName: null
+          Id: Guid:{empty}
+          Name: null
+          KeyAttributes: KeyAttributeCollection[0] @63
+          RowVersion: null
+        ParentContext: null
+        PortalsContactId: Guid:{empty}
+        PostEntityImages: EntityImageCollection[0] @64
+        PostEntityImagesCollection: EntityImageCollection[][0] @65
+        PreEntityImages: EntityImageCollection[0] @66
+        PreEntityImagesCollection: EntityImageCollection[][0] @67
+        PrimaryEntityId: Guid:{empty}
+        PrimaryEntityName: String:"pb_pipe"
+        RequestId: Guid:{id34}
+        SecondaryEntityName: String:"none"
+        SharedVariables: ParameterCollection[2] @34
+          dump: Int32:20
+          dumped: String:"20"
+        Stage: Int32:30
+        TenantId: Guid:{empty}
+        UserAzureActiveDirectoryObjectId: Guid:{empty}
+        UserId: Guid:{user}
+      PortalsContactId: Guid:{empty}
+      PostEntityImages: EntityImageCollection[0] @68
+      PostEntityImagesCollection: EntityImageCollection[][0] @69
+      PreEntityImages: EntityImageCollection[1] @70
+        pre: Entity(pb_pipe) @71
+          Id: Guid:{target}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[1] @72
+            pb_count: Int32:1
+          FormattedValues: FormattedValueCollection[1] @73
+            pb_count: String:"1"
+          KeyAttributes: KeyAttributeCollection[0] @74
+          RelatedEntities: RelatedEntityCollection[0] @75
+      PreEntityImagesCollection: EntityImageCollection[][0] @76
+      PrimaryEntityId: Guid:{target}
+      PrimaryEntityName: String:"pb_pipe"
+      RequestId: Guid:{id38}
+      SecondaryEntityName: String:"none"
+      SharedVariables: ParameterCollection[1] @77
+        dump: Int32:20
+      Stage: Int32:20
+      TenantId: Guid:{empty}
+      UserAzureActiveDirectoryObjectId: Guid:{empty}
+      UserId: Guid:{user}
+    --- dump Update|20|0|1 ---
+    Context: @78
+      AuthenticatedUserId: Guid:{user}
+      BusinessUnitId: Guid:{id1}
+      CorrelationId: Guid:{id30}
+      Depth: Int32:1
+      EnvironmentId: null
+      InitiatingUserAgent: null
+      InitiatingUserApplicationId: Guid:{empty}
+      InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+      InitiatingUserId: Guid:{user}
+      InputParameters: ParameterCollection[1] @79
+        Target: Entity(pb_pipe) @10
+          Id: Guid:{id31}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[2] @11
+            pb_count: Int32:9
+            pb_name: String:"pe multi 1"
+          FormattedValues: FormattedValueCollection[0] @12
+          KeyAttributes: KeyAttributeCollection[0] @13
+          RelatedEntities: RelatedEntityCollection[0] @14
+      IsApplicationUser: Boolean:False
+      IsExecutingOffline: Boolean:False
+      IsInTransaction: Boolean:True
+      IsOfflinePlayback: Boolean:False
+      IsPortalsClientCall: Boolean:False
+      IsolationMode: Int32:2
+      MessageName: String:"Update"
+      Mode: Int32:0
+      OperationCreatedOn: DateTime:{date}
+      OperationId: Guid:{id39}
+      OrganizationId: Guid:{id4}
+      OrganizationName: String:"Test Org"
+      OutputParameters: ParameterCollection[0] @80
+      OwningExtension: EntityReference @81
+        LogicalName: String:"sdkmessageprocessingstep"
+        Id: Guid:{id37}
+        Name: String:"Update:pb_pipe:20:2"
+        KeyAttributes: KeyAttributeCollection[0] @82
+        RowVersion: null
+      ParentContext: Context @83
+        AuthenticatedUserId: Guid:{user}
+        BusinessUnitId: Guid:{id1}
+        CorrelationId: Guid:{id30}
+        Depth: Int32:1
+        EnvironmentId: null
+        InitiatingUserAgent: null
+        InitiatingUserApplicationId: Guid:{empty}
+        InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+        InitiatingUserId: Guid:{user}
+        InputParameters: ParameterCollection[1] @2
+          Targets: EntityCollection @3
+            EntityName: String:"pb_pipe"
+            Entities: DataCollection[2] @4
+              [0]: Entity(pb_pipe) @5
+                Id: Guid:{target}
+                EntityState: null
+                RowVersion: null
+                Attributes: AttributeCollection[1] @6
+                  pb_name: String:"pe multi 0"
+                FormattedValues: FormattedValueCollection[0] @7
+                KeyAttributes: KeyAttributeCollection[0] @8
+                RelatedEntities: RelatedEntityCollection[0] @9
+              [1]: Entity(pb_pipe) @10
+                Id: Guid:{id31}
+                EntityState: null
+                RowVersion: null
+                Attributes: AttributeCollection[2] @11
+                  pb_count: Int32:9
+                  pb_name: String:"pe multi 1"
+                FormattedValues: FormattedValueCollection[0] @12
+                KeyAttributes: KeyAttributeCollection[0] @13
+                RelatedEntities: RelatedEntityCollection[0] @14
+            MoreRecords: Boolean:False
+            PagingCookie: null
+            TotalRecordCount: Int32:0
+            TotalRecordCountLimitExceeded: Boolean:False
+        IsApplicationUser: Boolean:False
+        IsExecutingOffline: Boolean:False
+        IsInTransaction: Boolean:False
+        IsOfflinePlayback: Boolean:False
+        IsPortalsClientCall: Boolean:False
+        IsolationMode: Int32:2
+        MessageName: String:"UpdateMultiple"
+        Mode: Int32:0
+        OperationCreatedOn: DateTime:{date}
+        OperationId: Guid:{id32}
+        OrganizationId: Guid:{id4}
+        OrganizationName: String:"Test Org"
+        OutputParameters: ParameterCollection[0] @15
+        OwningExtension: EntityReference @84
+          LogicalName: null
+          Id: Guid:{empty}
+          Name: null
+          KeyAttributes: KeyAttributeCollection[0] @85
+          RowVersion: null
+        ParentContext: null
+        PortalsContactId: Guid:{empty}
+        PostEntityImages: EntityImageCollection[0] @86
+        PostEntityImagesCollection: EntityImageCollection[][0] @87
+        PreEntityImages: EntityImageCollection[0] @88
+        PreEntityImagesCollection: EntityImageCollection[][0] @89
+        PrimaryEntityId: Guid:{empty}
+        PrimaryEntityName: String:"pb_pipe"
+        RequestId: Guid:{id34}
+        SecondaryEntityName: String:"none"
+        SharedVariables: ParameterCollection[2] @34
+          dump: Int32:20
+          dumped: String:"20"
+        Stage: Int32:30
+        TenantId: Guid:{empty}
+        UserAzureActiveDirectoryObjectId: Guid:{empty}
+        UserId: Guid:{user}
+      PortalsContactId: Guid:{empty}
+      PostEntityImages: EntityImageCollection[0] @90
+      PostEntityImagesCollection: EntityImageCollection[][0] @91
+      PreEntityImages: EntityImageCollection[1] @92
+        pre: Entity(pb_pipe) @93
+          Id: Guid:{id31}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[1] @94
+            pb_count: Int32:2
+          FormattedValues: FormattedValueCollection[1] @95
+            pb_count: String:"2"
+          KeyAttributes: KeyAttributeCollection[0] @96
+          RelatedEntities: RelatedEntityCollection[0] @97
+      PreEntityImagesCollection: EntityImageCollection[][0] @98
+      PrimaryEntityId: Guid:{id31}
+      PrimaryEntityName: String:"pb_pipe"
+      RequestId: Guid:{id40}
+      SecondaryEntityName: String:"none"
+      SharedVariables: ParameterCollection[1] @99
+        dump: Int32:20
+      Stage: Int32:20
+      TenantId: Guid:{empty}
+      UserAzureActiveDirectoryObjectId: Guid:{empty}
+      UserId: Guid:{user}
+  model: ok
+    jobs: none
+    --- dump UpdateMultiple|20|0|1 ---
+    Context: @1
+      AuthenticatedUserId: Guid:{user}
+      BusinessUnitId: Guid:{id1}
+      CorrelationId: Guid:{id41}
+      Depth: Int32:1
+      EnvironmentId: null
+      InitiatingUserAgent: null
+      InitiatingUserApplicationId: Guid:{empty}
+      InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+      InitiatingUserId: Guid:{user}
+      InputParameters: ParameterCollection[1] @2
+        Targets: EntityCollection @3
+          EntityName: String:"pb_pipe"
+          Entities: DataCollection[2] @4
+            [0]: Entity(pb_pipe) @5
+              Id: Guid:{target}
+              EntityState: null
+              RowVersion: null
+              Attributes: AttributeCollection[1] @6
+                pb_name: String:"pe multi 0"
+              FormattedValues: FormattedValueCollection[0] @7
+              KeyAttributes: KeyAttributeCollection[0] @8
+              RelatedEntities: RelatedEntityCollection[0] @9
+            [1]: Entity(pb_pipe) @10
+              Id: Guid:{id31}
+              EntityState: null
+              RowVersion: null
+              Attributes: AttributeCollection[2] @11
+                pb_count: Int32:9
+                pb_name: String:"pe multi 1"
+              FormattedValues: FormattedValueCollection[0] @12
+              KeyAttributes: KeyAttributeCollection[0] @13
+              RelatedEntities: RelatedEntityCollection[0] @14
+          MoreRecords: Boolean:False
+          PagingCookie: null
+          TotalRecordCount: Int32:0
+          TotalRecordCountLimitExceeded: Boolean:False
+      IsApplicationUser: Boolean:False
+      IsExecutingOffline: Boolean:False
+      IsInTransaction: Boolean:True
+      IsOfflinePlayback: Boolean:False
+      IsPortalsClientCall: Boolean:False
+      IsolationMode: Int32:2
+      MessageName: String:"UpdateMultiple"
+      Mode: Int32:0
+      OperationCreatedOn: DateTime:{date}
+      OperationId: Guid:{id42}
+      OrganizationId: Guid:{id4}
+      OrganizationName: String:"Test Org"
+      OutputParameters: ParameterCollection[0] @15
+      OwningExtension: EntityReference @16
+        LogicalName: String:"sdkmessageprocessingstep"
+        Id: Guid:{id33}
+        Name: String:"UpdateMultiple:pb_pipe:20:1"
+        KeyAttributes: KeyAttributeCollection[0] @17
+        RowVersion: null
+      ParentContext: null
+      PortalsContactId: Guid:{empty}
+      PostEntityImages: EntityImageCollection[0] @18
+      PostEntityImagesCollection: EntityImageCollection[][0] @19
+      PreEntityImages: EntityImageCollection[0] @20
+      PreEntityImagesCollection: EntityImageCollection[][2] @21
+        [0]: EntityImageCollection[1] @22
+          pre: Entity(pb_pipe) @23
+            Id: Guid:{target}
+            EntityState: null
+            RowVersion: null
+            Attributes: AttributeCollection[1] @24
+              pb_name: String:"pe row 0"
+            FormattedValues: FormattedValueCollection[0] @25
+            KeyAttributes: KeyAttributeCollection[0] @26
+            RelatedEntities: RelatedEntityCollection[0] @27
+        [1]: EntityImageCollection[1] @28
+          pre: Entity(pb_pipe) @29
+            Id: Guid:{id31}
+            EntityState: null
+            RowVersion: null
+            Attributes: AttributeCollection[1] @30
+              pb_name: String:"pe row 1"
+            FormattedValues: FormattedValueCollection[0] @31
+            KeyAttributes: KeyAttributeCollection[0] @32
+            RelatedEntities: RelatedEntityCollection[0] @33
+      PrimaryEntityId: Guid:{empty}
+      PrimaryEntityName: String:"pb_pipe"
+      RequestId: Guid:{id43}
+      SecondaryEntityName: String:"none"
+      SharedVariables: ParameterCollection[1] @34
+        dump: Int32:20
+      Stage: Int32:20
+      TenantId: Guid:{empty}
+      UserAzureActiveDirectoryObjectId: Guid:{empty}
+      UserId: Guid:{user}
+    --- dump UpdateMultiple|40|0|1 ---
+    Context: @35
+      AuthenticatedUserId: Guid:{user}
+      BusinessUnitId: Guid:{id1}
+      CorrelationId: Guid:{id41}
+      Depth: Int32:1
+      EnvironmentId: null
+      InitiatingUserAgent: null
+      InitiatingUserApplicationId: Guid:{empty}
+      InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+      InitiatingUserId: Guid:{user}
+      InputParameters: ParameterCollection[1] @2
+        Targets: EntityCollection @3
+          EntityName: String:"pb_pipe"
+          Entities: DataCollection[2] @4
+            [0]: Entity(pb_pipe) @5
+              Id: Guid:{target}
+              EntityState: null
+              RowVersion: null
+              Attributes: AttributeCollection[1] @6
+                pb_name: String:"pe multi 0"
+              FormattedValues: FormattedValueCollection[0] @7
+              KeyAttributes: KeyAttributeCollection[0] @8
+              RelatedEntities: RelatedEntityCollection[0] @9
+            [1]: Entity(pb_pipe) @10
+              Id: Guid:{id31}
+              EntityState: null
+              RowVersion: null
+              Attributes: AttributeCollection[2] @11
+                pb_count: Int32:9
+                pb_name: String:"pe multi 1"
+              FormattedValues: FormattedValueCollection[0] @12
+              KeyAttributes: KeyAttributeCollection[0] @13
+              RelatedEntities: RelatedEntityCollection[0] @14
+          MoreRecords: Boolean:False
+          PagingCookie: null
+          TotalRecordCount: Int32:0
+          TotalRecordCountLimitExceeded: Boolean:False
+      IsApplicationUser: Boolean:False
+      IsExecutingOffline: Boolean:False
+      IsInTransaction: Boolean:True
+      IsOfflinePlayback: Boolean:False
+      IsPortalsClientCall: Boolean:False
+      IsolationMode: Int32:2
+      MessageName: String:"UpdateMultiple"
+      Mode: Int32:0
+      OperationCreatedOn: DateTime:{date}
+      OperationId: Guid:{id42}
+      OrganizationId: Guid:{id4}
+      OrganizationName: String:"Test Org"
+      OutputParameters: ParameterCollection[0] @15
+      OwningExtension: EntityReference @36
+        LogicalName: String:"sdkmessageprocessingstep"
+        Id: Guid:{id35}
+        Name: String:"UpdateMultiple:pb_pipe:40:1"
+        KeyAttributes: KeyAttributeCollection[0] @37
+        RowVersion: null
+      ParentContext: null
+      PortalsContactId: Guid:{empty}
+      PostEntityImages: EntityImageCollection[0] @38
+      PostEntityImagesCollection: EntityImageCollection[][2] @39
+        [0]: EntityImageCollection[1] @40
+          post: Entity(pb_pipe) @41
+            Id: Guid:{target}
+            EntityState: null
+            RowVersion: null
+            Attributes: AttributeCollection[2] @42
+              pb_count: Int32:1
+              pb_name: String:"pe multi 0"
+            FormattedValues: FormattedValueCollection[1] @43
+              pb_count: String:"1"
+            KeyAttributes: KeyAttributeCollection[0] @44
+            RelatedEntities: RelatedEntityCollection[0] @45
+        [1]: EntityImageCollection[1] @46
+          post: Entity(pb_pipe) @47
+            Id: Guid:{id31}
+            EntityState: null
+            RowVersion: null
+            Attributes: AttributeCollection[2] @48
+              pb_count: Int32:9
+              pb_name: String:"pe multi 1"
+            FormattedValues: FormattedValueCollection[1] @49
+              pb_count: String:"9"
+            KeyAttributes: KeyAttributeCollection[0] @50
+            RelatedEntities: RelatedEntityCollection[0] @51
+      PreEntityImages: EntityImageCollection[0] @52
+      PreEntityImagesCollection: EntityImageCollection[][2] @53
+        [0]: EntityImageCollection[0] @54
+        [1]: EntityImageCollection[0] @55
+      PrimaryEntityId: Guid:{empty}
+      PrimaryEntityName: String:"pb_pipe"
+      RequestId: Guid:{id43}
+      SecondaryEntityName: String:"none"
+      SharedVariables: ParameterCollection[2] @34
+        dump: Int32:40
+        dumped: String:"20"
+      Stage: Int32:40
+      TenantId: Guid:{empty}
+      UserAzureActiveDirectoryObjectId: Guid:{empty}
+      UserId: Guid:{user}
+    --- dump Update|20|0|1 ---
+    Context: @56
+      AuthenticatedUserId: Guid:{user}
+      BusinessUnitId: Guid:{id1}
+      CorrelationId: Guid:{id41}
+      Depth: Int32:1
+      EnvironmentId: null
+      InitiatingUserAgent: null
+      InitiatingUserApplicationId: Guid:{empty}
+      InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+      InitiatingUserId: Guid:{user}
+      InputParameters: ParameterCollection[1] @57
+        Target: Entity(pb_pipe) @5
+          Id: Guid:{target}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[1] @6
+            pb_name: String:"pe multi 0"
+          FormattedValues: FormattedValueCollection[0] @7
+          KeyAttributes: KeyAttributeCollection[0] @8
+          RelatedEntities: RelatedEntityCollection[0] @9
+      IsApplicationUser: Boolean:False
+      IsExecutingOffline: Boolean:False
+      IsInTransaction: Boolean:True
+      IsOfflinePlayback: Boolean:False
+      IsPortalsClientCall: Boolean:False
+      IsolationMode: Int32:2
+      MessageName: String:"Update"
+      Mode: Int32:0
+      OperationCreatedOn: DateTime:{date}
+      OperationId: Guid:{id44}
+      OrganizationId: Guid:{id4}
+      OrganizationName: String:"Test Org"
+      OutputParameters: ParameterCollection[0] @58
+      OwningExtension: EntityReference @59
+        LogicalName: String:"sdkmessageprocessingstep"
+        Id: Guid:{id37}
+        Name: String:"Update:pb_pipe:20:2"
+        KeyAttributes: KeyAttributeCollection[0] @60
+        RowVersion: null
+      ParentContext: Context @61
+        AuthenticatedUserId: Guid:{user}
+        BusinessUnitId: Guid:{id1}
+        CorrelationId: Guid:{id41}
+        Depth: Int32:1
+        EnvironmentId: null
+        InitiatingUserAgent: null
+        InitiatingUserApplicationId: Guid:{empty}
+        InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+        InitiatingUserId: Guid:{user}
+        InputParameters: ParameterCollection[1] @2
+          Targets: EntityCollection @3
+            EntityName: String:"pb_pipe"
+            Entities: DataCollection[2] @4
+              [0]: Entity(pb_pipe) @5
+                Id: Guid:{target}
+                EntityState: null
+                RowVersion: null
+                Attributes: AttributeCollection[1] @6
+                  pb_name: String:"pe multi 0"
+                FormattedValues: FormattedValueCollection[0] @7
+                KeyAttributes: KeyAttributeCollection[0] @8
+                RelatedEntities: RelatedEntityCollection[0] @9
+              [1]: Entity(pb_pipe) @10
+                Id: Guid:{id31}
+                EntityState: null
+                RowVersion: null
+                Attributes: AttributeCollection[2] @11
+                  pb_count: Int32:9
+                  pb_name: String:"pe multi 1"
+                FormattedValues: FormattedValueCollection[0] @12
+                KeyAttributes: KeyAttributeCollection[0] @13
+                RelatedEntities: RelatedEntityCollection[0] @14
+            MoreRecords: Boolean:False
+            PagingCookie: null
+            TotalRecordCount: Int32:0
+            TotalRecordCountLimitExceeded: Boolean:False
+        IsApplicationUser: Boolean:False
+        IsExecutingOffline: Boolean:False
+        IsInTransaction: Boolean:False
+        IsOfflinePlayback: Boolean:False
+        IsPortalsClientCall: Boolean:False
+        IsolationMode: Int32:2
+        MessageName: String:"UpdateMultiple"
+        Mode: Int32:0
+        OperationCreatedOn: DateTime:{date}
+        OperationId: Guid:{id42}
+        OrganizationId: Guid:{id4}
+        OrganizationName: String:"Test Org"
+        OutputParameters: ParameterCollection[0] @15
+        OwningExtension: EntityReference @62
+          LogicalName: null
+          Id: Guid:{empty}
+          Name: null
+          KeyAttributes: KeyAttributeCollection[0] @63
+          RowVersion: null
+        ParentContext: null
+        PortalsContactId: Guid:{empty}
+        PostEntityImages: EntityImageCollection[0] @64
+        PostEntityImagesCollection: EntityImageCollection[][0] @65
+        PreEntityImages: EntityImageCollection[0] @66
+        PreEntityImagesCollection: EntityImageCollection[][0] @67
+        PrimaryEntityId: Guid:{empty}
+        PrimaryEntityName: String:"pb_pipe"
+        RequestId: Guid:{id43}
+        SecondaryEntityName: String:"none"
+        SharedVariables: ParameterCollection[2] @34
+          dump: Int32:20
+          dumped: String:"20"
+        Stage: Int32:30
+        TenantId: Guid:{empty}
+        UserAzureActiveDirectoryObjectId: Guid:{empty}
+        UserId: Guid:{user}
+      PortalsContactId: Guid:{empty}
+      PostEntityImages: EntityImageCollection[0] @68
+      PostEntityImagesCollection: EntityImageCollection[][0] @69
+      PreEntityImages: EntityImageCollection[1] @70
+        pre: Entity(pb_pipe) @71
+          Id: Guid:{target}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[1] @72
+            pb_count: Int32:1
+          FormattedValues: FormattedValueCollection[1] @73
+            pb_count: String:"1"
+          KeyAttributes: KeyAttributeCollection[0] @74
+          RelatedEntities: RelatedEntityCollection[0] @75
+      PreEntityImagesCollection: EntityImageCollection[][0] @76
+      PrimaryEntityId: Guid:{target}
+      PrimaryEntityName: String:"pb_pipe"
+      RequestId: Guid:{id45}
+      SecondaryEntityName: String:"none"
+      SharedVariables: ParameterCollection[1] @77
+        dump: Int32:20
+      Stage: Int32:20
+      TenantId: Guid:{empty}
+      UserAzureActiveDirectoryObjectId: Guid:{empty}
+      UserId: Guid:{user}
+    --- dump Update|20|0|1 ---
+    Context: @78
+      AuthenticatedUserId: Guid:{user}
+      BusinessUnitId: Guid:{id1}
+      CorrelationId: Guid:{id41}
+      Depth: Int32:1
+      EnvironmentId: null
+      InitiatingUserAgent: null
+      InitiatingUserApplicationId: Guid:{empty}
+      InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+      InitiatingUserId: Guid:{user}
+      InputParameters: ParameterCollection[1] @79
+        Target: Entity(pb_pipe) @10
+          Id: Guid:{id31}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[2] @11
+            pb_count: Int32:9
+            pb_name: String:"pe multi 1"
+          FormattedValues: FormattedValueCollection[0] @12
+          KeyAttributes: KeyAttributeCollection[0] @13
+          RelatedEntities: RelatedEntityCollection[0] @14
+      IsApplicationUser: Boolean:False
+      IsExecutingOffline: Boolean:False
+      IsInTransaction: Boolean:True
+      IsOfflinePlayback: Boolean:False
+      IsPortalsClientCall: Boolean:False
+      IsolationMode: Int32:2
+      MessageName: String:"Update"
+      Mode: Int32:0
+      OperationCreatedOn: DateTime:{date}
+      OperationId: Guid:{id46}
+      OrganizationId: Guid:{id4}
+      OrganizationName: String:"Test Org"
+      OutputParameters: ParameterCollection[0] @80
+      OwningExtension: EntityReference @81
+        LogicalName: String:"sdkmessageprocessingstep"
+        Id: Guid:{id37}
+        Name: String:"Update:pb_pipe:20:2"
+        KeyAttributes: KeyAttributeCollection[0] @82
+        RowVersion: null
+      ParentContext: Context @83
+        AuthenticatedUserId: Guid:{user}
+        BusinessUnitId: Guid:{id1}
+        CorrelationId: Guid:{id41}
+        Depth: Int32:1
+        EnvironmentId: null
+        InitiatingUserAgent: null
+        InitiatingUserApplicationId: Guid:{empty}
+        InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+        InitiatingUserId: Guid:{user}
+        InputParameters: ParameterCollection[1] @2
+          Targets: EntityCollection @3
+            EntityName: String:"pb_pipe"
+            Entities: DataCollection[2] @4
+              [0]: Entity(pb_pipe) @5
+                Id: Guid:{target}
+                EntityState: null
+                RowVersion: null
+                Attributes: AttributeCollection[1] @6
+                  pb_name: String:"pe multi 0"
+                FormattedValues: FormattedValueCollection[0] @7
+                KeyAttributes: KeyAttributeCollection[0] @8
+                RelatedEntities: RelatedEntityCollection[0] @9
+              [1]: Entity(pb_pipe) @10
+                Id: Guid:{id31}
+                EntityState: null
+                RowVersion: null
+                Attributes: AttributeCollection[2] @11
+                  pb_count: Int32:9
+                  pb_name: String:"pe multi 1"
+                FormattedValues: FormattedValueCollection[0] @12
+                KeyAttributes: KeyAttributeCollection[0] @13
+                RelatedEntities: RelatedEntityCollection[0] @14
+            MoreRecords: Boolean:False
+            PagingCookie: null
+            TotalRecordCount: Int32:0
+            TotalRecordCountLimitExceeded: Boolean:False
+        IsApplicationUser: Boolean:False
+        IsExecutingOffline: Boolean:False
+        IsInTransaction: Boolean:False
+        IsOfflinePlayback: Boolean:False
+        IsPortalsClientCall: Boolean:False
+        IsolationMode: Int32:2
+        MessageName: String:"UpdateMultiple"
+        Mode: Int32:0
+        OperationCreatedOn: DateTime:{date}
+        OperationId: Guid:{id42}
+        OrganizationId: Guid:{id4}
+        OrganizationName: String:"Test Org"
+        OutputParameters: ParameterCollection[0] @15
+        OwningExtension: EntityReference @84
+          LogicalName: null
+          Id: Guid:{empty}
+          Name: null
+          KeyAttributes: KeyAttributeCollection[0] @85
+          RowVersion: null
+        ParentContext: null
+        PortalsContactId: Guid:{empty}
+        PostEntityImages: EntityImageCollection[0] @86
+        PostEntityImagesCollection: EntityImageCollection[][0] @87
+        PreEntityImages: EntityImageCollection[0] @88
+        PreEntityImagesCollection: EntityImageCollection[][0] @89
+        PrimaryEntityId: Guid:{empty}
+        PrimaryEntityName: String:"pb_pipe"
+        RequestId: Guid:{id43}
+        SecondaryEntityName: String:"none"
+        SharedVariables: ParameterCollection[2] @34
+          dump: Int32:20
+          dumped: String:"20"
+        Stage: Int32:30
+        TenantId: Guid:{empty}
+        UserAzureActiveDirectoryObjectId: Guid:{empty}
+        UserId: Guid:{user}
+      PortalsContactId: Guid:{empty}
+      PostEntityImages: EntityImageCollection[0] @90
+      PostEntityImagesCollection: EntityImageCollection[][0] @91
+      PreEntityImages: EntityImageCollection[1] @92
+        pre: Entity(pb_pipe) @93
+          Id: Guid:{id31}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[1] @94
+            pb_count: Int32:2
+          FormattedValues: FormattedValueCollection[1] @95
+            pb_count: String:"2"
+          KeyAttributes: KeyAttributeCollection[0] @96
+          RelatedEntities: RelatedEntityCollection[0] @97
+      PreEntityImagesCollection: EntityImageCollection[][0] @98
+      PrimaryEntityId: Guid:{id31}
+      PrimaryEntityName: String:"pb_pipe"
+      RequestId: Guid:{id47}
+      SecondaryEntityName: String:"none"
+      SharedVariables: ParameterCollection[1] @99
+        dump: Int32:20
+      Stage: Int32:20
+      TenantId: Guid:{empty}
+      UserAzureActiveDirectoryObjectId: Guid:{empty}
+      UserId: Guid:{user}
+CreateMultiple of two rows: a post image at 40
+  sdk: ok Ids Guid[] [{id48}, {id49}]
+    jobs: none
+    --- dump CreateMultiple|40|0|1 ---
+    Context: @1
+      AuthenticatedUserId: Guid:{user}
+      BusinessUnitId: Guid:{id1}
+      CorrelationId: Guid:{id50}
+      Depth: Int32:1
+      EnvironmentId: null
+      InitiatingUserAgent: null
+      InitiatingUserApplicationId: Guid:{empty}
+      InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+      InitiatingUserId: Guid:{user}
+      InputParameters: ParameterCollection[1] @2
+        Targets: EntityCollection @3
+          EntityName: String:"pb_pipe"
+          Entities: DataCollection[2] @4
+            [0]: Entity(pb_pipe) @5
+              Id: Guid:{id48}
+              EntityState: null
+              RowVersion: null
+              Attributes: AttributeCollection[1] @6
+                pb_name: String:"pe bulk 0"
+              FormattedValues: FormattedValueCollection[0] @7
+              KeyAttributes: KeyAttributeCollection[0] @8
+              RelatedEntities: RelatedEntityCollection[0] @9
+            [1]: Entity(pb_pipe) @10
+              Id: Guid:{id49}
+              EntityState: null
+              RowVersion: null
+              Attributes: AttributeCollection[2] @11
+                pb_count: Int32:2
+                pb_name: String:"pe bulk 1"
+              FormattedValues: FormattedValueCollection[0] @12
+              KeyAttributes: KeyAttributeCollection[0] @13
+              RelatedEntities: RelatedEntityCollection[0] @14
+          MoreRecords: Boolean:False
+          PagingCookie: null
+          TotalRecordCount: Int32:0
+          TotalRecordCountLimitExceeded: Boolean:False
+      IsApplicationUser: Boolean:False
+      IsExecutingOffline: Boolean:False
+      IsInTransaction: Boolean:True
+      IsOfflinePlayback: Boolean:False
+      IsPortalsClientCall: Boolean:False
+      IsolationMode: Int32:2
+      MessageName: String:"CreateMultiple"
+      Mode: Int32:0
+      OperationCreatedOn: DateTime:{date}
+      OperationId: Guid:{id51}
+      OrganizationId: Guid:{id4}
+      OrganizationName: String:"Test Org"
+      OutputParameters: ParameterCollection[1] @15
+        Ids: Guid[][2] @16
+          [0]: Guid:{id48}
+          [1]: Guid:{id49}
+      OwningExtension: EntityReference @17
+        LogicalName: String:"sdkmessageprocessingstep"
+        Id: Guid:{id52}
+        Name: String:"CreateMultiple:pb_pipe:40:1"
+        KeyAttributes: KeyAttributeCollection[0] @18
+        RowVersion: null
+      ParentContext: null
+      PortalsContactId: Guid:{empty}
+      PostEntityImages: EntityImageCollection[0] @19
+      PostEntityImagesCollection: EntityImageCollection[][2] @20
+        [0]: EntityImageCollection[1] @21
+          post: Entity(pb_pipe) @22
+            Id: Guid:{id48}
+            EntityState: null
+            RowVersion: null
+            Attributes: AttributeCollection[12] @23
+              createdby: EntityReference @24
+                LogicalName: String:"systemuser"
+                Id: Guid:{user}
+                Name: String:"Test Admin"
+                KeyAttributes: KeyAttributeCollection[0] @25
+                RowVersion: null
+              createdon: DateTime:{date}
+              modifiedby: EntityReference @26
+                LogicalName: String:"systemuser"
+                Id: Guid:{user}
+                Name: String:"Test Admin"
+                KeyAttributes: KeyAttributeCollection[0] @27
+                RowVersion: null
+              modifiedon: DateTime:{date}
+              ownerid: EntityReference @28
+                LogicalName: String:"systemuser"
+                Id: Guid:{user}
+                Name: String:"Test Admin"
+                KeyAttributes: KeyAttributeCollection[0] @29
+                RowVersion: null
+              owningbusinessunit: EntityReference @30
+                LogicalName: String:"businessunit"
+                Id: Guid:{id1}
+                Name: String:"Test Org"
+                KeyAttributes: KeyAttributeCollection[0] @31
+                RowVersion: null
+              owninguser: EntityReference @32
+                LogicalName: String:"systemuser"
+                Id: Guid:{user}
+                Name: String:"Test Admin"
+                KeyAttributes: KeyAttributeCollection[0] @33
+                RowVersion: null
+              pb_name: String:"pe bulk 0"
+              pb_pipeid: Guid:{id48}
+              statecode: OptionSetValue @34
+                Value: Int32:0
+              statuscode: OptionSetValue @35
+                Value: Int32:1
+              versionnumber: Int64:{rowversion}
+            FormattedValues: FormattedValueCollection[9] @36
+              createdby: String:"Test Admin"
+              createdon: String:"{date}"
+              modifiedby: String:"Test Admin"
+              modifiedon: String:"{date}"
+              ownerid: String:"Test Admin"
+              owningbusinessunit: String:"Test Org"
+              owninguser: String:"Test Admin"
+              statecode: String:"Active"
+              statuscode: String:"Active"
+            KeyAttributes: KeyAttributeCollection[0] @37
+            RelatedEntities: RelatedEntityCollection[0] @38
+        [1]: EntityImageCollection[1] @39
+          post: Entity(pb_pipe) @40
+            Id: Guid:{id49}
+            EntityState: null
+            RowVersion: null
+            Attributes: AttributeCollection[13] @41
+              createdby: EntityReference @42
+                LogicalName: String:"systemuser"
+                Id: Guid:{user}
+                Name: String:"Test Admin"
+                KeyAttributes: KeyAttributeCollection[0] @43
+                RowVersion: null
+              createdon: DateTime:{date}
+              modifiedby: EntityReference @44
+                LogicalName: String:"systemuser"
+                Id: Guid:{user}
+                Name: String:"Test Admin"
+                KeyAttributes: KeyAttributeCollection[0] @45
+                RowVersion: null
+              modifiedon: DateTime:{date}
+              ownerid: EntityReference @46
+                LogicalName: String:"systemuser"
+                Id: Guid:{user}
+                Name: String:"Test Admin"
+                KeyAttributes: KeyAttributeCollection[0] @47
+                RowVersion: null
+              owningbusinessunit: EntityReference @48
+                LogicalName: String:"businessunit"
+                Id: Guid:{id1}
+                Name: String:"Test Org"
+                KeyAttributes: KeyAttributeCollection[0] @49
+                RowVersion: null
+              owninguser: EntityReference @50
+                LogicalName: String:"systemuser"
+                Id: Guid:{user}
+                Name: String:"Test Admin"
+                KeyAttributes: KeyAttributeCollection[0] @51
+                RowVersion: null
+              pb_count: Int32:2
+              pb_name: String:"pe bulk 1"
+              pb_pipeid: Guid:{id49}
+              statecode: OptionSetValue @52
+                Value: Int32:0
+              statuscode: OptionSetValue @53
+                Value: Int32:1
+              versionnumber: Int64:{rowversion}
+            FormattedValues: FormattedValueCollection[10] @54
+              createdby: String:"Test Admin"
+              createdon: String:"{date}"
+              modifiedby: String:"Test Admin"
+              modifiedon: String:"{date}"
+              ownerid: String:"Test Admin"
+              owningbusinessunit: String:"Test Org"
+              owninguser: String:"Test Admin"
+              pb_count: String:"2"
+              statecode: String:"Active"
+              statuscode: String:"Active"
+            KeyAttributes: KeyAttributeCollection[0] @55
+            RelatedEntities: RelatedEntityCollection[0] @56
+      PreEntityImages: EntityImageCollection[0] @57
+      PreEntityImagesCollection: EntityImageCollection[][2] @58
+        [0]: EntityImageCollection[0] @59
+        [1]: EntityImageCollection[0] @60
+      PrimaryEntityId: Guid:{empty}
+      PrimaryEntityName: String:"pb_pipe"
+      RequestId: Guid:{id53}
+      SecondaryEntityName: String:"none"
+      SharedVariables: ParameterCollection[1] @61
+        dump: Int32:40
+      Stage: Int32:40
+      TenantId: Guid:{empty}
+      UserAzureActiveDirectoryObjectId: Guid:{empty}
+      UserId: Guid:{user}
+  model: ok Ids Guid[] [{id48}, {id49}]
+    jobs: none
+    --- dump CreateMultiple|40|0|1 ---
+    Context: @1
+      AuthenticatedUserId: Guid:{user}
+      BusinessUnitId: Guid:{id1}
+      CorrelationId: Guid:{id54}
+      Depth: Int32:1
+      EnvironmentId: null
+      InitiatingUserAgent: null
+      InitiatingUserApplicationId: Guid:{empty}
+      InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+      InitiatingUserId: Guid:{user}
+      InputParameters: ParameterCollection[1] @2
+        Targets: EntityCollection @3
+          EntityName: String:"pb_pipe"
+          Entities: DataCollection[2] @4
+            [0]: Entity(pb_pipe) @5
+              Id: Guid:{id48}
+              EntityState: null
+              RowVersion: null
+              Attributes: AttributeCollection[1] @6
+                pb_name: String:"pe bulk 0"
+              FormattedValues: FormattedValueCollection[0] @7
+              KeyAttributes: KeyAttributeCollection[0] @8
+              RelatedEntities: RelatedEntityCollection[0] @9
+            [1]: Entity(pb_pipe) @10
+              Id: Guid:{id49}
+              EntityState: null
+              RowVersion: null
+              Attributes: AttributeCollection[2] @11
+                pb_count: Int32:2
+                pb_name: String:"pe bulk 1"
+              FormattedValues: FormattedValueCollection[0] @12
+              KeyAttributes: KeyAttributeCollection[0] @13
+              RelatedEntities: RelatedEntityCollection[0] @14
+          MoreRecords: Boolean:False
+          PagingCookie: null
+          TotalRecordCount: Int32:0
+          TotalRecordCountLimitExceeded: Boolean:False
+      IsApplicationUser: Boolean:False
+      IsExecutingOffline: Boolean:False
+      IsInTransaction: Boolean:True
+      IsOfflinePlayback: Boolean:False
+      IsPortalsClientCall: Boolean:False
+      IsolationMode: Int32:2
+      MessageName: String:"CreateMultiple"
+      Mode: Int32:0
+      OperationCreatedOn: DateTime:{date}
+      OperationId: Guid:{id55}
+      OrganizationId: Guid:{id4}
+      OrganizationName: String:"Test Org"
+      OutputParameters: ParameterCollection[1] @15
+        Ids: Guid[][2] @16
+          [0]: Guid:{id48}
+          [1]: Guid:{id49}
+      OwningExtension: EntityReference @17
+        LogicalName: String:"sdkmessageprocessingstep"
+        Id: Guid:{id52}
+        Name: String:"CreateMultiple:pb_pipe:40:1"
+        KeyAttributes: KeyAttributeCollection[0] @18
+        RowVersion: null
+      ParentContext: null
+      PortalsContactId: Guid:{empty}
+      PostEntityImages: EntityImageCollection[0] @19
+      PostEntityImagesCollection: EntityImageCollection[][2] @20
+        [0]: EntityImageCollection[1] @21
+          post: Entity(pb_pipe) @22
+            Id: Guid:{id48}
+            EntityState: null
+            RowVersion: null
+            Attributes: AttributeCollection[12] @23
+              createdby: EntityReference @24
+                LogicalName: String:"systemuser"
+                Id: Guid:{user}
+                Name: String:"Test Admin"
+                KeyAttributes: KeyAttributeCollection[0] @25
+                RowVersion: null
+              createdon: DateTime:{date}
+              modifiedby: EntityReference @26
+                LogicalName: String:"systemuser"
+                Id: Guid:{user}
+                Name: String:"Test Admin"
+                KeyAttributes: KeyAttributeCollection[0] @27
+                RowVersion: null
+              modifiedon: DateTime:{date}
+              ownerid: EntityReference @28
+                LogicalName: String:"systemuser"
+                Id: Guid:{user}
+                Name: String:"Test Admin"
+                KeyAttributes: KeyAttributeCollection[0] @29
+                RowVersion: null
+              owningbusinessunit: EntityReference @30
+                LogicalName: String:"businessunit"
+                Id: Guid:{id1}
+                Name: String:"Test Org"
+                KeyAttributes: KeyAttributeCollection[0] @31
+                RowVersion: null
+              owninguser: EntityReference @32
+                LogicalName: String:"systemuser"
+                Id: Guid:{user}
+                Name: String:"Test Admin"
+                KeyAttributes: KeyAttributeCollection[0] @33
+                RowVersion: null
+              pb_name: String:"pe bulk 0"
+              pb_pipeid: Guid:{id48}
+              statecode: OptionSetValue @34
+                Value: Int32:0
+              statuscode: OptionSetValue @35
+                Value: Int32:1
+              versionnumber: Int64:{rowversion}
+            FormattedValues: FormattedValueCollection[9] @36
+              createdby: String:"Test Admin"
+              createdon: String:"{date}"
+              modifiedby: String:"Test Admin"
+              modifiedon: String:"{date}"
+              ownerid: String:"Test Admin"
+              owningbusinessunit: String:"Test Org"
+              owninguser: String:"Test Admin"
+              statecode: String:"Active"
+              statuscode: String:"Active"
+            KeyAttributes: KeyAttributeCollection[0] @37
+            RelatedEntities: RelatedEntityCollection[0] @38
+        [1]: EntityImageCollection[1] @39
+          post: Entity(pb_pipe) @40
+            Id: Guid:{id49}
+            EntityState: null
+            RowVersion: null
+            Attributes: AttributeCollection[13] @41
+              createdby: EntityReference @42
+                LogicalName: String:"systemuser"
+                Id: Guid:{user}
+                Name: String:"Test Admin"
+                KeyAttributes: KeyAttributeCollection[0] @43
+                RowVersion: null
+              createdon: DateTime:{date}
+              modifiedby: EntityReference @44
+                LogicalName: String:"systemuser"
+                Id: Guid:{user}
+                Name: String:"Test Admin"
+                KeyAttributes: KeyAttributeCollection[0] @45
+                RowVersion: null
+              modifiedon: DateTime:{date}
+              ownerid: EntityReference @46
+                LogicalName: String:"systemuser"
+                Id: Guid:{user}
+                Name: String:"Test Admin"
+                KeyAttributes: KeyAttributeCollection[0] @47
+                RowVersion: null
+              owningbusinessunit: EntityReference @48
+                LogicalName: String:"businessunit"
+                Id: Guid:{id1}
+                Name: String:"Test Org"
+                KeyAttributes: KeyAttributeCollection[0] @49
+                RowVersion: null
+              owninguser: EntityReference @50
+                LogicalName: String:"systemuser"
+                Id: Guid:{user}
+                Name: String:"Test Admin"
+                KeyAttributes: KeyAttributeCollection[0] @51
+                RowVersion: null
+              pb_count: Int32:2
+              pb_name: String:"pe bulk 1"
+              pb_pipeid: Guid:{id49}
+              statecode: OptionSetValue @52
+                Value: Int32:0
+              statuscode: OptionSetValue @53
+                Value: Int32:1
+              versionnumber: Int64:{rowversion}
+            FormattedValues: FormattedValueCollection[10] @54
+              createdby: String:"Test Admin"
+              createdon: String:"{date}"
+              modifiedby: String:"Test Admin"
+              modifiedon: String:"{date}"
+              ownerid: String:"Test Admin"
+              owningbusinessunit: String:"Test Org"
+              owninguser: String:"Test Admin"
+              pb_count: String:"2"
+              statecode: String:"Active"
+              statuscode: String:"Active"
+            KeyAttributes: KeyAttributeCollection[0] @55
+            RelatedEntities: RelatedEntityCollection[0] @56
+      PreEntityImages: EntityImageCollection[0] @57
+      PreEntityImagesCollection: EntityImageCollection[][2] @58
+        [0]: EntityImageCollection[0] @59
+        [1]: EntityImageCollection[0] @60
+      PrimaryEntityId: Guid:{empty}
+      PrimaryEntityName: String:"pb_pipe"
+      RequestId: Guid:{id56}
+      SecondaryEntityName: String:"none"
+      SharedVariables: ParameterCollection[1] @61
+        dump: Int32:40
+      Stage: Int32:40
+      TenantId: Guid:{empty}
+      UserAzureActiveDirectoryObjectId: Guid:{empty}
+      UserId: Guid:{user}
+Update with an asynchronous step at 40: pre and post images, dumped when the worker ran it
+  sdk: ok
+    job: {job} name String "Update:pb_pipe:40:1", statecode Int32 3, statuscode Int32 30, message null
+    --- dump Update|40|1|1 ---
+    Context: @1
+      AuthenticatedUserId: Guid:{empty}
+      BusinessUnitId: Guid:{id1}
+      CorrelationId: Guid:{id57}
+      Depth: Int32:1
+      EnvironmentId: null
+      InitiatingUserAgent: null
+      InitiatingUserApplicationId: Guid:{empty}
+      InitiatingUserAzureActiveDirectoryObjectId: Guid:{id58}
+      InitiatingUserId: Guid:{user}
+      InputParameters: ParameterCollection[1] @2
+        Target: Entity(pb_pipe) @3
+          Id: Guid:{target}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[1] @4
+            pb_name: String:"pe queued"
+          FormattedValues: FormattedValueCollection[0] @5
+          KeyAttributes: KeyAttributeCollection[0] @6
+          RelatedEntities: RelatedEntityCollection[0] @7
+      IsApplicationUser: Boolean:False
+      IsExecutingOffline: Boolean:False
+      IsInTransaction: Boolean:False
+      IsOfflinePlayback: Boolean:False
+      IsPortalsClientCall: Boolean:False
+      IsolationMode: Int32:2
+      MessageName: String:"Update"
+      Mode: Int32:1
+      OperationCreatedOn: DateTime:{date}
+      OperationId: Guid:{job}
+      OrganizationId: Guid:{id4}
+      OrganizationName: String:"Test Org"
+      OutputParameters: ParameterCollection[0] @8
+      OwningExtension: EntityReference @9
+        LogicalName: String:"sdkmessageprocessingstep"
+        Id: Guid:{id59}
+        Name: String:"Update:pb_pipe:40:1"
+        KeyAttributes: KeyAttributeCollection[0] @10
+        RowVersion: null
+      ParentContext: null
+      PortalsContactId: Guid:{empty}
+      PostEntityImages: EntityImageCollection[1] @11
+        post: Entity(pb_pipe) @12
+          Id: Guid:{target}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[2] @13
+            pb_count: Int32:1
+            pb_name: String:"pe queued"
+          FormattedValues: FormattedValueCollection[1] @14
+            pb_count: String:"1"
+          KeyAttributes: KeyAttributeCollection[0] @15
+          RelatedEntities: RelatedEntityCollection[0] @16
+      PostEntityImagesCollection: EntityImageCollection[][0] @17
+      PreEntityImages: EntityImageCollection[1] @18
+        pre: Entity(pb_pipe) @19
+          Id: Guid:{target}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[14] @20
+            createdby: EntityReference @21
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0] @22
+              RowVersion: null
+            createdon: DateTime:{date}
+            modifiedby: EntityReference @23
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0] @24
+              RowVersion: null
+            modifiedon: DateTime:{date}
+            ownerid: EntityReference @25
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0] @26
+              RowVersion: null
+            owningbusinessunit: EntityReference @27
+              LogicalName: String:"businessunit"
+              Id: Guid:{id1}
+              Name: String:"Test Org"
+              KeyAttributes: KeyAttributeCollection[0] @28
+              RowVersion: null
+            owninguser: EntityReference @29
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0] @30
+              RowVersion: null
+            pb_count: Int32:1
+            pb_data: String:"pe data 0"
+            pb_name: String:"pe row 0"
+            pb_pipeid: Guid:{target}
+            statecode: OptionSetValue @31
+              Value: Int32:0
+            statuscode: OptionSetValue @32
+              Value: Int32:1
+            versionnumber: Int64:{rowversion}
+          FormattedValues: FormattedValueCollection[10] @33
+            createdby: String:"Test Admin"
+            createdon: String:"{date}"
+            modifiedby: String:"Test Admin"
+            modifiedon: String:"{date}"
+            ownerid: String:"Test Admin"
+            owningbusinessunit: String:"Test Org"
+            owninguser: String:"Test Admin"
+            pb_count: String:"1"
+            statecode: String:"Active"
+            statuscode: String:"Active"
+          KeyAttributes: KeyAttributeCollection[0] @34
+          RelatedEntities: RelatedEntityCollection[0] @35
+      PreEntityImagesCollection: EntityImageCollection[][0] @17
+      PrimaryEntityId: Guid:{target}
+      PrimaryEntityName: String:"pb_pipe"
+      RequestId: Guid:{id60}
+      SecondaryEntityName: String:"none"
+      SharedVariables: ParameterCollection[1] @36
+        dump: Int32:40
+      Stage: Int32:40
+      TenantId: Guid:{empty}
+      UserAzureActiveDirectoryObjectId: Guid:{id58}
+      UserId: Guid:{user}
+  model: ok
+    job: {job} name String "Update:pb_pipe:40:1", statecode Int32 3, statuscode Int32 30, message null
+    --- dump Update|40|1|1 ---
+    Context: @1
+      AuthenticatedUserId: Guid:{empty}
+      BusinessUnitId: Guid:{id1}
+      CorrelationId: Guid:{id61}
+      Depth: Int32:1
+      EnvironmentId: null
+      InitiatingUserAgent: null
+      InitiatingUserApplicationId: Guid:{empty}
+      InitiatingUserAzureActiveDirectoryObjectId: Guid:{id58}
+      InitiatingUserId: Guid:{user}
+      InputParameters: ParameterCollection[1] @2
+        Target: Entity(pb_pipe) @3
+          Id: Guid:{target}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[1] @4
+            pb_name: String:"pe queued"
+          FormattedValues: FormattedValueCollection[0] @5
+          KeyAttributes: KeyAttributeCollection[0] @6
+          RelatedEntities: RelatedEntityCollection[0] @7
+      IsApplicationUser: Boolean:False
+      IsExecutingOffline: Boolean:False
+      IsInTransaction: Boolean:False
+      IsOfflinePlayback: Boolean:False
+      IsPortalsClientCall: Boolean:False
+      IsolationMode: Int32:2
+      MessageName: String:"Update"
+      Mode: Int32:1
+      OperationCreatedOn: DateTime:{date}
+      OperationId: Guid:{job}
+      OrganizationId: Guid:{id4}
+      OrganizationName: String:"Test Org"
+      OutputParameters: ParameterCollection[0] @8
+      OwningExtension: EntityReference @9
+        LogicalName: String:"sdkmessageprocessingstep"
+        Id: Guid:{id59}
+        Name: String:"Update:pb_pipe:40:1"
+        KeyAttributes: KeyAttributeCollection[0] @10
+        RowVersion: null
+      ParentContext: null
+      PortalsContactId: Guid:{empty}
+      PostEntityImages: EntityImageCollection[1] @11
+        post: Entity(pb_pipe) @12
+          Id: Guid:{target}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[2] @13
+            pb_count: Int32:1
+            pb_name: String:"pe queued"
+          FormattedValues: FormattedValueCollection[1] @14
+            pb_count: String:"1"
+          KeyAttributes: KeyAttributeCollection[0] @15
+          RelatedEntities: RelatedEntityCollection[0] @16
+      PostEntityImagesCollection: EntityImageCollection[][0] @17
+      PreEntityImages: EntityImageCollection[1] @18
+        pre: Entity(pb_pipe) @19
+          Id: Guid:{target}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[14] @20
+            createdby: EntityReference @21
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0] @22
+              RowVersion: null
+            createdon: DateTime:{date}
+            modifiedby: EntityReference @23
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0] @24
+              RowVersion: null
+            modifiedon: DateTime:{date}
+            ownerid: EntityReference @25
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0] @26
+              RowVersion: null
+            owningbusinessunit: EntityReference @27
+              LogicalName: String:"businessunit"
+              Id: Guid:{id1}
+              Name: String:"Test Org"
+              KeyAttributes: KeyAttributeCollection[0] @28
+              RowVersion: null
+            owninguser: EntityReference @29
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0] @30
+              RowVersion: null
+            pb_count: Int32:1
+            pb_data: String:"pe data 0"
+            pb_name: String:"pe row 0"
+            pb_pipeid: Guid:{target}
+            statecode: OptionSetValue @31
+              Value: Int32:0
+            statuscode: OptionSetValue @32
+              Value: Int32:1
+            versionnumber: Int64:{rowversion}
+          FormattedValues: FormattedValueCollection[10] @33
+            createdby: String:"Test Admin"
+            createdon: String:"{date}"
+            modifiedby: String:"Test Admin"
+            modifiedon: String:"{date}"
+            ownerid: String:"Test Admin"
+            owningbusinessunit: String:"Test Org"
+            owninguser: String:"Test Admin"
+            pb_count: String:"1"
+            statecode: String:"Active"
+            statuscode: String:"Active"
+          KeyAttributes: KeyAttributeCollection[0] @34
+          RelatedEntities: RelatedEntityCollection[0] @35
+      PreEntityImagesCollection: EntityImageCollection[][0] @17
+      PrimaryEntityId: Guid:{target}
+      PrimaryEntityName: String:"pb_pipe"
+      RequestId: Guid:{id62}
+      SecondaryEntityName: String:"none"
+      SharedVariables: ParameterCollection[1] @36
+        dump: Int32:40
+      Stage: Int32:40
+      TenantId: Guid:{empty}
+      UserAzureActiveDirectoryObjectId: Guid:{id58}
+      UserId: Guid:{user}
