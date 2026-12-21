@@ -1,0 +1,325 @@
+Create of a pb_pipe row (the core) (no step after stage 30)
+  sdk: ok CreateResponse name String "Create"
+    result id: Guid {target}
+    dumps: none
+    log: none
+  model: ok name String "Create", unread: n/a
+    result id: Guid {target}
+    dumps: none
+    log: none
+Create of a pb_pipe row (the core) (a stage-40 ContextDumpPlugin step)
+  sdk: ok CreateResponse name String "Create"
+    result id: Guid {target}
+    --- dump Create|40|0|1 ---
+      OutputParameters: ParameterCollection[1] @1
+        id: Guid:{target}
+      PrimaryEntityId: Guid:{target}
+    log: none
+  model: ok name String "Create", unread: n/a
+    result id: Guid {target}
+    --- dump Create|40|0|1 ---
+      OutputParameters: ParameterCollection[1] @1
+        id: Guid:{target}
+      PrimaryEntityId: Guid:{target}
+    log: none
+Retrieve of a pb_pipe row (the core) (no step after stage 30)
+  sdk: ok RetrieveResponse name String "Retrieve"
+    result Entity: Entity(pb_pipe) {target} {pb_count: Int32 1, pb_name: String "pr row 0", pb_pipeid: Guid {target}}
+    dumps: none
+    log: none
+  model: ok name String "Retrieve", unread: n/a
+    result Entity: Record(pb_pipe) {target} {pb_count: Int32 1, pb_name: String "pr row 0", pb_pipeid: Guid {target}}
+    dumps: none
+    log: none
+Retrieve of a pb_pipe row (the core) (a stage-40 ContextDumpPlugin step)
+  sdk: ok RetrieveResponse name String "Retrieve"
+    result Entity: Entity(pb_pipe) {target} {pb_count: Int32 1, pb_name: String "pr row 0", pb_pipeid: Guid {target}}
+    --- dump Retrieve|40|0|1 ---
+      OutputParameters: ParameterCollection[1] @1
+        BusinessEntity: Entity(pb_pipe) @2
+          Id: Guid:{target}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[3] @3
+            pb_count: Int32:1
+            pb_name: String:"pr row 0"
+            pb_pipeid: Guid:{target}
+          FormattedValues: FormattedValueCollection[1] @4
+            pb_count: String:"1"
+          KeyAttributes: KeyAttributeCollection[0] @5
+          RelatedEntities: RelatedEntityCollection[0] @6
+      PrimaryEntityId: Guid:{target}
+    log: none
+  model: ok name String "Retrieve", unread: n/a
+    result Entity: Record(pb_pipe) {target} {pb_count: Int32 1, pb_name: String "pr row 0", pb_pipeid: Guid {target}}
+    --- dump Retrieve|40|0|1 ---
+      OutputParameters: ParameterCollection[1] @1
+        BusinessEntity: Entity(pb_pipe) @2
+          Id: Guid:{target}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[3] @3
+            pb_count: Int32:1
+            pb_name: String:"pr row 0"
+            pb_pipeid: Guid:{target}
+          FormattedValues: FormattedValueCollection[1] @4
+            pb_count: String:"1"
+          KeyAttributes: KeyAttributeCollection[0] @5
+          RelatedEntities: RelatedEntityCollection[0] @6
+      PrimaryEntityId: Guid:{target}
+    log: none
+A custom action (a custom sdkmessage with no API) (no step after stage 30)
+  sdk: ok OrganizationResponse name String "new_prAction"
+    results: none
+    dumps: none
+    log: none
+  model: exception System.NotSupportedException String "The model door of the organization service does not take 'new_prAction' yet: use the SDK member."
+    dumps: none
+    log: none
+A custom action (a custom sdkmessage with no API) (a stage-40 ContextDumpPlugin step)
+  sdk: ok OrganizationResponse name String "new_prAction"
+    results: none
+    --- dump new_prAction|40|0|1 ---
+      OutputParameters: ParameterCollection[0] @1
+      PrimaryEntityId: Guid:{empty}
+    log: none
+  model: exception System.NotSupportedException String "The model door of the organization service does not take 'new_prAction' yet: use the SDK member."
+    dumps: none
+    log: none
+A custom API with declared outputs (pr_textOut set, pr_recordOut and pr_countOut unset, Context undeclared) (no step after stage 30)
+  sdk: ok OrganizationResponse name String "new_prEchoApi"
+    result pr_countOut: Int32 0
+    result pr_recordOut: null
+    result pr_textOut: String "pr echo"
+    dumps: none
+    log: Xrmd.Pipeline.PipelineExecutor Warning String "Custom API new_prEchoApi does not declare the response key(s) Context that its plug-ins set; they are left out of the response."
+  model: ok name String "new_prEchoApi", unread: false
+    result pr_countOut: Int32 0
+    result pr_recordOut: null
+    result pr_textOut: String "pr echo"
+    dumps: none
+    log: Xrmd.Pipeline.PipelineExecutor Warning String "Custom API new_prEchoApi does not declare the response key(s) Context that its plug-ins set; they are left out of the response."
+A custom API with declared outputs (pr_textOut set, pr_recordOut and pr_countOut unset, Context undeclared) (a stage-40 ContextDumpPlugin step)
+  sdk: ok OrganizationResponse name String "new_prEchoApi"
+    result pr_countOut: Int32 0
+    result pr_recordOut: null
+    result pr_textOut: String "pr echo"
+    --- dump new_prEchoApi|40|0|1 ---
+      OutputParameters: ParameterCollection[3] @1
+        pr_countOut: Int32:0
+        pr_recordOut: null
+        pr_textOut: String:"pr echo"
+      PrimaryEntityId: Guid:{empty}
+    log: Xrmd.Pipeline.PipelineExecutor Warning String "Custom API new_prEchoApi does not declare the response key(s) Context that its plug-ins set; they are left out of the response."
+  model: ok name String "new_prEchoApi", unread: false
+    result pr_countOut: Int32 0
+    result pr_recordOut: null
+    result pr_textOut: String "pr echo"
+    --- dump new_prEchoApi|40|0|1 ---
+      OutputParameters: ParameterCollection[3] @1
+        pr_countOut: Int32:0
+        pr_recordOut: null
+        pr_textOut: String:"pr echo"
+      PrimaryEntityId: Guid:{empty}
+    log: Xrmd.Pipeline.PipelineExecutor Warning String "Custom API new_prEchoApi does not declare the response key(s) Context that its plug-ins set; they are left out of the response."
+The custom API with pr_record an early-bound entity, echoed into pr_recordOut (no step after stage 30)
+  sdk: ok OrganizationResponse name String "new_prEchoApi"
+    result pr_countOut: Int32 0
+    result pr_recordOut: Pipe(pb_pipe) {empty} {pb_name: String "pr early bound"}
+    result pr_textOut: String "pr early"
+    dumps: none
+    log: Xrmd.Pipeline.PipelineExecutor Warning String "Custom API new_prEchoApi does not declare the response key(s) Context that its plug-ins set; they are left out of the response."
+  model: n/a
+The custom API with pr_record an early-bound entity, echoed into pr_recordOut (a stage-40 ContextDumpPlugin step)
+  sdk: ok OrganizationResponse name String "new_prEchoApi"
+    result pr_countOut: Int32 0
+    result pr_recordOut: Pipe(pb_pipe) {empty} {pb_name: String "pr early bound"}
+    result pr_textOut: String "pr early"
+    --- dump new_prEchoApi|40|0|1 ---
+      OutputParameters: ParameterCollection[3] @1
+        pr_countOut: Int32:0
+        pr_recordOut: Pipe(pb_pipe) @2
+          Id: Guid:{empty}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[1] @3
+            pb_name: String:"pr early bound"
+          FormattedValues: FormattedValueCollection[0] @4
+          KeyAttributes: KeyAttributeCollection[0] @5
+          RelatedEntities: RelatedEntityCollection[0] @6
+        pr_textOut: String:"pr early"
+      PrimaryEntityId: Guid:{empty}
+    log: Xrmd.Pipeline.PipelineExecutor Warning String "Custom API new_prEchoApi does not declare the response key(s) Context that its plug-ins set; they are left out of the response."
+  model: n/a
+A custom API whose plug-in sets a wrong-typed output, called directly (no step after stage 30)
+  sdk: fault 500 0x80040224 String "Custom API 'new_prWrongApi' declares the response property 'Count' as Integer (Int32), but a plug-in of the call set it to String."
+    dumps: none
+    log: none
+  model: fault 500 0x80040224 String "Custom API 'new_prWrongApi' declares the response property 'Count' as Integer (Int32), but a plug-in of the call set it to String."
+    dumps: none
+    log: none
+A custom API whose plug-in sets a wrong-typed output, called directly (a stage-40 ContextDumpPlugin step)
+  sdk: fault 500 0x80040224 String "Custom API 'new_prWrongApi' declares the response property 'Count' as Integer (Int32), but a plug-in of the call set it to String."
+    dumps: none
+    log: none
+  model: fault 500 0x80040224 String "Custom API 'new_prWrongApi' declares the response property 'Count' as Integer (Int32), but a plug-in of the call set it to String."
+    dumps: none
+    log: none
+The wrong-typed output through a plug-in's nested call (the echo API calls it) (no step after stage 30)
+  sdk: fault 400 0x80040224 String "Custom API 'new_prWrongApi' declares the response property 'Count' as Integer (Int32), but a plug-in of the call set it to String."
+    dumps: none
+    log: none
+  model: fault 400 0x80040224 String "Custom API 'new_prWrongApi' declares the response property 'Count' as Integer (Int32), but a plug-in of the call set it to String."
+    dumps: none
+    log: none
+The wrong-typed output through a plug-in's nested call (the echo API calls it) (a stage-40 ContextDumpPlugin step)
+  sdk: fault 400 0x80040224 String "Custom API 'new_prWrongApi' declares the response property 'Count' as Integer (Int32), but a plug-in of the call set it to String."
+    dumps: none
+    log: none
+  model: fault 400 0x80040224 String "Custom API 'new_prWrongApi' declares the response property 'Count' as Integer (Int32), but a plug-in of the call set it to String."
+    dumps: none
+    log: none
+A XAML action with an output argument (no step after stage 30)
+  sdk: ok OrganizationResponse name String "new_prXamlAction"
+    result OutText: String "pr xaml"
+    dumps: none
+    log: none
+  model: exception System.NotSupportedException String "The model door of the organization service does not take 'new_prXamlAction' yet: use the SDK member."
+    dumps: none
+    log: none
+A XAML action with an output argument (a stage-40 ContextDumpPlugin step)
+  sdk: ok OrganizationResponse name String "new_prXamlAction"
+    result OutText: String "pr xaml"
+    --- dump new_prXamlAction|40|0|1 ---
+      OutputParameters: ParameterCollection[1] @1
+        OutText: String:"pr xaml"
+      PrimaryEntityId: Guid:{empty}
+    log: none
+  model: exception System.NotSupportedException String "The model door of the organization service does not take 'new_prXamlAction' yet: use the SDK member."
+    dumps: none
+    log: none
+ExecuteWorkflow of an on-demand real-time process (no step after stage 30)
+  sdk: ok ExecuteWorkflowResponse name String "ExecuteWorkflow"
+    result Id: Guid {empty}
+    dumps: none
+    log: none
+  model: ok name String "ExecuteWorkflow", unread: false
+    result Id: Guid {empty}
+    dumps: none
+    log: none
+ExecuteWorkflow of an on-demand real-time process (a stage-40 ContextDumpPlugin step): n/a, no sdkmessage row of its name
+Upsert of a standard-table row that creates it (no step after stage 30)
+  sdk: ok UpsertResponse name String "Upsert"
+    result RecordCreated: Boolean True
+    result Target: EntityReference(pb_pipe) {target}
+    dumps: none
+    log: none
+  model: ok name String "Upsert", unread: n/a
+    result RecordCreated: Boolean True
+    result Target: RecordReference(pb_pipe) {target}
+    dumps: none
+    log: none
+Upsert of a standard-table row that creates it (a stage-40 ContextDumpPlugin step): n/a, no sdkmessagefilter of Upsert for pb_pipe
+Upsert of a standard-table row that creates it (stage-40 ContextDumpPlugin steps on its inner Create and Update)
+  sdk: ok UpsertResponse name String "Upsert"
+    result RecordCreated: Boolean True
+    result Target: EntityReference(pb_pipe) {target}
+    --- dump Create|40|0|1 ---
+      OutputParameters: ParameterCollection[1] @1
+        id: Guid:{target}
+      PrimaryEntityId: Guid:{target}
+    log: none
+  model: ok name String "Upsert", unread: n/a
+    result RecordCreated: Boolean True
+    result Target: RecordReference(pb_pipe) {target}
+    --- dump Create|40|0|1 ---
+      OutputParameters: ParameterCollection[1] @1
+        id: Guid:{target}
+      PrimaryEntityId: Guid:{target}
+    log: none
+Upsert of a standard-table row that updates it (no step after stage 30)
+  sdk: ok UpsertResponse name String "Upsert"
+    result RecordCreated: Boolean False
+    result Target: EntityReference(pb_pipe) {target}
+    dumps: none
+    log: none
+  model: ok name String "Upsert", unread: n/a
+    result RecordCreated: Boolean False
+    result Target: RecordReference(pb_pipe) {target}
+    dumps: none
+    log: none
+Upsert of a standard-table row that updates it (a stage-40 ContextDumpPlugin step): n/a, no sdkmessagefilter of Upsert for pb_pipe
+Upsert of a standard-table row that updates it (stage-40 ContextDumpPlugin steps on its inner Create and Update)
+  sdk: ok UpsertResponse name String "Upsert"
+    result RecordCreated: Boolean False
+    result Target: EntityReference(pb_pipe) {target}
+    --- dump Update|40|0|1 ---
+      OutputParameters: ParameterCollection[0] @1
+      PrimaryEntityId: Guid:{target}
+    log: none
+  model: ok name String "Upsert", unread: n/a
+    result RecordCreated: Boolean False
+    result Target: RecordReference(pb_pipe) {target}
+    --- dump Update|40|0|1 ---
+      OutputParameters: ParameterCollection[0] @1
+      PrimaryEntityId: Guid:{target}
+    log: none
+CreateMultiple of two pb_pipe rows (no step after stage 30)
+  sdk: ok CreateMultipleResponse name String "CreateMultiple"
+    result Ids: Guid[] [{target}, {second}]
+    dumps: none
+    log: none
+  model: ok name String "CreateMultiple", unread: n/a
+    result Ids: Guid[] [{target}, {second}]
+    dumps: none
+    log: none
+CreateMultiple of two pb_pipe rows (a stage-40 ContextDumpPlugin step)
+  sdk: ok CreateMultipleResponse name String "CreateMultiple"
+    result Ids: Guid[] [{target}, {second}]
+    --- dump CreateMultiple|40|0|1 ---
+      OutputParameters: ParameterCollection[1] @1
+        Ids: Guid[][2] @2
+          [0]: Guid:{target}
+          [1]: Guid:{second}
+      PrimaryEntityId: Guid:{empty}
+    log: none
+  model: ok name String "CreateMultiple", unread: n/a
+    result Ids: Guid[] [{target}, {second}]
+    --- dump CreateMultiple|40|0|1 ---
+      OutputParameters: ParameterCollection[1] @1
+        Ids: Guid[][2] @2
+          [0]: Guid:{target}
+          [1]: Guid:{second}
+      PrimaryEntityId: Guid:{empty}
+    log: none
+UpsertMultiple of two pb_pipe rows (the first exists) (no step after stage 30)
+  sdk: ok UpsertMultipleResponse name String "UpsertMultiple"
+    result Results: UpsertResponse[][2] [UpsertResponse String "Upsert" {RecordCreated: Boolean False, Target: EntityReference(pb_pipe) {target}}, UpsertResponse String "Upsert" {RecordCreated: Boolean True, Target: EntityReference(pb_pipe) {second}}]
+    dumps: none
+    log: none
+  model: ok name String "UpsertMultiple", unread: n/a
+    result Results: UpsertResponse[][2] [UpsertResponse String "Upsert" {RecordCreated: Boolean False, Target: EntityReference(pb_pipe) {target}}, UpsertResponse String "Upsert" {RecordCreated: Boolean True, Target: EntityReference(pb_pipe) {second}}]
+    dumps: none
+    log: none
+UpsertMultiple of two pb_pipe rows (the first exists) (a stage-40 ContextDumpPlugin step): n/a, no sdkmessagefilter of UpsertMultiple for pb_pipe
+UpsertMultiple of two pb_pipe rows (the first exists) (stage-40 ContextDumpPlugin steps on its inner Create and Update)
+  sdk: ok UpsertMultipleResponse name String "UpsertMultiple"
+    result Results: UpsertResponse[][2] [UpsertResponse String "Upsert" {RecordCreated: Boolean False, Target: EntityReference(pb_pipe) {target}}, UpsertResponse String "Upsert" {RecordCreated: Boolean True, Target: EntityReference(pb_pipe) {second}}]
+    --- dump Create|40|0|1 ---
+      OutputParameters: ParameterCollection[1] @1
+        id: Guid:{second}
+      PrimaryEntityId: Guid:{second}
+    --- dump Update|40|0|1 ---
+      OutputParameters: ParameterCollection[0] @2
+      PrimaryEntityId: Guid:{target}
+    log: none
+  model: ok name String "UpsertMultiple", unread: n/a
+    result Results: UpsertResponse[][2] [UpsertResponse String "Upsert" {RecordCreated: Boolean False, Target: EntityReference(pb_pipe) {target}}, UpsertResponse String "Upsert" {RecordCreated: Boolean True, Target: EntityReference(pb_pipe) {second}}]
+    --- dump Create|40|0|1 ---
+      OutputParameters: ParameterCollection[1] @1
+        id: Guid:{second}
+      PrimaryEntityId: Guid:{second}
+    --- dump Update|40|0|1 ---
+      OutputParameters: ParameterCollection[0] @2
+      PrimaryEntityId: Guid:{target}
+    log: none

@@ -10,7 +10,7 @@ namespace Xrmd.Pipeline.CustomApis;
 /// The request rules of a custom API and of a XAML action on the model request (S.2i3b1, Decision 5): the model counterparts of
 /// <see cref="CustomApiValidator.Validate"/> and <see cref="CustomApiValidator.ValidateRequest"/>, which share one rule body,
 /// <see cref="ValidateValues"/>. A text that names a value's type names it with the type namer the caller gives (S.2i3b2a,
-/// Decision 5): in the pipeline the chain's edge (<c>IChainEdge.TypeName</c>), which names the SDK type the caller sent.
+/// Decision 5): in the pipeline the chain's edge (<see cref="Sandbox.IChainEdge.TypeName"/>), which names the SDK type the caller sent.
 /// </summary>
 public static class CustomApiRequests
 {
@@ -47,7 +47,7 @@ public static class CustomApiRequests
         ArgumentNullException.ThrowIfNull(request);
         ArgumentNullException.ThrowIfNull(invalid);
         ArgumentNullException.ThrowIfNull(typeName);
-        ValidateValues(boundEntity, parameters, [.. request.Parameters], invalid, CustomApiValueRules.Model with { TypeName = typeName });
+        ValidateValues(boundEntity, parameters, [.. request.Parameters], invalid, CustomApiValueRules.Model(typeName));
     }
 
     /// <summary>
@@ -123,10 +123,13 @@ internal sealed record CustomApiValueRules(
     Func<object?, (bool IsReference, string? Table)> Target,
     Func<object, string, string?> OtherTable)
 {
-    /// <summary>The rules of model values: their model types, the SDK names of those types, <see cref="RecordReference"/>.</summary>
-    public static CustomApiValueRules Model { get; } = new(
+    /// <summary>
+    /// The rules of model values: their model types, <see cref="RecordReference"/>, and the type names of
+    /// <paramref name="typeName"/>, the caller's namer.
+    /// </summary>
+    internal static CustomApiValueRules Model(Func<object, string> typeName) => new(
         (type, value) => CustomApiTypes.ModelType(type).IsInstanceOfType(value),
-        value => SdkTypeNames.Of(value.GetType()),
+        typeName,
         target => target is RecordReference reference ? (true, reference.LogicalName) : (false, null),
         ModelOtherTable);
 

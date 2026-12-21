@@ -28,8 +28,7 @@ public sealed partial class PipelineExecutor
     /// <paramref name="request"/> that <paramref name="chain"/> read in (the pipeline's crossing, S.2e3c2a Decision 5), which then
     /// writes what the guard changed out into its SDK twin through the chain's edge (S.2i3b2a, Decision 5): once after a check that
     /// changed it (a field share Create, whose Target gets <c>objectid</c>, <c>objecttypecode</c> and its other columns), and on a
-    /// refusal of a request the guard may have changed before refusing it (ruling 4a: a field share refused after its Target was
-    /// filled leaves the caller's Target filled, as the guard did on the SDK request). Nothing is written otherwise. <c>RunAsync</c> is its
+    /// refusal of a request the guard changed, as on the SDK request. Nothing is written otherwise. <c>RunAsync</c> is its
     /// one caller (S.2i1, Decision 4).
     /// </summary>
     /// <exception cref="XrmdFaultException">As the model member.</exception>
@@ -246,7 +245,7 @@ public sealed partial class PipelineExecutor
         if (await StoredImageAsync(run.EntityName!, run.EntityId, ["statecode", WorkflowSchema.TypeColumn], run.Session, ct)
             is not { } stored) return wrote;
         // Only a definition changes state: a state or status Update of an activation (or any other type) is 400, even when it asks
-        // for the state the row already has (final review M5).
+        // for the state the row already has.
         if (stored.SdkValue<ChoiceValue>(WorkflowSchema.TypeColumn)?.Value is { } type and not (int)WorkflowSchema.Type.Definition)
             throw XrmdFaultException.InvalidArgument(
                 $"The process {run.EntityId} is not a definition (type {type}): only a definition (type 1) is activated or deactivated.");

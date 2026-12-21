@@ -183,7 +183,7 @@ type the converters do not know passes through unchanged, and a typed SDK reques
 `OrganizationRequest`, so that conversion keeps the name and parameters but not the request's CLR type. The golden files under `tests/fixtures/remote-context-golden` capture the remote execution context as
 today's code writes it; they are the contract that the own writer of S.2e2 must meet byte for byte. The work is split in four:
 S.2e1 is the model and the converters, S.2e2 the pipeline, the SDK plug-in adapter and the own serializer, S.2e3 the Core
-operations, and S.2e4 Mail, Elastic, Duplicates and Rollups. S.2e4 is itself split in four, S.2e4a Rollups and the S.2d carry-overs (done), S.2e4b Duplicates (done), S.2e4c Mail, itself split in S.2e4c1 and S.2e4c2 (both done, so S.2e4c is done), and S.2e4d Elastic, itself split in S.2e4d1 and S.2e4d2 (both done, so S.2e4d and S.2e4 are done; see [The elastic row rules on the model](#the-elastic-row-rules-on-the-model-s2e4d1) and [The elastic messages and the bulk fan-out on the model](#the-elastic-messages-and-the-bulk-fan-out-on-the-model-s2e4d2)); Solutions moved to S.2g (see [Rollups and the S.2d carry-overs on the model](#rollups-and-the-s2d-carry-overs-on-the-model-s2e4a), [Duplicates on the model](#duplicates-on-the-model-s2e4b), [Mail row rules on the model](#mail-row-rules-on-the-model-s2e4c1) and [The mail messages, the send job and incoming email on the model](#the-mail-messages-the-send-job-and-incoming-email-on-the-model-s2e4c2)). S.2f is split by subsystem: the audit writes S.2f1 (done; see [Audit writes on the model](#audit-writes-on-the-model-s2f1)), the audit reads S.2f2 (done; see [Audit reads on the model](#audit-reads-on-the-model-s2f2)), the file rows S.2f3 (done; see [File rows on the model](#file-rows-on-the-model-s2f3)), the file messages S.2f4 (done; see [File messages on the model](#file-messages-on-the-model-s2f4)) and S.2f5, itself split in S.2f5a (done; see [The seams that see nothing, one predicate and the test-only twins](#the-seams-that-see-nothing-one-predicate-and-the-test-only-twins-s2f5a)), S.2f5b (done; see [The organization service's elastic edge on the model](#the-organization-services-elastic-edge-on-the-model-s2f5b)) and S.2f5c (done; see [The `CoreSdkBridges` members on the model](#the-coresdkbridges-members-on-the-model-s2f5c)), so S.2f5 is done, then S.2f6, the Web API, itself split by kind of use: S.2f6a (done; see [The Web API's metadata reads on the model](#the-web-apis-metadata-reads-on-the-model-s2f6a)), S.2f6b, itself split in S.2f6b1 (done; see [The organization service's model door and the record JSON on the model](#the-organization-services-model-door-and-the-record-json-on-the-model-s2f6b1)) and S.2f6b2, itself split in S.2f6b2a (done; see [Relations and change pages on the organization service's model door](#relations-and-change-pages-on-the-organization-services-model-door-s2f6b2a)) and S.2f6b2b (done; see [The bulk actions on the organization service's model door](#the-bulk-actions-on-the-organization-services-model-door-s2f6b2b)), so S.2f6b2 and S.2f6b are done, then S.2f6c, itself split in S.2f6c1 (done; see [The record team, role privilege, queue, email and workflow operations on the organization service's model door](#the-record-team-role-privilege-queue-email-and-workflow-operations-on-the-organization-services-model-door-s2f6c1)) to S.2f6c5, all done, so S.2f6c is done (the last part: see [The solution actions of `ActionController` on the organization service's model door, and the file SDK-free](#the-solution-actions-of-actioncontroller-on-the-organization-services-model-door-and-the-file-sdk-free-s2f6c5c)), and S.2f6d, itself split in S.2f6d1 (done; see [the section](#the-metadata-writes-of-metadataoperations-on-the-model-s2f6d1)) and S.2f6d2 (done; see [the section](#metadatacontroller-on-the-model-s2f6d2)), so S.2f6d, S.2f6 and S.2f are done. S.2f7, the TDS endpoint, was dropped: S.2r2 removed the endpoint instead (see [The SQL (TDS) endpoint removed](#the-sql-tds-endpoint-removed-s2r2)). S.2g, solutions, is split in S.2g1 (done; see [the section](#solution-removal-on-the-model-s2g1)) and S.2g2, import and export on the model, itself split in S.2g2a (done; see [the section](#solution-import-and-export-on-the-model-part-one-s2g2a)), S.2g2b (done; see [the section](#solution-import-and-export-on-the-model-part-two-s2g2b)) and S.2g2c (done; see [the section](#solution-import-and-export-on-the-model-part-three-s2g2c)), so S.2g2 and S.2g are done. S.2h1, workflows on the model, is split in S.2h1a (done; see [the section](#calculated-formula-and-rollup-columns-on-the-model-s2h1a)), S.2h1b (done; see [the section](#workflow-authoring-on-the-model-s2h1b)), S.2h1c (done; see [the section](#workflow-rows-store-and-activation-on-the-model-s2h1c)) and S.2h1d (done; see [the section](#the-workflow-engine-hooks-and-background-jobs-on-the-model-s2h1d)), so S.2h1 is done. S.2h2, MCP, Admin and the migration import on the model, is split in S.2h2a (done; see [the section](#mcp-the-web-apis-last-sdk-shims-and-the-hierarchy-security-settings-on-the-model-s2h2a)) and S.2h2b (the migration import, and migration from Dataverse into an organization on the xrmverse SDK), itself split in S.2h2b1 (the record phases, done; see [the section](#the-migration-imports-record-phases-on-the-model-s2h2b1)) and S.2h2b2 (the schema delta, the diff solutions and migration into an organization on the xrmverse SDK, done; see [the section](#the-schema-delta-the-diff-solutions-and-migration-into-an-organization-on-the-xrmverse-sdk-s2h2b2)), so S.2h2b and S.2h2 are done. S.2h3, the CLI and `Xrmd.Schema` on the model, is split in S.2h3a (done; see [the section](#xrmdschema-the-schema-apply-and-the-clis-table-commands-on-the-model-s2h3a)) and S.2h3b, the CLI's `data` and `dev` commands (done; see [the section](#the-clis-data-and-dev-commands-on-the-model-s2h3b)), so S.2h3 and S.2h are done. S.2i, the adapters and zero, is split in S.2i1 (done; see [the section](#metadata-query-and-security-without-the-microsoft-sdk-s2i1)), S.2i2, itself split in S.2i2a and S.2i2b (both done, so S.2i2 is done; see [S.2i2a](#solution-admin-and-host-without-the-microsoft-sdk-s2i2a) and [S.2i2b](#core-down-to-the-organization-services-sdk-edge-s2i2b)), S.2i3, itself split in S.2i3a (done; see [the section](#the-sdk-halves-become-classes-of-their-own-s2i3a)), S.2i3b, itself split in S.2i3b1 (done; see [the section](#the-plug-in-step-host-and-the-request-checks-on-the-model-s2i3b1)), S.2i3b2, itself split in S.2i3b2a (done; see [the section](#the-engines-sdk-edge-and-its-model-files-s2i3b2a)) and S.2i3b2b, and S.2i3b3, and S.2i3c, and S.2i4.
+operations, and S.2e4 Mail, Elastic, Duplicates and Rollups. S.2e4 is itself split in four, S.2e4a Rollups and the S.2d carry-overs (done), S.2e4b Duplicates (done), S.2e4c Mail, itself split in S.2e4c1 and S.2e4c2 (both done, so S.2e4c is done), and S.2e4d Elastic, itself split in S.2e4d1 and S.2e4d2 (both done, so S.2e4d and S.2e4 are done; see [The elastic row rules on the model](#the-elastic-row-rules-on-the-model-s2e4d1) and [The elastic messages and the bulk fan-out on the model](#the-elastic-messages-and-the-bulk-fan-out-on-the-model-s2e4d2)); Solutions moved to S.2g (see [Rollups and the S.2d carry-overs on the model](#rollups-and-the-s2d-carry-overs-on-the-model-s2e4a), [Duplicates on the model](#duplicates-on-the-model-s2e4b), [Mail row rules on the model](#mail-row-rules-on-the-model-s2e4c1) and [The mail messages, the send job and incoming email on the model](#the-mail-messages-the-send-job-and-incoming-email-on-the-model-s2e4c2)). S.2f is split by subsystem: the audit writes S.2f1 (done; see [Audit writes on the model](#audit-writes-on-the-model-s2f1)), the audit reads S.2f2 (done; see [Audit reads on the model](#audit-reads-on-the-model-s2f2)), the file rows S.2f3 (done; see [File rows on the model](#file-rows-on-the-model-s2f3)), the file messages S.2f4 (done; see [File messages on the model](#file-messages-on-the-model-s2f4)) and S.2f5, itself split in S.2f5a (done; see [The seams that see nothing, one predicate and the test-only twins](#the-seams-that-see-nothing-one-predicate-and-the-test-only-twins-s2f5a)), S.2f5b (done; see [The organization service's elastic edge on the model](#the-organization-services-elastic-edge-on-the-model-s2f5b)) and S.2f5c (done; see [The `CoreSdkBridges` members on the model](#the-coresdkbridges-members-on-the-model-s2f5c)), so S.2f5 is done, then S.2f6, the Web API, itself split by kind of use: S.2f6a (done; see [The Web API's metadata reads on the model](#the-web-apis-metadata-reads-on-the-model-s2f6a)), S.2f6b, itself split in S.2f6b1 (done; see [The organization service's model door and the record JSON on the model](#the-organization-services-model-door-and-the-record-json-on-the-model-s2f6b1)) and S.2f6b2, itself split in S.2f6b2a (done; see [Relations and change pages on the organization service's model door](#relations-and-change-pages-on-the-organization-services-model-door-s2f6b2a)) and S.2f6b2b (done; see [The bulk actions on the organization service's model door](#the-bulk-actions-on-the-organization-services-model-door-s2f6b2b)), so S.2f6b2 and S.2f6b are done, then S.2f6c, itself split in S.2f6c1 (done; see [The record team, role privilege, queue, email and workflow operations on the organization service's model door](#the-record-team-role-privilege-queue-email-and-workflow-operations-on-the-organization-services-model-door-s2f6c1)) to S.2f6c5, all done, so S.2f6c is done (the last part: see [The solution actions of `ActionController` on the organization service's model door, and the file SDK-free](#the-solution-actions-of-actioncontroller-on-the-organization-services-model-door-and-the-file-sdk-free-s2f6c5c)), and S.2f6d, itself split in S.2f6d1 (done; see [the section](#the-metadata-writes-of-metadataoperations-on-the-model-s2f6d1)) and S.2f6d2 (done; see [the section](#metadatacontroller-on-the-model-s2f6d2)), so S.2f6d, S.2f6 and S.2f are done. S.2f7, the TDS endpoint, was dropped: S.2r2 removed the endpoint instead (see [The SQL (TDS) endpoint removed](#the-sql-tds-endpoint-removed-s2r2)). S.2g, solutions, is split in S.2g1 (done; see [the section](#solution-removal-on-the-model-s2g1)) and S.2g2, import and export on the model, itself split in S.2g2a (done; see [the section](#solution-import-and-export-on-the-model-part-one-s2g2a)), S.2g2b (done; see [the section](#solution-import-and-export-on-the-model-part-two-s2g2b)) and S.2g2c (done; see [the section](#solution-import-and-export-on-the-model-part-three-s2g2c)), so S.2g2 and S.2g are done. S.2h1, workflows on the model, is split in S.2h1a (done; see [the section](#calculated-formula-and-rollup-columns-on-the-model-s2h1a)), S.2h1b (done; see [the section](#workflow-authoring-on-the-model-s2h1b)), S.2h1c (done; see [the section](#workflow-rows-store-and-activation-on-the-model-s2h1c)) and S.2h1d (done; see [the section](#the-workflow-engine-hooks-and-background-jobs-on-the-model-s2h1d)), so S.2h1 is done. S.2h2, MCP, Admin and the migration import on the model, is split in S.2h2a (done; see [the section](#mcp-the-web-apis-last-sdk-shims-and-the-hierarchy-security-settings-on-the-model-s2h2a)) and S.2h2b (the migration import, and migration from Dataverse into an organization on the xrmverse SDK), itself split in S.2h2b1 (the record phases, done; see [the section](#the-migration-imports-record-phases-on-the-model-s2h2b1)) and S.2h2b2 (the schema delta, the diff solutions and migration into an organization on the xrmverse SDK, done; see [the section](#the-schema-delta-the-diff-solutions-and-migration-into-an-organization-on-the-xrmverse-sdk-s2h2b2)), so S.2h2b and S.2h2 are done. S.2h3, the CLI and `Xrmd.Schema` on the model, is split in S.2h3a (done; see [the section](#xrmdschema-the-schema-apply-and-the-clis-table-commands-on-the-model-s2h3a)) and S.2h3b, the CLI's `data` and `dev` commands (done; see [the section](#the-clis-data-and-dev-commands-on-the-model-s2h3b)), so S.2h3 and S.2h are done. S.2i, the adapters and zero, is split in S.2i1 (done; see [the section](#metadata-query-and-security-without-the-microsoft-sdk-s2i1)), S.2i2, itself split in S.2i2a and S.2i2b (both done, so S.2i2 is done; see [S.2i2a](#solution-admin-and-host-without-the-microsoft-sdk-s2i2a) and [S.2i2b](#core-down-to-the-organization-services-sdk-edge-s2i2b)), S.2i3, itself split in S.2i3a (done; see [the section](#the-sdk-halves-become-classes-of-their-own-s2i3a)), S.2i3b, itself split in S.2i3b1 (done; see [the section](#the-plug-in-step-host-and-the-request-checks-on-the-model-s2i3b1)), S.2i3b2, itself split in S.2i3b2a (done; see [the section](#the-engines-sdk-edge-and-its-model-files-s2i3b2a)) and S.2i3b2b, itself split in S.2i3b2b1 (done; see [the section](#stage-30-and-the-response-on-the-model-s2i3b2b1)) and S.2i3b2b2, and S.2i3b3, and S.2i3c, and S.2i4.
 
 Queries in messages follow the same pattern (S.2e2a). `Xrmd.Model.Query` now also holds the query definitions, our counterparts of `QueryExpression`, `QueryByAttribute`,
 `FetchExpression`, `FilterExpression`, `ConditionExpression`, `LinkEntity`, `OrderExpression` and `PagingInfo` (with their own
@@ -238,12 +238,14 @@ plug-in it reads the view in before the call and writes it out again after. A pa
 lent as a real `RemoteExecutionContext`, as before.
 
 `src/Xrmd.Pipeline/Sdk/PipelineExecutor.Sdk.cs` is the boundary file, a partial of `PipelineExecutor`. It holds the public entry
-on an `OrganizationRequest` and the work that still reads the SDK request or the SDK response: the run, stage 30 (core operations,
-bulk, upsert, actions, `ExecuteWorkflow`, custom APIs), the inner and nested runs, the post images and the response. It also holds
-`SdkChainEdge`, the chain's SDK edge. The stage-20 checks (`PipelineExecutor.Checks.cs`), the images the core reads
-(`PipelineExecutor.Images.cs`), the real-time workflow trigger (`PipelineExecutor.Triggers.cs`) and the webhook's model branch
-(`PipelineExecutor.cs`) are model files that reach the SDK side of the chain through `IChainEdge` (see
-[The engine's SDK edge and its model files](#the-engines-sdk-edge-and-its-model-files-s2i3b2a)).
+on an `OrganizationRequest` and the work that still reads the SDK request: the crossing, the model entry, and the inner and nested
+runs, which are assembled as SDK requests. It also holds `SdkChainEdge`, the chain's SDK edge. The run's state
+(`PipelineExecutor.Run.cs`), the window's writers and stage 30 (core operations, bulk, upsert, actions, `ExecuteWorkflow`, custom APIs;
+`PipelineExecutor.Operation.cs`), the response (`PipelineExecutor.Response.cs`), the stage-20 checks (`PipelineExecutor.Checks.cs`),
+the images the core reads and the post images (`PipelineExecutor.Images.cs`), the real-time workflow trigger
+(`PipelineExecutor.Triggers.cs`) and the webhook's model branch (`PipelineExecutor.cs`) are model files that reach the SDK side of the
+chain through `IChainEdge` (see [The engine's SDK edge and its model files](#the-engines-sdk-edge-and-its-model-files-s2i3b2a) and
+[Stage 30 and the response on the model](#stage-30-and-the-response-on-the-model-s2i3b2b1)).
 What the stage-20 checks write to the request is part of what crosses into the model. At the boundary of stages 20 and 30 the model is written into the SDK request once, the core works on that request, and the
 request is read back once.
 
@@ -327,7 +329,7 @@ handler body changes, and every caller sees the same objects, CLR types and in-p
   by a non-empty bag, or the name changed) cannot reach the twin, so the next `Out` of the shell throws `InvalidOperationException`
   rather than drop the write.
 
-`CoreHandOff` (`src/Xrmd.Pipeline/Sdk/PipelineExecutor.Sdk.cs`) is `internal`. Only the core sees it, through
+`CoreHandOff` (`src/Xrmd.Pipeline/PipelineExecutor.Operation.cs` since S.2i3b2b1) is `internal`. Only the core sees it, through
 `InternalsVisibleTo Include="Xrmd.Core"` in `Xrmd.Pipeline.csproj`. It held two weak tables (both are gone: the image mirror
 in S.2e3c3b1, the held request in S.2f4, when the last bridged message moved to the model; since then `CoreHandOff` holds only test
 seams):
@@ -765,7 +767,7 @@ stage-40 contexts and images, the stored rows, the async operations and the faul
   the SDK `BulkTargets.Response` from the SDK twins of the model singles, so an `UpsertMultipleResponse` holds the inner runs' own
   `UpsertResponse` instances. A single without its own SDK twin is a server bug and throws `InvalidOperationException`; it cannot
   happen today, because `RunInnerAsync` always answers with the paired model response or a shell, which pairs. Both are built in
-  `PipelineExecutor.Sdk.cs`.
+  `PipelineExecutor.Sdk.cs` (by `SdkChainEdge.UpsertResponse` and `SdkChainEdge.BulkResponse` since S.2i3b2b1).
 - **Inner requests from twins.** `RunInnerAsync(Request, InnerKind, Run, ct)` pairs the model inner request with today's typed SDK
   request (`CreateRequest`, `UpdateRequest` or `UpsertRequest`) and fills its `Parameters` by assignment, never by writing a `Record`
   out: each model value takes its existing SDK twin from the chain mirror, and a value without one is written out. The only `Record`
@@ -783,13 +785,15 @@ stage-40 contexts and images, the stored rows, the async operations and the faul
   write out what they change. The held window now opens for custom actions and APIs, XAML actions and `ExecuteWorkflow` (S.2h) only
   (it also opened for the bridged messages until S.2f4 moved the last of them). Two reads of the outer SDK request stay until S.2i: the read before a lend of the
   level (`HeldLevels`, `SyncBoundaries`, members of `SdkChainEdge` since S.2i3b2a), and the read-back in `ReleaseCore` after
-  stage 30. The merge level is registered in `SdkChainEdge.AtCore` for them (`HeldAtCore`, `OwnsAtCore`).
+  stage 30 (`SdkChainEdge.ReleaseLevel` since S.2i3b2b1). The merge level is registered in `SdkChainEdge.AtCore` for them
+  (`HeldAtCore`, `OwnsAtCore`; `AtCore` is private to the edge and written by `HoldLevel` since S.2i3b2b1).
   They keep today's semantics for SDK instances the caller shares: an inner step that changes in
   place an `OptionSetValue` held by several rows (or by the caller's Upsert Target and the copy) changes the caller's objects as before,
   the next inner crossing reads it, and the outer stage 40 sees what the inner runs did. A model-authoritative outer level would write
   stale values over the caller's shared instances, so it is not an option without a recorded divergence.
 - **Images and ids on the model.** The pre and post image collections of a bulk run take their ids from the model request
-  (`BulkTargets.TargetIds(run.Request, run.BulkTable, created)`, with `created` the `Ids` of the SDK response of a CreateMultiple), and
+  (`BulkTargets.TargetIds(run.Request, run.BulkTable, created)`, with `created` the `Ids` of the SDK response of a CreateMultiple,
+  read through `IChainEdge.CreatedIds` since S.2i3b2b1), and
   `Run.UpsertTable` and `Run.BulkTable` are `TableDefinition`s read with `IMetadataStore.GetTable`. `Run.StandardTable` and
   `CommitsPerStage` keep their `EntityMetadata`. A missing Upsert Target keeps its text: "Required parameter 'Target' of request
   'Upsert' is missing or not a Entity." (`SdkTypeNames.Of(typeof(Record))`).
@@ -6148,7 +6152,88 @@ answer, text, trace row, log line and stored byte is what it was, in both kinds 
   - `record-owners.txt` (`Record_owners_are_todays`): whether a real-time workflow of scope User runs on Create, Update and Delete of
     a user-owned table, an organization-owned table and a table without an owner.
 
-S.2i3b2a is the first part of S.2i3b2; S.2i3b2b, the run on the model, is next.
+S.2i3b2a is the first part of S.2i3b2; S.2i3b2b, the run on the model, is next: it is itself split in two, see
+[the section](#stage-30-and-the-response-on-the-model-s2i3b2b1).
+
+### Stage 30 and the response on the model (S.2i3b2b1)
+
+S.2i3b2b1 is the first of the two parts of S.2i3b2b. The pipeline's run holds no SDK request and no SDK response: the window's
+writers, stage 30, the response and the post images are model code in model files, and reach the SDK side of the chain through
+`IChainEdge`, at the points where the engine worked on the SDK before. Nothing moves to another project; `PipelineExecutor` stays
+partial. Every answer (the SDK response's type and instance included), text, fault order, trace row, log line, image, held-window read
+and stored byte is what it was, in both kinds of organization.
+
+- **The split of S.2i3b2b** (S.2i3b2b1, Decision 1). Measured before the work, the SDK half was 931 lines: the run's state, stage 30
+  and the response (324 lines), and the entries and the crossings (407 lines), with `CoreHandOff` and `SdkChainEdge`. Trial builds
+  with these members marked obsolete showed that the first group can drop the SDK request and response without touching the
+  entries. Turning the entries onto the model is the part whose fault order is most fragile (the crossing and the parent's view
+  must keep their points), so S.2i3b2b is split in two:
+  - S.2i3b2b1, this part: the held level and the core call, the answers of stage 30 and the response through the edge, `Run` without
+    the SDK, and these members in model files;
+  - S.2i3b2b2: the run on the model: the SDK entry and `CrossOut` in an SDK extension class, the private entry, `RunAsync` and
+    `ExecuteModelAsync` in model files with the crossing and the parent's view behind the edge, `SetState` as a model Update, and the
+    nested and inner runs on the model.
+- **The held level and the core call** (S.2i3b2b1, Decision 2). Three members join `IChainEdge`: `HoldLevel` registers the level of a
+  run held by the core and says whether this run owns it, `ReleaseLevel` removes an owned level and reads the SDK request back, and
+  `CoreAsync` calls the core through `CoreSdkBoundary` and returns the model answer. `HoldAtCoreAsync`, `ReleaseCore` and
+  `CoreOperationAsync` keep their order around them. The twin of the request is looked up in the chain's mirror; a request without
+  one is a server bug (`InvalidOperationException`), never a silent skip. The test of an owner write of a process definition reads
+  the model Target. `SdkChainEdge.AtCore` is now private to the edge.
+- **The answers of stage 30 as unread shells** (S.2i3b2b1, Decision 3). `Run.Response` is the model handle of the SDK response.
+  For the core it is the core's paired answer. For a custom action, `ExecuteWorkflow`, a standard-table Upsert and a bulk message,
+  the edge builds today's typed SDK response (`CustomActionResponse`, `ExecuteWorkflowResponse`, `UpsertResponse`, `BulkResponse`)
+  and returns an unread shell of it: nothing is converted and nothing is counted in `SyncCount` until a reader reads it in. Every
+  reader that made a shell before finds this one, so no object and no count changes.
+- **The response's reads and writes** (S.2i3b2b1, Decision 4). Seven more members work on the SDK twin of the response: `IsUnread`,
+  `ReadIn`, `CompleteCustomApi` (the custom API's completion and the keys it drops), `KeepResultInstances` (a stage-40 step's output
+  values stay the response's result instances, so an early-bound output keeps its CLR type), `CreatedId`, `UpsertedId` (the primary
+  entity id a stage-40 step sees) and `CreatedIds` (the post images of a `CreateMultiple`). A response without an SDK twin is a
+  server bug (`InvalidOperationException`). `ResponseToContext` and `FinishResponse` keep their statements around them; the SDK entry
+  returns the SDK twin of what `FinishResponse` answers, the same object as before. `IChainEdge` has 22 members.
+- **`Run` without the SDK** (S.2i3b2b1, Decision 5). `Run.Sdk` and `Run.Twins` are gone, `Run.Response` is a model `Response`, and
+  `PipelineExecutor.CreatedIds` is gone (its body is `SdkChainEdge.CreatedIds`); none has a forwarder. The nested and inner runs,
+  still in the SDK half, read the chain's `SdkMirror` with an explicit cast.
+- **The model files** (S.2i3b2b1, Decision 6). The members moved verbatim into files that name no SDK namespace:
+  - `PipelineExecutor.Run.cs`: `Run`;
+  - `PipelineExecutor.Operation.cs`: the window's writers (`HoldAtCoreAsync`, `ReleaseCore`), stage 30 (`MainOperationAsync`,
+    `CoreOperationAsync`, `StandardUpsertAsync`, `BulkAsync`) and `CoreHandOff`;
+  - `PipelineExecutor.Response.cs`: `ResponseToContext`, `CompleteCustomApi`, `FinishResponse`;
+  - `PipelineExecutor.Images.cs`: `PostImagesAsync`, after the pre images.
+
+  `PipelineExecutor.Operation.cs` still calls the nested and inner runs of the SDK half until S.2i3b2b2.
+- **Both kinds of organization** (S.2i3b2b1, Decision 7). Nothing here branches on the SDK mode.
+  - An organization on the Microsoft SDK reaches the same mirror, core boundary, typed responses and custom API validator, now
+    through the edge; its answers, held windows, custom API completions and images are unchanged.
+  - An organization on the xrmverse SDK holds no plug-in step and still does not start (`host-start` stays in
+    `sdk-free-baseline.json`); S.2i3c gives it an edge without the SDK.
+
+  Nothing here exists to keep anything importable into Dataverse, and no known issue was added.
+- **The counters, the cost and the perf gate** (S.2i3b2b1, Decision 8). The counted files stay at 42, the wrapper baseline at 26 and
+  the partial counter at 2; `sdk-free-assemblies.json` (8 assemblies) and `sdk-free-baseline.json` are unchanged. Trial builds, not
+  committed:
+  - every member of `SdkMirror`, `CoreSdkBoundary`, `BulkTargetsSdk`, `CustomApiValidator` and `SdkChainEdge` marked obsolete: no
+    warning in `PipelineExecutor.cs`, `.Checks.cs`, `.Images.cs`, `.Triggers.cs`, `.Run.cs`, `.Operation.cs` or `.Response.cs`;
+  - every member left in the SDK half marked obsolete: outside it, `ExecuteModelAsync` (13 product sites in 7 files, 6 test
+    sites in 5), the SDK entry (2 product sites, 43 test sites in 29 files), `CrossOut` and the `InnerRequest` seam (tests only), and
+    3 sites in `PipelineExecutor.Operation.cs` (the nested and inner runs), none in the other model files.
+
+  The SDK half is 717 lines (931 before); `PipelineExecutor.cs` is 736, `.Checks.cs` 288, `.Images.cs` 136, `.Triggers.cs` 70,
+  `.Run.cs` 96, `.Operation.cs` 175 and `.Response.cs` 66. The cost is one interface call per held level, core call, answer, unread
+  test, read-in, completion, finish and id read; no conversion is added or moved (the shells are made earlier, uncounted). No timing
+  test covers these paths. The shard timings were refreshed from PR #532's run. The budget is the CI integration shards: sum at most
+  220:45 and slowest shard at most 41:01 (the refreshed expectation, plus 10%).
+- **The twin pins** (S.2i3b2b1, Decision 10). Two pins in `tests/fixtures/pipeline-run-twin/` were written on the code before the
+  port, in `PipelineRunTwinTests`. They read the same after it, on SQL Server and on PostgreSQL. Each case runs through the SDK entry
+  and the model entry of the organization service:
+  - `stage-30-answers.txt` (`Stage_30_answers_are_todays`): the answer of every kind of stage 30 (a Create and a Retrieve, a custom
+    action, a custom API with declared, unset, undeclared and wrong-typed outputs, the same API with an early-bound output, a XAML
+    action, `ExecuteWorkflow`, a standard-table Upsert that creates and one that updates, `CreateMultiple` and `UpsertMultiple`), with
+    and without a stage-40 step: the response's type and results, the model answer and whether it is unread, the fault, what the
+    stage-40 step sees and the executor's log lines; the wrong-typed output also through a plug-in's nested call;
+  - `definition-owners.txt` (`Definition_owner_writes_are_todays`): the owner of a process definition's activation after an Update of
+    its `ownerid` while it is activated, an Update of another column while it is a draft, and an Assign.
+
+S.2i3b2b1 is the first part of S.2i3b2b; S.2i3b2b2, the run on the model, is next.
 
 ## Tests on PostgreSQL
 

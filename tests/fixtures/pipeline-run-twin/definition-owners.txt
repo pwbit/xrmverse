@@ -1,0 +1,21 @@
+A real-time on-demand process definition on pb_pipe, owned by {user}
+  sdk:
+    activated: definition owner Guid {user}, activation owner Guid {user}
+    Update of ownerid to {other} while Activated: ok UpdateResponse name String "Update"
+      definition owner Guid {other}, activation owner Guid {other}
+    deactivated: definition owner Guid {other}, activation owner none
+    Update of name while Draft: ok UpdateResponse name String "Update"
+      definition owner Guid {other}, activation owner none
+    activated again: definition owner Guid {other}, activation owner Guid {other}
+    Assign to {user}: ok AssignResponse name String "Assign"
+      definition owner Guid {user}, activation owner Guid {user}
+  model:
+    activated: definition owner Guid {user}, activation owner Guid {user}
+    Update of ownerid to {other} while Activated: ok name String "Update"
+      definition owner Guid {other}, activation owner Guid {other}
+    deactivated: definition owner Guid {other}, activation owner none
+    Update of name while Draft: ok name String "Update"
+      definition owner Guid {other}, activation owner none
+    activated again: definition owner Guid {other}, activation owner Guid {other}
+    Assign to {user}: exception System.NotSupportedException String "The model door of the organization service does not take 'Assign' yet: use the SDK member."
+      definition owner Guid {other}, activation owner Guid {other}

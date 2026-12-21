@@ -30,6 +30,23 @@ public sealed partial class PipelineExecutor
     }
 
     /// <summary>
+    /// <paramref name="images"/> with the post images, read after stage 30: the record's, and for a bulk execution one per target (a
+    /// CreateMultiple's records by the Ids of its response, read through the chain's edge), on the model: the ids are read on the model
+    /// request, which <see cref="ReleaseCore"/> read back after stage 30 (S.2e3c3a, Decision 8; S.2i3b2b1, Decision 4).
+    /// </summary>
+    private async Task<StepImages> PostImagesAsync(Run run, StepImages images, IReadOnlyList<StageStep>[] stages, CancellationToken ct)
+    {
+        Record? post = null;
+        if (PostImageMessages.Contains(run.Message) && run.EntityName is not null)
+            post = await ReadImageAsync(run.EntityName, run.EntityId, stages, pre: false, run, ct);
+        var postList = run.BulkTable is { } bulkTable
+            ? await ReadImagesAsync(bulkTable.LogicalName!, BulkTargets.TargetIds(run.Request, bulkTable, edge.CreatedIds(run.Mirror, run.Response)), stages,
+                pre: false, run, ct)
+            : null;
+        return images with { Post = post, PostList = postList };
+    }
+
+    /// <summary>
     /// Reads the record once with the union of the attributes the steps' pre (type 0/2) or post (type 1/2) images ask
     /// for; null when no step wants such an image or the record does not exist. The SDK boundary converts the image once, into the
     /// chain's mirror (<see cref="ImageAsync"/>), so the record's SDK twin is the one <c>Entity</c> <see cref="AddImages"/> projects from.

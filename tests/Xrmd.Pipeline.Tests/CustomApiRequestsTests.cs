@@ -103,7 +103,7 @@ public class CustomApiRequestsTests
         var sdk = Refused(() => CustomApiValidator.Validate(api, request));
         var entry = Refused(() => CustomApiRequests.ValidateValues(api.BoundEntity, api.RequestParameters, [.. model.Parameters],
             problem => XrmdFaultException.CustomApiInvalidArgument(api.UniqueName, problem),
-            CustomApiValueRules.Model with { TypeName = value => SdkChainEdge.TwinTypeName(mirror, value) }));
+            CustomApiValueRules.Model(v => SdkChainEdge.TwinTypeName(mirror, v))));
 
         entry.Message.Should().Be(sdk.Message).And.Contain($"not {value.GetType().Name}.");
         entry.HttpStatus.Should().Be(sdk.HttpStatus);
@@ -121,7 +121,7 @@ public class CustomApiRequestsTests
         var sdk = Refused(() => CustomApiValidator.Validate(api, request));
         var entry = Refused(() => CustomApiRequests.ValidateValues(api.BoundEntity, api.RequestParameters, [.. model.Parameters],
             problem => XrmdFaultException.CustomApiInvalidArgument(api.UniqueName, problem),
-            CustomApiValueRules.Model with { TypeName = value => SdkChainEdge.TwinTypeName(mirror, value) }));
+            CustomApiValueRules.Model(v => SdkChainEdge.TwinTypeName(mirror, v))));
 
         entry.Message.Should().Be(sdk.Message).And.Contain("not String.");
     }

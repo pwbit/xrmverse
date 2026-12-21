@@ -19,103 +19,21 @@ using Xrmd.Pipeline.Sandbox;
 using Xrmd.Pipeline.Webhooks;
 using Xrmd.Pipeline.Workflows;
 using Xrmd.Security;
-using TableDefinition = Xrmd.Model.Metadata.TableDefinition;
 
 namespace Xrmd.Pipeline;
 
 /// <summary>
 /// The SDK side of the <see cref="PipelineExecutor"/> (S.2e2c, Decision 4): the public entry on an <see cref="OrganizationRequest"/>,
 /// which crosses the request into the model through the chain's <see cref="SdkMirror"/> and back; the checks that work on SDK values
-/// (the custom API and action validation, the primary entity); the boundary of stages 20 and 30, where the internal checks run on the
-/// model request (S.2e3c2b) and, for a message the core does not answer on the model and that is no merge run (<see cref="Run.MergeOnModel"/>:
-/// a standard-table Upsert or bulk message, S.2e3c3a), the core and the hooks work on the SDK request (<see cref="HoldAtCoreAsync"/>
-/// writes the model into it once, <see cref="ReleaseCore"/> reads it back once); the inner executions; the post images; the response.
-/// What reads neither the SDK request nor the SDK response (the internal checks of stage 20, the image reads, the real-time workflow
-/// triggers, the webhook's model branch) is in the model files of the class, and reaches the chain's twins through
-/// <see cref="IChainEdge"/>, whose one implementation, <see cref="SdkChainEdge"/>, is at the end of this file (S.2i3b2a, Decision 6).
+/// (the custom API and action validation, the primary entity); the nested executions the core issues and the inner executions of a
+/// merge run, assembled as SDK requests. The run's state, the boundary of stages 20 and 30, stage 30, the response and the post images
+/// are in the model files of the class (S.2i3b2b1, Decision 6), as is what reads neither the SDK request nor the SDK response (the
+/// internal checks of stage 20, the image reads, the real-time workflow triggers, the webhook's model branch); they reach the chain's
+/// twins through <see cref="IChainEdge"/>, whose one implementation, <see cref="SdkChainEdge"/>, is at the end of this file
+/// (S.2i3b2a, Decision 6).
 /// </summary>
 public sealed partial class PipelineExecutor
 {
-    /// <summary>One execution of a message: its SDK request and model twin, who runs it, what it runs on, and its model context.</summary>
-    private sealed class Run
-    {
-        public required OrganizationRequest Sdk { get; init; }
-        public required Request Request { get; init; }
-        public required InvocationContext Invocation { get; init; }
-        public required DataSession Session { get; init; }
-        public required IChainMirror Mirror { get; init; }
-
-        /// <summary>The chain's <see cref="SdkMirror"/>, for the SDK half (S.2i3b2a, Decision 6); S.2i3b2b removes it.</summary>
-        public SdkMirror Twins => (SdkMirror)Mirror;
-
-        public required StepContext Context { get; init; }
-        public required string Message { get; init; }
-        public required string? EntityName { get; init; }
-        public required Guid EntityId { get; set; }
-        public required bool CustomAction { get; init; }
-        public CustomApiDefinition? Api { get; init; }
-        public ActionDefinition? Action { get; init; }
-
-        /// <summary>The table of an Upsert on a standard table (#76, ruling B10): no event, its stage 30 runs an inner Create or Update.</summary>
-        public TableDefinition? UpsertTable { get; init; }
-
-        /// <summary>The table of a bulk message on a standard table (#76, rulings B1 and B4).</summary>
-        public TableDefinition? BulkTable { get; init; }
-
-        public bool StandardTable { get; init; }
-        public bool BulkInner { get; init; }
-        public bool MapsOutput { get; init; }
-        public bool IsEvent => UpsertTable is null;
-
-        /// <summary>True when something reads the response after stage 30 (Decision 3).</summary>
-        public bool Observed { get; set; }
-
-        public OrganizationResponse? Response { get; set; }
-
-        /// <summary>The model twin of <see cref="Response"/>; null on the fast path (the response is never converted).</summary>
-        public Response? ModelResponse { get; set; }
-
-        /// <summary>
-        /// S.2e3b (Decision 8), S.2e3c2b (Decision 8): true when stage 30 is the core's dispatch of a message it answers on the model
-        /// request (<see cref="IPipelineCore.IsCoreMessage"/>: every core message since S.2f4, when the file messages left the bridge):
-        /// no window is held at the core for it. Not for a custom action or API, an Upsert or bulk message on a standard table, or
-        /// <c>ExecuteWorkflow</c>, whose stage 30 is not the core's dispatch (pre-flight ruling P3); of these, the custom actions and
-        /// APIs still hold the window (until S.2i); the XAML actions and <c>ExecuteWorkflow</c> do not (<see cref="HooksOnModel"/>).
-        /// </summary>
-        public required bool CoreOnModel { get; init; }
-
-        /// <summary>
-        /// (S.2h1d, Decision 6): true when stage 30 is a hook of the workflows on the model request (a XAML action or
-        /// <c>ExecuteWorkflow</c>): no window is held at the core for it, as for <see cref="CoreOnModel"/>.
-        /// </summary>
-        public bool HooksOnModel => Action is not null || string.Equals(Message, ExecuteWorkflowMessage, StringComparison.OrdinalIgnoreCase);
-
-        /// <summary>
-        /// S.2e3c3a (Decision 7): true when stage 30 merges inner executions on the model request (a standard-table Upsert or bulk
-        /// message): no window is held at the core for it, but its bag is still registered in <see cref="SdkChainEdge.AtCore"/> and
-        /// the SDK request is still read back once after stage 30 (<see cref="ReleaseCore"/>).
-        /// </summary>
-        public required bool MergeOnModel { get; init; }
-
-        /// <summary>The model response the core answered with (<see cref="CoreOperationAsync"/>); null for any other stage 30.</summary>
-        public Response? CoreResponse { get; set; }
-
-        /// <summary>
-        /// True from <see cref="HoldAtCoreAsync"/> to <see cref="ReleaseCore"/> for an execution whose SDK request the core holds, or that
-        /// is registered for a merge run (<see cref="Run.MergeOnModel"/>, S.2e3c3a: no window is held, but <see cref="ReleaseCore"/> still
-        /// reads the SDK request back once).
-        /// </summary>
-        public bool HeldAtCore { get; set; }
-
-        /// <summary>
-        /// True when this execution registered its bag in <see cref="SdkChainEdge.AtCore"/> (not one sharing its caller's held bag).
-        /// </summary>
-        public bool OwnsAtCore { get; set; }
-
-        public Guid? ApiMessage { get; set; }
-        public Guid? WebhookSecret { get; set; }
-    }
-
     /// <summary>
     /// Runs <paramref name="request"/> through the pipeline and returns the response, whose results are the final
     /// <c>OutputParameters</c> (a post-operation plug-in may change them; Retrieve/RetrieveMultiple results appear to plug-ins
@@ -402,11 +320,10 @@ public sealed partial class PipelineExecutor
 
         var run = new Run
         {
-            Sdk = request,
             Request = model,
             Invocation = invocation,
             Session = session,
-            Mirror = (SdkMirror)invocation.Mirror!,
+            Mirror = invocation.Mirror!,
             Context = context,
             Message = message,
             EntityName = entityName,
@@ -425,7 +342,11 @@ public sealed partial class PipelineExecutor
             MergeOnModel = upsertTable is not null || bulkTable is not null,
         };
         await RunStagesAsync(run, ct);
-        return FinishResponse(run);
+        // The SDK caller gets the twin of the model answer (S.2i3b2b1, Decision 4): the object FinishResponse returned before.
+        var answer = FinishResponse(run);
+        return mirror.TryGetSdk(answer, out var answered) && answered is OrganizationResponse response
+            ? response
+            : throw new InvalidOperationException("The response has no SDK twin in its chain (a server bug).");
     }
 
     // ---- the stage-20/30 boundary -----------------------------------------------------------------------------------------------
@@ -435,118 +356,6 @@ public sealed partial class PipelineExecutor
     /// before that execution runs.
     /// </summary>
     internal static readonly AsyncLocal<Action<OrganizationRequest>?> InnerRequest = new();
-
-    /// <summary>
-    /// The start of the boundary (Decision 4), after the pre-operation steps: the internal checks of stage 20 run on the model request
-    /// (custom API authoring, registration, process writes, service endpoints, then the mail secrets and, X.18, a secret
-    /// environment variable value leave it), then the window of a
-    /// message the core does not answer on the model opens: the model request is written into the SDK request once, which the core holds
-    /// from here.
-    /// </summary>
-    /// <remarks>
-    /// S.2e3c2b (Decisions 2 and 4): the model request is current here (every view's <c>InputParameters</c> is read back after each
-    /// step), so the checks run on it as it is, in today's order, the first fault winning. When a check changed it (the custom API
-    /// defaults and <c>sdkmessageid</c>, the registration fills, a workflow's <c>type</c>, an endpoint's id and <c>isauthvalueset</c>
-    /// without <c>authvalue</c>, a Target without its mail secrets), the model is written out once, so the caller's request holds
-    /// what it holds today, its attributes in today's order (the write-out removes and sets by key: <c>SdkRecords.Refill</c>); on a refusal it is written out for a table a check writes (<see cref="StageCheckTables"/>: a refusal after a
-    /// partial change leaves the caller's Target as today), and for no other table. A check that changed nothing crosses nothing; the
-    /// stored rows the checks read are read by the core with no mirror (<see cref="StoredImageAsync"/>).
-    /// S.2e3b and S.2e3c2b (Decision 8): a message the core answers on the model (<see cref="Run.CoreOnModel"/>: every core message
-    /// since S.2f4) runs on the model request, so no window is held for it. S.2f4 (Decision 4): the window opens only for a stage 30
-    /// that is not the core's dispatch and runs no hook of the workflows (a custom action or API, an SDK plug-in type or no stage 30 at
-    /// all; a XAML action and <c>ExecuteWorkflow</c> hold none (S.2h1d, Decision 6), see <see cref="Run.HooksOnModel"/>), after the checks,
-    /// with the one <c>Out</c> that also carries what they changed, so the SDK request its hooks work on carries no secret; the
-    /// <see cref="CoreHandOff.Held"/> seam sees its model request.
-    /// S.2e3c3a (Decision 7): a merge run (<see cref="Run.MergeOnModel"/>) holds no window either: the SDK request is current here (every
-    /// view's bags are its own collections and were read back; the guard and the checks wrote out what they changed), so nothing is
-    /// written out and <see cref="CoreHandOff.Held"/> is not called. Its bag is still registered in <see cref="SdkChainEdge.AtCore"/>,
-    /// so a lend or a serialization of this level during stage 30 reads the SDK request first, and <see cref="ReleaseCore"/> still
-    /// reads it back once: an inner step that changes in place an SDK instance the caller shares changes the caller's objects as today.
-    /// </remarks>
-    private async Task HoldAtCoreAsync(Run run, CancellationToken ct)
-    {
-        if (!run.CustomAction) await StageChecksAsync(run, ct);
-        if (run.CoreOnModel || run.HooksOnModel) return;
-        if (!run.MergeOnModel) run.Twins.Out(run.Request);
-        // A nested request on the caller's own collection shares the caller's bag: only the execution that registered it removes it.
-        run.HeldAtCore = true;
-        run.OwnsAtCore = !SdkChainEdge.AtCore.TryGetValue(run.Request.Parameters, out _);
-        if (run.OwnsAtCore) SdkChainEdge.AtCore.Add(run.Request.Parameters, run.Sdk.Parameters);
-        if (!run.MergeOnModel) CoreHandOff.Held.Value?.Invoke(run.Request);
-    }
-
-    /// <summary>
-    /// The end of the boundary, after stage 30 and its follow-ups (also when they failed): the model reads the SDK request back once.
-    /// </summary>
-    private void ReleaseCore(Run run)
-    {
-        if (!run.HeldAtCore) return;
-        run.HeldAtCore = false;
-        if (run.OwnsAtCore) SdkChainEdge.AtCore.Remove(run.Request.Parameters);
-        run.Twins.In(run.Sdk);
-    }
-
-    /// <summary>
-    /// Stage 30: the custom API's plug-in type, the XAML action, <c>ExecuteWorkflow</c>, the bulk inner executions or the Upsert's inner
-    /// execution (on the model request, S.2e3c3a: <see cref="BulkAsync"/>, <see cref="StandardUpsertAsync"/>) or the core operation;
-    /// then the follow-ups of the same transaction.
-    /// </summary>
-    private async Task MainOperationAsync(Run run, ExecutionState execution, CancellationToken ct)
-    {
-        var request = run.Sdk;
-        var invocation = run.Invocation;
-        var session = run.Session;
-        var context = run.Context;
-        var message = run.Message;
-        if (run.Api is { } api) await RunMainOperationAsync(api, run, execution, ct);
-        // (S.2h1d, Decisions 5 and 6): the XAML action and ExecuteWorkflow run their hooks on a copy of the model context and on the model
-        // request, current at stage 30 (no window is held for them).
-        if (run.Action is { } action)
-            await _workflows.RunActionAsync(this, action, context.Clone(context.Stage), WithoutServerValues(invocation), session, ct);
-        run.Response = run.CustomAction
-            ? new OrganizationResponse { ResponseName = message } // a custom action has no core operation
-            : string.Equals(message, ExecuteWorkflowMessage, StringComparison.OrdinalIgnoreCase)
-            ? new ExecuteWorkflowResponse
-            {
-                ResponseName = ExecuteWorkflowMessage,
-                Results =
-                {
-                    ["Id"] = await _workflows.ExecuteWorkflowAsync(this, run.Request, context.Clone(context.Stage), WithoutServerValues(invocation),
-                        session, ct),
-                },
-            }
-            : run.BulkTable is { } bulkTable
-            ? await BulkAsync(run, bulkTable, ct)
-            : run.UpsertTable is { } upsertTable
-            ? await StandardUpsertAsync(run, upsertTable, ct)
-            : await CoreOperationAsync(run, ct);
-        // Plan 2.14 (final review I2): the activation of an assigned definition follows its owner, in the same transaction;
-        // so does it after an Update of ownerid, which plan 2.21 (A16) accepts on an Activated definition.
-        if (!run.CustomAction && run.EntityName == WorkflowSchema.Table && run.EntityId != Guid.Empty
-            && (string.Equals(message, "Assign", StringComparison.OrdinalIgnoreCase)
-                || (string.Equals(message, "Update", StringComparison.OrdinalIgnoreCase)
-                    && request.Parameters.TryGetValue(Target, out var written) && written is Entity ownerWrite && ownerWrite.Contains("ownerid"))))
-            await _workflows.OnAssignedAsync(session, run.EntityId, ct);
-        if (run.ApiMessage is { } deletedApiMessage) await customApiAuthoring.AfterDeleteAsync(deletedApiMessage, session, ct);
-        if (run.WebhookSecret is { } endpoint) await webhookSecrets.MarkSetAsync(endpoint, session, ct);
-    }
-
-    /// <summary>
-    /// The core operation on the model (S.2e3a): the core gets the model request (no window is held for it since S.2f4, when the last
-    /// bridged messages moved to the model). S.2e3c3b1 (Decision 6): the call goes through the SDK boundary
-    /// (<see cref="CoreSdkBoundary.CoreAsync"/>) with the chain's mirror, which pairs the core's model answer with today's typed
-    /// response. The response is that typed SDK twin, which <see cref="ResponseToContext"/> reads in only when it is observed.
-    /// </summary>
-    private async Task<OrganizationResponse> CoreOperationAsync(Run run, CancellationToken ct)
-    {
-        var invocation = run.Invocation;
-        var paired = await CoreSdkBoundary.CoreAsync(core, run.Request, run.Twins,
-            new CoreCall(invocation.Caller, run.Session, (nested, c) => CoreNestedAsync(nested, run, c), invocation.ServerSetValues), ct);
-        run.CoreResponse = paired;
-        return run.Twins.TryGetSdk(paired, out var twin) && twin is OrganizationResponse response
-            ? response
-            : run.Twins.Out(paired)!; // a core that answers with a model response of its own
-    }
 
     /// <summary>
     /// A request the core issues (the record Update of CommitFileBlocksUpload, a delete cascade) runs as a plug-in-issued request would:
@@ -560,7 +369,7 @@ public sealed partial class PipelineExecutor
     /// </summary>
     private async Task<Response> CoreNestedAsync(Request nested, Run run, CancellationToken ct)
     {
-        var mirror = run.Twins;
+        var mirror = (SdkMirror)run.Mirror;
         var request = mirror.TryGetSdk(nested, out var twin) && twin is OrganizationRequest held ? held : mirror.Out(nested)!;
         var response = await ExecuteAsync(request,
             run.Invocation with
@@ -574,51 +383,6 @@ public sealed partial class PipelineExecutor
         // The nested execution answered with its core's typed response (paired with an unread shell in this chain's mirror when nothing
         // observed it) or with the response it wrote out of its model (FinishResponse), so the pair is current either way.
         return mirror.TryGetModel(response, out var model) && model is Response paired ? paired : mirror.Shell(response);
-    }
-
-    /// <summary>
-    /// Stage 30 of an Upsert on a standard table (S.2e3c3a, Decisions 5 and 8), on the model request: its model Target (400 when it is
-    /// missing or not a record, with today's text), the create-only guard (<see cref="CreateOnlyGuardedAsync"/>), then
-    /// <see cref="StandardUpsert.ExecuteAsync"/>, whose inner Create or Update carries the Upsert's other parameters and runs as an inner
-    /// execution (<see cref="RunInnerAsync"/>); its answer is read in only when it is an unread shell, before the id of a Create is read.
-    /// The response is today's typed <see cref="UpsertResponse"/>, built here and never converted unless something observes it.
-    /// </summary>
-    private async Task<OrganizationResponse> StandardUpsertAsync(Run run, TableDefinition table, CancellationToken ct)
-    {
-        var target = run.Request.Parameters.TryGetValue(Target, out var t) && t is Record upsertTarget
-            ? upsertTarget
-            : throw XrmdFaultException.InvalidArgument(
-                $"Required parameter '{Target}' of request '{run.Message}' is missing or not a {SdkTypeNames.Of(typeof(Record))}.");
-        await CreateOnlyGuardedAsync(run, ct);
-        var (created, id) = await StandardUpsert.ExecuteAsync(target, table, core, run.Session, async inner =>
-        {
-            var answer = await RunInnerAsync(StandardUpsert.CarryParameters(run.Request, inner), InnerKind.Upsert, run, ct);
-            if (run.Twins.IsUnread(answer) && run.Twins.TryGetSdk(answer, out var sdk)) run.Twins.In((OrganizationResponse)sdk!);
-            return answer;
-        }, StandardUpsert.IsCreateOnly(run.Request), ct);
-        return new UpsertResponse
-        {
-            ResponseName = StandardUpsert.MessageName,
-            Results = { ["RecordCreated"] = created, ["Target"] = new EntityReference(table.LogicalName, id) },
-        };
-    }
-
-    /// <summary>
-    /// Stage 30 of a bulk message on a standard table (S.2e3c3a, Decisions 3 and 5), on the model request: <see cref="BulkStage.ExecuteAsync"/>
-    /// runs each target as an inner execution (<see cref="RunInnerAsync"/>), in order. The response is today's typed bulk response
-    /// (<see cref="BulkTargetsSdk.Response"/>), built from the SDK twins of the inner responses (an <c>UpsertMultipleResponse</c> holds the
-    /// inner runs' own <see cref="UpsertResponse"/> instances), and never converted unless something observes it.
-    /// </summary>
-    private async Task<OrganizationResponse> BulkAsync(Run run, TableDefinition table, CancellationToken ct)
-    {
-        var singles = await BulkStage.ExecuteAsync(run.Request, table, inner => RunInnerAsync(inner, InnerKind.Bulk, run, ct), ct);
-        var mirror = run.Twins;
-        // Each inner run answers with its own response (RunInnerAsync: the paired model response or a shell, which pairs), so the bulk
-        // response holds the inner runs' own instances; a response without its SDK twin is a server bug, never a silent copy.
-        return BulkTargetsSdk.Response(run.Message, [.. singles.Select(single => single is null ? null
-            : mirror.TryGetSdk(single, out var twin) && twin is OrganizationResponse response ? response
-            : throw new InvalidOperationException(
-                "A bulk inner execution has no SDK response of its own: each inner run must answer with its own response (a server bug)."))]);
     }
 
     /// <summary>
@@ -639,7 +403,7 @@ public sealed partial class PipelineExecutor
     /// </remarks>
     private async Task<Response> RunInnerAsync(Request inner, InnerKind kind, Run run, CancellationToken ct)
     {
-        var mirror = run.Twins;
+        var mirror = (SdkMirror)run.Mirror;
         var outerTarget = kind == InnerKind.Upsert && run.Request.Parameters.TryGetValue(Target, out var t) ? t as Record : null;
         if (outerTarget is not null && inner.Parameters.TryGetValue(Target, out var it) && it is Record copy && !mirror.TryGetSdk(copy, out _))
             PairUpsertCopy(copy, outerTarget, mirror);
@@ -696,110 +460,6 @@ public sealed partial class PipelineExecutor
         held.TryGetValue(name, out var sdk) ? sdk
         : throw new InvalidOperationException(
             $"The SDK twin of the Upsert Target lacks '{name}': every change of the Target before stage 30 must be written out (a server bug).");
-
-    // ---- the response ------------------------------------------------------------------------------------------------------------
-
-    /// <summary>
-    /// After stage 30: the response's results become the <c>OutputParameters</c> (Retrieve/RetrieveMultiple keys mapped), unless
-    /// nobody reads them (Decision 3: no step at 40, no workflow, no custom API, and nothing in <c>OutputParameters</c> yet), then the
-    /// response stays unconverted. A custom API's outputs are brought to its declaration; the id of a Create or Upsert becomes the
-    /// primary entity id.
-    /// </summary>
-    private void ResponseToContext(Run run, SortedSet<string> dropped)
-    {
-        var response = run.Response!;
-        var context = run.Context;
-        if (run.Observed || context.OutputParameters.Count > 0)
-        {
-            // S.2e3b (Decision 7): a CRUD response is the core's model response, already written into its typed twin (an ordinary twin,
-            // current): it is not read back. Any other core response is an unread shell, read in here.
-            run.ModelResponse = run.CoreResponse is { } answered && !run.Twins.IsUnread(answered)
-                                && run.Twins.TryGetSdk(answered, out var answeredTwin) && ReferenceEquals(answeredTwin, response)
-                ? answered
-                : run.Twins.In(response)!;
-            foreach (var (key, value) in run.ModelResponse.Results)
-                context.OutputParameters[run.MapsOutput ? PluginOutputKeys.GetValueOrDefault(key, key) : key] = value;
-            if (run.Api is not null) CompleteCustomApi(run, dropped);
-        }
-        if (string.Equals(run.Message, "Create", StringComparison.OrdinalIgnoreCase) && response.Results.TryGetValue("id", out var id)
-            && id is Guid created)
-            context.PrimaryEntityId = run.EntityId = created;
-        if (run.UpsertTable is not null && response.Results.TryGetValue(Target, out var upserted) && upserted is EntityReference upsertedRef)
-            context.PrimaryEntityId = run.EntityId = upsertedRef.Id;
-    }
-
-    /// <summary>The custom API's outputs brought to its declared response properties (<see cref="CustomApiValidator.Complete"/>).</summary>
-    private static void CompleteCustomApi(Run run, SortedSet<string> dropped)
-    {
-        var output = run.Twins.Out(run.Context.OutputParameters)!;
-        dropped.UnionWith(CustomApiValidator.Complete(run.Api!, output));
-        run.Twins.In(output);
-    }
-
-    /// <summary>
-    /// The response: the core's own object, its results refilled from the final <c>OutputParameters</c>; untouched when nothing read
-    /// it after stage 30.
-    /// </summary>
-    /// <remarks>
-    /// As with the SDK pipeline, each result is the instance the steps' <c>OutputParameters</c> hold: before the write, a result slot
-    /// gets the SDK value of the same key in the steps' collection when it is the twin of the model value, so the write keeps it (an
-    /// immutable value written into a slot that did not hold its twin would be a new instance). One lookup per key.
-    /// </remarks>
-    private OrganizationResponse FinishResponse(Run run)
-    {
-        if (run.ModelResponse is not { } model) return run.Response!;
-        var mirror = run.Twins;
-        var response = run.Response!;
-        var stepOutput = mirror.TryGetSdk(run.Context.OutputParameters, out var lent) ? lent as ParameterCollection : null;
-        model.Results.Clear();
-        foreach (var (key, value) in run.Context.OutputParameters)
-        {
-            var resultKey = run.MapsOutput ? ResponseKeys.GetValueOrDefault(key, key) : key;
-            model.Results[resultKey] = value;
-            if (value is not null && stepOutput is not null && stepOutput.TryGetValue(key, out var sdkValue) && sdkValue is not null
-                && mirror.TryGetModel(sdkValue, out var twin) && ReferenceEquals(twin, value))
-                response.Results[resultKey] = sdkValue;
-        }
-        return mirror.Out(model)!;
-    }
-
-    // ---- images --------------------------------------------------------------------------------------------------------------------
-
-    /// <summary>
-    /// <paramref name="images"/> with the post images, read after stage 30: the record's, and for a bulk execution one per target (a
-    /// CreateMultiple's records by the Ids of its response), whose ids are read on the model request, which <see cref="ReleaseCore"/> read
-    /// back after stage 30 (S.2e3c3a, Decision 8).
-    /// </summary>
-    private async Task<StepImages> PostImagesAsync(Run run, StepImages images, IReadOnlyList<StageStep>[] stages, CancellationToken ct)
-    {
-        Record? post = null;
-        if (PostImageMessages.Contains(run.Message) && run.EntityName is not null)
-            post = await ReadImageAsync(run.EntityName, run.EntityId, stages, pre: false, run, ct);
-        var postList = run.BulkTable is { } bulkTable
-            ? await ReadImagesAsync(bulkTable.LogicalName!, BulkTargets.TargetIds(run.Request, bulkTable, CreatedIds(run.Response)), stages,
-                pre: false, run, ct)
-            : null;
-        return images with { Post = post, PostList = postList };
-    }
-
-    /// <summary>The <c>Ids</c> of a CreateMultiple's response; null for any other response.</summary>
-    private static Guid[]? CreatedIds(OrganizationResponse? response) =>
-        response is not null && response.Results.TryGetValue("Ids", out var ids) ? ids as Guid[] : null;
-}
-
-/// <summary>
-/// S.2e3a: the hand-off of a request at the core. Since S.2f4 (Decision 4) no core message is held: every one runs on the model request
-/// (the bridge that read the held SDK request, and the held map it read, are gone; the seam of the SDK handler it ran went with
-/// S.2f5a). What stays is the test seam <see cref="Held"/>, for the window the pipeline still opens around a stage 30 that is not the
-/// core's dispatch (custom actions and APIs; the XAML actions and <c>ExecuteWorkflow</c> hold none (S.2h1d, Decision 6)).
-/// </summary>
-internal static class CoreHandOff
-{
-    /// <summary>
-    /// Test seam: called by <c>HoldAtCoreAsync</c> with the model request of each run that opens a window at the core (S.2e3c2b,
-    /// Decision 8; S.2f4: only a stage 30 that is not the core's dispatch).
-    /// </summary>
-    internal static readonly AsyncLocal<Action<Request>?> Held = new();
 }
 
 /// <summary>
@@ -815,9 +475,9 @@ public sealed class SdkChainEdge(WebhookSender webhooks) : IChainEdge
     /// (<c>Run.MergeOnModel</c>, S.2e3c3a: no window, but the two reads stay), between the executor's <c>HoldAtCoreAsync</c> and
     /// <c>ReleaseCore</c>, with that request's parameters: a level of a nested chain lent meanwhile is first read from it
     /// (<see cref="HeldLevels"/>, <see cref="SyncBoundaries"/>), so the view never writes stale model values over what the core did.
-    /// Internal for those two, which stay in the SDK half of the executor (S.2i3b2a, Decision 3).
+    /// Written by <see cref="HoldLevel"/> and <see cref="ReleaseLevel"/> (S.2i3b2b1, Decision 2).
     /// </summary>
-    internal static readonly ConditionalWeakTable<ParameterBag, ParameterCollection> AtCore = new();
+    private static readonly ConditionalWeakTable<ParameterBag, ParameterCollection> AtCore = new();
 
     /// <inheritdoc/>
     public bool HasTwin(IChainMirror chain, object model) => ((SdkMirror)chain).TryGetSdk(model, out _);
@@ -847,6 +507,132 @@ public sealed class SdkChainEdge(WebhookSender webhooks) : IChainEdge
             throw new InvalidOperationException("The image has no SDK twin: it must be read through the chain's edge (a server bug).");
         return (Record)mirror.In(Project((Entity)sdk!, attributes))!;
     }
+
+    /// <inheritdoc/>
+    public bool HoldLevel(IChainMirror chain, Request request)
+    {
+        var mirror = (SdkMirror)chain;
+        var sdk = RequestTwin(mirror, request);
+        if (AtCore.TryGetValue(request.Parameters, out _)) return false;
+        AtCore.Add(request.Parameters, sdk.Parameters);
+        return true;
+    }
+
+    /// <inheritdoc/>
+    public void ReleaseLevel(IChainMirror chain, Request request, bool owned)
+    {
+        var mirror = (SdkMirror)chain;
+        var sdk = RequestTwin(mirror, request);
+        if (owned) AtCore.Remove(request.Parameters);
+        mirror.In(sdk);
+    }
+
+    /// <inheritdoc/>
+    public async Task<Response> CoreAsync(IChainMirror chain, IPipelineCore core, Request request, CoreCall call, CancellationToken ct)
+    {
+        var mirror = (SdkMirror)chain;
+        var answer = await CoreSdkBoundary.CoreAsync(core, request, mirror, call, ct);
+        if (!(mirror.TryGetSdk(answer, out var twin) && twin is OrganizationResponse))
+            mirror.Out(answer); // a core that answers with a model response of its own
+        return answer;
+    }
+
+    /// <inheritdoc/>
+    public Response CustomActionResponse(IChainMirror chain, string message) =>
+        ((SdkMirror)chain).Shell(new OrganizationResponse { ResponseName = message }); // a custom action has no core operation
+
+    /// <inheritdoc/>
+    public Response ExecuteWorkflowResponse(IChainMirror chain, Guid id) =>
+        ((SdkMirror)chain).Shell(new ExecuteWorkflowResponse
+        {
+            ResponseName = PipelineExecutor.ExecuteWorkflowMessage,
+            Results = { ["Id"] = id },
+        });
+
+    /// <inheritdoc/>
+    public Response UpsertResponse(IChainMirror chain, bool created, string table, Guid id) =>
+        ((SdkMirror)chain).Shell(new UpsertResponse
+        {
+            ResponseName = StandardUpsert.MessageName,
+            Results = { ["RecordCreated"] = created, ["Target"] = new EntityReference(table, id) },
+        });
+
+    /// <inheritdoc/>
+    public Response BulkResponse(IChainMirror chain, string message, IReadOnlyList<Response?> singles)
+    {
+        var mirror = (SdkMirror)chain;
+        // Each inner run answers with its own response (RunInnerAsync: the paired model response or a shell, which pairs), so the bulk
+        // response holds the inner runs' own instances; a response without its SDK twin is a server bug, never a silent copy.
+        return mirror.Shell(BulkTargetsSdk.Response(message, [.. singles.Select(single => single is null ? null
+            : mirror.TryGetSdk(single, out var twin) && twin is OrganizationResponse response ? response
+            : throw new InvalidOperationException(
+                "A bulk inner execution has no SDK response of its own: each inner run must answer with its own response (a server bug)."))]));
+    }
+
+    /// <inheritdoc/>
+    public bool IsUnread(IChainMirror chain, Response response) => ((SdkMirror)chain).IsUnread(response);
+
+    /// <inheritdoc/>
+    public Response ReadIn(IChainMirror chain, Response response)
+    {
+        var mirror = (SdkMirror)chain;
+        return mirror.In(ResponseTwin(mirror, response))!;
+    }
+
+    /// <inheritdoc/>
+    public void CompleteCustomApi(IChainMirror chain, CustomApiDefinition api, ParameterBag outputs, ISet<string> dropped)
+    {
+        var mirror = (SdkMirror)chain;
+        var output = mirror.Out(outputs)!;
+        dropped.UnionWith(CustomApiValidator.Complete(api, output));
+        mirror.In(output);
+    }
+
+    /// <inheritdoc/>
+    public void KeepResultInstances(IChainMirror chain, Response response, ParameterBag outputs, Func<string, string> resultKey)
+    {
+        var mirror = (SdkMirror)chain;
+        var sdk = ResponseTwin(mirror, response);
+        var stepOutput = mirror.TryGetSdk(outputs, out var lent) ? lent as ParameterCollection : null;
+        if (stepOutput is null) return;
+        foreach (var (key, value) in outputs)
+        {
+            if (value is not null && stepOutput.TryGetValue(key, out var sdkValue) && sdkValue is not null
+                && mirror.TryGetModel(sdkValue, out var twin) && ReferenceEquals(twin, value))
+                sdk.Results[resultKey(key)] = sdkValue;
+        }
+    }
+
+    /// <inheritdoc/>
+    public Guid? CreatedId(IChainMirror chain, Response response) =>
+        ResponseTwin((SdkMirror)chain, response).Results.TryGetValue("id", out var id) && id is Guid created ? created : null;
+
+    /// <inheritdoc/>
+    public Guid? UpsertedId(IChainMirror chain, Response response) =>
+        ResponseTwin((SdkMirror)chain, response).Results.TryGetValue("Target", out var upserted)
+        && upserted is EntityReference upsertedRef
+            ? upsertedRef.Id
+            : null;
+
+    /// <inheritdoc/>
+    public Guid[]? CreatedIds(IChainMirror chain, Response? response)
+    {
+        var mirror = (SdkMirror)chain;
+        return response is not null && ResponseTwin(mirror, response).Results.TryGetValue("Ids", out var ids) ? ids as Guid[] : null;
+    }
+
+    /// <summary>The SDK twin of <paramref name="response"/> in <paramref name="mirror"/> (S.2i3b2b1, Decision 4).</summary>
+    private static OrganizationResponse ResponseTwin(SdkMirror mirror, Response response) =>
+        mirror.TryGetSdk(response, out var twin) && twin is OrganizationResponse sdk
+            ? sdk
+            : throw new InvalidOperationException("The response has no SDK twin in its chain (a server bug).");
+
+    /// <summary>The SDK twin of <paramref name="request"/> in <paramref name="mirror"/>, which it got crossing in through an entry.</summary>
+    private static OrganizationRequest RequestTwin(SdkMirror mirror, Request request) =>
+        mirror.TryGetSdk(request, out var twin) && twin is OrganizationRequest sdk
+            ? sdk
+            : throw new InvalidOperationException(
+                "The request has no SDK twin in its chain: it must cross in through an entry of the pipeline (a server bug).");
 
     /// <inheritdoc/>
     public async Task SendWebhookAsync(IChainMirror chain, WebhookEndpoint endpoint, StepContext context, string organizationName,

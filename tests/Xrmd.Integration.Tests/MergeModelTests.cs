@@ -206,7 +206,7 @@ public sealed class MergeModelTests(XrmdFixture fx)
     /// <summary>
     /// Decision 5: the response of an Upsert is today's typed <see cref="UpsertResponse"/> (<c>RecordCreated</c>, then <c>Target</c> as
     /// an <see cref="EntityReference"/> of the table and the id), built on the SDK side; nothing observes it, so it is never read into
-    /// the model (the chain mirror holds no model twin of it).
+    /// the model (its model twin in the chain mirror is an unread shell).
     /// </summary>
     [Fact]
     public async Task Upsert_response_is_todays()
@@ -227,7 +227,8 @@ public sealed class MergeModelTests(XrmdFixture fx)
             var reference = response.Results["Target"].Should().BeOfType<EntityReference>().Subject;
             reference.LogicalName.Should().Be(Order);
             reference.Id.Should().Be(id);
-            mirror.TryGetModel(response, out _).Should().BeFalse("an unobserved response is never read in");
+            mirror.TryGetModel(response, out var twin).Should().BeTrue("the answer of stage 30 is a shell");
+            mirror.IsUnread((Xrmd.Model.Messages.Response)twin!).Should().BeTrue("an unobserved response is never read in");
         }
     }
 
