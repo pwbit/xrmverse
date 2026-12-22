@@ -17,7 +17,9 @@ namespace Xrmd.Pipeline.Async;
 /// the <see cref="SdkTypeAllowlist"/> on write and on read. A value the own model set carries (see
 /// <see cref="SdkRemoteContext.ModelCanCarry(RemoteExecutionContext)"/>) is written and read by the own serializers
 /// (<see cref="ContextXml"/>, <see cref="QueryXml"/>, byte-identical to the SDK output); anything else, and a payload whose
-/// content the own reader does not know, goes through the SDK serializers below.
+/// content the own reader does not know, goes through the SDK serializers below. The model paths of a step job's and a query job's
+/// data are <see cref="AsyncJobData"/>'s; the members here it reaches through the chain's edge are its SDK fallbacks (S.2i3b3b,
+/// Decision 3).
 /// </summary>
 public static class AsyncContextSerializer
 {
@@ -86,7 +88,7 @@ public static class AsyncContextSerializer
     /// <summary>
     /// The XML of a model context: <see cref="ContextXml"/> when <see cref="ModelSet.CanCarry(RemoteContext)"/>, else the SDK
     /// serializer on <c>ToSdk()</c> (which rebuilds plain SDK types; a caller holding the plug-in view of the context uses
-    /// <see cref="Serialize(StepContext, SdkMirror)"/>).
+    /// <see cref="AsyncJobData.WriteStep"/>).
     /// </summary>
     /// <exception cref="SerializationException">A value is not a known data contract, or its type is outside the
     /// <see cref="SdkTypeAllowlist"/>.</exception>
@@ -98,23 +100,21 @@ public static class AsyncContextSerializer
     }
 
     /// <summary>
-    /// The <c>asyncoperation.data</c> of a step context and its parent chain, as the plug-in view of today writes it. The model context
-    /// (<see cref="StepContext.ToRemote"/>) is written by <see cref="ContextXml"/> when the model set carries it and no value of it has
-    /// an SDK twin in <paramref name="mirror"/> that is not plain (<see cref="SdkMirror.IsPlainTwin"/>: an early-bound entity, a value
-    /// read with extension data). Otherwise the view <paramref name="mirror"/> lends is serialized as before (<see cref="ToRemote"/>,
+    /// The SDK fallback of <see cref="AsyncJobData.WriteStep"/> (S.2i3b3b, Decision 3): the <c>asyncoperation.data</c> of a step context
+    /// and its parent chain the model set does not carry whole (a value of a type the model does not know, or a value whose SDK twin in
+    /// <paramref name="mirror"/> is not plain: an early-bound entity, a value read with extension data), as the plug-in view of today
+    /// writes it. The view <paramref name="mirror"/> lends is serialized as before (<see cref="ToRemote"/>,
     /// <see cref="Serialize(RemoteExecutionContext)"/>): every value is then the SDK instance the steps of the chain see, never a
     /// rebuilt plain one.
     /// </summary>
     /// <remarks>The caller makes sure no level of the chain is held by the core (<see cref="Sandbox.IChainEdge.SyncHeld"/>), so the model is
-    /// current on both paths.</remarks>
+    /// current.</remarks>
     /// <exception cref="SerializationException">A value is not a known data contract, or its type is outside the
     /// <see cref="SdkTypeAllowlist"/>.</exception>
-    internal static string Serialize(StepContext context, SdkMirror mirror)
+    internal static string SerializeView(StepContext context, SdkMirror mirror)
     {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(mirror);
-        var remote = context.ToRemote();
-        if (ModelSet.CanCarry(remote, mirror.IsPlainTwin)) return ContextXml.Write(remote);
         var view = PluginContextAdapter.Lend(context, mirror);
         try
         {
@@ -178,16 +178,17 @@ public static class AsyncContextSerializer
     }
 
     /// <summary>
-    /// <see cref="DeserializeModel(string)"/> for a job about to run: on the SDK path the values of the result are the twins in
-    /// <paramref name="mirror"/> of the deserialized SDK instances, so the plug-in's view holds those very instances (with any
-    /// extension data they were read with), as when it was given the deserialized context.
+    /// The SDK fallback of <see cref="AsyncJobData.ReadStep"/> (S.2i3b3b, Decision 3), for a job about to run whose payload the own
+    /// reader does not read: the SDK reader, and the values of the result are the twins in <paramref name="mirror"/> of the deserialized
+    /// SDK instances, so the plug-in's view holds those very instances (with any extension data they were read with), as when it was
+    /// given the deserialized context.
     /// </summary>
     /// <exception cref="SerializationException">As <see cref="Deserialize"/>.</exception>
-    internal static RemoteContext DeserializeModel(string xml, SdkMirror mirror)
+    internal static RemoteContext DeserializeModelWithSdk(string xml, SdkMirror mirror)
     {
         ArgumentNullException.ThrowIfNull(xml);
         ArgumentNullException.ThrowIfNull(mirror);
-        return ContextXml.TryRead(xml, out var model) ? model! : DeserializeWithSdk(xml).ToModel(mirror);
+        return DeserializeWithSdk(xml).ToModel(mirror);
     }
 
     private static RemoteExecutionContext DeserializeWithSdk(string xml)
@@ -257,14 +258,15 @@ public static class AsyncContextSerializer
     }
 
     /// <summary>
-    /// Reads a query written by <see cref="SerializeQuery(QueryBase)"/> into the model (S.2e4b, Decision 4): <see cref="QueryXml.TryRead"/>, else
-    /// the SDK reader and <c>ToModel()</c>, the two branches and the fallback count of <see cref="DeserializeQuery"/>.
+    /// The SDK fallback of <see cref="AsyncJobData.ReadJobQuery"/> (S.2i3b3b, Decision 3): a query written by
+    /// <see cref="SerializeQuery(QueryBase)"/> that the own reader does not read, read by the SDK reader into the model
+    /// (<c>ToModel()</c>), with the fallback count of <see cref="DeserializeQuery"/>.
     /// </summary>
     /// <exception cref="SerializationException">As <see cref="DeserializeQuery"/>.</exception>
-    public static QueryDefinition DeserializeQueryDefinition(string xml)
+    internal static QueryDefinition DeserializeQueryDefinitionWithSdk(string xml)
     {
         ArgumentNullException.ThrowIfNull(xml);
-        return QueryXml.TryRead(xml, out var model) ? model! : DeserializeQueryWithSdk(xml).ToModel();
+        return DeserializeQueryWithSdk(xml).ToModel();
     }
 
     private static QueryBase DeserializeQueryWithSdk(string xml)

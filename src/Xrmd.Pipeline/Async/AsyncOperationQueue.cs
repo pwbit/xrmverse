@@ -1,12 +1,12 @@
 using System.Data;
 using System.Runtime.Serialization;
 using Xrmd.Abstractions;
-using Xrmd.Abstractions.Sdk;
 using Xrmd.Abstractions.Storage;
 using Xrmd.Core.Errors;
 using Xrmd.Model.Messages;
 using Xrmd.Model.Records;
 using Xrmd.Pipeline.Registration;
+using Xrmd.Pipeline.Sandbox;
 
 namespace Xrmd.Pipeline.Async;
 
@@ -130,6 +130,18 @@ public sealed class AsyncOperationQueue
 
     private readonly SemaphoreSlim _signal = new(0, 1);
 
+    private readonly IChainEdge? _edge;
+
+    /// <summary>
+    /// A queue whose step and query job data reach their SDK fallbacks through <paramref name="edge"/>, the chain's edge (S.2i3b3b,
+    /// Decision 4); a queue built without one writes and reads no such data.
+    /// </summary>
+    public AsyncOperationQueue(IChainEdge? edge = null) => _edge = edge;
+
+    /// <summary>The chain's edge the job data of this queue reach their SDK fallbacks through (S.2i3b3b, Decision 4).</summary>
+    /// <exception cref="InvalidOperationException">The queue was built without an edge.</exception>
+    internal IChainEdge Edge => _edge ?? throw new InvalidOperationException("This queue has no chain edge.");
+
     /// <summary>
     /// Inserts the job of <paramref name="step"/> in <paramref name="session"/>'s transaction: name = step name, operationtype
     /// 1, messagename, primaryentitytype, owningextensionid = step, correlationid, depth, regardingobjectid = primary entity
@@ -139,7 +151,7 @@ public sealed class AsyncOperationQueue
     /// context's <c>OperationId</c>, as in Dataverse.
     /// </summary>
     /// <remarks>
-    /// The context is written by <see cref="AsyncContextSerializer.Serialize(StepContext, SdkMirror)"/>: from the model when the own
+    /// The context is written by <see cref="AsyncJobData.WriteStep"/> (S.2i3b3b, Decision 4): from the model when the own
     /// serializer carries it and <paramref name="mirror"/> (the chain's) holds no twin of its values that is not plain, else as the plug-in
     /// view the mirror lends (an early-bound entity keeps its type, a value of a type the model does not know is written as itself), so the
     /// payload is the one the plug-in context of today gives. The caller makes sure no level of the chain is held by the core when it
@@ -159,7 +171,7 @@ public sealed class AsyncOperationQueue
         string data;
         try
         {
-            data = AsyncContextSerializer.Serialize(context, (SdkMirror)mirror);
+            data = AsyncJobData.WriteStep(Edge, mirror, context);
         }
         catch (Exception ex) when (ex is SerializationException or InvalidDataContractException)
         {

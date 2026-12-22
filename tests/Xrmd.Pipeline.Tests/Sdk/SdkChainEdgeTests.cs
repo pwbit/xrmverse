@@ -634,4 +634,51 @@ public class SdkChainEdgeTests
         other.IsUnread(shell).Should().BeTrue();
         shell.Results.Should().BeEmpty();
     }
+
+    [Fact]
+    public void EmptyArguments_reads_the_sdk_collection_only()
+    {
+        using var sender = new WebhookSender(new PipelineOptions { WebhookTimeout = TimeSpan.FromSeconds(10) },
+            NullLogger<WebhookSender>.Instance);
+        var edge = new SdkChainEdge(sender);
+
+        edge.EmptyArguments(new InputArgumentCollection()).Should().BeTrue();
+        edge.EmptyArguments(new InputArgumentCollection { ["Text"] = "x" }).Should().BeFalse();
+        edge.EmptyArguments(new List<object>()).Should().BeNull();
+        ((Action)(() => edge.EmptyArguments(null!))).Should().ThrowExactly<ArgumentNullException>();
+    }
+
+    [Fact]
+    public void CopyChanges_copies_an_sdk_page_only()
+    {
+        using var sender = new WebhookSender(new PipelineOptions { WebhookTimeout = TimeSpan.FromSeconds(10) },
+            NullLogger<WebhookSender>.Instance);
+        var edge = new SdkChainEdge(sender);
+        var id = Guid.Parse("00000000-0000-4000-8000-0000b3b03001");
+        var sdk = new BusinessEntityChanges
+        {
+            Changes = [new NewOrUpdatedItem(ChangeType.NewOrUpdated, new Entity("account", id) { ["name"] = "a" }), null!],
+            DataToken = "t",
+            MoreRecords = true,
+            PagingCookie = "c",
+            GlobalMetadataVersion = "g",
+        };
+
+        var page = edge.CopyChanges(sdk);
+
+        page.Should().NotBeNull();
+        page!.DataToken.Should().Be("t");
+        page.MoreRecords.Should().BeTrue();
+        page.PagingCookie.Should().Be("c");
+        page.GlobalMetadataVersion.Should().Be("g");
+        page.Changes.Should().HaveCount(2);
+        var changed = page.Changes[0].Should().BeOfType<MR.ChangedRecord>().Subject.NewOrUpdatedEntity;
+        changed!.LogicalName.Should().Be("account");
+        changed.Id.Should().Be(id);
+        changed.Attributes.Should().Equal(new Dictionary<string, object?> { ["name"] = "a" });
+        page.Changes[1].Should().BeNull();
+        edge.CopyChanges(new MR.RecordChanges()).Should().BeNull();
+        ((Action)(() => edge.CopyChanges(new BusinessEntityChanges { DataToken = "replaced" })))
+            .Should().ThrowExactly<InvalidOperationException>().WithMessage("RetrieveEntityChanges returned a page with no Changes.");
+    }
 }

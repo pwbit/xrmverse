@@ -1,0 +1,14 @@
+=== ExecuteWorkflow through the model door, InputArguments an empty InputArgumentCollection, carried as it is in the model request ===
+answer: ok Xrmd.Model.Messages.Response String "ExecuteWorkflow"
+  result Id: Guid {empty}
+tasks of the workflow: 1
+=== ExecuteWorkflow through the model door, InputArguments a non-empty InputArgumentCollection, carried as it is in the model request ===
+answer: fault Xrmd.Core.Errors.XrmdFaultException 400 0x80040203 String "The workflow 'b3b on demand' cannot take input arguments: xrmverse runs ExecuteWorkflow without InputArguments."
+tasks of the workflow: 1
+=== ExecuteWorkflow through the model door, InputArguments an empty list ===
+answer: ok Xrmd.Model.Messages.Response String "ExecuteWorkflow"
+  result Id: Guid {empty}
+tasks of the workflow: 2
+=== ExecuteWorkflow through the model door, InputArguments a list of one value ===
+answer: fault Xrmd.Core.Errors.XrmdFaultException 400 0x80040203 String "The workflow 'b3b on demand' cannot take input arguments: xrmverse runs ExecuteWorkflow without InputArguments."
+tasks of the workflow: 2

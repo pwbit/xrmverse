@@ -1,13 +1,12 @@
 using System.Globalization;
-using System.Runtime.CompilerServices;
 using System.Security;
 using System.Text.Json.Nodes;
 using System.Xml;
 using System.Xml.Linq;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Primitives;
 using Xrmd.Abstractions;
-using Xrmd.Abstractions.Sdk;
 using Xrmd.Core;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
@@ -15,6 +14,7 @@ using Xrmd.Model.Messages;
 using Xrmd.Model.Metadata;
 using Xrmd.Model.Query;
 using Xrmd.Model.Records;
+using Xrmd.Pipeline.Sandbox;
 
 namespace Xrmd.WebApi;
 
@@ -100,7 +100,8 @@ internal static class DeltaQuery
         var (page, cookie) = Value(request.Query, SkipToken) is { Length: > 0 } skip ? ReadSkipToken(skip) : (1, null);
 
         var select = SelectList(request);
-        var changes = await ExecuteAsync(service, m, Columns(parser, m, request), token, size, page, cookie, context.RequestAborted);
+        var changes = await ExecuteAsync(service, m, Columns(parser, m, request), token, size, page, cookie, context.RequestServices,
+            context.RequestAborted);
 
         var updated = new RecordCollection
         {
@@ -116,7 +117,7 @@ internal static class DeltaQuery
         if (token is not null) json["@odata.context"] = json["@odata.context"]!.GetValue<string>() + "/$delta";
         if (IsCountRequested(request.Query))
         {
-            var count = await CountAsync(service, m, token, context.RequestAborted);
+            var count = await CountAsync(service, m, token, context.RequestServices, context.RequestAborted);
             var value = json["value"];
             json.Remove("value");
             json["@odata.count"] = count;
@@ -150,7 +151,7 @@ internal static class DeltaQuery
         var token = Check(query, store, m);
         if (HasKey(query, SkipToken))
             throw XrmdFaultException.InvalidArgument("$count of a change tracking read counts every page: send it without $skiptoken.");
-        var count = await CountAsync(service, m, token, context.RequestAborted);
+        var count = await CountAsync(service, m, token, context.RequestServices, context.RequestAborted);
         context.Response.Headers["OData-Version"] = "4.0";
         return Results.Text(count.ToString(CultureInfo.InvariantCulture), "text/plain");
     }
@@ -188,14 +189,15 @@ internal static class DeltaQuery
     }
 
     /// <summary>Every change since <paramref name="token"/>, all pages of 5000, through the pipeline.</summary>
-    private static async Task<int> CountAsync(OrganizationService service, TableDefinition m, string? token, CancellationToken ct)
+    private static async Task<int> CountAsync(OrganizationService service, TableDefinition m, string? token, IServiceProvider services,
+        CancellationToken ct)
     {
         var columns = new ColumnSelection { Columns = [SystemAttributes.PrimaryIdName(m)] };
         var total = 0;
         string? cookie = null;
         for (var page = 1; ; page++)
         {
-            var changes = await ExecuteAsync(service, m, columns, token, ChangeTracker.MaxPageSize, page, cookie, ct);
+            var changes = await ExecuteAsync(service, m, columns, token, ChangeTracker.MaxPageSize, page, cookie, services, ct);
             total += changes.Changes.Count;
             if (!changes.MoreRecords) return total;
             cookie = changes.PagingCookie;
@@ -207,30 +209,25 @@ internal static class DeltaQuery
     /// the page of its <c>EntityChanges</c>, read by <see cref="PageOf"/>.
     /// </summary>
     private static async Task<RecordChanges> ExecuteAsync(OrganizationService service, TableDefinition m, ColumnSelection columns,
-        string? token, int pageSize, int pageNumber, string? cookie, CancellationToken ct)
+        string? token, int pageSize, int pageNumber, string? cookie, IServiceProvider services, CancellationToken ct)
     {
         var response = await service.ExecuteAsync(
             DoorRequest(DoorMessage.RetrieveEntityChanges, m, columns, token, pageSize, pageNumber, cookie), ct);
-        return PageOf(response.Results.TryGetValue("EntityChanges", out var value) ? value : null);
+        return PageOf(response.Results.TryGetValue("EntityChanges", out var value) ? value : null, services);
     }
 
     /// <summary>
     /// The page of a RetrieveEntityChanges answer: a <see cref="RecordChanges"/> as it is; a page a post-operation step left as an SDK
-    /// page with no model twin (S.2f5c), copied into a new <see cref="RecordChanges"/> by the converter (<see cref="SdkPageOf"/>).
+    /// page with no model twin (S.2f5c), copied into a new <see cref="RecordChanges"/> by the chain's edge
+    /// (<see cref="IChainEdge.CopyChanges"/>), which is resolved from <paramref name="services"/> only for a value that is not a model
+    /// page (S.2i3b3b, Decision 5).
     /// </summary>
     /// <exception cref="InvalidOperationException">No page; or an SDK page whose <c>Changes</c> is null, which is not read as an empty
     /// page (the delta and its <c>$count</c> fail on it as they did on the SDK page).</exception>
-    internal static RecordChanges PageOf(object? value) =>
+    internal static RecordChanges PageOf(object? value, IServiceProvider services) =>
         value as RecordChanges
-        ?? (value is null ? null : SdkPageOf(value)) // (S.2h2a, Decision 6): a null page never reaches the converter
+        ?? (value is null ? null : services.GetRequiredService<IChainEdge>().CopyChanges(value)) // (S.2h2a, Decision 6): a null page never reaches the converter
         ?? throw new InvalidOperationException("RetrieveEntityChanges returned no EntityChanges.");
-
-    /// <summary>
-    /// The copy of an SDK page (<see cref="SdkRecords.CopyChanges"/>), null for any other value; a method of its own, so the delta read
-    /// reaches the converter only for a value that is not a model page (S.2h2a, Decision 6).
-    /// </summary>
-    [MethodImpl(MethodImplOptions.NoInlining)]
-    private static RecordChanges? SdkPageOf(object? value) => SdkRecords.CopyChanges(value);
 
     /// <summary>The <c>$select</c> columns (validated as on a query), or every visible column without <c>$select</c>.</summary>
     private static ColumnSelection Columns(ODataQueryParser parser, TableDefinition m, HttpRequest request)

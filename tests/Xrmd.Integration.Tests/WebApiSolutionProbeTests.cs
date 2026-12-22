@@ -1141,13 +1141,11 @@ public sealed class WebApiSolutionProbeTests(XrmdFixture fx, Xunit.Abstractions.
     /// <c>answers.txt</c>. Section <c>http</c>: the eight operations as the administrator, with the inputs accepted today (an instance
     /// annotation, <c>IEEE754Compatible=true</c>, every accepted option, an empty and an accepted <c>SolutionParameters</c>, <c>false</c>
     /// options, the parameters in another order), then each operation once as each member. Section <c>organization service</c>: the same
-    /// messages through
-    /// <see cref="OrganizationServiceSdk.ExecuteAsync(OrganizationService, OrganizationRequest, CancellationToken)"/> (typed and plain
-    /// requests,
-    /// as the administrator and as each member), each answer as response type, <c>ResponseName</c> and results (an exported file then its
-    /// entries). Each StageAndUpgrade, StageAndUpgradeAsync, DeleteAndPromote and DeleteAndPromoteAsync case meant to succeed is preceded
-    /// by <see cref="World.EnsureAsync"/> (the managed 1.0.0.0, with the holding 2.0.0.0 for the promote messages). The rows after each
-    /// block.
+    /// messages through <see cref="OrganizationServiceSdk.ExecuteAsync(OrganizationService, OrganizationRequest, CancellationToken)"/>
+    /// (typed and plain requests, as the administrator and as each member), each answer as response type, <c>ResponseName</c> and results
+    /// (an exported file then its entries). Each StageAndUpgrade, StageAndUpgradeAsync, DeleteAndPromote and DeleteAndPromoteAsync case
+    /// meant to succeed is preceded by <see cref="World.EnsureAsync"/> (the managed 1.0.0.0, with the holding 2.0.0.0 for the promote
+    /// messages). The rows after each block.
     /// </summary>
     [Fact]
     public async Task Answers_are_todays()

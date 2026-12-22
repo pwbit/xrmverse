@@ -7,6 +7,7 @@ using FluentAssertions.Execution;
 using Microsoft.Xrm.Sdk;
 using Microsoft.Xrm.Sdk.Metadata;
 using Xrmd.Abstractions.Sdk;
+using Xrmd.Core;
 using Xrmd.Core.Errors;
 using Xrmd.Model.Messages;
 
@@ -890,6 +891,21 @@ public class UnboundDoorRequestTests
             }
         }
         doors.Should().Be(22);
+    }
+
+    /// <summary>
+    /// An SDK request sent to the uninitialized organization service enters its SDK member
+    /// (<c>OrganizationServiceSdk.ExecuteAsync(OrganizationService, OrganizationRequest, CancellationToken)</c>), and
+    /// <see cref="Entered"/> names it.
+    /// </summary>
+    [Fact]
+    public async Task Entered_names_the_sdk_member()
+    {
+        var service = (Xrmd.Core.OrganizationService)System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(Xrmd.Core.OrganizationService));
+
+        var fault = await Thrown(() => service.ExecuteAsync(new Microsoft.Crm.Sdk.Messages.WhoAmIRequest()));
+
+        Entered(fault, "WhoAmI").Should().Be("SDK member");
     }
 
     private static Microsoft.AspNetCore.Http.DefaultHttpContext Context(string json)

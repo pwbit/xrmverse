@@ -8,7 +8,6 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Xrmd.Abstractions;
-using Xrmd.Abstractions.Sdk;
 using Xrmd.Abstractions.Storage;
 using Xrmd.Core.Errors;
 using Xrmd.Model.Messages;
@@ -375,8 +374,8 @@ public sealed class AsyncOperationWorker(IServiceProvider services, AsyncOperati
         using var gitCaller = GitCallerScope.Begin(owner.UserId, GitCallerKind.User);
         var initiating = job.CreatedBy ?? owner.UserId;
         var objectIds = await ObjectIdsAsync(session, owner.UserId, initiating, ct);
-        var mirror = new SdkMirror();
-        var context = Rebuild(AsyncContextSerializer.DeserializeModel(job.Data, mirror), job, step, owner, initiating, objectIds);
+        var (model, mirror) = AsyncJobData.ReadStep(queue.Edge, job.Data);
+        var context = Rebuild(model, job, step, owner, initiating, objectIds);
         await scope.ServiceProvider.GetRequiredService<PipelineExecutor>().RunAsyncStepAsync(step, context, mirror, session, ct);
         return new Outcome(Completed, Succeeded, null, null, Delete: step.AsyncAutoDelete);
     }
@@ -470,7 +469,7 @@ public sealed class AsyncOperationWorker(IServiceProvider services, AsyncOperati
     /// </summary>
     /// <remarks>
     /// The model context is <see cref="StepContext.FromRemote"/> of the payload read into the model
-    /// (<see cref="AsyncContextSerializer.DeserializeModel(string, SdkMirror)"/>) with exactly the members above overridden; its parent
+    /// (<see cref="AsyncJobData.ReadStep"/>, S.2i3b3b, Decision 4) with exactly the members above overridden; its parent
     /// levels stand for the deserialized remote contexts (lent as <c>RemoteExecutionContext</c>). A payload only the SDK reader reads
     /// keeps its deserialized instances as the twins of the values in the job's mirror, so the plug-in sees the objects the payload holds,
     /// as it did when it was given the deserialized context.

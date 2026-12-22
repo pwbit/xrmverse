@@ -7,6 +7,7 @@ using Xrmd.Abstractions.Sdk;
 using Xrmd.Audit;
 using Xrmd.Core.Errors;
 using Xrmd.Model.Messages;
+using Xrmd.Model.Query;
 using Xrmd.Model.Records;
 using Xrmd.Pipeline.Async;
 using Xrmd.Pipeline.Bulk;
@@ -99,7 +100,8 @@ public static class PipelineExecutorSdk
 /// <see cref="InvalidCastException"/>). It also holds the registry of the levels the core holds and their readers, and the lending
 /// of a view (S.2i3b2a, Decision 3), and the SDK lines of the run's entries (S.2i3b2b2, Decisions 3, 4 and 6): the chain's mirror, the
 /// parent's view, the crossing, <c>SetState</c>'s Update and answer, the nested, inner and model entries and the test seam of the
-/// inner requests.
+/// inner requests; the SDK fallbacks of the job data, each one call of the serializer, and the two helpers of the workflow
+/// arguments and the delta page, each one call of the SDK helper (S.2i3b3b, Decision 2).
 /// </summary>
 public sealed class SdkChainEdge(WebhookSender webhooks) : IChainEdge
 {
@@ -379,6 +381,25 @@ public sealed class SdkChainEdge(WebhookSender webhooks) : IChainEdge
         return response;
     }
 
+    /// <inheritdoc/>
+    public string SerializeStep(IChainMirror chain, StepContext context) => AsyncContextSerializer.SerializeView(context, (SdkMirror)chain);
+
+    /// <inheritdoc/>
+    public RemoteContext DeserializeStep(IChainMirror chain, string data) =>
+        AsyncContextSerializer.DeserializeModelWithSdk(data, (SdkMirror)chain);
+
+    /// <inheritdoc/>
+    public string SerializeJobQuery(Request request, QueryDefinition query) => AsyncContextSerializer.SerializeJobQuery(request, query);
+
+    /// <inheritdoc/>
+    public QueryDefinition DeserializeJobQuery(string data) => AsyncContextSerializer.DeserializeQueryDefinitionWithSdk(data);
+
+    /// <inheritdoc/>
+    public bool? EmptyArguments(object value) => SdkMessages.EmptyArguments(value);
+
+    /// <inheritdoc/>
+    public RecordChanges? CopyChanges(object value) => SdkRecords.CopyChanges(value);
+
     /// <summary>
     /// Test seam: called by <see cref="InnerEntry"/> with each SDK request it assembled for an inner execution (S.2e3c3a, Decision 6),
     /// before that execution runs.
@@ -550,9 +571,9 @@ internal sealed class SdkEntry(OrganizationRequest request, Request? crossed) : 
 /// <summary>
 /// The SDK side of the door's elastic bulk fan-out (S.2f6b2b, Decision 3; on the chain's edge since S.2i3b3a, Decision 2): the
 /// caller's model targets get SDK twins in a mirror of their own, made once, in which one model value held by several targets (a
-/// choice, an amount, a reference) is one SDK object in every slot that holds it, as an SDK caller's targets hold one shared SDK value.
-/// The singles run on a request chain over that mirror (<see cref="Chain"/>), so a step's in-place change to a shared value reaches
-/// every target, as at the SDK edge (<c>ElasticBulkAsync</c>): each target is read in again from its twin before its single
+/// choice, an amount, a reference) is one SDK object in every slot that holds it, as an SDK caller's targets hold one shared SDK
+/// value. The singles run on a request chain over that mirror (<see cref="Chain"/>), so a step's in-place change to a shared value
+/// reaches every target, as at the SDK edge (<c>ElasticBulkAsync</c>): each target is read in again from its twin before its single
 /// (<see cref="ReadIn"/>), written out after its checks (<see cref="WriteOut"/>), and every target is read in at the end
 /// (<see cref="ReadAllIn"/>). A target that is not a record (a DeleteMultiple reference) has no twin here.
 /// </summary>
@@ -587,17 +608,17 @@ internal sealed class SdkBulkTwins : IBulkTwins
     public ModelRequestChain Chain { get; }
 
     /// <summary>
-    /// Target <paramref name="i"/> read in again from its twin (a step of an earlier single may have changed a value it shares).
+    /// Target <paramref name="index"/> read in again from its twin (a step of an earlier single may have changed a value it shares).
     /// </summary>
-    public void ReadIn(int i)
+    public void ReadIn(int index)
     {
-        if (_twins[i] is { } twin) _mirror.In(twin);
+        if (_twins[index] is { } twin) _mirror.In(twin);
     }
 
-    /// <summary>Target <paramref name="i"/> written out into its twin (the checks change it in place).</summary>
-    public void WriteOut(int i)
+    /// <summary>Target <paramref name="index"/> written out into its twin (the checks change it in place).</summary>
+    public void WriteOut(int index)
     {
-        if (_targets[i] is { } record) _mirror.Out(record);
+        if (_targets[index] is { } record) _mirror.Out(record);
     }
 
     /// <summary>Every target read in from its twin, so each holds what its twin holds after the last single.</summary>
@@ -605,5 +626,28 @@ internal sealed class SdkBulkTwins : IBulkTwins
     {
         foreach (var twin in _twins)
             if (twin is not null) _mirror.In(twin);
+    }
+}
+
+/// <summary>
+/// The SDK side of <see cref="ModelRequestChain"/> (S.2i3b3a, Decision 3): its one mirror, made on first use in the chain's opaque
+/// handle, and the chain over a mirror an edge already holds.
+/// </summary>
+public static class ModelRequestChainSdk
+{
+    /// <summary>The mirror the requests of <paramref name="chain"/> share at the SDK edge, made on first use.</summary>
+    /// <exception cref="InvalidCastException">The chain's handle is not a mirror of this edge.</exception>
+    internal static SdkMirror MirrorOf(ModelRequestChain chain) =>
+        (SdkMirror)LazyInitializer.EnsureInitialized(ref chain.Handle, () => new SdkMirror());
+
+    /// <summary>
+    /// The chain of an edge that read its caller's SDK request into the model with <paramref name="mirror"/>: the model requests it
+    /// derives from that request run on the caller's own objects (S.2f5b).
+    /// </summary>
+    /// <exception cref="ArgumentNullException"><paramref name="mirror"/> is null.</exception>
+    public static ModelRequestChain Over(SdkMirror mirror)
+    {
+        ArgumentNullException.ThrowIfNull(mirror);
+        return new ModelRequestChain { Handle = mirror };
     }
 }

@@ -1,5 +1,6 @@
 using Xrmd.Abstractions;
 using Xrmd.Model.Messages;
+using Xrmd.Model.Query;
 using Xrmd.Model.Records;
 using Xrmd.Pipeline.CustomApis;
 using Xrmd.Pipeline.Webhooks;
@@ -8,7 +9,8 @@ namespace Xrmd.Pipeline.Sandbox;
 
 /// <summary>
 /// What the engine does on the SDK side of its chain: its twins, held levels, the core call, the answers and the response (S.2i3b2a,
-/// Decision 2), the crossing and the parent's view (S.2i3b2b2, Decision 3), through the chain's handle and the entry's handle.
+/// Decision 2), the crossing and the parent's view (S.2i3b2b2, Decision 3), the SDK fallbacks of the job data and the two helpers of the
+/// workflow arguments and the delta page (S.2i3b3b, Decision 2), through the chain's handle and the entry's handle.
 /// </summary>
 public interface IChainEdge
 {
@@ -227,4 +229,60 @@ public interface IChainEdge
     /// other response is returned as it is.
     /// </summary>
     Response ReadAnswer(Request request, Response response);
+
+    /// <summary>
+    /// The <c>asyncoperation.data</c> of the step context <paramref name="context"/> and its parent chain when the model set cannot
+    /// carry it whole (S.2i3b3b, Decision 2): the plug-in view <paramref name="chain"/> lends for it, serialized, so every value is the SDK
+    /// instance the steps of the chain see (an early-bound entity keeps its type).
+    /// </summary>
+    /// <exception cref="System.Runtime.Serialization.SerializationException">A value is not a known data contract, or its type is outside
+    /// the allowed types.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="context"/> or <paramref name="chain"/> is null.</exception>
+    /// <exception cref="InvalidCastException"><paramref name="chain"/> is not a chain of this edge.</exception>
+    string SerializeStep(IChainMirror chain, StepContext context);
+
+    /// <summary>
+    /// A step job's <c>asyncoperation.data</c> <paramref name="data"/> the own reader does not read, read into the model (S.2i3b3b,
+    /// Decision 2): the values of the result are the twins in <paramref name="chain"/> of the deserialized SDK instances, so the plug-in's
+    /// view holds those very instances.
+    /// </summary>
+    /// <exception cref="System.Runtime.Serialization.SerializationException">The payload is not a valid context, names a type outside the
+    /// allowed types, or is not well-formed XML.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="data"/> or <paramref name="chain"/> is null.</exception>
+    /// <exception cref="InvalidCastException"><paramref name="chain"/> is not a chain of this edge.</exception>
+    RemoteContext DeserializeStep(IChainMirror chain, string data);
+
+    /// <summary>
+    /// The <c>asyncoperation.data</c> of a BulkDetectDuplicates job (S.2i3b3b, Decision 2): the query <paramref name="query"/> of
+    /// <paramref name="request"/>, written from the caller's own query when the request's chain holds it, else from the model query, by
+    /// the own writer or the SDK serializer fallback.
+    /// </summary>
+    /// <exception cref="System.Runtime.Serialization.SerializationException">A value of the query is outside the allowed types.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="request"/> or <paramref name="query"/> is null.</exception>
+    string SerializeJobQuery(Request request, QueryDefinition query);
+
+    /// <summary>
+    /// A query job's <c>asyncoperation.data</c> <paramref name="data"/> the own reader does not read, read into the model (S.2i3b3b,
+    /// Decision 2).
+    /// </summary>
+    /// <exception cref="System.Runtime.Serialization.SerializationException">The payload is not a query, names a type outside the allowed
+    /// types, or is not well-formed XML.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="data"/> is null.</exception>
+    QueryDefinition DeserializeJobQuery(string data);
+
+    /// <summary>
+    /// Whether <paramref name="value"/>, a request parameter the model request carries as it is, is an argument collection of the SDK
+    /// without an argument (S.2i3b3b, Decision 2): true or false for an SDK argument collection, which is no enumerable; null for any
+    /// other value, which the caller then reads itself.
+    /// </summary>
+    /// <exception cref="ArgumentNullException"><paramref name="value"/> is null.</exception>
+    bool? EmptyArguments(object value);
+
+    /// <summary>
+    /// The page of a RetrieveEntityChanges answer that a step left as an SDK page with no model twin, copied into a new
+    /// <see cref="RecordChanges"/> item by item with the members the Web API's delta writes (S.2i3b3b, Decision 2); null for any value
+    /// that is not an SDK page.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">An SDK page whose <c>Changes</c> is null, which is not read as an empty page.</exception>
+    RecordChanges? CopyChanges(object value);
 }

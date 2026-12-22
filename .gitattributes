@@ -60,3 +60,4 @@ tests/fixtures/pipeline-edge-twin/** -text
 tests/fixtures/pipeline-run-twin/** -text
 tests/fixtures/pipeline-entry-twin/** -text
 tests/fixtures/org-service-edge-twin/** -text
+tests/fixtures/async-data-twin/** -text

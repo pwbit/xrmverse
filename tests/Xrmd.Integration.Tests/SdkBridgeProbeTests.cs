@@ -1620,7 +1620,8 @@ public sealed class SdkBridgeProbeTests(XrmdFixture fx)
     /// S.2f5c Task 4: the static methods <c>CoreSdkBridges</c> declares are exactly <c>JobQueryData</c>, and the only source files that
     /// name a member of it are <c>Duplicates/BulkDetectDuplicatesJob.cs</c> (its call and summary) and <c>Sdk/CoreSdkBridges.cs</c>.
     /// S.2i2b (Decision 3): once <c>JobQueryData</c> moved to <c>AsyncContextSerializer.SerializeJobQuery</c>, the type is gone, no source
-    /// file names a member of it, and <c>Duplicates/BulkDetectDuplicatesJob.cs</c> calls the serializer.
+    /// file names a member of it, and <c>Duplicates/BulkDetectDuplicatesJob.cs</c> calls the serializer. S.2i3b3b (Decision 4): the job
+    /// reaches that serializer member through the chain's edge of its queue, <c>queue.Edge.SerializeJobQuery</c>.
     /// </summary>
     [Fact]
     public void Core_sdk_bridges_are_gone()
@@ -1635,7 +1636,7 @@ public sealed class SdkBridgeProbeTests(XrmdFixture fx)
             .Select(f => Path.GetRelativePath(root, f).Replace('\\', '/'))
             .Should().BeEmpty("no source file names a bridge member");
         File.ReadAllText(Path.Combine(root, "src", "Xrmd.Core", "Duplicates", "BulkDetectDuplicatesJob.cs"))
-            .Should().Contain("AsyncContextSerializer.SerializeJobQuery(", "the job's data is written by the serializer");
+            .Should().Contain("queue.Edge.SerializeJobQuery(", "the job's data is written by the serializer, through the chain's edge");
     }
 
     /// <summary><see cref="IPipelineCore.ExecuteCoreAsync"/> on a model request, without a nested delegate, in a transaction of its own.</summary>

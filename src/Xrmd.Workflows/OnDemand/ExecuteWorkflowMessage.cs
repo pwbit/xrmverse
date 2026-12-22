@@ -1,5 +1,4 @@
 using Xrmd.Abstractions;
-using Xrmd.Abstractions.Sdk;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
 using Xrmd.Model.Messages;
@@ -60,7 +59,7 @@ public sealed class ExecuteWorkflowMessage(WorkflowRegistry registry, WorkflowSt
         if (definition.Category != (int)S.Category.Workflow)
             throw XrmdFaultException.InvalidArgument($"The process '{name}' cannot run on demand: only a workflow (category 0) runs with ExecuteWorkflow.");
         if (request.Parameters.TryGetValue(InputArgumentsParameter, out var inputs) && inputs is not null
-            && !IsEmpty(inputs))
+            && !IsEmpty(executor.Edge, inputs))
             throw XrmdFaultException.InvalidArgument(
                 $"The workflow '{name}' cannot take input arguments: xrmverse runs ExecuteWorkflow without InputArguments.");
         if (definition.StateCode != S.ActivatedState || definition.ActiveWorkflowId is not { } activationId
@@ -108,9 +107,10 @@ public sealed class ExecuteWorkflowMessage(WorkflowRegistry registry, WorkflowSt
 
     /// <summary>
     /// An empty argument collection is no argument: the SDK's collection, which the model request carries as it is and which is no
-    /// <see cref="System.Collections.IEnumerable"/>, is read by <see cref="SdkMessages.EmptyArguments"/> (S.2h1d, Decision 8).
+    /// <see cref="System.Collections.IEnumerable"/>, is read by the chain's edge (<see cref="IChainEdge.EmptyArguments"/>; S.2h1d,
+    /// Decision 8; S.2i3b3b, Decision 5).
     /// </summary>
-    private static bool IsEmpty(object arguments) => SdkMessages.EmptyArguments(arguments) ?? arguments switch
+    private static bool IsEmpty(IChainEdge edge, object arguments) => edge.EmptyArguments(arguments) ?? arguments switch
     {
         System.Collections.IEnumerable list => !list.GetEnumerator().MoveNext(),
         _ => false,

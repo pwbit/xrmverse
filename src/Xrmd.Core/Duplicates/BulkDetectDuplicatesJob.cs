@@ -14,7 +14,7 @@ namespace Xrmd.Core.Duplicates;
 /// <summary>
 /// <c>BulkDetectDuplicates</c> (plan 2.15, ruling D15): <see cref="EnqueueAsync"/> checks the request and queues a system job
 /// (<c>asyncoperation.operationtype</c> 8, <see cref="AsyncOperationQueue.BulkDuplicateDetection"/>) whose <c>data</c> is the
-/// query as the caller gave it (<see cref="AsyncContextSerializer.SerializeJobQuery"/>, S.2e4b; S.2i2b, Decision 3); <see cref="RunAsync"/> runs it for the
+/// query as the caller gave it (<see cref="Pipeline.Sandbox.IChainEdge.SerializeJobQuery"/>, S.2e4b; S.2i3b3b, Decision 4); <see cref="RunAsync"/> runs it for the
 /// <see cref="AsyncOperationWorker"/>. The job reads the query's rows as its owner through the query path, page by page (record
 /// and field security apply: a row the owner cannot read is not examined), and for each row and each Published rule of its
 /// table with at least one match (any row of the matching table counts, D13) writes one <c>duplicaterecord</c>
@@ -22,8 +22,8 @@ namespace Xrmd.Core.Duplicates;
 /// <c>duplicaterecordid</c> empty as in Learn's sample), at most <see cref="RecordLimit"/> of them (reaching it is said in the job's <c>message</c>). Each page's records are
 /// written in a transaction of their own.
 /// </summary>
-public sealed class BulkDetectDuplicatesJob(IDbConnectionFactory factory, IMetadataStore store, CoreOperations core, DuplicateRuleCache cache)
-    : IAsyncOperationHandler
+public sealed class BulkDetectDuplicatesJob(IDbConnectionFactory factory, IMetadataStore store, CoreOperations core, DuplicateRuleCache cache,
+    AsyncOperationQueue queue) : IAsyncOperationHandler
 {
     /// <summary>The message name.</summary>
     public const string Message = "BulkDetectDuplicates";
@@ -53,7 +53,7 @@ public sealed class BulkDetectDuplicatesJob(IDbConnectionFactory factory, IMetad
     /// without a Published rule as base. <c>TemplateId</c>, <c>ToRecipients</c>, <c>CCRecipients</c> and
     /// <c>RecurrenceStartTime</c> are accepted and ignored. S.2e4b (Decision 5): <paramref name="request"/> is the model request, whose
     /// <c>Query</c> is a model query definition (anything else is today's "missing"), read with <c>CoreOperations.ReadQuery</c>; the
-    /// table is the model one; the job's <c>data</c> is written from the caller's own query (<see cref="AsyncContextSerializer.SerializeJobQuery"/>, S.2i2b, Decision 3),
+    /// table is the model one; the job's <c>data</c> is written from the caller's own query (<see cref="Pipeline.Sandbox.IChainEdge.SerializeJobQuery"/>, S.2i3b3b, Decision 4),
     /// byte-identical to before.
     /// </summary>
     /// <returns>The <c>asyncoperationid</c> of the job.</returns>
@@ -93,7 +93,7 @@ public sealed class BulkDetectDuplicatesJob(IDbConnectionFactory factory, IMetad
 
         var name = parameters.TryGetValue("JobName", out var jobName) && jobName is string { Length: > 0 } text ? text : Message;
         var job = await queue.EnqueueSystemJobAsync(s, caller, AsyncOperationQueue.BulkDuplicateDetection, name, Message, entity, null,
-            AsyncContextSerializer.SerializeJobQuery(request, query), ct);
+            queue.Edge.SerializeJobQuery(request, query), ct);
         s.OnCommitted(queue.Signal);
         return job;
     }
@@ -104,7 +104,7 @@ public sealed class BulkDetectDuplicatesJob(IDbConnectionFactory factory, IMetad
     {
         ArgumentNullException.ThrowIfNull(run);
         if (string.IsNullOrEmpty(run.Data)) throw XrmdFaultException.InvalidArgument($"The system job of {Message} has no query (data).");
-        var model = CoreOperations.ReadQuery(AsyncContextSerializer.DeserializeQueryDefinition(run.Data));
+        var model = CoreOperations.ReadQuery(AsyncJobData.ReadJobQuery(queue.Edge, run.Data));
         var m = store.GetTable(model.Root.EntityName)
                 ?? throw XrmdFaultException.InvalidArgument($"The entity with a name = '{model.Root.EntityName}' was not found in the MetadataCache.");
         var pk = SystemAttributes.PrimaryIdName(m);

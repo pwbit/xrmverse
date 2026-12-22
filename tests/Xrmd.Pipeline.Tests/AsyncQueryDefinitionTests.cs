@@ -1,13 +1,15 @@
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Xrm.Sdk;
 using Microsoft.Xrm.Sdk.Query;
 using Xrmd.Abstractions.Sdk;
 using Xrmd.Pipeline.Async;
 using Xrmd.Pipeline.Tests.Sdk;
+using Xrmd.Pipeline.Webhooks;
 
 namespace Xrmd.Pipeline.Tests;
 
 /// <summary>
-/// S.2e4b Decision 4: <see cref="AsyncContextSerializer.DeserializeQueryDefinition"/> reads the query of a bulk duplicate detection
+/// S.2e4b Decision 4: <see cref="AsyncJobData.ReadJobQuery"/> reads the query of a bulk duplicate detection
 /// job into the model with the two branches of <see cref="AsyncContextSerializer.DeserializeQuery"/> (the own reader, else the SDK
 /// fallback), so it reads what the SDK reader reads and counts the same fallbacks.
 /// </summary>
@@ -36,7 +38,9 @@ public class AsyncQueryDefinitionTests
         var sdkFallbacks = AsyncContextSerializer.SdkFallbackCount - before;
 
         before = AsyncContextSerializer.SdkFallbackCount;
-        var model = AsyncContextSerializer.DeserializeQueryDefinition(xml);
+        using var sender = new WebhookSender(new PipelineOptions { WebhookTimeout = TimeSpan.FromSeconds(10) },
+            NullLogger<WebhookSender>.Instance);
+        var model = AsyncJobData.ReadJobQuery(new SdkChainEdge(sender), xml);
         var modelFallbacks = AsyncContextSerializer.SdkFallbackCount - before;
 
         Assert.Equal(SdkReferenceSerializers.SerializeQuery(sdk), SdkReferenceSerializers.SerializeQuery(model.ToSdk()));

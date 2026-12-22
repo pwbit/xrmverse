@@ -1,7 +1,12 @@
 using System.Reflection;
 using FluentAssertions;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Xrm.Sdk;
 using Xrmd.Model.Records;
+using Xrmd.Pipeline;
+using Xrmd.Pipeline.Sandbox;
+using Xrmd.Pipeline.Webhooks;
 using Record = Xrmd.Model.Records.Record;
 
 namespace Xrmd.WebApi.Tests;
@@ -18,14 +23,25 @@ public class DeltaPageTests
     private static readonly Guid Row2 = Guid.Parse("d0d0d0d0-0000-4000-8000-00000f6b2402");
 
     private static readonly MethodInfo PageOfMethod =
-        typeof(ODataJson).Assembly.GetType("Xrmd.WebApi.DeltaQuery")?.GetMethod("PageOf", BindingFlags.NonPublic | BindingFlags.Static, null, [typeof(object)], null)
-        ?? throw new InvalidOperationException("DeltaQuery.PageOf(object) not found");
+        typeof(ODataJson).Assembly.GetType("Xrmd.WebApi.DeltaQuery")?.GetMethod("PageOf", BindingFlags.NonPublic | BindingFlags.Static, null,
+            [typeof(object), typeof(IServiceProvider)], null)
+        ?? throw new InvalidOperationException("DeltaQuery.PageOf(object, IServiceProvider) not found");
 
-    private static RecordChanges PageOf(object? value)
+    /// <summary>The sender of the edge below; it lives as long as the test process.</summary>
+    private static readonly WebhookSender Sender = new(new PipelineOptions { WebhookTimeout = TimeSpan.FromSeconds(10) },
+        NullLogger<WebhookSender>.Instance);
+
+    /// <summary>The services of a request: the chain's edge, as the host registers it.</summary>
+    private static readonly IServiceProvider Services =
+        new ServiceCollection().AddSingleton<IChainEdge>(new SdkChainEdge(Sender)).BuildServiceProvider();
+
+    private static RecordChanges PageOf(object? value) => PageOf(value, Services);
+
+    private static RecordChanges PageOf(object? value, IServiceProvider services)
     {
         try
         {
-            return (RecordChanges)PageOfMethod.Invoke(null, [value])!;
+            return (RecordChanges)PageOfMethod.Invoke(null, [value, services])!;
         }
         catch (TargetInvocationException e) when (e.InnerException is not null)
         {
@@ -124,5 +140,22 @@ public class DeltaPageTests
             call.Should().ThrowExactly<InvalidOperationException>(value?.ToString() ?? "null")
                 .WithMessage("RetrieveEntityChanges returned no EntityChanges.");
         }
+    }
+
+    /// <summary>
+    /// The edge is asked for only for a page that is not a model page (S.2i3b3b, Decision 5): with no edge among the services, a model
+    /// page is itself and no page keeps its failure, while an SDK page asks the services for the edge.
+    /// </summary>
+    [Fact]
+    public void PageOf_resolves_the_edge_only_for_a_page_that_is_not_a_model_page()
+    {
+        using var empty = new ServiceCollection().BuildServiceProvider();
+        var page = new RecordChanges { DataToken = "t" };
+
+        PageOf(page, empty).Should().BeSameAs(page);
+        ((Action)(() => PageOf(null, empty))).Should().ThrowExactly<InvalidOperationException>()
+            .WithMessage("RetrieveEntityChanges returned no EntityChanges.");
+        ((Action)(() => PageOf(new BusinessEntityChanges { Changes = [] }, empty))).Should().ThrowExactly<InvalidOperationException>()
+            .WithMessage("*IChainEdge*");
     }
 }

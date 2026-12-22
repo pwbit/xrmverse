@@ -155,5 +155,21 @@ public sealed class PipelineEntryEdgeTests(XrmdFixture fx)
 
         public Response ReadAnswer(Request request, Response response) =>
             Log(nameof(ReadAnswer), () => inner.ReadAnswer(request, response));
+
+        public string SerializeStep(IChainMirror chain, StepContext context) =>
+            Log(nameof(SerializeStep), () => inner.SerializeStep(chain, context));
+
+        public RemoteContext DeserializeStep(IChainMirror chain, string data) =>
+            Log(nameof(DeserializeStep), () => inner.DeserializeStep(chain, data));
+
+        public string SerializeJobQuery(Request request, Xrmd.Model.Query.QueryDefinition query) =>
+            Log(nameof(SerializeJobQuery), () => inner.SerializeJobQuery(request, query));
+
+        public Xrmd.Model.Query.QueryDefinition DeserializeJobQuery(string data) =>
+            Log(nameof(DeserializeJobQuery), () => inner.DeserializeJobQuery(data));
+
+        public bool? EmptyArguments(object value) => Log(nameof(EmptyArguments), () => inner.EmptyArguments(value));
+
+        public RecordChanges? CopyChanges(object value) => Log(nameof(CopyChanges), () => inner.CopyChanges(value));
     }
 }
