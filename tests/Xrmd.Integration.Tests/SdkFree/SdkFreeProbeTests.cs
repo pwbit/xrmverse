@@ -21,6 +21,10 @@ public sealed class SdkFreeProbeTests(XrmdFixture fx, ITestOutputHelper output) 
     private const string StepBaseline = "tests/fixtures/sdk-free-baseline.json";
     private const string AssemblyBaseline = "tests/fixtures/sdk-free-assemblies.json";
 
+    // The adapters are the assembly that references the SDK at the end (spec §5.3, §5.5): never in the baseline, always among the
+    // referencing ones (S.2i3c1, Decision 8).
+    private const string AdaptersAssembly = "Xrmd.Sdk.Adapters";
+
     private readonly List<RunningProcess> _hosts = [];
     private readonly List<string> _databases = [];
 
@@ -85,7 +89,9 @@ public sealed class SdkFreeProbeTests(XrmdFixture fx, ITestOutputHelper output) 
                 referencing.Add(reader.GetString(reader.GetAssemblyDefinition().Name));
         }
 
-        var problems = BaselineProblems(referencing, ReadBaseline(AssemblyBaseline, "referenceSdk"), AssemblyBaseline);
+        referencing.Should().Contain(AdaptersAssembly);
+        var problems = BaselineProblems(referencing.Where(n => n != AdaptersAssembly).ToList(), ReadBaseline(AssemblyBaseline, "referenceSdk"),
+            AssemblyBaseline);
         if (problems.Count > 0)
             throw new Xunit.Sdk.XunitException(string.Join("\n", problems) + "\n\nAssemblies that reference the SDK: " + JsonArrayOf(referencing));
     }

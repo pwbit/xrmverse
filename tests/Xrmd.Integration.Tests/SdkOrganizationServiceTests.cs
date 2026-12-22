@@ -9,10 +9,8 @@ using Xrmd.Abstractions;
 using Xrmd.Abstractions.Sdk;
 using Xrmd.Core;
 using Xrmd.Security;
-using Xrmd.Workflows;
 using ModelRequest = Xrmd.Model.Messages.Request;
 using ModelRecordReference = Xrmd.Model.Records.RecordReference;
-using S = Xrmd.Metadata.WorkflowSchema;
 
 namespace Xrmd.Integration.Tests;
 
@@ -121,10 +119,12 @@ public sealed class SdkOrganizationServiceTests(XrmdFixture fx) : IAsyncLifetime
         {
             Mode = 0, OnDemand = true, OwnerId = new ModelRecordReference { LogicalName = "systemuser", Id = adminUser },
         };
+        Guid? account = null;
+        Guid? job = null;
         try
         {
             await WorkflowTestHelper.ActivateAsync(fx, admin, definition);
-            var account = await admin.CreateAsync(new Entity("account") { ["name"] = name });
+            account = await admin.CreateAsync(new Entity("account") { ["name"] = name });
             var request = new ModelRequest
             {
                 Name = "ExecuteWorkflow", Parameters = { ["WorkflowId"] = definition.Id, ["EntityId"] = account },
@@ -138,13 +138,16 @@ public sealed class SdkOrganizationServiceTests(XrmdFixture fx) : IAsyncLifetime
             mirror.TryGetSdk(answer, out var twin).Should().BeTrue();
             twin.Should().BeOfType<ExecuteWorkflowResponse>();
             answer.Name.Should().Be("ExecuteWorkflow");
-            var job = answer.Results["Id"].Should().BeOfType<Guid>().Subject;
+            job = answer.Results["Id"].Should().BeOfType<Guid>().Subject;
             job.Should().Be(((ExecuteWorkflowResponse)twin!).Id).And.NotBe(Guid.Empty);
             Convert.ToInt64(await TestSql.ScalarAsync(fx.ConnectionString,
                 "SELECT COUNT(*) FROM data.asyncoperation WHERE asyncoperationid = @id", ("@id", job))).Should().Be(1);
         }
         finally
         {
+            if (job is { } jobId)
+                await TestSql.ExecAsync(fx.ConnectionString, "DELETE FROM data.asyncoperation WHERE asyncoperationid = @id", ("@id", jobId));
+            if (account is { } accountId) await admin.DeleteAsync("account", accountId);
             await WorkflowTestHelper.ClearAsync(fx);
         }
     }

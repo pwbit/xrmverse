@@ -1,0 +1,3 @@
+Pipeline:WebhookTimeout string 00:00:00 -> exception Microsoft.Extensions.Options.OptionsValidationException: Pipeline:WebhookTimeout must be a positive time span of at most 24.20:31:23.647, such as 00:01:00.
+Pipeline:WebhookTimeout string 25.00:00:00 -> exception Microsoft.Extensions.Options.OptionsValidationException: Pipeline:WebhookTimeout must be a positive time span of at most 24.20:31:23.647, such as 00:01:00.
+Pipeline:WebhookTimeout string 00:01:00 -> ok TimeSpan 00:01:00

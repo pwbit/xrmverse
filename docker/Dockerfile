@@ -32,6 +32,7 @@ COPY src/Xrmd.Migration/*.csproj src/Xrmd.Migration/
 COPY src/Xrmd.Files/*.csproj src/Xrmd.Files/
 COPY src/Xrmd.Storage.PostgreSql/*.csproj src/Xrmd.Storage.PostgreSql/
 COPY src/Xrmd.Workflows/*.csproj src/Xrmd.Workflows/
+COPY src/Xrmd.Sdk.Adapters/*.csproj src/Xrmd.Sdk.Adapters/
 COPY src/Xrmd.Host/*.csproj src/Xrmd.Host/
 RUN dotnet restore src/Xrmd.Host/Xrmd.Host.csproj
 COPY src/ src/

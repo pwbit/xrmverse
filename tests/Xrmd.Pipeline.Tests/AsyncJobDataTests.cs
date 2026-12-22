@@ -146,4 +146,21 @@ public sealed class AsyncJobDataTests : IDisposable
         actual!.GetType().Should().Be(expected!.GetType());
         actual.Message.Should().Be(expected.Message);
     }
+
+    /// <summary>Every member refuses a null edge by name, before it reads its payload or the chain.</summary>
+    [Fact]
+    public void Every_member_refuses_a_null_edge()
+    {
+        var context = CreateStep(new MR.Record("pb_pipe", G1) { ["pb_name"] = "n" });
+        var data = ContextXml.Write(context.ToRemote());
+        var calls = new Action[]
+        {
+            () => AsyncJobData.WriteStep(null!, _edge.NewChain(), context),
+            () => AsyncJobData.ReadStep(null!, data),
+            () => AsyncJobData.ReadJobQuery(null!, "<x"),
+        };
+
+        foreach (var call in calls)
+            call.Should().Throw<ArgumentNullException>().Which.ParamName.Should().Be("edge");
+    }
 }

@@ -1,7 +1,6 @@
 using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
-using Microsoft.Xrm.Sdk;
 using Xrmd.Abstractions;
 using Xrmd.Abstractions.Storage;
 using Xrmd.Admin;
@@ -19,7 +18,6 @@ using Xrmd.Pipeline;
 using Xrmd.Pipeline.Async;
 using Xrmd.Pipeline.CustomApis;
 using Xrmd.Pipeline.Registration;
-using Xrmd.Pipeline.Sandbox;
 using Xrmd.Pipeline.Tracing;
 using Xrmd.Query.Sql;
 using Xrmd.Security;
@@ -202,8 +200,7 @@ public static class XrmdHost
                 // No organization database, no async jobs (a bare host still serves /healthz).
                 if (string.IsNullOrWhiteSpace(configuration.GetConnectionString("Org"))) options.AsyncWorkerEnabled = false;
             })
-            .Validate(options => Xrmd.Pipeline.Webhooks.WebhookSender.IsValidTimeout(options.WebhookTimeout),
-                Xrmd.Pipeline.Webhooks.WebhookSender.TimeoutOutOfRange)
+            .Validate(options => PipelineOptions.IsValidWebhookTimeout(options.WebhookTimeout), PipelineOptions.WebhookTimeoutOutOfRange)
             .ValidateOnStart();
         services.AddSingleton<StepRegistry>();
         services.AddSingleton<CustomApiRegistry>();
@@ -218,24 +215,13 @@ public static class XrmdHost
         // X.12b: the delivery of those notifications (operationtype 99014) to the flows' callbacks.
         services.AddSingleton<Xrmd.WebApi.Connector.FlowCallbackSender>();
         services.AddScoped<IAsyncOperationHandler, Xrmd.WebApi.Connector.FlowNotificationHandler>();
-        services.AddSingleton<PluginAssemblyLoader>();
-        // (S.2g1, Decision 2; S.2i3a, Decision 6) The registration's plug-in type check and the doctor's assembly check: the loader in an
-        // organization on the Microsoft SDK, a refusal in one on the xrmverse SDK.
-        services.AddSingleton<Xrmd.Pipeline.Registration.IPluginAssemblyInspector>(sp =>
-            sp.GetRequiredService<Xrmd.Abstractions.Sdk.SdkModeInfo>().IsSdkFree
-                ? new Xrmd.Pipeline.Registration.SdkFreePluginAssemblyInspector()
-                : sp.GetRequiredService<PluginAssemblyLoader>());
+        // The Microsoft SDK adapters, loaded by path from the host's folder (S.2i3c1, Decision 5).
+        SdkAdaptersLoader.Load(AppContext.BaseDirectory).AddServices(services);
         services.AddSingleton<RegistrationValidator>();
         // The write-only authvalue of the webhook endpoints (plan 3.2): taken at stage 20, read for the delivery.
         services.AddSingleton<Xrmd.Pipeline.Webhooks.WebhookSecrets>();
         // The files of the custom controls (plan 3.5 UI-1d): written by the solution import, served by /Controls.
         services.AddSingleton<ICustomControlFiles, CustomControlFiles>();
-        // Posts the context to a webhook (plan 3.2), with its own handler: no redirects, connections renewed every 5 minutes.
-        services.AddSingleton(sp => new Xrmd.Pipeline.Webhooks.WebhookSender(sp.GetRequiredService<IOptions<PipelineOptions>>().Value,
-            sp.GetRequiredService<ILogger<Xrmd.Pipeline.Webhooks.WebhookSender>>()));
-        // S.2i3b2a (Decision 4): the model webhook sender the pipeline posts the model context with.
-        services.AddSingleton<Xrmd.Pipeline.Webhooks.IWebhookSender>(sp => sp.GetRequiredService<Xrmd.Pipeline.Webhooks.WebhookSender>());
-        services.AddSingleton(sp => new PluginRunner(sp.GetRequiredService<IOptions<PipelineOptions>>().Value));
         services.AddSingleton<PluginTraceWriter>();
         services.AddSingleton<AsyncOperationQueue>();
         // Runs the queued asynchronous steps; idle when Pipeline:AsyncWorkerEnabled is false or there is no database.
@@ -249,8 +235,6 @@ public static class XrmdHost
         services.AddScoped<Xrmd.Workflows.WorkflowStore>();
         services.AddScoped<Xrmd.Workflows.Actions.ActionMessages>();
         services.AddScoped<Xrmd.Workflows.WorkflowActivation>();
-        // Plan 2.14, W17: runs the custom workflow activities; the engine passes it the executor of the run (never resolved here).
-        services.AddScoped<Xrmd.Workflows.Engine.ICustomActivityHost, Xrmd.Workflows.Custom.CustomActivityRunner>();
         services.AddScoped<Xrmd.Pipeline.Workflows.IWorkflowPipelineHook, Xrmd.Workflows.WorkflowPipelineHook>();
         // Workflow authoring as code (plan 2.21, A18, A19): the service runs every write as the caller through the executor; the
         // solution component writes it needs outside the pipeline go through the metadata operations (Xrmd.Admin).
@@ -266,10 +250,6 @@ public static class XrmdHost
             sp.GetRequiredService<Xrmd.Workflows.Background.WorkflowWaits>(), sp.GetRequiredService<Xrmd.Workflows.Background.WorkflowJobs>,
             sp.GetRequiredService<Xrmd.Workflows.Actions.ActionMessages>));
         services.AddScoped<PipelineExecutor>();
-        // S.2i3b1 (Decision 3): the run of a plug-in step; one SDK step host in every organization.
-        services.AddScoped<IPluginStepHost, SdkPluginStepHost>();
-        // S.2i3b2a (Decision 2): the SDK edge of the execution chains; one edge in every organization, as there is one step host.
-        services.AddSingleton<IChainEdge, SdkChainEdge>();
         services.AddSingleton<Xrmd.Solution.Layers.ComponentLayerStore>();
         services.AddSingleton<SolutionComponentTracker>();
         services.AddSingleton<PublisherPrefixRule>();
@@ -330,7 +310,6 @@ public static class XrmdHost
             !string.IsNullOrWhiteSpace(sp.GetRequiredService<IConfiguration>().GetConnectionString("Org")),
             sp.GetRequiredService<ILogger<MailboxSyncStartup>>(), sp.GetRequiredService<TimeProvider>(), sp.GetService<IMigrationLock>()));
         services.AddScoped<OrganizationService>();
-        services.AddScoped<IOrganizationService>(sp => new SdkOrganizationService(sp.GetRequiredService<OrganizationService>()));
         services.AddSingleton<ODataEdmModelBuilder>();
         services.AddSingleton<ODataQueryParser>();
 
@@ -410,8 +389,8 @@ public static class XrmdHost
         if (app.Configuration.GetSection(TdsRemoval.Section).GetChildren().Any())
             app.Logger.LogWarning(TdsRemoval.SettingsIgnored);
 
-        // The SDK's known-types initialization, before any plug-in assembly can load (see PluginAssemblyLoader).
-        PluginAssemblyLoader.Initialize();
+        // The SDK adapters' start-up work, before any database work (S.2i3c1, Decision 5).
+        SdkAdaptersLoader.Load(AppContext.BaseDirectory).Start();
 
         // Startup DB work only when an organization database is configured (a bare host still serves /healthz).
         if (!string.IsNullOrWhiteSpace(app.Configuration.GetConnectionString("Org")))

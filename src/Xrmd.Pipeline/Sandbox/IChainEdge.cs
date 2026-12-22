@@ -8,9 +8,9 @@ using Xrmd.Pipeline.Webhooks;
 namespace Xrmd.Pipeline.Sandbox;
 
 /// <summary>
-/// What the engine does on the SDK side of its chain: its twins, held levels, the core call, the answers and the response (S.2i3b2a,
-/// Decision 2), the crossing and the parent's view (S.2i3b2b2, Decision 3), the SDK fallbacks of the job data and the two helpers of the
-/// workflow arguments and the delta page (S.2i3b3b, Decision 2), through the chain's handle and the entry's handle.
+/// What the engine does on the SDK side of its chain, through the chain's handle and the entry's handle: its twins, held levels, the
+/// core call, the answers and the response (S.2i3b2a, Decision 2), the crossing and the parent's view (S.2i3b2b2, Decision 3); and, by
+/// value, the SDK fallbacks of the job data and the two helpers of the workflow arguments and the delta page (S.2i3b3b, Decision 2).
 /// </summary>
 public interface IChainEdge
 {

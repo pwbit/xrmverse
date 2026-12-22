@@ -422,6 +422,8 @@ public sealed class MetadataEdgeProbeTests(XrmdFixture fx)
     /// Task 5 (Decision 5): the SDK wrappers of the reads are gone: <see cref="CoreOperations"/> has no public <c>RetrieveEntity</c> or
     /// <c>RetrieveAttribute</c>, <see cref="MetadataOperations"/> no public static <c>Retrieve</c>; the organization service's SDK edge
     /// calls neither core wrapper, and <c>SchemaApplier</c> reads the published metadata through <see cref="MetadataReads.Execute"/>.
+    /// Nor do the SDK classes hold them: <see cref="CoreOperationsSdk"/> has no <c>RetrieveEntity</c> or <c>RetrieveAttribute</c>,
+    /// <see cref="MetadataOperationsSdk"/> no public static <c>Retrieve</c>.
     /// </summary>
     [Fact]
     public void Metadata_read_wrappers_are_gone()
@@ -429,6 +431,10 @@ public sealed class MetadataEdgeProbeTests(XrmdFixture fx)
         typeof(CoreOperations).GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static)
             .Select(m => m.Name).Should().NotContain(["RetrieveEntity", "RetrieveAttribute"]);
         typeof(MetadataOperations).GetMethods(BindingFlags.Public | BindingFlags.Static)
+            .Select(m => m.Name).Should().NotContain("Retrieve");
+        typeof(CoreOperationsSdk).GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static)
+            .Select(m => m.Name).Should().NotContain(["RetrieveEntity", "RetrieveAttribute"]);
+        typeof(MetadataOperationsSdk).GetMethods(BindingFlags.Public | BindingFlags.Static)
             .Select(m => m.Name).Should().NotContain("Retrieve");
         var root = RepositoryRoot();
         // The SDK edge still calls ops.RetrieveUserPrivilegesAsync and ops.RetrieveAppComponentsAsync: only the two metadata wrappers go.

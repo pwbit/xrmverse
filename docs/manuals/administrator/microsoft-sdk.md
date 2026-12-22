@@ -86,6 +86,12 @@ The default `~/.xrmd/sdk` (`%USERPROFILE%\.xrmd\sdk` on Windows) is the same for
   `xrmd sdk install --dir <installation>`, run on the Docker host (it fills `<installation>/sdk`, the folder mounted at
   `/var/lib/xrmd/sdk`).
 
+The host's own Microsoft SDK adapters ship with it as `Xrmd.Sdk.Adapters.dll`, beside `Xrmd.Host.dll` (in the image, in
+`/app`). They are xrmverse code, Apache-2.0, built against the SDK but holding no Microsoft assembly, and the host loads
+them from its own folder at startup. A host whose adapters are missing or cannot be loaded writes
+`This host cannot start: its SDK adapters (<path>) are missing or cannot be loaded. Reinstall xrmverse: the server image ships them next to Xrmd.Host.dll.`
+and exits with code 3, before any start-up database work: no database is created or written.
+
 ### The workflow SDK
 
 - The host does **not** require it. When `Microsoft.Xrm.Sdk.Workflow.dll` is in the folder it loads it after

@@ -1,0 +1,867 @@
+## SqlServer
+Microsoft.AspNetCore.Authentication.AuthenticationMetrics | Singleton | type Microsoft.AspNetCore.Authentication.AuthenticationMetrics
+Microsoft.AspNetCore.Authentication.IAuthenticationConfigurationProvider | Singleton | type Microsoft.AspNetCore.Authentication.DefaultAuthenticationConfigurationProvider
+Microsoft.AspNetCore.Authentication.IAuthenticationHandlerProvider | Scoped | type Microsoft.AspNetCore.Authentication.AuthenticationHandlerProvider
+Microsoft.AspNetCore.Authentication.IAuthenticationSchemeProvider | Singleton | type Microsoft.AspNetCore.Authentication.AuthenticationSchemeProvider
+Microsoft.AspNetCore.Authentication.IAuthenticationService | Scoped | type Microsoft.AspNetCore.Authentication.AuthenticationServiceImpl
+Microsoft.AspNetCore.Authentication.IClaimsTransformation | Singleton | type Microsoft.AspNetCore.Authentication.NoopClaimsTransformation
+Microsoft.AspNetCore.Authentication.ISystemClock | Singleton | type Microsoft.AspNetCore.Authentication.SystemClock
+Microsoft.AspNetCore.Authentication.JwtBearer.JwtBearerHandler | Transient | type Microsoft.AspNetCore.Authentication.JwtBearer.JwtBearerHandler
+Microsoft.AspNetCore.Authorization.AuthorizationMetrics | Singleton | type Microsoft.AspNetCore.Authorization.AuthorizationMetrics
+Microsoft.AspNetCore.Authorization.IAuthorizationEvaluator | Transient | type Microsoft.AspNetCore.Authorization.DefaultAuthorizationEvaluator
+Microsoft.AspNetCore.Authorization.IAuthorizationHandler | Transient | type Microsoft.AspNetCore.Authorization.Infrastructure.PassThroughAuthorizationHandler
+Microsoft.AspNetCore.Authorization.IAuthorizationHandlerContextFactory | Transient | type Microsoft.AspNetCore.Authorization.DefaultAuthorizationHandlerContextFactory
+Microsoft.AspNetCore.Authorization.IAuthorizationHandlerProvider | Transient | type Microsoft.AspNetCore.Authorization.DefaultAuthorizationHandlerProvider
+Microsoft.AspNetCore.Authorization.IAuthorizationMiddlewareResultHandler | Transient | type Microsoft.AspNetCore.Authorization.Policy.AuthorizationMiddlewareResultHandler
+Microsoft.AspNetCore.Authorization.IAuthorizationPolicyProvider | Transient | type Microsoft.AspNetCore.Authorization.DefaultAuthorizationPolicyProvider
+Microsoft.AspNetCore.Authorization.IAuthorizationService | Transient | type Microsoft.AspNetCore.Authorization.DefaultAuthorizationServiceImpl
+Microsoft.AspNetCore.Authorization.Policy.AuthorizationPolicyCache | Singleton | type Microsoft.AspNetCore.Authorization.Policy.AuthorizationPolicyCache
+Microsoft.AspNetCore.Authorization.Policy.AuthorizationPolicyMarkerService | Singleton | type Microsoft.AspNetCore.Authorization.Policy.AuthorizationPolicyMarkerService
+Microsoft.AspNetCore.Authorization.Policy.IPolicyEvaluator | Transient | type Microsoft.AspNetCore.Authorization.Policy.PolicyEvaluator
+Microsoft.AspNetCore.Connections.IConnectionListenerFactory | Singleton | type Microsoft.AspNetCore.Server.Kestrel.Transport.Sockets.SocketTransportFactory
+Microsoft.AspNetCore.Connections.IMemoryPoolFactory<System.Byte> | Singleton | type Microsoft.AspNetCore.Server.Kestrel.Internal.DefaultSimpleMemoryPoolFactory
+Microsoft.AspNetCore.Connections.IMemoryPoolFactory<System.Byte> | Singleton | factory
+Microsoft.AspNetCore.DataProtection.IDataProtectionProvider | Singleton | factory
+Microsoft.AspNetCore.DataProtection.Infrastructure.IApplicationDiscriminator | Singleton | type Microsoft.AspNetCore.DataProtection.Internal.HostingApplicationDiscriminator
+Microsoft.AspNetCore.DataProtection.Internal.IActivator | Singleton | type Microsoft.AspNetCore.DataProtection.TypeForwardingActivator
+Microsoft.AspNetCore.DataProtection.KeyManagement.IKeyManager | Singleton | type Microsoft.AspNetCore.DataProtection.KeyManagement.XmlKeyManager
+Microsoft.AspNetCore.DataProtection.KeyManagement.Internal.IDefaultKeyResolver | Singleton | type Microsoft.AspNetCore.DataProtection.KeyManagement.DefaultKeyResolver
+Microsoft.AspNetCore.DataProtection.KeyManagement.Internal.IKeyRingProvider | Singleton | type Microsoft.AspNetCore.DataProtection.KeyManagement.KeyRingProvider
+Microsoft.AspNetCore.DataProtection.XmlEncryption.ICertificateResolver | Singleton | type Microsoft.AspNetCore.DataProtection.XmlEncryption.CertificateResolver
+Microsoft.AspNetCore.Hosting.Builder.IApplicationBuilderFactory | Singleton | type Microsoft.AspNetCore.Hosting.Builder.ApplicationBuilderFactory
+Microsoft.AspNetCore.Hosting.HostingMetrics | Singleton | type Microsoft.AspNetCore.Hosting.HostingMetrics
+Microsoft.AspNetCore.Hosting.IApplicationLifetime | Singleton | type Microsoft.AspNetCore.Hosting.GenericWebHostApplicationLifetime
+Microsoft.AspNetCore.Hosting.IHostingEnvironment | Singleton | instance Microsoft.AspNetCore.Hosting.HostingEnvironment
+Microsoft.AspNetCore.Hosting.IStartupFilter | Transient | type Microsoft.AspNetCore.HostFilteringStartupFilter
+Microsoft.AspNetCore.Hosting.IStartupFilter | Transient | type Microsoft.AspNetCore.ForwardedHeadersStartupFilter
+Microsoft.AspNetCore.Hosting.IWebHostEnvironment | Singleton | instance Microsoft.AspNetCore.Hosting.HostingEnvironment
+Microsoft.AspNetCore.Hosting.Server.IServer | Singleton | type Microsoft.AspNetCore.Server.Kestrel.Core.KestrelServerImpl
+Microsoft.AspNetCore.Http.IHttpContextAccessor | Singleton | type Microsoft.AspNetCore.Http.HttpContextAccessor
+Microsoft.AspNetCore.Http.IHttpContextFactory | Singleton | type Microsoft.AspNetCore.Http.DefaultHttpContextFactory
+Microsoft.AspNetCore.Http.IMiddlewareFactory | Scoped | type Microsoft.AspNetCore.Http.MiddlewareFactory
+Microsoft.AspNetCore.MemoryPoolMetrics | Singleton | type Microsoft.AspNetCore.MemoryPoolMetrics
+Microsoft.AspNetCore.Routing.EndpointDataSource | Singleton | factory
+Microsoft.AspNetCore.Routing.IEndpointAddressScheme<Microsoft.AspNetCore.Routing.RouteValuesAddress> | Singleton | type Microsoft.AspNetCore.Routing.RouteValuesAddressScheme
+Microsoft.AspNetCore.Routing.IEndpointAddressScheme<System.String> | Singleton | type Microsoft.AspNetCore.Routing.EndpointNameAddressScheme
+Microsoft.AspNetCore.Routing.IInlineConstraintResolver | Transient | type Microsoft.AspNetCore.Routing.DefaultInlineConstraintResolver
+Microsoft.AspNetCore.Routing.Internal.DfaGraphWriter | Singleton | type Microsoft.AspNetCore.Routing.Internal.DfaGraphWriter
+Microsoft.AspNetCore.Routing.LinkGenerator | Singleton | type Microsoft.AspNetCore.Routing.DefaultLinkGenerator
+Microsoft.AspNetCore.Routing.LinkParser | Singleton | type Microsoft.AspNetCore.Routing.DefaultLinkParser
+Microsoft.AspNetCore.Routing.MatcherPolicy | Singleton | type Microsoft.AspNetCore.Routing.Matching.HttpMethodMatcherPolicy
+Microsoft.AspNetCore.Routing.MatcherPolicy | Singleton | type Microsoft.AspNetCore.Routing.Matching.HostMatcherPolicy
+Microsoft.AspNetCore.Routing.MatcherPolicy | Singleton | type Microsoft.AspNetCore.Routing.Matching.AcceptsMatcherPolicy
+Microsoft.AspNetCore.Routing.MatcherPolicy | Singleton | type Microsoft.AspNetCore.Routing.Matching.ContentEncodingNegotiationMatcherPolicy
+Microsoft.AspNetCore.Routing.MatcherPolicy | Singleton | type Xrmd.Host.Ui.UiHosting+ServerPathFallbackPolicy
+Microsoft.AspNetCore.Routing.Matching.DataSourceDependentMatcher+Lifetime | Transient | type Microsoft.AspNetCore.Routing.Matching.DataSourceDependentMatcher+Lifetime
+Microsoft.AspNetCore.Routing.Matching.DfaMatcherBuilder | Transient | type Microsoft.AspNetCore.Routing.Matching.DfaMatcherBuilder
+Microsoft.AspNetCore.Routing.Matching.EndpointMetadataComparer | Singleton | factory
+Microsoft.AspNetCore.Routing.Matching.EndpointSelector | Singleton | type Microsoft.AspNetCore.Routing.Matching.DefaultEndpointSelector
+Microsoft.AspNetCore.Routing.Matching.MatcherFactory | Singleton | type Microsoft.AspNetCore.Routing.Matching.DfaMatcherFactory
+Microsoft.AspNetCore.Routing.ParameterPolicyFactory | Singleton | type Microsoft.AspNetCore.Routing.DefaultParameterPolicyFactory
+Microsoft.AspNetCore.Routing.Patterns.RoutePatternTransformer | Singleton | type Microsoft.AspNetCore.Routing.Patterns.DefaultRoutePatternTransformer
+Microsoft.AspNetCore.Routing.RoutingMarkerService | Singleton | type Microsoft.AspNetCore.Routing.RoutingMarkerService
+Microsoft.AspNetCore.Routing.RoutingMetrics | Singleton | type Microsoft.AspNetCore.Routing.RoutingMetrics
+Microsoft.AspNetCore.Routing.Template.TemplateBinderFactory | Singleton | type Microsoft.AspNetCore.Routing.Template.DefaultTemplateBinderFactory
+Microsoft.AspNetCore.Routing.Tree.TreeRouteBuilder | Transient | factory
+Microsoft.AspNetCore.Server.Kestrel.Core.HttpsConfigurationService+IInitializer | Singleton | type Microsoft.AspNetCore.Server.Kestrel.Core.HttpsConfigurationService+Initializer
+Microsoft.AspNetCore.Server.Kestrel.Core.IHttpsConfigurationService | Singleton | type Microsoft.AspNetCore.Server.Kestrel.Core.HttpsConfigurationService
+Microsoft.AspNetCore.Server.Kestrel.Core.Internal.Infrastructure.IHeartbeatHandler | Singleton | factory
+Microsoft.AspNetCore.Server.Kestrel.Core.Internal.Infrastructure.KestrelMetrics | Singleton | type Microsoft.AspNetCore.Server.Kestrel.Core.Internal.Infrastructure.KestrelMetrics
+Microsoft.AspNetCore.Server.Kestrel.Core.Internal.PinnedBlockMemoryPoolFactory | Singleton | type Microsoft.AspNetCore.Server.Kestrel.Core.Internal.PinnedBlockMemoryPoolFactory
+Microsoft.Extensions.Configuration.IConfiguration | Singleton | factory
+Microsoft.Extensions.DependencyInjection.DefaultHttpClientConfigurationTracker | Singleton | instance Microsoft.Extensions.DependencyInjection.DefaultHttpClientConfigurationTracker
+Microsoft.Extensions.DependencyInjection.HttpClientMappingRegistry | Singleton | instance Microsoft.Extensions.DependencyInjection.HttpClientMappingRegistry
+Microsoft.Extensions.Diagnostics.Metrics.Configuration.IMetricListenerConfigurationFactory | Singleton | type Microsoft.Extensions.Diagnostics.Metrics.Configuration.MetricListenerConfigurationFactory
+Microsoft.Extensions.Diagnostics.Metrics.Configuration.MetricsConfiguration | Singleton | instance Microsoft.Extensions.Diagnostics.Metrics.Configuration.MetricsConfiguration
+Microsoft.Extensions.Diagnostics.Metrics.IMetricsListener | Singleton | type OpenTelemetry.Metrics.OpenTelemetryMetricsListener
+Microsoft.Extensions.Diagnostics.Metrics.MetricsSubscriptionManager | Singleton | type Microsoft.Extensions.Diagnostics.Metrics.MetricsSubscriptionManager
+Microsoft.Extensions.Hosting.HostBuilderContext | Singleton | instance Microsoft.Extensions.Hosting.HostBuilderContext
+Microsoft.Extensions.Hosting.IApplicationLifetime | Singleton | factory
+Microsoft.Extensions.Hosting.IHost | Singleton | factory
+Microsoft.Extensions.Hosting.IHostApplicationLifetime | Singleton | type Microsoft.Extensions.Hosting.Internal.ApplicationLifetime
+Microsoft.Extensions.Hosting.IHostEnvironment | Singleton | instance Microsoft.Extensions.Hosting.Internal.HostingEnvironment
+Microsoft.Extensions.Hosting.IHostLifetime | Singleton | type Microsoft.Extensions.Hosting.Internal.ConsoleLifetime
+Microsoft.Extensions.Hosting.IHostedService | Singleton | type OpenTelemetry.Extensions.Hosting.Implementation.TelemetryHostedService
+Microsoft.Extensions.Hosting.IHostedService | Singleton | factory
+Microsoft.Extensions.Hosting.IHostedService | Singleton | factory
+Microsoft.Extensions.Hosting.IHostedService | Singleton | factory
+Microsoft.Extensions.Hosting.IHostedService | Singleton | factory
+Microsoft.Extensions.Hosting.IHostedService | Singleton | factory
+Microsoft.Extensions.Hosting.IHostedService | Singleton | type Xrmd.Pipeline.Async.AsyncOperationWorker
+Microsoft.Extensions.Hosting.IHostedService | Singleton | factory
+Microsoft.Extensions.Hosting.IHostedService | Singleton | type Microsoft.AspNetCore.DataProtection.Internal.DataProtectionHostedService
+Microsoft.Extensions.Hosting.IHostedService | Singleton | factory
+Microsoft.Extensions.Hosting.IHostedService | Singleton | factory
+Microsoft.Extensions.Hosting.IHostedService | Singleton | type ModelContextProtocol.AspNetCore.IdleTrackingBackgroundService
+Microsoft.Extensions.Hosting.IHostedService | Singleton | factory
+Microsoft.Extensions.Hosting.IHostingEnvironment | Singleton | instance Microsoft.Extensions.Hosting.Internal.HostingEnvironment
+Microsoft.Extensions.Http.DefaultHttpClientFactory | Singleton | type Microsoft.Extensions.Http.DefaultHttpClientFactory
+Microsoft.Extensions.Http.DefaultTypedHttpClientFactory<TClient>+Cache | Singleton | type Microsoft.Extensions.Http.DefaultTypedHttpClientFactory<TClient>+Cache
+Microsoft.Extensions.Http.HttpMessageHandlerBuilder | Transient | type Microsoft.Extensions.Http.DefaultHttpMessageHandlerBuilder
+Microsoft.Extensions.Http.IHttpMessageHandlerBuilderFilter | Singleton | type Microsoft.Extensions.Http.LoggingHttpMessageHandlerBuilderFilter
+Microsoft.Extensions.Http.IHttpMessageHandlerBuilderFilter | Singleton | type Microsoft.Extensions.Http.MetricsFactoryHttpMessageHandlerFilter
+Microsoft.Extensions.Http.ITypedHttpClientFactory<TClient> | Transient | type Microsoft.Extensions.Http.DefaultTypedHttpClientFactory<TClient>
+Microsoft.Extensions.Logging.Configuration.ILoggerProviderConfiguration<T> | Singleton | type Microsoft.Extensions.Logging.Configuration.LoggerProviderConfiguration<T>
+Microsoft.Extensions.Logging.Configuration.ILoggerProviderConfigurationFactory | Singleton | type Microsoft.Extensions.Logging.Configuration.LoggerProviderConfigurationFactory
+Microsoft.Extensions.Logging.Configuration.LoggingConfiguration | Singleton | instance Microsoft.Extensions.Logging.Configuration.LoggingConfiguration
+Microsoft.Extensions.Logging.Console.ConsoleFormatter | Singleton | type Microsoft.Extensions.Logging.Console.JsonConsoleFormatter
+Microsoft.Extensions.Logging.Console.ConsoleFormatter | Singleton | type Microsoft.Extensions.Logging.Console.SystemdConsoleFormatter
+Microsoft.Extensions.Logging.Console.ConsoleFormatter | Singleton | type Microsoft.Extensions.Logging.Console.SimpleConsoleFormatter
+Microsoft.Extensions.Logging.EventSource.LoggingEventSource | Singleton | instance Microsoft.Extensions.Logging.EventSource.LoggingEventSource
+Microsoft.Extensions.Logging.ILogger<TCategoryName> | Singleton | type Microsoft.Extensions.Logging.Logger<T>
+Microsoft.Extensions.Logging.ILoggerFactory | Singleton | type Microsoft.Extensions.Logging.LoggerFactory
+Microsoft.Extensions.Logging.ILoggerProvider | Singleton | type Microsoft.Extensions.Logging.Console.ConsoleLoggerProvider
+Microsoft.Extensions.Logging.ILoggerProvider | Singleton | type Microsoft.Extensions.Logging.Debug.DebugLoggerProvider
+Microsoft.Extensions.Logging.ILoggerProvider | Singleton | type Microsoft.Extensions.Logging.EventSource.EventSourceLoggerProvider
+Microsoft.Extensions.Logging.ILoggerProvider | Singleton | instance Xrmd.Admin.LogRingBuffer
+Microsoft.Extensions.ObjectPool.ObjectPool<Microsoft.AspNetCore.Routing.UriBuildingContext> | Singleton | factory
+Microsoft.Extensions.ObjectPool.ObjectPoolProvider | Transient | type Microsoft.Extensions.ObjectPool.DefaultObjectPoolProvider
+Microsoft.Extensions.Options.IConfigureOptions<Microsoft.AspNetCore.Authentication.AuthenticationOptions> | Singleton | instance Microsoft.Extensions.Options.ConfigureNamedOptions<Microsoft.AspNetCore.Authentication.AuthenticationOptions>
+Microsoft.Extensions.Options.IConfigureOptions<Microsoft.AspNetCore.Authentication.AuthenticationOptions> | Singleton | instance Microsoft.Extensions.Options.ConfigureNamedOptions<Microsoft.AspNetCore.Authentication.AuthenticationOptions>
+Microsoft.Extensions.Options.IConfigureOptions<Microsoft.AspNetCore.Authentication.JwtBearer.JwtBearerOptions> | Singleton | type Microsoft.AspNetCore.Authentication.JwtBearerConfigureOptions
+Microsoft.Extensions.Options.IConfigureOptions<Microsoft.AspNetCore.Authentication.JwtBearer.JwtBearerOptions> | Singleton | instance Microsoft.Extensions.Options.ConfigureNamedOptions<Microsoft.AspNetCore.Authentication.JwtBearer.JwtBearerOptions>
+Microsoft.Extensions.Options.IConfigureOptions<Microsoft.AspNetCore.Authentication.JwtBearer.JwtBearerOptions> | Transient | factory
+Microsoft.Extensions.Options.IConfigureOptions<Microsoft.AspNetCore.Authorization.AuthorizationOptions> | Singleton | instance Microsoft.Extensions.Options.ConfigureNamedOptions<Microsoft.AspNetCore.Authorization.AuthorizationOptions>
+Microsoft.Extensions.Options.IConfigureOptions<Microsoft.AspNetCore.Builder.ForwardedHeadersOptions> | Transient | type Microsoft.AspNetCore.ForwardedHeadersOptionsSetup
+Microsoft.Extensions.Options.IConfigureOptions<Microsoft.AspNetCore.DataProtection.DataProtectionOptions> | Transient | type Microsoft.AspNetCore.DataProtection.Internal.DataProtectionOptionsSetup
+Microsoft.Extensions.Options.IConfigureOptions<Microsoft.AspNetCore.DataProtection.KeyManagement.KeyManagementOptions> | Singleton | type Microsoft.AspNetCore.DataProtection.Internal.KeyManagementOptionsSetup
+Microsoft.Extensions.Options.IConfigureOptions<Microsoft.AspNetCore.Hosting.GenericWebHostServiceOptions> | Singleton | instance Microsoft.Extensions.Options.ConfigureNamedOptions<Microsoft.AspNetCore.Hosting.GenericWebHostServiceOptions>
+Microsoft.Extensions.Options.IConfigureOptions<Microsoft.AspNetCore.Hosting.GenericWebHostServiceOptions> | Singleton | instance Microsoft.Extensions.Options.ConfigureNamedOptions<Microsoft.AspNetCore.Hosting.GenericWebHostServiceOptions>
+Microsoft.Extensions.Options.IConfigureOptions<Microsoft.AspNetCore.Routing.RouteHandlerOptions> | Transient | type Microsoft.AspNetCore.Routing.ConfigureRouteHandlerOptions
+Microsoft.Extensions.Options.IConfigureOptions<Microsoft.AspNetCore.Routing.RouteOptions> | Transient | factory
+Microsoft.Extensions.Options.IConfigureOptions<Microsoft.AspNetCore.Routing.RouteOptions> | Singleton | type Microsoft.Extensions.DependencyInjection.RegexInlineRouteConstraintSetup
+Microsoft.Extensions.Options.IConfigureOptions<Microsoft.AspNetCore.Server.Kestrel.Core.KestrelServerOptions> | Transient | type Microsoft.AspNetCore.Server.Kestrel.Core.Internal.KestrelServerOptionsSetup
+Microsoft.Extensions.Options.IConfigureOptions<Microsoft.AspNetCore.Server.Kestrel.Core.KestrelServerOptions> | Singleton | instance Microsoft.Extensions.Options.ConfigureNamedOptions<Microsoft.AspNetCore.Server.Kestrel.Core.KestrelServerOptions>
+Microsoft.Extensions.Options.IConfigureOptions<Microsoft.AspNetCore.Server.Kestrel.Transport.Quic.QuicTransportOptions> | Singleton | instance Microsoft.Extensions.Options.ConfigureNamedOptions<Microsoft.AspNetCore.Server.Kestrel.Transport.Quic.QuicTransportOptions>
+Microsoft.Extensions.Options.IConfigureOptions<Microsoft.AspNetCore.Server.Kestrel.Transport.Sockets.SocketTransportOptions> | Transient | factory
+Microsoft.Extensions.Options.IConfigureOptions<Microsoft.Extensions.DependencyInjection.MetricsServiceExtensions+NoOpOptions> | Singleton | type Microsoft.Extensions.DependencyInjection.MetricsServiceExtensions+SubscriptionActivator
+Microsoft.Extensions.Options.IConfigureOptions<Microsoft.Extensions.Diagnostics.Metrics.MetricsOptions> | Singleton | instance Microsoft.Extensions.Diagnostics.Metrics.Configuration.MetricsConfigureOptions
+Microsoft.Extensions.Options.IConfigureOptions<Microsoft.Extensions.Hosting.HostOptions> | Singleton | instance Microsoft.Extensions.Options.ConfigureNamedOptions<Microsoft.Extensions.Hosting.HostOptions>
+Microsoft.Extensions.Options.IConfigureOptions<Microsoft.Extensions.Http.HttpClientFactoryOptions> | Singleton | instance Microsoft.Extensions.Options.ConfigureNamedOptions<Microsoft.Extensions.Http.HttpClientFactoryOptions>
+Microsoft.Extensions.Options.IConfigureOptions<Microsoft.Extensions.Logging.Console.ConsoleFormatterOptions> | Singleton | type Microsoft.Extensions.Logging.ConsoleFormatterConfigureOptions
+Microsoft.Extensions.Options.IConfigureOptions<Microsoft.Extensions.Logging.Console.ConsoleLoggerOptions> | Singleton | type Microsoft.Extensions.Logging.ConsoleLoggerConfigureOptions
+Microsoft.Extensions.Options.IConfigureOptions<Microsoft.Extensions.Logging.Console.JsonConsoleFormatterOptions> | Singleton | type Microsoft.Extensions.Logging.ConsoleFormatterConfigureOptions
+Microsoft.Extensions.Options.IConfigureOptions<Microsoft.Extensions.Logging.Console.SimpleConsoleFormatterOptions> | Singleton | type Microsoft.Extensions.Logging.ConsoleFormatterConfigureOptions
+Microsoft.Extensions.Options.IConfigureOptions<Microsoft.Extensions.Logging.LoggerFactoryOptions> | Singleton | instance Microsoft.Extensions.Options.ConfigureNamedOptions<Microsoft.Extensions.Logging.LoggerFactoryOptions>
+Microsoft.Extensions.Options.IConfigureOptions<Microsoft.Extensions.Logging.LoggerFilterOptions> | Singleton | instance Microsoft.Extensions.Logging.DefaultLoggerLevelConfigureOptions
+Microsoft.Extensions.Options.IConfigureOptions<Microsoft.Extensions.Logging.LoggerFilterOptions> | Singleton | instance Microsoft.Extensions.Logging.LoggerFilterConfigureOptions
+Microsoft.Extensions.Options.IConfigureOptions<Microsoft.Extensions.Logging.LoggerFilterOptions> | Singleton | type Microsoft.Extensions.Logging.EventLogFiltersConfigureOptions
+Microsoft.Extensions.Options.IConfigureOptions<Microsoft.Extensions.Options.StartupValidatorOptions> | Transient | factory
+Microsoft.Extensions.Options.IConfigureOptions<Microsoft.Extensions.Options.StartupValidatorOptions> | Transient | factory
+Microsoft.Extensions.Options.IConfigureOptions<Microsoft.Extensions.Options.StartupValidatorOptions> | Transient | factory
+Microsoft.Extensions.Options.IConfigureOptions<Microsoft.Extensions.Options.StartupValidatorOptions> | Transient | factory
+Microsoft.Extensions.Options.IConfigureOptions<Microsoft.Extensions.Options.StartupValidatorOptions> | Transient | factory
+Microsoft.Extensions.Options.IConfigureOptions<Microsoft.Extensions.Options.StartupValidatorOptions> | Transient | factory
+Microsoft.Extensions.Options.IConfigureOptions<Microsoft.Extensions.Options.StartupValidatorOptions> | Transient | factory
+Microsoft.Extensions.Options.IConfigureOptions<Microsoft.Extensions.Options.StartupValidatorOptions> | Transient | factory
+Microsoft.Extensions.Options.IConfigureOptions<Microsoft.Extensions.Options.StartupValidatorOptions> | Transient | factory
+Microsoft.Extensions.Options.IConfigureOptions<Microsoft.Extensions.Options.StartupValidatorOptions> | Transient | factory
+Microsoft.Extensions.Options.IConfigureOptions<Microsoft.Extensions.Options.StartupValidatorOptions> | Transient | factory
+Microsoft.Extensions.Options.IConfigureOptions<ModelContextProtocol.AspNetCore.HttpServerTransportOptions> | Transient | type ModelContextProtocol.AspNetCore.HttpServerTransportOptionsSetup
+Microsoft.Extensions.Options.IConfigureOptions<ModelContextProtocol.AspNetCore.HttpServerTransportOptions> | Singleton | instance Microsoft.Extensions.Options.ConfigureNamedOptions<ModelContextProtocol.AspNetCore.HttpServerTransportOptions>
+Microsoft.Extensions.Options.IConfigureOptions<ModelContextProtocol.Server.McpServerOptions> | Transient | type ModelContextProtocol.McpServerOptionsSetup
+Microsoft.Extensions.Options.IConfigureOptions<ModelContextProtocol.Server.McpServerOptions> | Singleton | instance Microsoft.Extensions.Options.ConfigureNamedOptions<ModelContextProtocol.Server.McpServerOptions>
+Microsoft.Extensions.Options.IConfigureOptions<Xrmd.Core.Mail.MailboxSyncOptions> | Singleton | instance Microsoft.Extensions.Options.NamedConfigureFromConfigurationOptions<Xrmd.Core.Mail.MailboxSyncOptions>
+Microsoft.Extensions.Options.IConfigureOptions<Xrmd.Pipeline.Async.RollupOptions> | Singleton | instance Microsoft.Extensions.Options.NamedConfigureFromConfigurationOptions<Xrmd.Pipeline.Async.RollupOptions>
+Microsoft.Extensions.Options.IConfigureOptions<Xrmd.Pipeline.PipelineOptions> | Singleton | instance Microsoft.Extensions.Options.NamedConfigureFromConfigurationOptions<Xrmd.Pipeline.PipelineOptions>
+Microsoft.Extensions.Options.IConfigureOptions<Xrmd.WebApi.Connector.ConnectorOptions> | Singleton | instance Microsoft.Extensions.Options.NamedConfigureFromConfigurationOptions<Xrmd.WebApi.Connector.ConnectorOptions>
+Microsoft.Extensions.Options.IOptions<TOptions> | Singleton | type Microsoft.Extensions.Options.UnnamedOptionsManager<TOptions>
+Microsoft.Extensions.Options.IOptionsChangeTokenSource<Microsoft.AspNetCore.HostFiltering.HostFilteringOptions> | Singleton | instance Microsoft.Extensions.Options.ConfigurationChangeTokenSource<Microsoft.AspNetCore.HostFiltering.HostFilteringOptions>
+Microsoft.Extensions.Options.IOptionsChangeTokenSource<Microsoft.Extensions.Diagnostics.Metrics.MetricsOptions> | Singleton | instance Microsoft.Extensions.Options.ConfigurationChangeTokenSource<Microsoft.Extensions.Diagnostics.Metrics.MetricsOptions>
+Microsoft.Extensions.Options.IOptionsChangeTokenSource<Microsoft.Extensions.Logging.Console.ConsoleFormatterOptions> | Singleton | type Microsoft.Extensions.Logging.ConsoleLoggerFormatterOptionsChangeTokenSource<Microsoft.Extensions.Logging.Console.SystemdConsoleFormatter, Microsoft.Extensions.Logging.Console.ConsoleFormatterOptions>
+Microsoft.Extensions.Options.IOptionsChangeTokenSource<Microsoft.Extensions.Logging.Console.ConsoleLoggerOptions> | Singleton | type Microsoft.Extensions.Logging.Configuration.LoggerProviderOptionsChangeTokenSource<Microsoft.Extensions.Logging.Console.ConsoleLoggerOptions, Microsoft.Extensions.Logging.Console.ConsoleLoggerProvider>
+Microsoft.Extensions.Options.IOptionsChangeTokenSource<Microsoft.Extensions.Logging.Console.JsonConsoleFormatterOptions> | Singleton | type Microsoft.Extensions.Logging.ConsoleLoggerFormatterOptionsChangeTokenSource<Microsoft.Extensions.Logging.Console.JsonConsoleFormatter, Microsoft.Extensions.Logging.Console.JsonConsoleFormatterOptions>
+Microsoft.Extensions.Options.IOptionsChangeTokenSource<Microsoft.Extensions.Logging.Console.SimpleConsoleFormatterOptions> | Singleton | type Microsoft.Extensions.Logging.ConsoleLoggerFormatterOptionsChangeTokenSource<Microsoft.Extensions.Logging.Console.SimpleConsoleFormatter, Microsoft.Extensions.Logging.Console.SimpleConsoleFormatterOptions>
+Microsoft.Extensions.Options.IOptionsChangeTokenSource<Microsoft.Extensions.Logging.LoggerFilterOptions> | Singleton | instance Microsoft.Extensions.Options.ConfigurationChangeTokenSource<Microsoft.Extensions.Logging.LoggerFilterOptions>
+Microsoft.Extensions.Options.IOptionsChangeTokenSource<Microsoft.Extensions.Logging.LoggerFilterOptions> | Singleton | type Microsoft.Extensions.Logging.EventLogFiltersConfigureOptionsChangeSource
+Microsoft.Extensions.Options.IOptionsChangeTokenSource<Xrmd.Core.Mail.MailboxSyncOptions> | Singleton | instance Microsoft.Extensions.Options.ConfigurationChangeTokenSource<Xrmd.Core.Mail.MailboxSyncOptions>
+Microsoft.Extensions.Options.IOptionsChangeTokenSource<Xrmd.Pipeline.Async.RollupOptions> | Singleton | instance Microsoft.Extensions.Options.ConfigurationChangeTokenSource<Xrmd.Pipeline.Async.RollupOptions>
+Microsoft.Extensions.Options.IOptionsChangeTokenSource<Xrmd.Pipeline.PipelineOptions> | Singleton | instance Microsoft.Extensions.Options.ConfigurationChangeTokenSource<Xrmd.Pipeline.PipelineOptions>
+Microsoft.Extensions.Options.IOptionsChangeTokenSource<Xrmd.WebApi.Connector.ConnectorOptions> | Singleton | instance Microsoft.Extensions.Options.ConfigurationChangeTokenSource<Xrmd.WebApi.Connector.ConnectorOptions>
+Microsoft.Extensions.Options.IOptionsFactory<OpenTelemetry.Instrumentation.AspNetCore.AspNetCoreTraceInstrumentationOptions> | Singleton | factory
+Microsoft.Extensions.Options.IOptionsFactory<OpenTelemetry.Metrics.MetricReaderOptions> | Singleton | factory
+Microsoft.Extensions.Options.IOptionsFactory<OpenTelemetry.Metrics.PeriodicExportingMetricReaderOptions> | Singleton | factory
+Microsoft.Extensions.Options.IOptionsFactory<OpenTelemetry.SelfDiagnostics.SelfDiagnosticsOptions> | Singleton | factory
+Microsoft.Extensions.Options.IOptionsFactory<OpenTelemetry.Trace.ActivityExportProcessorOptions> | Singleton | factory
+Microsoft.Extensions.Options.IOptionsFactory<OpenTelemetry.Trace.BatchExportActivityProcessorOptions> | Singleton | factory
+Microsoft.Extensions.Options.IOptionsFactory<TOptions> | Transient | type Microsoft.Extensions.Options.OptionsFactory<TOptions>
+Microsoft.Extensions.Options.IOptionsMonitor<TOptions> | Singleton | type Microsoft.Extensions.Options.OptionsMonitor<TOptions>
+Microsoft.Extensions.Options.IOptionsMonitorCache<TOptions> | Singleton | type Microsoft.Extensions.Options.OptionsCache<TOptions>
+Microsoft.Extensions.Options.IOptionsSnapshot<TOptions> | Scoped | type Microsoft.Extensions.Options.OptionsManager<TOptions>
+Microsoft.Extensions.Options.IPostConfigureOptions<Microsoft.AspNetCore.Authentication.JwtBearer.JwtBearerOptions> | Singleton | type Microsoft.AspNetCore.Authentication.JwtBearer.JwtBearerPostConfigureOptions
+Microsoft.Extensions.Options.IPostConfigureOptions<Microsoft.AspNetCore.Authentication.JwtBearer.JwtBearerOptions> | Singleton | type Microsoft.AspNetCore.Authentication.AuthenticationBuilder+PostConfigureAuthenticationSchemeOptions<Microsoft.AspNetCore.Authentication.JwtBearer.JwtBearerOptions>
+Microsoft.Extensions.Options.IPostConfigureOptions<Microsoft.AspNetCore.DataProtection.KeyManagement.KeyManagementOptions> | Singleton | type Microsoft.AspNetCore.DataProtection.Internal.KeyManagementOptionsPostSetup
+Microsoft.Extensions.Options.IPostConfigureOptions<Microsoft.AspNetCore.HostFiltering.HostFilteringOptions> | Singleton | instance Microsoft.Extensions.Options.PostConfigureOptions<Microsoft.AspNetCore.HostFiltering.HostFilteringOptions>
+Microsoft.Extensions.Options.IPostConfigureOptions<ModelContextProtocol.Server.McpServerOptions> | Transient | type ModelContextProtocol.AspNetCore.AuthorizationFilterSetup
+Microsoft.Extensions.Options.IPostConfigureOptions<ModelContextProtocol.Server.McpServerOptions> | Transient | type ModelContextProtocol.AspNetCore.AuthorizationCallToolFilterGuardSetup
+Microsoft.Extensions.Options.IPostConfigureOptions<Xrmd.Pipeline.PipelineOptions> | Transient | factory
+Microsoft.Extensions.Options.IStartupValidator | Transient | type Microsoft.Extensions.Options.StartupValidator
+Microsoft.Extensions.Options.IValidateOptions<Microsoft.AspNetCore.Authentication.JwtBearer.JwtBearerOptions> | Singleton | instance Microsoft.Extensions.Options.ValidateOptions<Microsoft.AspNetCore.Authentication.JwtBearer.JwtBearerOptions>
+Microsoft.Extensions.Options.IValidateOptions<Xrmd.Core.Mail.MailboxSyncOptions> | Singleton | instance Microsoft.Extensions.Options.ValidateOptions<Xrmd.Core.Mail.MailboxSyncOptions>
+Microsoft.Extensions.Options.IValidateOptions<Xrmd.Core.Mail.MailboxSyncOptions> | Singleton | instance Microsoft.Extensions.Options.ValidateOptions<Xrmd.Core.Mail.MailboxSyncOptions>
+Microsoft.Extensions.Options.IValidateOptions<Xrmd.Pipeline.Async.RollupOptions> | Singleton | instance Microsoft.Extensions.Options.ValidateOptions<Xrmd.Pipeline.Async.RollupOptions>
+Microsoft.Extensions.Options.IValidateOptions<Xrmd.Pipeline.Async.RollupOptions> | Singleton | instance Microsoft.Extensions.Options.ValidateOptions<Xrmd.Pipeline.Async.RollupOptions>
+Microsoft.Extensions.Options.IValidateOptions<Xrmd.Pipeline.PipelineOptions> | Singleton | instance Microsoft.Extensions.Options.ValidateOptions<Xrmd.Pipeline.PipelineOptions>
+Microsoft.Xrm.Sdk.IOrganizationService | Scoped | factory
+ModelContextProtocol.AspNetCore.SseHandler | Singleton | type ModelContextProtocol.AspNetCore.SseHandler
+ModelContextProtocol.AspNetCore.StatefulSessionManager | Singleton | type ModelContextProtocol.AspNetCore.StatefulSessionManager
+ModelContextProtocol.AspNetCore.StreamableHttpHandler | Singleton | type ModelContextProtocol.AspNetCore.StreamableHttpHandler
+ModelContextProtocol.Server.McpServerResource | Singleton | factory
+ModelContextProtocol.Server.McpServerResource | Singleton | factory
+ModelContextProtocol.Server.McpServerTool | Singleton | factory
+ModelContextProtocol.Server.McpServerTool | Singleton | factory
+ModelContextProtocol.Server.McpServerTool | Singleton | factory
+ModelContextProtocol.Server.McpServerTool | Singleton | factory
+ModelContextProtocol.Server.McpServerTool | Singleton | factory
+ModelContextProtocol.Server.McpServerTool | Singleton | factory
+ModelContextProtocol.Server.McpServerTool | Singleton | factory
+ModelContextProtocol.Server.McpServerTool | Singleton | factory
+ModelContextProtocol.Server.McpServerTool | Singleton | factory
+ModelContextProtocol.Server.McpServerTool | Singleton | factory
+ModelContextProtocol.Server.McpServerTool | Singleton | factory
+ModelContextProtocol.Server.McpServerTool | Singleton | factory
+ModelContextProtocol.Server.McpServerTool | Singleton | factory
+ModelContextProtocol.Server.McpServerTool | Singleton | factory
+ModelContextProtocol.Server.McpServerTool | Singleton | factory
+ModelContextProtocol.Server.McpServerTool | Singleton | factory
+ModelContextProtocol.Server.McpServerTool | Singleton | factory
+ModelContextProtocol.Server.McpServerTool | Singleton | factory
+ModelContextProtocol.Server.McpServerTool | Singleton | factory
+ModelContextProtocol.Server.McpServerTool | Singleton | factory
+ModelContextProtocol.Server.McpServerTool | Singleton | factory
+ModelContextProtocol.Server.McpServerTool | Singleton | factory
+ModelContextProtocol.Server.McpServerTool | Singleton | factory
+ModelContextProtocol.Server.McpServerTool | Singleton | factory
+ModelContextProtocol.Server.McpServerTool | Singleton | factory
+ModelContextProtocol.Server.McpServerTool | Singleton | factory
+ModelContextProtocol.Server.McpServerTool | Singleton | factory
+OpenTelemetry.ITelemetryHostInitializer | Singleton | type OpenTelemetry.Extensions.Hosting.Implementation.TelemetryHostInitializer
+OpenTelemetry.Instrumentation.AspNetCore.AspNetCoreInstrumentationProvider | Singleton | type OpenTelemetry.Instrumentation.AspNetCore.AspNetCoreInstrumentationProvider
+OpenTelemetry.Logs.IConfigureLoggerProviderBuilder | Singleton | instance OpenTelemetry.Logs.OpenTelemetryDependencyInjectionLoggingServiceCollectionExtensions+ConfigureLoggerProviderBuilderCallbackWrapper
+OpenTelemetry.Logs.IConfigureLoggerProviderBuilder | Singleton | instance OpenTelemetry.Logs.OpenTelemetryDependencyInjectionLoggingServiceCollectionExtensions+ConfigureLoggerProviderBuilderCallbackWrapper
+OpenTelemetry.Metrics.IConfigureMeterProviderBuilder | Singleton | instance OpenTelemetry.Metrics.OpenTelemetryDependencyInjectionMetricsServiceCollectionExtensions+ConfigureMeterProviderBuilderCallbackWrapper
+OpenTelemetry.Metrics.IConfigureMeterProviderBuilder | Singleton | instance OpenTelemetry.Metrics.OpenTelemetryDependencyInjectionMetricsServiceCollectionExtensions+ConfigureMeterProviderBuilderCallbackWrapper
+OpenTelemetry.Metrics.IConfigureMeterProviderBuilder | Singleton | instance OpenTelemetry.Metrics.OpenTelemetryDependencyInjectionMetricsServiceCollectionExtensions+ConfigureMeterProviderBuilderCallbackWrapper
+OpenTelemetry.Metrics.IConfigureMeterProviderBuilder | Singleton | instance OpenTelemetry.Metrics.OpenTelemetryDependencyInjectionMetricsServiceCollectionExtensions+ConfigureMeterProviderBuilderCallbackWrapper
+OpenTelemetry.Metrics.IConfigureMeterProviderBuilder | Singleton | instance OpenTelemetry.Metrics.OpenTelemetryDependencyInjectionMetricsServiceCollectionExtensions+ConfigureMeterProviderBuilderCallbackWrapper
+OpenTelemetry.Metrics.MeterProvider | Singleton | factory
+OpenTelemetry.Metrics.MeterProviderBuilderSdk | Singleton | type OpenTelemetry.Metrics.MeterProviderBuilderSdk
+OpenTelemetry.Trace.IConfigureTracerProviderBuilder | Singleton | instance OpenTelemetry.Trace.OpenTelemetryDependencyInjectionTracingServiceCollectionExtensions+ConfigureTracerProviderBuilderCallbackWrapper
+OpenTelemetry.Trace.IConfigureTracerProviderBuilder | Singleton | instance OpenTelemetry.Trace.OpenTelemetryDependencyInjectionTracingServiceCollectionExtensions+ConfigureTracerProviderBuilderCallbackWrapper
+OpenTelemetry.Trace.IConfigureTracerProviderBuilder | Singleton | instance OpenTelemetry.Trace.OpenTelemetryDependencyInjectionTracingServiceCollectionExtensions+ConfigureTracerProviderBuilderCallbackWrapper
+OpenTelemetry.Trace.IConfigureTracerProviderBuilder | Singleton | instance OpenTelemetry.Trace.OpenTelemetryDependencyInjectionTracingServiceCollectionExtensions+ConfigureTracerProviderBuilderCallbackWrapper
+OpenTelemetry.Trace.IConfigureTracerProviderBuilder | Singleton | instance OpenTelemetry.Trace.OpenTelemetryDependencyInjectionTracingServiceCollectionExtensions+ConfigureTracerProviderBuilderCallbackWrapper
+OpenTelemetry.Trace.IConfigureTracerProviderBuilder | Singleton | instance OpenTelemetry.Trace.OpenTelemetryDependencyInjectionTracingServiceCollectionExtensions+ConfigureTracerProviderBuilderCallbackWrapper
+OpenTelemetry.Trace.TracerProvider | Singleton | factory
+OpenTelemetry.Trace.TracerProviderBuilderSdk | Singleton | type OpenTelemetry.Trace.TracerProviderBuilderSdk
+System.Diagnostics.ActivitySource | Singleton | factory
+System.Diagnostics.DiagnosticListener | Singleton | factory
+System.Diagnostics.DiagnosticSource | Singleton | factory
+System.Diagnostics.DistributedContextPropagator | Singleton | instance System.Diagnostics.W3CPropagator
+System.Diagnostics.Metrics.IMeterFactory | Singleton | type Microsoft.Extensions.Diagnostics.Metrics.DefaultMeterFactory
+System.Net.Http.HttpClient | Transient | factory
+System.Net.Http.IHttpClientFactory | Singleton | factory
+System.Net.Http.IHttpMessageHandlerFactory | Singleton | factory
+System.Text.Encodings.Web.HtmlEncoder | Singleton | factory
+System.Text.Encodings.Web.JavaScriptEncoder | Singleton | factory
+System.Text.Encodings.Web.UrlEncoder | Singleton | factory
+System.TimeProvider | Singleton | instance System.TimeProvider+SystemTimeProvider
+Xrmd.Abstractions.IAttributeDeletedHandler | Singleton | factory
+Xrmd.Abstractions.IAttributeSecurityChangedHandler | Singleton | factory
+Xrmd.Abstractions.ICurrentUser | Scoped | type Xrmd.WebApi.CurrentUser
+Xrmd.Abstractions.IDbConnectionFactory | Singleton | factory
+Xrmd.Abstractions.IEntityCreatedHandler | Singleton | factory
+Xrmd.Abstractions.IEntityCreatedHandler | Singleton | factory
+Xrmd.Abstractions.IEntityDeletedHandler | Singleton | factory
+Xrmd.Abstractions.IEntityDeletedHandler | Singleton | factory
+Xrmd.Abstractions.IEntityDeletedHandler | Singleton | factory
+Xrmd.Abstractions.IEntityDeletedHandler | Singleton | factory
+Xrmd.Abstractions.IEntityDeletedHandler | Singleton | factory
+Xrmd.Abstractions.IGitChangeSink | Singleton | type Xrmd.Admin.Git.GitChangeSink
+Xrmd.Abstractions.IMetadataStore | Singleton | type Xrmd.Metadata.MetadataStore
+Xrmd.Abstractions.IMigrationLock | Singleton | factory
+Xrmd.Abstractions.IRecordWriteObserver | Scoped | factory
+Xrmd.Abstractions.Sdk.SdkModeInfo | Singleton | instance Xrmd.Abstractions.Sdk.SdkModeInfo
+Xrmd.Abstractions.Storage.ISqlDialect | Singleton | factory
+Xrmd.Admin.AsyncQueueGauge | Singleton | type Xrmd.Admin.AsyncQueueGauge
+Xrmd.Admin.AsyncQueueStats | Singleton | type Xrmd.Admin.AsyncQueueStats
+Xrmd.Admin.DoctorReport | Singleton | type Xrmd.Admin.DoctorReport
+Xrmd.Admin.Git.GitBindingStore | Singleton | type Xrmd.Admin.Git.GitBindingStore
+Xrmd.Admin.Git.GitCancelPlanner | Scoped | type Xrmd.Admin.Git.GitCancelPlanner
+Xrmd.Admin.Git.GitChecksService | Singleton | type Xrmd.Admin.Git.GitChecksService
+Xrmd.Admin.Git.GitCommitProcessor | Singleton | type Xrmd.Admin.Git.GitCommitProcessor
+Xrmd.Admin.Git.GitCommitQueueStore | Singleton | type Xrmd.Admin.Git.GitCommitQueueStore
+Xrmd.Admin.Git.GitEventLog | Singleton | type Xrmd.Admin.Git.GitEventLog
+Xrmd.Admin.Git.GitSessionCanceller | Scoped | type Xrmd.Admin.Git.GitSessionCanceller
+Xrmd.Admin.Git.GitSessionService | Singleton | type Xrmd.Admin.Git.GitSessionService
+Xrmd.Admin.Git.GitSessionStore | Singleton | type Xrmd.Admin.Git.GitSessionStore
+Xrmd.Admin.Git.GitSnapshotBuilder | Singleton | type Xrmd.Admin.Git.GitSnapshotBuilder
+Xrmd.Admin.Git.Hosts.GitHostClientFactory | Singleton | factory
+Xrmd.Admin.Git.Hosts.GitHostConnector | Singleton | type Xrmd.Admin.Git.Hosts.GitHostConnector
+Xrmd.Admin.Git.Hosts.IGitHostClientProvider | Singleton | type Xrmd.Admin.Git.Hosts.GitHostClientProvider
+Xrmd.Admin.Git.IGitCommitSignal | Singleton | type Xrmd.Admin.Git.NoGitCommitSignal
+Xrmd.Admin.Git.IGitCommitSignal | Singleton | factory
+Xrmd.Admin.Git.IGitSessionFinisher | Singleton | type Xrmd.Admin.Git.GitSessionFinisher
+Xrmd.Admin.Git.OrgSnapshotStoreLoader | Singleton | type Xrmd.Admin.Git.OrgSnapshotStoreLoader
+Xrmd.Admin.Git.OrganizationProfileStore | Singleton | type Xrmd.Admin.Git.OrganizationProfileStore
+Xrmd.Admin.HealthReport | Singleton | type Xrmd.Admin.HealthReport
+Xrmd.Admin.HierarchySecuritySettings | Scoped | type Xrmd.Admin.HierarchySecuritySettings
+Xrmd.Admin.IOrgProvisioner | Singleton | factory
+Xrmd.Admin.LogRingBuffer | Singleton | instance Xrmd.Admin.LogRingBuffer
+Xrmd.Admin.Migration.IMigrationPhase | Singleton | type Xrmd.Admin.Migration.VerifyPackagePhase
+Xrmd.Admin.Migration.IMigrationPhase | Singleton | type Xrmd.Admin.Migration.Import.SchemaPhase
+Xrmd.Admin.Migration.IMigrationPhase | Singleton | type Xrmd.Admin.Migration.Import.SecurityPhase
+Xrmd.Admin.Migration.IMigrationPhase | Singleton | type Xrmd.Admin.Migration.Import.RecordsPhase
+Xrmd.Admin.Migration.IMigrationPhase | Singleton | type Xrmd.Admin.Migration.Import.RelationshipsPhase
+Xrmd.Admin.Migration.IMigrationPhase | Singleton | type Xrmd.Admin.Migration.Import.DeferredLookupsPhase
+Xrmd.Admin.Migration.IMigrationPhase | Singleton | type Xrmd.Admin.Migration.Import.SharingPhase
+Xrmd.Admin.Migration.IMigrationPhase | Singleton | type Xrmd.Admin.Migration.Import.FilesPhase
+Xrmd.Admin.Migration.IMigrationPhase | Singleton | type Xrmd.Admin.Migration.Import.PostProcessingPhase
+Xrmd.Admin.Migration.IMigrationPhase | Singleton | type Xrmd.Admin.Migration.Import.VerificationPhase
+Xrmd.Admin.Migration.MigrationCancellations | Singleton | type Xrmd.Admin.Migration.MigrationCancellations
+Xrmd.Admin.Migration.MigrationLock | Singleton | type Xrmd.Admin.Migration.MigrationLock
+Xrmd.Admin.Migration.MigrationPassphrases | Singleton | type Xrmd.Admin.Migration.MigrationPassphrases
+Xrmd.Admin.Migration.MigrationRunStore | Scoped | type Xrmd.Admin.Migration.MigrationRunStore
+Xrmd.Admin.SchemaApplier | Scoped | type Xrmd.Admin.SchemaApplier
+Xrmd.Admin.SolutionCascadeDeleter | Scoped | type Xrmd.Admin.SolutionCascadeDeleter
+Xrmd.Admin.SolutionLayerLister | Scoped | type Xrmd.Admin.SolutionLayerLister
+Xrmd.Admin.SqlServerOrgProvisioner | Singleton | type Xrmd.Admin.SqlServerOrgProvisioner
+Xrmd.Audit.AuditReader | Singleton | type Xrmd.Audit.AuditReader
+Xrmd.Audit.AuditSettings | Singleton | type Xrmd.Audit.AuditSettings
+Xrmd.Audit.AuditWriter | Singleton | type Xrmd.Audit.AuditWriter
+Xrmd.Core.AccessMessages | Singleton | type Xrmd.Core.AccessMessages
+Xrmd.Core.AuditMessages | Singleton | type Xrmd.Core.AuditMessages
+Xrmd.Core.AutoNumberMessages | Singleton | type Xrmd.Core.AutoNumberMessages
+Xrmd.Core.CallerResolver | Scoped | type Xrmd.Core.CallerResolver
+Xrmd.Core.ChangeSet | Scoped | type Xrmd.Core.ChangeSet
+Xrmd.Core.CoreOperations | Scoped | type Xrmd.Core.CoreOperations
+Xrmd.Core.Duplicates.DuplicateRuleCache | Singleton | type Xrmd.Core.Duplicates.DuplicateRuleCache
+Xrmd.Core.Duplicates.DuplicateRulePublisher | Singleton | type Xrmd.Core.Duplicates.DuplicateRulePublisher
+Xrmd.Core.Duplicates.MatchCodeStore | Singleton | type Xrmd.Core.Duplicates.MatchCodeStore
+Xrmd.Core.ICurrencyCatalog | Singleton | type Xrmd.Core.CurrencyCatalog
+Xrmd.Core.Mail.IncomingEmailImporter | Scoped | type Xrmd.Core.Mail.IncomingEmailImporter
+Xrmd.Core.Mail.MailProviders | Singleton | factory
+Xrmd.Core.Mail.MailboxSyncOptions | Singleton | factory
+Xrmd.Core.MetadataOperations | Singleton | type Xrmd.Core.MetadataOperations
+Xrmd.Core.OrganizationService | Scoped | type Xrmd.Core.OrganizationService
+Xrmd.Core.Query.QueryExecutor | Scoped | type Xrmd.Core.Query.QueryExecutor
+Xrmd.Core.Rollups.RollupCalculator | Singleton | type Xrmd.Core.Rollups.RollupCalculator
+Xrmd.Core.Secrets.SecretProtectorHolder | Singleton | factory
+Xrmd.Core.Solutions.ComponentRemover | Scoped | type Xrmd.Core.Solutions.ComponentRemover
+Xrmd.Core.Solutions.DataLossGuard | Singleton | type Xrmd.Core.Solutions.DataLossGuard
+Xrmd.Core.Solutions.SolutionPromoter | Scoped | type Xrmd.Core.Solutions.SolutionPromoter
+Xrmd.Core.Solutions.SolutionUninstaller | Scoped | type Xrmd.Core.Solutions.SolutionUninstaller
+Xrmd.Files.FileColumnService | Singleton | type Xrmd.Files.FileColumnService
+Xrmd.Files.FileDeletionQueue | Singleton | factory
+Xrmd.Files.FileStoreOptions | Singleton | instance Xrmd.Files.FileStoreOptions
+Xrmd.Files.IFileStore | Singleton | factory
+Xrmd.Host.GitCommitWakeup | Singleton | type Xrmd.Host.GitCommitWakeup
+Xrmd.Host.Idp.LocalSigningKeys | Singleton | type Xrmd.Host.Idp.LocalSigningKeys
+Xrmd.Host.Idp.SigningKeyStore | Singleton | type Xrmd.Host.Idp.SigningKeyStore
+Xrmd.Host.InstanceLockWatchdog | Singleton | type Xrmd.Host.InstanceLockWatchdog
+Xrmd.Host.ProxyOptions | Singleton | factory
+Xrmd.Metadata.Computed.IComputedColumns | Singleton | type Xrmd.Workflows.Calculated.CalculatedColumns
+Xrmd.Metadata.Computed.IRollupColumns | Singleton | type Xrmd.Workflows.Rollup.RollupColumnsService
+Xrmd.Metadata.Computed.IRollupJobs | Singleton | factory
+Xrmd.Metadata.ICustomControlFiles | Singleton | type Xrmd.Metadata.CustomControlFiles
+Xrmd.Metadata.PublisherPrefixRule | Singleton | type Xrmd.Metadata.PublisherPrefixRule
+Xrmd.Metadata.SchemaMigrator | Singleton | type Xrmd.Metadata.SchemaMigrator
+Xrmd.Metadata.SdkMessageCatalog | Singleton | type Xrmd.Metadata.SdkMessageCatalog
+Xrmd.Metadata.SystemSeed | Singleton | type Xrmd.Metadata.SystemSeed
+Xrmd.Pipeline.Async.AsyncOperationQueue | Singleton | type Xrmd.Pipeline.Async.AsyncOperationQueue
+Xrmd.Pipeline.Async.IAsyncOperationHandler | Scoped | type Xrmd.WebApi.Connector.FlowNotificationHandler
+Xrmd.Pipeline.Async.IAsyncOperationHandler | Scoped | type Xrmd.Workflows.Background.WorkflowJobHandler
+Xrmd.Pipeline.Async.IAsyncOperationHandler | Scoped | type Xrmd.Solution.SolutionImportJob
+Xrmd.Pipeline.Async.IAsyncOperationHandler | Scoped | type Xrmd.Core.Duplicates.DuplicateRulePublishJob
+Xrmd.Pipeline.Async.IAsyncOperationHandler | Scoped | type Xrmd.Core.Duplicates.BulkDetectDuplicatesJob
+Xrmd.Pipeline.Async.IAsyncOperationHandler | Scoped | type Xrmd.Core.Solutions.SolutionUninstallJob
+Xrmd.Pipeline.Async.IAsyncOperationHandler | Scoped | type Xrmd.Core.Solutions.SolutionPromoteJob
+Xrmd.Pipeline.Async.IAsyncOperationHandler | Scoped | type Xrmd.Core.Solutions.SolutionStageAndUpgradeJob
+Xrmd.Pipeline.Async.IAsyncOperationHandler | Scoped | type Xrmd.Admin.Migration.MigrationImportJob
+Xrmd.Pipeline.Async.IAsyncOperationHandler | Scoped | type Xrmd.Core.Rollups.MassCalculateRollupJob
+Xrmd.Pipeline.Async.IAsyncOperationHandler | Scoped | type Xrmd.Core.Rollups.CalculateRollupJob
+Xrmd.Pipeline.Async.IAsyncOperationHandler | Scoped | type Xrmd.Core.Mail.EmailSendJob
+Xrmd.Pipeline.Async.IAsyncOperationHandler | Scoped | type Xrmd.Core.Mail.MailboxTestJob
+Xrmd.Pipeline.Async.IAsyncOperationHandler | Scoped | type Xrmd.Core.Mail.MailboxSyncJob
+Xrmd.Pipeline.Async.RollupJobScheduler | Singleton | factory
+Xrmd.Pipeline.Async.RollupOptions | Singleton | factory
+Xrmd.Pipeline.Connector.IRowChangeHook | Scoped | type Xrmd.WebApi.Connector.FlowSubscriptionHook
+Xrmd.Pipeline.CustomApis.CustomApiAuthoring | Scoped | type Xrmd.Pipeline.CustomApis.CustomApiAuthoring
+Xrmd.Pipeline.CustomApis.CustomApiRegistry | Singleton | type Xrmd.Pipeline.CustomApis.CustomApiRegistry
+Xrmd.Pipeline.IPipelineCore | Scoped | factory
+Xrmd.Pipeline.PipelineExecutor | Scoped | type Xrmd.Pipeline.PipelineExecutor
+Xrmd.Pipeline.Registration.IPluginAssemblyInspector | Singleton | factory
+Xrmd.Pipeline.Registration.RegistrationValidator | Singleton | type Xrmd.Pipeline.Registration.RegistrationValidator
+Xrmd.Pipeline.Registration.StepRegistry | Singleton | type Xrmd.Pipeline.Registration.StepRegistry
+Xrmd.Pipeline.Sandbox.IChainEdge | Singleton | type Xrmd.Pipeline.SdkChainEdge
+Xrmd.Pipeline.Sandbox.IPluginStepHost | Scoped | type Xrmd.Pipeline.Sandbox.SdkPluginStepHost
+Xrmd.Pipeline.Sandbox.PluginAssemblyLoader | Singleton | type Xrmd.Pipeline.Sandbox.PluginAssemblyLoader
+Xrmd.Pipeline.Sandbox.PluginRunner | Singleton | factory
+Xrmd.Pipeline.Tracing.PluginTraceWriter | Singleton | type Xrmd.Pipeline.Tracing.PluginTraceWriter
+Xrmd.Pipeline.Webhooks.IWebhookSender | Singleton | factory
+Xrmd.Pipeline.Webhooks.WebhookSecrets | Singleton | type Xrmd.Pipeline.Webhooks.WebhookSecrets
+Xrmd.Pipeline.Webhooks.WebhookSender | Singleton | factory
+Xrmd.Pipeline.Workflows.IActivatedActions | Singleton | factory
+Xrmd.Pipeline.Workflows.IWorkflowPipelineHook | Scoped | type Xrmd.Workflows.WorkflowPipelineHook
+Xrmd.Query.Sql.SqlQueryCompiler | Singleton | type Xrmd.Query.Sql.SqlQueryCompiler
+Xrmd.Security.FieldSecurity | Singleton | type Xrmd.Security.FieldSecurity
+Xrmd.Security.PrivilegeCatalog | Singleton | type Xrmd.Security.PrivilegeCatalog
+Xrmd.Security.SecurityAdministration | Singleton | type Xrmd.Security.SecurityAdministration
+Xrmd.Security.SecurityBootstrap | Singleton | type Xrmd.Security.SecurityBootstrap
+Xrmd.Security.SecurityCache | Singleton | type Xrmd.Security.SecurityCache
+Xrmd.Security.SecurityGuard | Singleton | type Xrmd.Security.SecurityGuard
+Xrmd.Solution.Layers.ComponentLayerStore | Singleton | type Xrmd.Solution.Layers.ComponentLayerStore
+Xrmd.Solution.Layers.LayerRestorer | Scoped | type Xrmd.Solution.Layers.LayerRestorer
+Xrmd.Solution.Layers.ManagedImport | Singleton | type Xrmd.Solution.Layers.ManagedImport
+Xrmd.Solution.SolutionComponentTracker | Singleton | type Xrmd.Solution.SolutionComponentTracker
+Xrmd.Solution.SolutionExporter | Singleton | type Xrmd.Solution.SolutionExporter
+Xrmd.Solution.SolutionImporter | Scoped | type Xrmd.Solution.SolutionImporter
+Xrmd.WebApi.Connector.ConnectorCatalog | Scoped | type Xrmd.WebApi.Connector.ConnectorCatalog
+Xrmd.WebApi.Connector.FlowCallbackSender | Singleton | type Xrmd.WebApi.Connector.FlowCallbackSender
+Xrmd.WebApi.Connector.FlowSubscriptionCache | Singleton | type Xrmd.WebApi.Connector.FlowSubscriptionCache
+Xrmd.WebApi.Connector.FlowSubscriptions | Scoped | type Xrmd.WebApi.Connector.FlowSubscriptions
+Xrmd.WebApi.ODataEdmModelBuilder | Singleton | type Xrmd.WebApi.ODataEdmModelBuilder
+Xrmd.WebApi.ODataQueryParser | Singleton | type Xrmd.WebApi.ODataQueryParser
+Xrmd.Workflows.Actions.ActionMessages | Scoped | type Xrmd.Workflows.Actions.ActionMessages
+Xrmd.Workflows.Authoring.IAuthoringSolutionComponents | Scoped | type Xrmd.Admin.WorkflowSolutionComponents
+Xrmd.Workflows.Authoring.WorkflowAuthoring | Scoped | type Xrmd.Workflows.Authoring.WorkflowAuthoring
+Xrmd.Workflows.Background.WorkflowJobs | Scoped | type Xrmd.Workflows.Background.WorkflowJobs
+Xrmd.Workflows.Background.WorkflowWaits | Singleton | type Xrmd.Workflows.Background.WorkflowWaits
+Xrmd.Workflows.Engine.ICustomActivityHost | Scoped | type Xrmd.Workflows.Custom.CustomActivityRunner
+Xrmd.Workflows.WorkflowActivation | Scoped | type Xrmd.Workflows.WorkflowActivation
+Xrmd.Workflows.WorkflowRegistry | Singleton | type Xrmd.Workflows.WorkflowRegistry
+Xrmd.Workflows.WorkflowStore | Scoped | type Xrmd.Workflows.WorkflowStore
+count 432
+## PostgreSql
+Microsoft.AspNetCore.Authentication.AuthenticationMetrics | Singleton | type Microsoft.AspNetCore.Authentication.AuthenticationMetrics
+Microsoft.AspNetCore.Authentication.IAuthenticationConfigurationProvider | Singleton | type Microsoft.AspNetCore.Authentication.DefaultAuthenticationConfigurationProvider
+Microsoft.AspNetCore.Authentication.IAuthenticationHandlerProvider | Scoped | type Microsoft.AspNetCore.Authentication.AuthenticationHandlerProvider
+Microsoft.AspNetCore.Authentication.IAuthenticationSchemeProvider | Singleton | type Microsoft.AspNetCore.Authentication.AuthenticationSchemeProvider
+Microsoft.AspNetCore.Authentication.IAuthenticationService | Scoped | type Microsoft.AspNetCore.Authentication.AuthenticationServiceImpl
+Microsoft.AspNetCore.Authentication.IClaimsTransformation | Singleton | type Microsoft.AspNetCore.Authentication.NoopClaimsTransformation
+Microsoft.AspNetCore.Authentication.ISystemClock | Singleton | type Microsoft.AspNetCore.Authentication.SystemClock
+Microsoft.AspNetCore.Authentication.JwtBearer.JwtBearerHandler | Transient | type Microsoft.AspNetCore.Authentication.JwtBearer.JwtBearerHandler
+Microsoft.AspNetCore.Authorization.AuthorizationMetrics | Singleton | type Microsoft.AspNetCore.Authorization.AuthorizationMetrics
+Microsoft.AspNetCore.Authorization.IAuthorizationEvaluator | Transient | type Microsoft.AspNetCore.Authorization.DefaultAuthorizationEvaluator
+Microsoft.AspNetCore.Authorization.IAuthorizationHandler | Transient | type Microsoft.AspNetCore.Authorization.Infrastructure.PassThroughAuthorizationHandler
+Microsoft.AspNetCore.Authorization.IAuthorizationHandlerContextFactory | Transient | type Microsoft.AspNetCore.Authorization.DefaultAuthorizationHandlerContextFactory
+Microsoft.AspNetCore.Authorization.IAuthorizationHandlerProvider | Transient | type Microsoft.AspNetCore.Authorization.DefaultAuthorizationHandlerProvider
+Microsoft.AspNetCore.Authorization.IAuthorizationMiddlewareResultHandler | Transient | type Microsoft.AspNetCore.Authorization.Policy.AuthorizationMiddlewareResultHandler
+Microsoft.AspNetCore.Authorization.IAuthorizationPolicyProvider | Transient | type Microsoft.AspNetCore.Authorization.DefaultAuthorizationPolicyProvider
+Microsoft.AspNetCore.Authorization.IAuthorizationService | Transient | type Microsoft.AspNetCore.Authorization.DefaultAuthorizationServiceImpl
+Microsoft.AspNetCore.Authorization.Policy.AuthorizationPolicyCache | Singleton | type Microsoft.AspNetCore.Authorization.Policy.AuthorizationPolicyCache
+Microsoft.AspNetCore.Authorization.Policy.AuthorizationPolicyMarkerService | Singleton | type Microsoft.AspNetCore.Authorization.Policy.AuthorizationPolicyMarkerService
+Microsoft.AspNetCore.Authorization.Policy.IPolicyEvaluator | Transient | type Microsoft.AspNetCore.Authorization.Policy.PolicyEvaluator
+Microsoft.AspNetCore.Connections.IConnectionListenerFactory | Singleton | type Microsoft.AspNetCore.Server.Kestrel.Transport.Sockets.SocketTransportFactory
+Microsoft.AspNetCore.Connections.IMemoryPoolFactory<System.Byte> | Singleton | type Microsoft.AspNetCore.Server.Kestrel.Internal.DefaultSimpleMemoryPoolFactory
+Microsoft.AspNetCore.Connections.IMemoryPoolFactory<System.Byte> | Singleton | factory
+Microsoft.AspNetCore.DataProtection.IDataProtectionProvider | Singleton | factory
+Microsoft.AspNetCore.DataProtection.Infrastructure.IApplicationDiscriminator | Singleton | type Microsoft.AspNetCore.DataProtection.Internal.HostingApplicationDiscriminator
+Microsoft.AspNetCore.DataProtection.Internal.IActivator | Singleton | type Microsoft.AspNetCore.DataProtection.TypeForwardingActivator
+Microsoft.AspNetCore.DataProtection.KeyManagement.IKeyManager | Singleton | type Microsoft.AspNetCore.DataProtection.KeyManagement.XmlKeyManager
+Microsoft.AspNetCore.DataProtection.KeyManagement.Internal.IDefaultKeyResolver | Singleton | type Microsoft.AspNetCore.DataProtection.KeyManagement.DefaultKeyResolver
+Microsoft.AspNetCore.DataProtection.KeyManagement.Internal.IKeyRingProvider | Singleton | type Microsoft.AspNetCore.DataProtection.KeyManagement.KeyRingProvider
+Microsoft.AspNetCore.DataProtection.XmlEncryption.ICertificateResolver | Singleton | type Microsoft.AspNetCore.DataProtection.XmlEncryption.CertificateResolver
+Microsoft.AspNetCore.Hosting.Builder.IApplicationBuilderFactory | Singleton | type Microsoft.AspNetCore.Hosting.Builder.ApplicationBuilderFactory
+Microsoft.AspNetCore.Hosting.HostingMetrics | Singleton | type Microsoft.AspNetCore.Hosting.HostingMetrics
+Microsoft.AspNetCore.Hosting.IApplicationLifetime | Singleton | type Microsoft.AspNetCore.Hosting.GenericWebHostApplicationLifetime
+Microsoft.AspNetCore.Hosting.IHostingEnvironment | Singleton | instance Microsoft.AspNetCore.Hosting.HostingEnvironment
+Microsoft.AspNetCore.Hosting.IStartupFilter | Transient | type Microsoft.AspNetCore.HostFilteringStartupFilter
+Microsoft.AspNetCore.Hosting.IStartupFilter | Transient | type Microsoft.AspNetCore.ForwardedHeadersStartupFilter
+Microsoft.AspNetCore.Hosting.IWebHostEnvironment | Singleton | instance Microsoft.AspNetCore.Hosting.HostingEnvironment
+Microsoft.AspNetCore.Hosting.Server.IServer | Singleton | type Microsoft.AspNetCore.Server.Kestrel.Core.KestrelServerImpl
+Microsoft.AspNetCore.Http.IHttpContextAccessor | Singleton | type Microsoft.AspNetCore.Http.HttpContextAccessor
+Microsoft.AspNetCore.Http.IHttpContextFactory | Singleton | type Microsoft.AspNetCore.Http.DefaultHttpContextFactory
+Microsoft.AspNetCore.Http.IMiddlewareFactory | Scoped | type Microsoft.AspNetCore.Http.MiddlewareFactory
+Microsoft.AspNetCore.MemoryPoolMetrics | Singleton | type Microsoft.AspNetCore.MemoryPoolMetrics
+Microsoft.AspNetCore.Routing.EndpointDataSource | Singleton | factory
+Microsoft.AspNetCore.Routing.IEndpointAddressScheme<Microsoft.AspNetCore.Routing.RouteValuesAddress> | Singleton | type Microsoft.AspNetCore.Routing.RouteValuesAddressScheme
+Microsoft.AspNetCore.Routing.IEndpointAddressScheme<System.String> | Singleton | type Microsoft.AspNetCore.Routing.EndpointNameAddressScheme
+Microsoft.AspNetCore.Routing.IInlineConstraintResolver | Transient | type Microsoft.AspNetCore.Routing.DefaultInlineConstraintResolver
+Microsoft.AspNetCore.Routing.Internal.DfaGraphWriter | Singleton | type Microsoft.AspNetCore.Routing.Internal.DfaGraphWriter
+Microsoft.AspNetCore.Routing.LinkGenerator | Singleton | type Microsoft.AspNetCore.Routing.DefaultLinkGenerator
+Microsoft.AspNetCore.Routing.LinkParser | Singleton | type Microsoft.AspNetCore.Routing.DefaultLinkParser
+Microsoft.AspNetCore.Routing.MatcherPolicy | Singleton | type Microsoft.AspNetCore.Routing.Matching.HttpMethodMatcherPolicy
+Microsoft.AspNetCore.Routing.MatcherPolicy | Singleton | type Microsoft.AspNetCore.Routing.Matching.HostMatcherPolicy
+Microsoft.AspNetCore.Routing.MatcherPolicy | Singleton | type Microsoft.AspNetCore.Routing.Matching.AcceptsMatcherPolicy
+Microsoft.AspNetCore.Routing.MatcherPolicy | Singleton | type Microsoft.AspNetCore.Routing.Matching.ContentEncodingNegotiationMatcherPolicy
+Microsoft.AspNetCore.Routing.MatcherPolicy | Singleton | type Xrmd.Host.Ui.UiHosting+ServerPathFallbackPolicy
+Microsoft.AspNetCore.Routing.Matching.DataSourceDependentMatcher+Lifetime | Transient | type Microsoft.AspNetCore.Routing.Matching.DataSourceDependentMatcher+Lifetime
+Microsoft.AspNetCore.Routing.Matching.DfaMatcherBuilder | Transient | type Microsoft.AspNetCore.Routing.Matching.DfaMatcherBuilder
+Microsoft.AspNetCore.Routing.Matching.EndpointMetadataComparer | Singleton | factory
+Microsoft.AspNetCore.Routing.Matching.EndpointSelector | Singleton | type Microsoft.AspNetCore.Routing.Matching.DefaultEndpointSelector
+Microsoft.AspNetCore.Routing.Matching.MatcherFactory | Singleton | type Microsoft.AspNetCore.Routing.Matching.DfaMatcherFactory
+Microsoft.AspNetCore.Routing.ParameterPolicyFactory | Singleton | type Microsoft.AspNetCore.Routing.DefaultParameterPolicyFactory
+Microsoft.AspNetCore.Routing.Patterns.RoutePatternTransformer | Singleton | type Microsoft.AspNetCore.Routing.Patterns.DefaultRoutePatternTransformer
+Microsoft.AspNetCore.Routing.RoutingMarkerService | Singleton | type Microsoft.AspNetCore.Routing.RoutingMarkerService
+Microsoft.AspNetCore.Routing.RoutingMetrics | Singleton | type Microsoft.AspNetCore.Routing.RoutingMetrics
+Microsoft.AspNetCore.Routing.Template.TemplateBinderFactory | Singleton | type Microsoft.AspNetCore.Routing.Template.DefaultTemplateBinderFactory
+Microsoft.AspNetCore.Routing.Tree.TreeRouteBuilder | Transient | factory
+Microsoft.AspNetCore.Server.Kestrel.Core.HttpsConfigurationService+IInitializer | Singleton | type Microsoft.AspNetCore.Server.Kestrel.Core.HttpsConfigurationService+Initializer
+Microsoft.AspNetCore.Server.Kestrel.Core.IHttpsConfigurationService | Singleton | type Microsoft.AspNetCore.Server.Kestrel.Core.HttpsConfigurationService
+Microsoft.AspNetCore.Server.Kestrel.Core.Internal.Infrastructure.IHeartbeatHandler | Singleton | factory
+Microsoft.AspNetCore.Server.Kestrel.Core.Internal.Infrastructure.KestrelMetrics | Singleton | type Microsoft.AspNetCore.Server.Kestrel.Core.Internal.Infrastructure.KestrelMetrics
+Microsoft.AspNetCore.Server.Kestrel.Core.Internal.PinnedBlockMemoryPoolFactory | Singleton | type Microsoft.AspNetCore.Server.Kestrel.Core.Internal.PinnedBlockMemoryPoolFactory
+Microsoft.Extensions.Configuration.IConfiguration | Singleton | factory
+Microsoft.Extensions.DependencyInjection.DefaultHttpClientConfigurationTracker | Singleton | instance Microsoft.Extensions.DependencyInjection.DefaultHttpClientConfigurationTracker
+Microsoft.Extensions.DependencyInjection.HttpClientMappingRegistry | Singleton | instance Microsoft.Extensions.DependencyInjection.HttpClientMappingRegistry
+Microsoft.Extensions.Diagnostics.Metrics.Configuration.IMetricListenerConfigurationFactory | Singleton | type Microsoft.Extensions.Diagnostics.Metrics.Configuration.MetricListenerConfigurationFactory
+Microsoft.Extensions.Diagnostics.Metrics.Configuration.MetricsConfiguration | Singleton | instance Microsoft.Extensions.Diagnostics.Metrics.Configuration.MetricsConfiguration
+Microsoft.Extensions.Diagnostics.Metrics.IMetricsListener | Singleton | type OpenTelemetry.Metrics.OpenTelemetryMetricsListener
+Microsoft.Extensions.Diagnostics.Metrics.MetricsSubscriptionManager | Singleton | type Microsoft.Extensions.Diagnostics.Metrics.MetricsSubscriptionManager
+Microsoft.Extensions.Hosting.HostBuilderContext | Singleton | instance Microsoft.Extensions.Hosting.HostBuilderContext
+Microsoft.Extensions.Hosting.IApplicationLifetime | Singleton | factory
+Microsoft.Extensions.Hosting.IHost | Singleton | factory
+Microsoft.Extensions.Hosting.IHostApplicationLifetime | Singleton | type Microsoft.Extensions.Hosting.Internal.ApplicationLifetime
+Microsoft.Extensions.Hosting.IHostEnvironment | Singleton | instance Microsoft.Extensions.Hosting.Internal.HostingEnvironment
+Microsoft.Extensions.Hosting.IHostLifetime | Singleton | type Microsoft.Extensions.Hosting.Internal.ConsoleLifetime
+Microsoft.Extensions.Hosting.IHostedService | Singleton | type OpenTelemetry.Extensions.Hosting.Implementation.TelemetryHostedService
+Microsoft.Extensions.Hosting.IHostedService | Singleton | factory
+Microsoft.Extensions.Hosting.IHostedService | Singleton | factory
+Microsoft.Extensions.Hosting.IHostedService | Singleton | factory
+Microsoft.Extensions.Hosting.IHostedService | Singleton | factory
+Microsoft.Extensions.Hosting.IHostedService | Singleton | factory
+Microsoft.Extensions.Hosting.IHostedService | Singleton | type Xrmd.Pipeline.Async.AsyncOperationWorker
+Microsoft.Extensions.Hosting.IHostedService | Singleton | factory
+Microsoft.Extensions.Hosting.IHostedService | Singleton | type Microsoft.AspNetCore.DataProtection.Internal.DataProtectionHostedService
+Microsoft.Extensions.Hosting.IHostedService | Singleton | factory
+Microsoft.Extensions.Hosting.IHostedService | Singleton | factory
+Microsoft.Extensions.Hosting.IHostedService | Singleton | type ModelContextProtocol.AspNetCore.IdleTrackingBackgroundService
+Microsoft.Extensions.Hosting.IHostedService | Singleton | factory
+Microsoft.Extensions.Hosting.IHostingEnvironment | Singleton | instance Microsoft.Extensions.Hosting.Internal.HostingEnvironment
+Microsoft.Extensions.Http.DefaultHttpClientFactory | Singleton | type Microsoft.Extensions.Http.DefaultHttpClientFactory
+Microsoft.Extensions.Http.DefaultTypedHttpClientFactory<TClient>+Cache | Singleton | type Microsoft.Extensions.Http.DefaultTypedHttpClientFactory<TClient>+Cache
+Microsoft.Extensions.Http.HttpMessageHandlerBuilder | Transient | type Microsoft.Extensions.Http.DefaultHttpMessageHandlerBuilder
+Microsoft.Extensions.Http.IHttpMessageHandlerBuilderFilter | Singleton | type Microsoft.Extensions.Http.LoggingHttpMessageHandlerBuilderFilter
+Microsoft.Extensions.Http.IHttpMessageHandlerBuilderFilter | Singleton | type Microsoft.Extensions.Http.MetricsFactoryHttpMessageHandlerFilter
+Microsoft.Extensions.Http.ITypedHttpClientFactory<TClient> | Transient | type Microsoft.Extensions.Http.DefaultTypedHttpClientFactory<TClient>
+Microsoft.Extensions.Logging.Configuration.ILoggerProviderConfiguration<T> | Singleton | type Microsoft.Extensions.Logging.Configuration.LoggerProviderConfiguration<T>
+Microsoft.Extensions.Logging.Configuration.ILoggerProviderConfigurationFactory | Singleton | type Microsoft.Extensions.Logging.Configuration.LoggerProviderConfigurationFactory
+Microsoft.Extensions.Logging.Configuration.LoggingConfiguration | Singleton | instance Microsoft.Extensions.Logging.Configuration.LoggingConfiguration
+Microsoft.Extensions.Logging.Console.ConsoleFormatter | Singleton | type Microsoft.Extensions.Logging.Console.JsonConsoleFormatter
+Microsoft.Extensions.Logging.Console.ConsoleFormatter | Singleton | type Microsoft.Extensions.Logging.Console.SystemdConsoleFormatter
+Microsoft.Extensions.Logging.Console.ConsoleFormatter | Singleton | type Microsoft.Extensions.Logging.Console.SimpleConsoleFormatter
+Microsoft.Extensions.Logging.EventSource.LoggingEventSource | Singleton | instance Microsoft.Extensions.Logging.EventSource.LoggingEventSource
+Microsoft.Extensions.Logging.ILogger<TCategoryName> | Singleton | type Microsoft.Extensions.Logging.Logger<T>
+Microsoft.Extensions.Logging.ILoggerFactory | Singleton | type Microsoft.Extensions.Logging.LoggerFactory
+Microsoft.Extensions.Logging.ILoggerProvider | Singleton | type Microsoft.Extensions.Logging.Console.ConsoleLoggerProvider
+Microsoft.Extensions.Logging.ILoggerProvider | Singleton | type Microsoft.Extensions.Logging.Debug.DebugLoggerProvider
+Microsoft.Extensions.Logging.ILoggerProvider | Singleton | type Microsoft.Extensions.Logging.EventSource.EventSourceLoggerProvider
+Microsoft.Extensions.Logging.ILoggerProvider | Singleton | instance Xrmd.Admin.LogRingBuffer
+Microsoft.Extensions.ObjectPool.ObjectPool<Microsoft.AspNetCore.Routing.UriBuildingContext> | Singleton | factory
+Microsoft.Extensions.ObjectPool.ObjectPoolProvider | Transient | type Microsoft.Extensions.ObjectPool.DefaultObjectPoolProvider
+Microsoft.Extensions.Options.IConfigureOptions<Microsoft.AspNetCore.Authentication.AuthenticationOptions> | Singleton | instance Microsoft.Extensions.Options.ConfigureNamedOptions<Microsoft.AspNetCore.Authentication.AuthenticationOptions>
+Microsoft.Extensions.Options.IConfigureOptions<Microsoft.AspNetCore.Authentication.AuthenticationOptions> | Singleton | instance Microsoft.Extensions.Options.ConfigureNamedOptions<Microsoft.AspNetCore.Authentication.AuthenticationOptions>
+Microsoft.Extensions.Options.IConfigureOptions<Microsoft.AspNetCore.Authentication.JwtBearer.JwtBearerOptions> | Singleton | type Microsoft.AspNetCore.Authentication.JwtBearerConfigureOptions
+Microsoft.Extensions.Options.IConfigureOptions<Microsoft.AspNetCore.Authentication.JwtBearer.JwtBearerOptions> | Singleton | instance Microsoft.Extensions.Options.ConfigureNamedOptions<Microsoft.AspNetCore.Authentication.JwtBearer.JwtBearerOptions>
+Microsoft.Extensions.Options.IConfigureOptions<Microsoft.AspNetCore.Authentication.JwtBearer.JwtBearerOptions> | Transient | factory
+Microsoft.Extensions.Options.IConfigureOptions<Microsoft.AspNetCore.Authorization.AuthorizationOptions> | Singleton | instance Microsoft.Extensions.Options.ConfigureNamedOptions<Microsoft.AspNetCore.Authorization.AuthorizationOptions>
+Microsoft.Extensions.Options.IConfigureOptions<Microsoft.AspNetCore.Builder.ForwardedHeadersOptions> | Transient | type Microsoft.AspNetCore.ForwardedHeadersOptionsSetup
+Microsoft.Extensions.Options.IConfigureOptions<Microsoft.AspNetCore.DataProtection.DataProtectionOptions> | Transient | type Microsoft.AspNetCore.DataProtection.Internal.DataProtectionOptionsSetup
+Microsoft.Extensions.Options.IConfigureOptions<Microsoft.AspNetCore.DataProtection.KeyManagement.KeyManagementOptions> | Singleton | type Microsoft.AspNetCore.DataProtection.Internal.KeyManagementOptionsSetup
+Microsoft.Extensions.Options.IConfigureOptions<Microsoft.AspNetCore.Hosting.GenericWebHostServiceOptions> | Singleton | instance Microsoft.Extensions.Options.ConfigureNamedOptions<Microsoft.AspNetCore.Hosting.GenericWebHostServiceOptions>
+Microsoft.Extensions.Options.IConfigureOptions<Microsoft.AspNetCore.Hosting.GenericWebHostServiceOptions> | Singleton | instance Microsoft.Extensions.Options.ConfigureNamedOptions<Microsoft.AspNetCore.Hosting.GenericWebHostServiceOptions>
+Microsoft.Extensions.Options.IConfigureOptions<Microsoft.AspNetCore.Routing.RouteHandlerOptions> | Transient | type Microsoft.AspNetCore.Routing.ConfigureRouteHandlerOptions
+Microsoft.Extensions.Options.IConfigureOptions<Microsoft.AspNetCore.Routing.RouteOptions> | Transient | factory
+Microsoft.Extensions.Options.IConfigureOptions<Microsoft.AspNetCore.Routing.RouteOptions> | Singleton | type Microsoft.Extensions.DependencyInjection.RegexInlineRouteConstraintSetup
+Microsoft.Extensions.Options.IConfigureOptions<Microsoft.AspNetCore.Server.Kestrel.Core.KestrelServerOptions> | Transient | type Microsoft.AspNetCore.Server.Kestrel.Core.Internal.KestrelServerOptionsSetup
+Microsoft.Extensions.Options.IConfigureOptions<Microsoft.AspNetCore.Server.Kestrel.Core.KestrelServerOptions> | Singleton | instance Microsoft.Extensions.Options.ConfigureNamedOptions<Microsoft.AspNetCore.Server.Kestrel.Core.KestrelServerOptions>
+Microsoft.Extensions.Options.IConfigureOptions<Microsoft.AspNetCore.Server.Kestrel.Transport.Quic.QuicTransportOptions> | Singleton | instance Microsoft.Extensions.Options.ConfigureNamedOptions<Microsoft.AspNetCore.Server.Kestrel.Transport.Quic.QuicTransportOptions>
+Microsoft.Extensions.Options.IConfigureOptions<Microsoft.AspNetCore.Server.Kestrel.Transport.Sockets.SocketTransportOptions> | Transient | factory
+Microsoft.Extensions.Options.IConfigureOptions<Microsoft.Extensions.DependencyInjection.MetricsServiceExtensions+NoOpOptions> | Singleton | type Microsoft.Extensions.DependencyInjection.MetricsServiceExtensions+SubscriptionActivator
+Microsoft.Extensions.Options.IConfigureOptions<Microsoft.Extensions.Diagnostics.Metrics.MetricsOptions> | Singleton | instance Microsoft.Extensions.Diagnostics.Metrics.Configuration.MetricsConfigureOptions
+Microsoft.Extensions.Options.IConfigureOptions<Microsoft.Extensions.Hosting.HostOptions> | Singleton | instance Microsoft.Extensions.Options.ConfigureNamedOptions<Microsoft.Extensions.Hosting.HostOptions>
+Microsoft.Extensions.Options.IConfigureOptions<Microsoft.Extensions.Http.HttpClientFactoryOptions> | Singleton | instance Microsoft.Extensions.Options.ConfigureNamedOptions<Microsoft.Extensions.Http.HttpClientFactoryOptions>
+Microsoft.Extensions.Options.IConfigureOptions<Microsoft.Extensions.Logging.Console.ConsoleFormatterOptions> | Singleton | type Microsoft.Extensions.Logging.ConsoleFormatterConfigureOptions
+Microsoft.Extensions.Options.IConfigureOptions<Microsoft.Extensions.Logging.Console.ConsoleLoggerOptions> | Singleton | type Microsoft.Extensions.Logging.ConsoleLoggerConfigureOptions
+Microsoft.Extensions.Options.IConfigureOptions<Microsoft.Extensions.Logging.Console.JsonConsoleFormatterOptions> | Singleton | type Microsoft.Extensions.Logging.ConsoleFormatterConfigureOptions
+Microsoft.Extensions.Options.IConfigureOptions<Microsoft.Extensions.Logging.Console.SimpleConsoleFormatterOptions> | Singleton | type Microsoft.Extensions.Logging.ConsoleFormatterConfigureOptions
+Microsoft.Extensions.Options.IConfigureOptions<Microsoft.Extensions.Logging.LoggerFactoryOptions> | Singleton | instance Microsoft.Extensions.Options.ConfigureNamedOptions<Microsoft.Extensions.Logging.LoggerFactoryOptions>
+Microsoft.Extensions.Options.IConfigureOptions<Microsoft.Extensions.Logging.LoggerFilterOptions> | Singleton | instance Microsoft.Extensions.Logging.DefaultLoggerLevelConfigureOptions
+Microsoft.Extensions.Options.IConfigureOptions<Microsoft.Extensions.Logging.LoggerFilterOptions> | Singleton | instance Microsoft.Extensions.Logging.LoggerFilterConfigureOptions
+Microsoft.Extensions.Options.IConfigureOptions<Microsoft.Extensions.Logging.LoggerFilterOptions> | Singleton | type Microsoft.Extensions.Logging.EventLogFiltersConfigureOptions
+Microsoft.Extensions.Options.IConfigureOptions<Microsoft.Extensions.Options.StartupValidatorOptions> | Transient | factory
+Microsoft.Extensions.Options.IConfigureOptions<Microsoft.Extensions.Options.StartupValidatorOptions> | Transient | factory
+Microsoft.Extensions.Options.IConfigureOptions<Microsoft.Extensions.Options.StartupValidatorOptions> | Transient | factory
+Microsoft.Extensions.Options.IConfigureOptions<Microsoft.Extensions.Options.StartupValidatorOptions> | Transient | factory
+Microsoft.Extensions.Options.IConfigureOptions<Microsoft.Extensions.Options.StartupValidatorOptions> | Transient | factory
+Microsoft.Extensions.Options.IConfigureOptions<Microsoft.Extensions.Options.StartupValidatorOptions> | Transient | factory
+Microsoft.Extensions.Options.IConfigureOptions<Microsoft.Extensions.Options.StartupValidatorOptions> | Transient | factory
+Microsoft.Extensions.Options.IConfigureOptions<Microsoft.Extensions.Options.StartupValidatorOptions> | Transient | factory
+Microsoft.Extensions.Options.IConfigureOptions<Microsoft.Extensions.Options.StartupValidatorOptions> | Transient | factory
+Microsoft.Extensions.Options.IConfigureOptions<Microsoft.Extensions.Options.StartupValidatorOptions> | Transient | factory
+Microsoft.Extensions.Options.IConfigureOptions<Microsoft.Extensions.Options.StartupValidatorOptions> | Transient | factory
+Microsoft.Extensions.Options.IConfigureOptions<ModelContextProtocol.AspNetCore.HttpServerTransportOptions> | Transient | type ModelContextProtocol.AspNetCore.HttpServerTransportOptionsSetup
+Microsoft.Extensions.Options.IConfigureOptions<ModelContextProtocol.AspNetCore.HttpServerTransportOptions> | Singleton | instance Microsoft.Extensions.Options.ConfigureNamedOptions<ModelContextProtocol.AspNetCore.HttpServerTransportOptions>
+Microsoft.Extensions.Options.IConfigureOptions<ModelContextProtocol.Server.McpServerOptions> | Transient | type ModelContextProtocol.McpServerOptionsSetup
+Microsoft.Extensions.Options.IConfigureOptions<ModelContextProtocol.Server.McpServerOptions> | Singleton | instance Microsoft.Extensions.Options.ConfigureNamedOptions<ModelContextProtocol.Server.McpServerOptions>
+Microsoft.Extensions.Options.IConfigureOptions<Xrmd.Core.Mail.MailboxSyncOptions> | Singleton | instance Microsoft.Extensions.Options.NamedConfigureFromConfigurationOptions<Xrmd.Core.Mail.MailboxSyncOptions>
+Microsoft.Extensions.Options.IConfigureOptions<Xrmd.Pipeline.Async.RollupOptions> | Singleton | instance Microsoft.Extensions.Options.NamedConfigureFromConfigurationOptions<Xrmd.Pipeline.Async.RollupOptions>
+Microsoft.Extensions.Options.IConfigureOptions<Xrmd.Pipeline.PipelineOptions> | Singleton | instance Microsoft.Extensions.Options.NamedConfigureFromConfigurationOptions<Xrmd.Pipeline.PipelineOptions>
+Microsoft.Extensions.Options.IConfigureOptions<Xrmd.WebApi.Connector.ConnectorOptions> | Singleton | instance Microsoft.Extensions.Options.NamedConfigureFromConfigurationOptions<Xrmd.WebApi.Connector.ConnectorOptions>
+Microsoft.Extensions.Options.IOptions<TOptions> | Singleton | type Microsoft.Extensions.Options.UnnamedOptionsManager<TOptions>
+Microsoft.Extensions.Options.IOptionsChangeTokenSource<Microsoft.AspNetCore.HostFiltering.HostFilteringOptions> | Singleton | instance Microsoft.Extensions.Options.ConfigurationChangeTokenSource<Microsoft.AspNetCore.HostFiltering.HostFilteringOptions>
+Microsoft.Extensions.Options.IOptionsChangeTokenSource<Microsoft.Extensions.Diagnostics.Metrics.MetricsOptions> | Singleton | instance Microsoft.Extensions.Options.ConfigurationChangeTokenSource<Microsoft.Extensions.Diagnostics.Metrics.MetricsOptions>
+Microsoft.Extensions.Options.IOptionsChangeTokenSource<Microsoft.Extensions.Logging.Console.ConsoleFormatterOptions> | Singleton | type Microsoft.Extensions.Logging.ConsoleLoggerFormatterOptionsChangeTokenSource<Microsoft.Extensions.Logging.Console.SystemdConsoleFormatter, Microsoft.Extensions.Logging.Console.ConsoleFormatterOptions>
+Microsoft.Extensions.Options.IOptionsChangeTokenSource<Microsoft.Extensions.Logging.Console.ConsoleLoggerOptions> | Singleton | type Microsoft.Extensions.Logging.Configuration.LoggerProviderOptionsChangeTokenSource<Microsoft.Extensions.Logging.Console.ConsoleLoggerOptions, Microsoft.Extensions.Logging.Console.ConsoleLoggerProvider>
+Microsoft.Extensions.Options.IOptionsChangeTokenSource<Microsoft.Extensions.Logging.Console.JsonConsoleFormatterOptions> | Singleton | type Microsoft.Extensions.Logging.ConsoleLoggerFormatterOptionsChangeTokenSource<Microsoft.Extensions.Logging.Console.JsonConsoleFormatter, Microsoft.Extensions.Logging.Console.JsonConsoleFormatterOptions>
+Microsoft.Extensions.Options.IOptionsChangeTokenSource<Microsoft.Extensions.Logging.Console.SimpleConsoleFormatterOptions> | Singleton | type Microsoft.Extensions.Logging.ConsoleLoggerFormatterOptionsChangeTokenSource<Microsoft.Extensions.Logging.Console.SimpleConsoleFormatter, Microsoft.Extensions.Logging.Console.SimpleConsoleFormatterOptions>
+Microsoft.Extensions.Options.IOptionsChangeTokenSource<Microsoft.Extensions.Logging.LoggerFilterOptions> | Singleton | instance Microsoft.Extensions.Options.ConfigurationChangeTokenSource<Microsoft.Extensions.Logging.LoggerFilterOptions>
+Microsoft.Extensions.Options.IOptionsChangeTokenSource<Microsoft.Extensions.Logging.LoggerFilterOptions> | Singleton | type Microsoft.Extensions.Logging.EventLogFiltersConfigureOptionsChangeSource
+Microsoft.Extensions.Options.IOptionsChangeTokenSource<Xrmd.Core.Mail.MailboxSyncOptions> | Singleton | instance Microsoft.Extensions.Options.ConfigurationChangeTokenSource<Xrmd.Core.Mail.MailboxSyncOptions>
+Microsoft.Extensions.Options.IOptionsChangeTokenSource<Xrmd.Pipeline.Async.RollupOptions> | Singleton | instance Microsoft.Extensions.Options.ConfigurationChangeTokenSource<Xrmd.Pipeline.Async.RollupOptions>
+Microsoft.Extensions.Options.IOptionsChangeTokenSource<Xrmd.Pipeline.PipelineOptions> | Singleton | instance Microsoft.Extensions.Options.ConfigurationChangeTokenSource<Xrmd.Pipeline.PipelineOptions>
+Microsoft.Extensions.Options.IOptionsChangeTokenSource<Xrmd.WebApi.Connector.ConnectorOptions> | Singleton | instance Microsoft.Extensions.Options.ConfigurationChangeTokenSource<Xrmd.WebApi.Connector.ConnectorOptions>
+Microsoft.Extensions.Options.IOptionsFactory<OpenTelemetry.Instrumentation.AspNetCore.AspNetCoreTraceInstrumentationOptions> | Singleton | factory
+Microsoft.Extensions.Options.IOptionsFactory<OpenTelemetry.Metrics.MetricReaderOptions> | Singleton | factory
+Microsoft.Extensions.Options.IOptionsFactory<OpenTelemetry.Metrics.PeriodicExportingMetricReaderOptions> | Singleton | factory
+Microsoft.Extensions.Options.IOptionsFactory<OpenTelemetry.SelfDiagnostics.SelfDiagnosticsOptions> | Singleton | factory
+Microsoft.Extensions.Options.IOptionsFactory<OpenTelemetry.Trace.ActivityExportProcessorOptions> | Singleton | factory
+Microsoft.Extensions.Options.IOptionsFactory<OpenTelemetry.Trace.BatchExportActivityProcessorOptions> | Singleton | factory
+Microsoft.Extensions.Options.IOptionsFactory<TOptions> | Transient | type Microsoft.Extensions.Options.OptionsFactory<TOptions>
+Microsoft.Extensions.Options.IOptionsMonitor<TOptions> | Singleton | type Microsoft.Extensions.Options.OptionsMonitor<TOptions>
+Microsoft.Extensions.Options.IOptionsMonitorCache<TOptions> | Singleton | type Microsoft.Extensions.Options.OptionsCache<TOptions>
+Microsoft.Extensions.Options.IOptionsSnapshot<TOptions> | Scoped | type Microsoft.Extensions.Options.OptionsManager<TOptions>
+Microsoft.Extensions.Options.IPostConfigureOptions<Microsoft.AspNetCore.Authentication.JwtBearer.JwtBearerOptions> | Singleton | type Microsoft.AspNetCore.Authentication.JwtBearer.JwtBearerPostConfigureOptions
+Microsoft.Extensions.Options.IPostConfigureOptions<Microsoft.AspNetCore.Authentication.JwtBearer.JwtBearerOptions> | Singleton | type Microsoft.AspNetCore.Authentication.AuthenticationBuilder+PostConfigureAuthenticationSchemeOptions<Microsoft.AspNetCore.Authentication.JwtBearer.JwtBearerOptions>
+Microsoft.Extensions.Options.IPostConfigureOptions<Microsoft.AspNetCore.DataProtection.KeyManagement.KeyManagementOptions> | Singleton | type Microsoft.AspNetCore.DataProtection.Internal.KeyManagementOptionsPostSetup
+Microsoft.Extensions.Options.IPostConfigureOptions<Microsoft.AspNetCore.HostFiltering.HostFilteringOptions> | Singleton | instance Microsoft.Extensions.Options.PostConfigureOptions<Microsoft.AspNetCore.HostFiltering.HostFilteringOptions>
+Microsoft.Extensions.Options.IPostConfigureOptions<ModelContextProtocol.Server.McpServerOptions> | Transient | type ModelContextProtocol.AspNetCore.AuthorizationFilterSetup
+Microsoft.Extensions.Options.IPostConfigureOptions<ModelContextProtocol.Server.McpServerOptions> | Transient | type ModelContextProtocol.AspNetCore.AuthorizationCallToolFilterGuardSetup
+Microsoft.Extensions.Options.IPostConfigureOptions<Xrmd.Pipeline.PipelineOptions> | Transient | factory
+Microsoft.Extensions.Options.IStartupValidator | Transient | type Microsoft.Extensions.Options.StartupValidator
+Microsoft.Extensions.Options.IValidateOptions<Microsoft.AspNetCore.Authentication.JwtBearer.JwtBearerOptions> | Singleton | instance Microsoft.Extensions.Options.ValidateOptions<Microsoft.AspNetCore.Authentication.JwtBearer.JwtBearerOptions>
+Microsoft.Extensions.Options.IValidateOptions<Xrmd.Core.Mail.MailboxSyncOptions> | Singleton | instance Microsoft.Extensions.Options.ValidateOptions<Xrmd.Core.Mail.MailboxSyncOptions>
+Microsoft.Extensions.Options.IValidateOptions<Xrmd.Core.Mail.MailboxSyncOptions> | Singleton | instance Microsoft.Extensions.Options.ValidateOptions<Xrmd.Core.Mail.MailboxSyncOptions>
+Microsoft.Extensions.Options.IValidateOptions<Xrmd.Pipeline.Async.RollupOptions> | Singleton | instance Microsoft.Extensions.Options.ValidateOptions<Xrmd.Pipeline.Async.RollupOptions>
+Microsoft.Extensions.Options.IValidateOptions<Xrmd.Pipeline.Async.RollupOptions> | Singleton | instance Microsoft.Extensions.Options.ValidateOptions<Xrmd.Pipeline.Async.RollupOptions>
+Microsoft.Extensions.Options.IValidateOptions<Xrmd.Pipeline.PipelineOptions> | Singleton | instance Microsoft.Extensions.Options.ValidateOptions<Xrmd.Pipeline.PipelineOptions>
+Microsoft.Xrm.Sdk.IOrganizationService | Scoped | factory
+ModelContextProtocol.AspNetCore.SseHandler | Singleton | type ModelContextProtocol.AspNetCore.SseHandler
+ModelContextProtocol.AspNetCore.StatefulSessionManager | Singleton | type ModelContextProtocol.AspNetCore.StatefulSessionManager
+ModelContextProtocol.AspNetCore.StreamableHttpHandler | Singleton | type ModelContextProtocol.AspNetCore.StreamableHttpHandler
+ModelContextProtocol.Server.McpServerResource | Singleton | factory
+ModelContextProtocol.Server.McpServerResource | Singleton | factory
+ModelContextProtocol.Server.McpServerTool | Singleton | factory
+ModelContextProtocol.Server.McpServerTool | Singleton | factory
+ModelContextProtocol.Server.McpServerTool | Singleton | factory
+ModelContextProtocol.Server.McpServerTool | Singleton | factory
+ModelContextProtocol.Server.McpServerTool | Singleton | factory
+ModelContextProtocol.Server.McpServerTool | Singleton | factory
+ModelContextProtocol.Server.McpServerTool | Singleton | factory
+ModelContextProtocol.Server.McpServerTool | Singleton | factory
+ModelContextProtocol.Server.McpServerTool | Singleton | factory
+ModelContextProtocol.Server.McpServerTool | Singleton | factory
+ModelContextProtocol.Server.McpServerTool | Singleton | factory
+ModelContextProtocol.Server.McpServerTool | Singleton | factory
+ModelContextProtocol.Server.McpServerTool | Singleton | factory
+ModelContextProtocol.Server.McpServerTool | Singleton | factory
+ModelContextProtocol.Server.McpServerTool | Singleton | factory
+ModelContextProtocol.Server.McpServerTool | Singleton | factory
+ModelContextProtocol.Server.McpServerTool | Singleton | factory
+ModelContextProtocol.Server.McpServerTool | Singleton | factory
+ModelContextProtocol.Server.McpServerTool | Singleton | factory
+ModelContextProtocol.Server.McpServerTool | Singleton | factory
+ModelContextProtocol.Server.McpServerTool | Singleton | factory
+ModelContextProtocol.Server.McpServerTool | Singleton | factory
+ModelContextProtocol.Server.McpServerTool | Singleton | factory
+ModelContextProtocol.Server.McpServerTool | Singleton | factory
+ModelContextProtocol.Server.McpServerTool | Singleton | factory
+ModelContextProtocol.Server.McpServerTool | Singleton | factory
+ModelContextProtocol.Server.McpServerTool | Singleton | factory
+OpenTelemetry.ITelemetryHostInitializer | Singleton | type OpenTelemetry.Extensions.Hosting.Implementation.TelemetryHostInitializer
+OpenTelemetry.Instrumentation.AspNetCore.AspNetCoreInstrumentationProvider | Singleton | type OpenTelemetry.Instrumentation.AspNetCore.AspNetCoreInstrumentationProvider
+OpenTelemetry.Logs.IConfigureLoggerProviderBuilder | Singleton | instance OpenTelemetry.Logs.OpenTelemetryDependencyInjectionLoggingServiceCollectionExtensions+ConfigureLoggerProviderBuilderCallbackWrapper
+OpenTelemetry.Logs.IConfigureLoggerProviderBuilder | Singleton | instance OpenTelemetry.Logs.OpenTelemetryDependencyInjectionLoggingServiceCollectionExtensions+ConfigureLoggerProviderBuilderCallbackWrapper
+OpenTelemetry.Metrics.IConfigureMeterProviderBuilder | Singleton | instance OpenTelemetry.Metrics.OpenTelemetryDependencyInjectionMetricsServiceCollectionExtensions+ConfigureMeterProviderBuilderCallbackWrapper
+OpenTelemetry.Metrics.IConfigureMeterProviderBuilder | Singleton | instance OpenTelemetry.Metrics.OpenTelemetryDependencyInjectionMetricsServiceCollectionExtensions+ConfigureMeterProviderBuilderCallbackWrapper
+OpenTelemetry.Metrics.IConfigureMeterProviderBuilder | Singleton | instance OpenTelemetry.Metrics.OpenTelemetryDependencyInjectionMetricsServiceCollectionExtensions+ConfigureMeterProviderBuilderCallbackWrapper
+OpenTelemetry.Metrics.IConfigureMeterProviderBuilder | Singleton | instance OpenTelemetry.Metrics.OpenTelemetryDependencyInjectionMetricsServiceCollectionExtensions+ConfigureMeterProviderBuilderCallbackWrapper
+OpenTelemetry.Metrics.IConfigureMeterProviderBuilder | Singleton | instance OpenTelemetry.Metrics.OpenTelemetryDependencyInjectionMetricsServiceCollectionExtensions+ConfigureMeterProviderBuilderCallbackWrapper
+OpenTelemetry.Metrics.MeterProvider | Singleton | factory
+OpenTelemetry.Metrics.MeterProviderBuilderSdk | Singleton | type OpenTelemetry.Metrics.MeterProviderBuilderSdk
+OpenTelemetry.Trace.IConfigureTracerProviderBuilder | Singleton | instance OpenTelemetry.Trace.OpenTelemetryDependencyInjectionTracingServiceCollectionExtensions+ConfigureTracerProviderBuilderCallbackWrapper
+OpenTelemetry.Trace.IConfigureTracerProviderBuilder | Singleton | instance OpenTelemetry.Trace.OpenTelemetryDependencyInjectionTracingServiceCollectionExtensions+ConfigureTracerProviderBuilderCallbackWrapper
+OpenTelemetry.Trace.IConfigureTracerProviderBuilder | Singleton | instance OpenTelemetry.Trace.OpenTelemetryDependencyInjectionTracingServiceCollectionExtensions+ConfigureTracerProviderBuilderCallbackWrapper
+OpenTelemetry.Trace.IConfigureTracerProviderBuilder | Singleton | instance OpenTelemetry.Trace.OpenTelemetryDependencyInjectionTracingServiceCollectionExtensions+ConfigureTracerProviderBuilderCallbackWrapper
+OpenTelemetry.Trace.IConfigureTracerProviderBuilder | Singleton | instance OpenTelemetry.Trace.OpenTelemetryDependencyInjectionTracingServiceCollectionExtensions+ConfigureTracerProviderBuilderCallbackWrapper
+OpenTelemetry.Trace.IConfigureTracerProviderBuilder | Singleton | instance OpenTelemetry.Trace.OpenTelemetryDependencyInjectionTracingServiceCollectionExtensions+ConfigureTracerProviderBuilderCallbackWrapper
+OpenTelemetry.Trace.TracerProvider | Singleton | factory
+OpenTelemetry.Trace.TracerProviderBuilderSdk | Singleton | type OpenTelemetry.Trace.TracerProviderBuilderSdk
+System.Diagnostics.ActivitySource | Singleton | factory
+System.Diagnostics.DiagnosticListener | Singleton | factory
+System.Diagnostics.DiagnosticSource | Singleton | factory
+System.Diagnostics.DistributedContextPropagator | Singleton | instance System.Diagnostics.W3CPropagator
+System.Diagnostics.Metrics.IMeterFactory | Singleton | type Microsoft.Extensions.Diagnostics.Metrics.DefaultMeterFactory
+System.Net.Http.HttpClient | Transient | factory
+System.Net.Http.IHttpClientFactory | Singleton | factory
+System.Net.Http.IHttpMessageHandlerFactory | Singleton | factory
+System.Text.Encodings.Web.HtmlEncoder | Singleton | factory
+System.Text.Encodings.Web.JavaScriptEncoder | Singleton | factory
+System.Text.Encodings.Web.UrlEncoder | Singleton | factory
+System.TimeProvider | Singleton | instance System.TimeProvider+SystemTimeProvider
+Xrmd.Abstractions.IAttributeDeletedHandler | Singleton | factory
+Xrmd.Abstractions.IAttributeSecurityChangedHandler | Singleton | factory
+Xrmd.Abstractions.ICurrentUser | Scoped | type Xrmd.WebApi.CurrentUser
+Xrmd.Abstractions.IDbConnectionFactory | Singleton | factory
+Xrmd.Abstractions.IEntityCreatedHandler | Singleton | factory
+Xrmd.Abstractions.IEntityCreatedHandler | Singleton | factory
+Xrmd.Abstractions.IEntityDeletedHandler | Singleton | factory
+Xrmd.Abstractions.IEntityDeletedHandler | Singleton | factory
+Xrmd.Abstractions.IEntityDeletedHandler | Singleton | factory
+Xrmd.Abstractions.IEntityDeletedHandler | Singleton | factory
+Xrmd.Abstractions.IEntityDeletedHandler | Singleton | factory
+Xrmd.Abstractions.IGitChangeSink | Singleton | type Xrmd.Admin.Git.GitChangeSink
+Xrmd.Abstractions.IMetadataStore | Singleton | type Xrmd.Metadata.MetadataStore
+Xrmd.Abstractions.IMigrationLock | Singleton | factory
+Xrmd.Abstractions.IRecordWriteObserver | Scoped | factory
+Xrmd.Abstractions.Sdk.SdkModeInfo | Singleton | instance Xrmd.Abstractions.Sdk.SdkModeInfo
+Xrmd.Abstractions.Storage.ISqlDialect | Singleton | factory
+Xrmd.Admin.AsyncQueueGauge | Singleton | type Xrmd.Admin.AsyncQueueGauge
+Xrmd.Admin.AsyncQueueStats | Singleton | type Xrmd.Admin.AsyncQueueStats
+Xrmd.Admin.DoctorReport | Singleton | type Xrmd.Admin.DoctorReport
+Xrmd.Admin.Git.GitBindingStore | Singleton | type Xrmd.Admin.Git.GitBindingStore
+Xrmd.Admin.Git.GitCancelPlanner | Scoped | type Xrmd.Admin.Git.GitCancelPlanner
+Xrmd.Admin.Git.GitChecksService | Singleton | type Xrmd.Admin.Git.GitChecksService
+Xrmd.Admin.Git.GitCommitProcessor | Singleton | type Xrmd.Admin.Git.GitCommitProcessor
+Xrmd.Admin.Git.GitCommitQueueStore | Singleton | type Xrmd.Admin.Git.GitCommitQueueStore
+Xrmd.Admin.Git.GitEventLog | Singleton | type Xrmd.Admin.Git.GitEventLog
+Xrmd.Admin.Git.GitSessionCanceller | Scoped | type Xrmd.Admin.Git.GitSessionCanceller
+Xrmd.Admin.Git.GitSessionService | Singleton | type Xrmd.Admin.Git.GitSessionService
+Xrmd.Admin.Git.GitSessionStore | Singleton | type Xrmd.Admin.Git.GitSessionStore
+Xrmd.Admin.Git.GitSnapshotBuilder | Singleton | type Xrmd.Admin.Git.GitSnapshotBuilder
+Xrmd.Admin.Git.Hosts.GitHostClientFactory | Singleton | factory
+Xrmd.Admin.Git.Hosts.GitHostConnector | Singleton | type Xrmd.Admin.Git.Hosts.GitHostConnector
+Xrmd.Admin.Git.Hosts.IGitHostClientProvider | Singleton | type Xrmd.Admin.Git.Hosts.GitHostClientProvider
+Xrmd.Admin.Git.IGitCommitSignal | Singleton | type Xrmd.Admin.Git.NoGitCommitSignal
+Xrmd.Admin.Git.IGitCommitSignal | Singleton | factory
+Xrmd.Admin.Git.IGitSessionFinisher | Singleton | type Xrmd.Admin.Git.GitSessionFinisher
+Xrmd.Admin.Git.OrgSnapshotStoreLoader | Singleton | type Xrmd.Admin.Git.OrgSnapshotStoreLoader
+Xrmd.Admin.Git.OrganizationProfileStore | Singleton | type Xrmd.Admin.Git.OrganizationProfileStore
+Xrmd.Admin.HealthReport | Singleton | type Xrmd.Admin.HealthReport
+Xrmd.Admin.HierarchySecuritySettings | Scoped | type Xrmd.Admin.HierarchySecuritySettings
+Xrmd.Admin.IOrgProvisioner | Singleton | type Xrmd.Admin.PostgresOrgProvisioner
+Xrmd.Admin.LogRingBuffer | Singleton | instance Xrmd.Admin.LogRingBuffer
+Xrmd.Admin.Migration.IMigrationPhase | Singleton | type Xrmd.Admin.Migration.VerifyPackagePhase
+Xrmd.Admin.Migration.IMigrationPhase | Singleton | type Xrmd.Admin.Migration.Import.SchemaPhase
+Xrmd.Admin.Migration.IMigrationPhase | Singleton | type Xrmd.Admin.Migration.Import.SecurityPhase
+Xrmd.Admin.Migration.IMigrationPhase | Singleton | type Xrmd.Admin.Migration.Import.RecordsPhase
+Xrmd.Admin.Migration.IMigrationPhase | Singleton | type Xrmd.Admin.Migration.Import.RelationshipsPhase
+Xrmd.Admin.Migration.IMigrationPhase | Singleton | type Xrmd.Admin.Migration.Import.DeferredLookupsPhase
+Xrmd.Admin.Migration.IMigrationPhase | Singleton | type Xrmd.Admin.Migration.Import.SharingPhase
+Xrmd.Admin.Migration.IMigrationPhase | Singleton | type Xrmd.Admin.Migration.Import.FilesPhase
+Xrmd.Admin.Migration.IMigrationPhase | Singleton | type Xrmd.Admin.Migration.Import.PostProcessingPhase
+Xrmd.Admin.Migration.IMigrationPhase | Singleton | type Xrmd.Admin.Migration.Import.VerificationPhase
+Xrmd.Admin.Migration.MigrationCancellations | Singleton | type Xrmd.Admin.Migration.MigrationCancellations
+Xrmd.Admin.Migration.MigrationLock | Singleton | type Xrmd.Admin.Migration.MigrationLock
+Xrmd.Admin.Migration.MigrationPassphrases | Singleton | type Xrmd.Admin.Migration.MigrationPassphrases
+Xrmd.Admin.Migration.MigrationRunStore | Scoped | type Xrmd.Admin.Migration.MigrationRunStore
+Xrmd.Admin.SchemaApplier | Scoped | type Xrmd.Admin.SchemaApplier
+Xrmd.Admin.SolutionCascadeDeleter | Scoped | type Xrmd.Admin.SolutionCascadeDeleter
+Xrmd.Admin.SolutionLayerLister | Scoped | type Xrmd.Admin.SolutionLayerLister
+Xrmd.Audit.AuditReader | Singleton | type Xrmd.Audit.AuditReader
+Xrmd.Audit.AuditSettings | Singleton | type Xrmd.Audit.AuditSettings
+Xrmd.Audit.AuditWriter | Singleton | type Xrmd.Audit.AuditWriter
+Xrmd.Core.AccessMessages | Singleton | type Xrmd.Core.AccessMessages
+Xrmd.Core.AuditMessages | Singleton | type Xrmd.Core.AuditMessages
+Xrmd.Core.AutoNumberMessages | Singleton | type Xrmd.Core.AutoNumberMessages
+Xrmd.Core.CallerResolver | Scoped | type Xrmd.Core.CallerResolver
+Xrmd.Core.ChangeSet | Scoped | type Xrmd.Core.ChangeSet
+Xrmd.Core.CoreOperations | Scoped | type Xrmd.Core.CoreOperations
+Xrmd.Core.Duplicates.DuplicateRuleCache | Singleton | type Xrmd.Core.Duplicates.DuplicateRuleCache
+Xrmd.Core.Duplicates.DuplicateRulePublisher | Singleton | type Xrmd.Core.Duplicates.DuplicateRulePublisher
+Xrmd.Core.Duplicates.MatchCodeStore | Singleton | type Xrmd.Core.Duplicates.MatchCodeStore
+Xrmd.Core.ICurrencyCatalog | Singleton | type Xrmd.Core.CurrencyCatalog
+Xrmd.Core.Mail.IncomingEmailImporter | Scoped | type Xrmd.Core.Mail.IncomingEmailImporter
+Xrmd.Core.Mail.MailProviders | Singleton | factory
+Xrmd.Core.Mail.MailboxSyncOptions | Singleton | factory
+Xrmd.Core.MetadataOperations | Singleton | type Xrmd.Core.MetadataOperations
+Xrmd.Core.OrganizationService | Scoped | type Xrmd.Core.OrganizationService
+Xrmd.Core.Query.QueryExecutor | Scoped | type Xrmd.Core.Query.QueryExecutor
+Xrmd.Core.Rollups.RollupCalculator | Singleton | type Xrmd.Core.Rollups.RollupCalculator
+Xrmd.Core.Secrets.SecretProtectorHolder | Singleton | factory
+Xrmd.Core.Solutions.ComponentRemover | Scoped | type Xrmd.Core.Solutions.ComponentRemover
+Xrmd.Core.Solutions.DataLossGuard | Singleton | type Xrmd.Core.Solutions.DataLossGuard
+Xrmd.Core.Solutions.SolutionPromoter | Scoped | type Xrmd.Core.Solutions.SolutionPromoter
+Xrmd.Core.Solutions.SolutionUninstaller | Scoped | type Xrmd.Core.Solutions.SolutionUninstaller
+Xrmd.Files.FileColumnService | Singleton | type Xrmd.Files.FileColumnService
+Xrmd.Files.FileDeletionQueue | Singleton | factory
+Xrmd.Files.FileStoreOptions | Singleton | instance Xrmd.Files.FileStoreOptions
+Xrmd.Files.IFileStore | Singleton | factory
+Xrmd.Host.GitCommitWakeup | Singleton | type Xrmd.Host.GitCommitWakeup
+Xrmd.Host.Idp.LocalSigningKeys | Singleton | type Xrmd.Host.Idp.LocalSigningKeys
+Xrmd.Host.Idp.SigningKeyStore | Singleton | type Xrmd.Host.Idp.SigningKeyStore
+Xrmd.Host.InstanceLockWatchdog | Singleton | type Xrmd.Host.InstanceLockWatchdog
+Xrmd.Host.ProxyOptions | Singleton | factory
+Xrmd.Metadata.Computed.IComputedColumns | Singleton | type Xrmd.Workflows.Calculated.CalculatedColumns
+Xrmd.Metadata.Computed.IRollupColumns | Singleton | type Xrmd.Workflows.Rollup.RollupColumnsService
+Xrmd.Metadata.Computed.IRollupJobs | Singleton | factory
+Xrmd.Metadata.ICustomControlFiles | Singleton | type Xrmd.Metadata.CustomControlFiles
+Xrmd.Metadata.PublisherPrefixRule | Singleton | type Xrmd.Metadata.PublisherPrefixRule
+Xrmd.Metadata.SchemaMigrator | Singleton | type Xrmd.Metadata.SchemaMigrator
+Xrmd.Metadata.SdkMessageCatalog | Singleton | type Xrmd.Metadata.SdkMessageCatalog
+Xrmd.Metadata.SystemSeed | Singleton | type Xrmd.Metadata.SystemSeed
+Xrmd.Pipeline.Async.AsyncOperationQueue | Singleton | type Xrmd.Pipeline.Async.AsyncOperationQueue
+Xrmd.Pipeline.Async.IAsyncOperationHandler | Scoped | type Xrmd.WebApi.Connector.FlowNotificationHandler
+Xrmd.Pipeline.Async.IAsyncOperationHandler | Scoped | type Xrmd.Workflows.Background.WorkflowJobHandler
+Xrmd.Pipeline.Async.IAsyncOperationHandler | Scoped | type Xrmd.Solution.SolutionImportJob
+Xrmd.Pipeline.Async.IAsyncOperationHandler | Scoped | type Xrmd.Core.Duplicates.DuplicateRulePublishJob
+Xrmd.Pipeline.Async.IAsyncOperationHandler | Scoped | type Xrmd.Core.Duplicates.BulkDetectDuplicatesJob
+Xrmd.Pipeline.Async.IAsyncOperationHandler | Scoped | type Xrmd.Core.Solutions.SolutionUninstallJob
+Xrmd.Pipeline.Async.IAsyncOperationHandler | Scoped | type Xrmd.Core.Solutions.SolutionPromoteJob
+Xrmd.Pipeline.Async.IAsyncOperationHandler | Scoped | type Xrmd.Core.Solutions.SolutionStageAndUpgradeJob
+Xrmd.Pipeline.Async.IAsyncOperationHandler | Scoped | type Xrmd.Admin.Migration.MigrationImportJob
+Xrmd.Pipeline.Async.IAsyncOperationHandler | Scoped | type Xrmd.Core.Rollups.MassCalculateRollupJob
+Xrmd.Pipeline.Async.IAsyncOperationHandler | Scoped | type Xrmd.Core.Rollups.CalculateRollupJob
+Xrmd.Pipeline.Async.IAsyncOperationHandler | Scoped | type Xrmd.Core.Mail.EmailSendJob
+Xrmd.Pipeline.Async.IAsyncOperationHandler | Scoped | type Xrmd.Core.Mail.MailboxTestJob
+Xrmd.Pipeline.Async.IAsyncOperationHandler | Scoped | type Xrmd.Core.Mail.MailboxSyncJob
+Xrmd.Pipeline.Async.RollupJobScheduler | Singleton | factory
+Xrmd.Pipeline.Async.RollupOptions | Singleton | factory
+Xrmd.Pipeline.Connector.IRowChangeHook | Scoped | type Xrmd.WebApi.Connector.FlowSubscriptionHook
+Xrmd.Pipeline.CustomApis.CustomApiAuthoring | Scoped | type Xrmd.Pipeline.CustomApis.CustomApiAuthoring
+Xrmd.Pipeline.CustomApis.CustomApiRegistry | Singleton | type Xrmd.Pipeline.CustomApis.CustomApiRegistry
+Xrmd.Pipeline.IPipelineCore | Scoped | factory
+Xrmd.Pipeline.PipelineExecutor | Scoped | type Xrmd.Pipeline.PipelineExecutor
+Xrmd.Pipeline.Registration.IPluginAssemblyInspector | Singleton | factory
+Xrmd.Pipeline.Registration.RegistrationValidator | Singleton | type Xrmd.Pipeline.Registration.RegistrationValidator
+Xrmd.Pipeline.Registration.StepRegistry | Singleton | type Xrmd.Pipeline.Registration.StepRegistry
+Xrmd.Pipeline.Sandbox.IChainEdge | Singleton | type Xrmd.Pipeline.SdkChainEdge
+Xrmd.Pipeline.Sandbox.IPluginStepHost | Scoped | type Xrmd.Pipeline.Sandbox.SdkPluginStepHost
+Xrmd.Pipeline.Sandbox.PluginAssemblyLoader | Singleton | type Xrmd.Pipeline.Sandbox.PluginAssemblyLoader
+Xrmd.Pipeline.Sandbox.PluginRunner | Singleton | factory
+Xrmd.Pipeline.Tracing.PluginTraceWriter | Singleton | type Xrmd.Pipeline.Tracing.PluginTraceWriter
+Xrmd.Pipeline.Webhooks.IWebhookSender | Singleton | factory
+Xrmd.Pipeline.Webhooks.WebhookSecrets | Singleton | type Xrmd.Pipeline.Webhooks.WebhookSecrets
+Xrmd.Pipeline.Webhooks.WebhookSender | Singleton | factory
+Xrmd.Pipeline.Workflows.IActivatedActions | Singleton | factory
+Xrmd.Pipeline.Workflows.IWorkflowPipelineHook | Scoped | type Xrmd.Workflows.WorkflowPipelineHook
+Xrmd.Query.Sql.SqlQueryCompiler | Singleton | type Xrmd.Query.Sql.SqlQueryCompiler
+Xrmd.Security.FieldSecurity | Singleton | type Xrmd.Security.FieldSecurity
+Xrmd.Security.PrivilegeCatalog | Singleton | type Xrmd.Security.PrivilegeCatalog
+Xrmd.Security.SecurityAdministration | Singleton | type Xrmd.Security.SecurityAdministration
+Xrmd.Security.SecurityBootstrap | Singleton | type Xrmd.Security.SecurityBootstrap
+Xrmd.Security.SecurityCache | Singleton | type Xrmd.Security.SecurityCache
+Xrmd.Security.SecurityGuard | Singleton | type Xrmd.Security.SecurityGuard
+Xrmd.Solution.Layers.ComponentLayerStore | Singleton | type Xrmd.Solution.Layers.ComponentLayerStore
+Xrmd.Solution.Layers.LayerRestorer | Scoped | type Xrmd.Solution.Layers.LayerRestorer
+Xrmd.Solution.Layers.ManagedImport | Singleton | type Xrmd.Solution.Layers.ManagedImport
+Xrmd.Solution.SolutionComponentTracker | Singleton | type Xrmd.Solution.SolutionComponentTracker
+Xrmd.Solution.SolutionExporter | Singleton | type Xrmd.Solution.SolutionExporter
+Xrmd.Solution.SolutionImporter | Scoped | type Xrmd.Solution.SolutionImporter
+Xrmd.WebApi.Connector.ConnectorCatalog | Scoped | type Xrmd.WebApi.Connector.ConnectorCatalog
+Xrmd.WebApi.Connector.FlowCallbackSender | Singleton | type Xrmd.WebApi.Connector.FlowCallbackSender
+Xrmd.WebApi.Connector.FlowSubscriptionCache | Singleton | type Xrmd.WebApi.Connector.FlowSubscriptionCache
+Xrmd.WebApi.Connector.FlowSubscriptions | Scoped | type Xrmd.WebApi.Connector.FlowSubscriptions
+Xrmd.WebApi.ODataEdmModelBuilder | Singleton | type Xrmd.WebApi.ODataEdmModelBuilder
+Xrmd.WebApi.ODataQueryParser | Singleton | type Xrmd.WebApi.ODataQueryParser
+Xrmd.Workflows.Actions.ActionMessages | Scoped | type Xrmd.Workflows.Actions.ActionMessages
+Xrmd.Workflows.Authoring.IAuthoringSolutionComponents | Scoped | type Xrmd.Admin.WorkflowSolutionComponents
+Xrmd.Workflows.Authoring.WorkflowAuthoring | Scoped | type Xrmd.Workflows.Authoring.WorkflowAuthoring
+Xrmd.Workflows.Background.WorkflowJobs | Scoped | type Xrmd.Workflows.Background.WorkflowJobs
+Xrmd.Workflows.Background.WorkflowWaits | Singleton | type Xrmd.Workflows.Background.WorkflowWaits
+Xrmd.Workflows.Engine.ICustomActivityHost | Scoped | type Xrmd.Workflows.Custom.CustomActivityRunner
+Xrmd.Workflows.WorkflowActivation | Scoped | type Xrmd.Workflows.WorkflowActivation
+Xrmd.Workflows.WorkflowRegistry | Singleton | type Xrmd.Workflows.WorkflowRegistry
+Xrmd.Workflows.WorkflowStore | Scoped | type Xrmd.Workflows.WorkflowStore
+count 431

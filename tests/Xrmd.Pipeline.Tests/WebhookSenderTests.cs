@@ -214,9 +214,16 @@ public class WebhookSenderTests
     [Fact]
     public void Timeout_of_int_max_milliseconds_is_accepted()
     {
-        WebhookSender.IsValidTimeout(TimeSpan.FromMilliseconds(int.MaxValue)).Should().BeTrue();
-        WebhookSender.IsValidTimeout(TimeSpan.FromMilliseconds(int.MaxValue + 1L)).Should().BeFalse();
+        PipelineOptions.IsValidWebhookTimeout(TimeSpan.FromMilliseconds(int.MaxValue)).Should().BeTrue();
+        PipelineOptions.IsValidWebhookTimeout(TimeSpan.FromMilliseconds(int.MaxValue + 1L)).Should().BeFalse();
         using var sender = new WebhookSender(new PipelineOptions { WebhookTimeout = TimeSpan.FromMilliseconds(int.MaxValue) }, new ListLogger());
+    }
+
+    [Fact]
+    public void The_timeout_refusal_text_is_the_model_options_one()
+    {
+        PipelineOptions.WebhookTimeoutOutOfRange.Should()
+            .Be("Pipeline:WebhookTimeout must be a positive time span of at most 24.20:31:23.647, such as 00:01:00.");
     }
 
     [Fact]

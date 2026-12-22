@@ -122,7 +122,8 @@ public sealed class SdkSeamProbeTests(XrmdFixture fx)
     /// Review Focus 4, S.2f5a Task 4 (Decision 7): the two SDK twins only tests called are gone (the SDK
     /// <c>ElasticRecords.WithSessionTokenAsync</c> on the table's SDK metadata and the SDK
     /// <c>CoreOperations.RetrieveMultipleAsync</c> on a session), checked by reflection; the model
-    /// <c>CoreOperations.WithSessionTokenAsync</c> the dispatch runs stays.
+    /// <c>CoreOperations.WithSessionTokenAsync</c> the dispatch runs stays. Nor does <see cref="CoreOperationsSdk"/> hold a
+    /// <c>RetrieveMultipleAsync</c> on a session (its receiver aside, a first parameter <see cref="DataSession"/>).
     /// </summary>
     [Fact]
     public void Test_only_twins_are_gone()
@@ -135,6 +136,10 @@ public sealed class SdkSeamProbeTests(XrmdFixture fx)
         typeof(CoreOperations).GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static)
             .Where(m => m.Name == "RetrieveMultipleAsync" && m.GetParameters() is [{ ParameterType: var first }, ..] && first == typeof(DataSession))
             .Should().BeEmpty("the SDK RetrieveMultipleAsync on a session went with S.2f5a");
+        typeof(CoreOperationsSdk).GetMethods(all)
+            .Where(m => m.Name == "RetrieveMultipleAsync"
+                        && m.GetParameters().SkipWhile(p => p.ParameterType == typeof(CoreOperations)).FirstOrDefault()?.ParameterType == typeof(DataSession))
+            .Should().BeEmpty("the SDK RetrieveMultipleAsync on a session is not an extension of the SDK class either");
         typeof(CoreOperations).GetMethod("WithSessionTokenAsync", BindingFlags.NonPublic | BindingFlags.Static, null,
                 [typeof(DataSession), typeof(Xrmd.Model.Metadata.TableDefinition), typeof(Guid), typeof(Response), typeof(CancellationToken)], null)
             .Should().NotBeNull("the model WithSessionTokenAsync stays");

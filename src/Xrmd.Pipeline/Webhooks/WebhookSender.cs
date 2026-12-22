@@ -27,16 +27,6 @@ public sealed class WebhookSender : IWebhookSender, IDisposable
     private readonly ILogger<WebhookSender> _logger;
     private readonly HttpClient _client;
 
-    /// <summary>
-    /// The refusal of a <see cref="PipelineOptions.WebhookTimeout"/> that is not positive or exceeds <see cref="int.MaxValue"/>
-    /// milliseconds (the largest delay a cancellation timer takes).
-    /// </summary>
-    public const string TimeoutOutOfRange =
-        "Pipeline:WebhookTimeout must be a positive time span of at most 24.20:31:23.647, such as 00:01:00.";
-
-    /// <summary>True when <paramref name="timeout"/> is a valid <see cref="PipelineOptions.WebhookTimeout"/>.</summary>
-    public static bool IsValidTimeout(TimeSpan timeout) => timeout > TimeSpan.Zero && timeout.TotalMilliseconds <= int.MaxValue;
-
     /// <summary>A sender with its own <see cref="SocketsHttpHandler"/> (no redirects, connections renewed every 5 minutes).</summary>
     public WebhookSender(PipelineOptions options, ILogger<WebhookSender> logger)
         : this(options, logger, new SocketsHttpHandler { AllowAutoRedirect = false, PooledConnectionLifetime = TimeSpan.FromMinutes(5) })
@@ -44,11 +34,12 @@ public sealed class WebhookSender : IWebhookSender, IDisposable
     }
 
     /// <summary>A sender over <paramref name="handler"/> (tests).</summary>
-    /// <exception cref="InvalidOperationException"><see cref="PipelineOptions.WebhookTimeout"/> is out of range (<see cref="IsValidTimeout"/>).</exception>
+    /// <exception cref="InvalidOperationException"><see cref="PipelineOptions.WebhookTimeout"/> is out of range
+    /// (<see cref="PipelineOptions.IsValidWebhookTimeout"/>).</exception>
     internal WebhookSender(PipelineOptions options, ILogger<WebhookSender> logger, HttpMessageHandler handler)
     {
-        if (!IsValidTimeout(options.WebhookTimeout))
-            throw new InvalidOperationException(TimeoutOutOfRange);
+        if (!PipelineOptions.IsValidWebhookTimeout(options.WebhookTimeout))
+            throw new InvalidOperationException(PipelineOptions.WebhookTimeoutOutOfRange);
         _options = options;
         _logger = logger;
         // The timeout is applied per attempt by SendAsync, so it can tell a timeout from the caller's cancellation.

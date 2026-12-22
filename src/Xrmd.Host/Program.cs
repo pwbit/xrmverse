@@ -41,7 +41,7 @@ public partial class Program
     /// Null once the host has run. In mode <c>none</c> (plan S.2a), a part of the host that still needs the SDK fails to load
     /// (the <see cref="SdkFreeResolver"/> refuses the assembly): the result is then the message naming it, without a stack trace.
     /// A configured SDK that differs from the one recorded in the organization's database gives its text the same way (S.2m2,
-    /// Decision 6).
+    /// Decision 6). A host whose SDK adapters are missing or cannot be loaded gives their text the same way (S.2i3c1, Decision 5).
     /// </remarks>
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static async Task<string?> RunAsync(WebApplicationBuilder builder)
@@ -61,6 +61,11 @@ public partial class Program
         catch (Xrmd.Admin.SdkModeMismatchException ex)
         {
             // The SDK recorded in the organization's database is not the configured one (S.2m2, Decision 6): the text, no stack trace.
+            return ex.Message;
+        }
+        catch (SdkAdaptersMissingException ex)
+        {
+            // The SDK adapters are missing (S.2i3c1, Decision 5): the text, no stack trace.
             return ex.Message;
         }
     }

@@ -20,16 +20,22 @@ namespace Xrmd.Pipeline.Tests.Sdk;
 /// extension data), so the bytes stay today's (review I2 of Task 5). Every expected payload here is computed by today's code path:
 /// the SDK serializers over the view the mirror lends, and the worker as it rebuilt the context before this task.
 /// </summary>
-public class ModelSetTests
+public class ModelSetTests : IDisposable
 {
     private static readonly Guid G1 = new("dddddddd-0000-0000-0000-000000000001");
     private static readonly Guid G2 = new("dddddddd-0000-0000-0000-000000000002");
     private static readonly Guid G3 = new("dddddddd-0000-0000-0000-000000000003");
     private static readonly DateTime When = new(2026, 11, 25, 7, 8, 9, DateTimeKind.Utc);
 
+    private readonly WebhookSender _sender = new(new PipelineOptions { WebhookTimeout = TimeSpan.FromSeconds(10) },
+        Microsoft.Extensions.Logging.Abstractions.NullLogger<WebhookSender>.Instance);
+
     /// <summary>The chain's edge the job data reach their SDK fallbacks through (S.2i3b3b, Decision 3); its webhook sender is never used.</summary>
-    private static readonly SdkChainEdge Edge = new(new WebhookSender(new PipelineOptions { WebhookTimeout = TimeSpan.FromSeconds(10) },
-        Microsoft.Extensions.Logging.Abstractions.NullLogger<WebhookSender>.Instance));
+    private readonly SdkChainEdge _edge;
+
+    public ModelSetTests() => _edge = new SdkChainEdge(_sender);
+
+    public void Dispose() => _sender.Dispose();
 
     public static IEnumerable<object[]> Contexts() => ContextCorpus.ContextNames.Select(n => new object[] { n });
 
@@ -281,7 +287,7 @@ public class ModelSetTests
         {
             var expected = AsyncContextSerializer.Deserialize(xml);
             DeepEqual.AssertStrict(expected, AsyncContextSerializer.DeserializeModel(xml).ToSdk());
-            DeepEqual.AssertStrict(expected, AsyncJobData.ReadStep(Edge, xml).Context.ToSdk());
+            DeepEqual.AssertStrict(expected, AsyncJobData.ReadStep(_edge, xml).Context.ToSdk());
             count++;
         }
         Assert.True(count > 100, $"{count} payloads");
@@ -297,7 +303,7 @@ public class ModelSetTests
         })).Replace("<RowVersion i:nil=\"true\" /></d2p1:value></KeyValuePairOfstringanyType></InputParameters>", "<RowVersion i:nil=\"true\" /><Zzz>unknown</Zzz></d2p1:value></KeyValuePairOfstringanyType></InputParameters>", StringComparison.Ordinal);
         Assert.False(ContextXml.TryRead(xml, out _));
 
-        var (model, chain) = AsyncJobData.ReadStep(Edge, xml);
+        var (model, chain) = AsyncJobData.ReadStep(_edge, xml);
         var mirror = (SdkMirror)chain;
 
         Assert.IsType<BooleanManagedProperty>(model.SharedVariables["flag"]);
@@ -361,7 +367,7 @@ public class ModelSetTests
     {
         var expected = TodaysPayload(QueuedChain(), new SdkMirror());
         var before = AsyncContextSerializer.SdkFallbackCount;
-        var actual = AsyncJobData.WriteStep(Edge, Edge.NewChain(), QueuedChain());
+        var actual = AsyncJobData.WriteStep(_edge, _edge.NewChain(), QueuedChain());
         Assert.Equal(before, AsyncContextSerializer.SdkFallbackCount);
         Assert.Equal(expected, actual);
     }
@@ -376,7 +382,7 @@ public class ModelSetTests
         Assert.Contains("PipeLog", expected);
 
         var before = AsyncContextSerializer.SdkFallbackCount;
-        var actual = AsyncJobData.WriteStep(Edge, mirror, context);
+        var actual = AsyncJobData.WriteStep(_edge, mirror, context);
 
         Assert.Equal(before + 1, AsyncContextSerializer.SdkFallbackCount);
         Assert.Contains("PipeLog", actual);
@@ -391,7 +397,7 @@ public class ModelSetTests
         var expected = TodaysPayload(QueuedChain(c => c.SharedVariables["flag"] = new BooleanManagedProperty(true)), new SdkMirror());
 
         var before = AsyncContextSerializer.SdkFallbackCount;
-        var actual = AsyncJobData.WriteStep(Edge, mirror, context);
+        var actual = AsyncJobData.WriteStep(_edge, mirror, context);
         Assert.Equal(before + 1, AsyncContextSerializer.SdkFallbackCount);
         Assert.Equal(expected, actual);
 
@@ -472,9 +478,9 @@ public class ModelSetTests
         }
     }
 
-    private static StepContext NewRebuild(string data, out SdkMirror mirror)
+    private static StepContext NewRebuild(SdkChainEdge edge, string data, out SdkMirror mirror)
     {
-        var (model, chain) = AsyncJobData.ReadStep(Edge, data);
+        var (model, chain) = AsyncJobData.ReadStep(edge, data);
         mirror = (SdkMirror)chain;
         return AsyncOperationWorker.Rebuild(model, JobOf(data), AsyncStep(), new Caller(Owner, OwnerBu), Creator, ObjectIds);
     }
@@ -499,16 +505,16 @@ public class ModelSetTests
         var queued = TodaysPayload(QueuedChain(configure), new SdkMirror());
         foreach (var marker in new[] { "agent-0", "agent-1", "agent-2", UserAad.ToString(), InitiatingAad.ToString() })
             Assert.Contains(marker, queued);
-        Assert.Equal(queued, AsyncJobData.WriteStep(Edge, Edge.NewChain(), QueuedChain(configure)));
+        Assert.Equal(queued, AsyncJobData.WriteStep(_edge, _edge.NewChain(), QueuedChain(configure)));
 
         // Position 2: read by the worker, re-serialized as the parent of a nested step's context.
         var todaysMirror = new SdkMirror();
         var todays = TodaysRebuild(queued, todaysMirror);
         var expected = TodaysPayload(NestedStep(todays), todaysMirror);
 
-        var rebuilt = NewRebuild(queued, out var mirror);
+        var rebuilt = NewRebuild(_edge, queued, out var mirror);
         var before = AsyncContextSerializer.SdkFallbackCount;
-        var actual = AsyncJobData.WriteStep(Edge, mirror, NestedStep(rebuilt));
+        var actual = AsyncJobData.WriteStep(_edge, mirror, NestedStep(rebuilt));
 
         Assert.Equal(expected, actual);
         Assert.Equal(before + (fallback ? 1 : 0), AsyncContextSerializer.SdkFallbackCount);
@@ -526,7 +532,7 @@ public class ModelSetTests
     {
         var queued = TodaysPayload(QueuedChain(), new SdkMirror());
         var todays = TodaysRebuild(queued, new SdkMirror());
-        var rebuilt = NewRebuild(queued, out _);
+        var rebuilt = NewRebuild(_edge, queued, out _);
         // Every member, the chain included, as the reference rebuild has it.
         DeepEqual.AssertStrict(todays.ToRemote().ToSdk(), rebuilt.ToRemote().ToSdk());
         for ((StepContext? a, StepContext? b) = (todays, rebuilt); a is not null || b is not null; (a, b) = (a?.ParentContext, b?.ParentContext))
@@ -551,7 +557,7 @@ public class ModelSetTests
         {
             MessageName = "Create", OwningExtension = null!, ParentContext = new RemoteExecutionContext { OwningExtension = null! },
         });
-        var rebuilt = NewRebuild(xml, out _);
+        var rebuilt = NewRebuild(_edge, xml, out _);
         Assert.Null(rebuilt.ParentContext!.OwningExtension.LogicalName);
     }
 

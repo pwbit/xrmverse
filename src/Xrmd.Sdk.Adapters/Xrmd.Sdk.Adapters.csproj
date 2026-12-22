@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The Microsoft SDK adapters (S.2i3c1, Decision 3): what an organization on the Microsoft SDK needs of the host. Only the host
+    references this project, without its assembly: the assembly ships beside Xrmd.Host.dll and the host loads it by path. No package
+    reference: the SDK compile reference comes through Xrmd.Abstractions, as for every product project.
+  -->
+
+  <ItemGroup>
+    <ProjectReference Include="..\Xrmd.Abstractions\Xrmd.Abstractions.csproj" />
+    <ProjectReference Include="..\Xrmd.Pipeline\Xrmd.Pipeline.csproj" />
+    <ProjectReference Include="..\Xrmd.Core\Xrmd.Core.csproj" />
+    <ProjectReference Include="..\Xrmd.Workflows\Xrmd.Workflows.csproj" />
+  </ItemGroup>
+
+</Project>

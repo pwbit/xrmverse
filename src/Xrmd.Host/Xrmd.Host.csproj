@@ -9,6 +9,9 @@
     <ProjectReference Include="..\Xrmd.Mcp\Xrmd.Mcp.csproj" />
     <ProjectReference Include="..\Xrmd.Files\Xrmd.Files.csproj" />
     <ProjectReference Include="..\Xrmd.Workflows\Xrmd.Workflows.csproj" />
+    <!-- The Microsoft SDK adapters: built and copied beside the host, never referenced: the host loads them by path
+         (S.2i3c1, Decision 4). -->
+    <ProjectReference Include="..\Xrmd.Sdk.Adapters\Xrmd.Sdk.Adapters.csproj" ReferenceOutputAssembly="false" OutputItemType="Content" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

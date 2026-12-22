@@ -3,6 +3,16 @@ namespace Xrmd.Pipeline;
 /// <summary>Tunable limits of the plugin pipeline.</summary>
 public sealed class PipelineOptions
 {
+    /// <summary>
+    /// The refusal of a <see cref="WebhookTimeout"/> that is not positive or exceeds <see cref="int.MaxValue"/>
+    /// milliseconds (the largest delay a cancellation timer takes).
+    /// </summary>
+    public const string WebhookTimeoutOutOfRange =
+        "Pipeline:WebhookTimeout must be a positive time span of at most 24.20:31:23.647, such as 00:01:00.";
+
+    /// <summary>True when <paramref name="timeout"/> is a valid <see cref="WebhookTimeout"/>.</summary>
+    public static bool IsValidWebhookTimeout(TimeSpan timeout) => timeout > TimeSpan.Zero && timeout.TotalMilliseconds <= int.MaxValue;
+
     /// <summary>Maximum time a single plugin execution may run.</summary>
     public TimeSpan PluginTimeout { get; set; } = TimeSpan.FromMinutes(2);
 

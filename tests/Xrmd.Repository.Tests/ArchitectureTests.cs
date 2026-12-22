@@ -56,6 +56,26 @@ public sealed class ArchitectureTests
     }
 
     [Fact]
+    public void Only_the_host_references_the_adapters_and_not_their_assembly()
+    {
+        const string adapters = "src/Xrmd.Sdk.Adapters/Xrmd.Sdk.Adapters.csproj";
+        const string host = "src/Xrmd.Host/Xrmd.Host.csproj";
+        var files = LoadBuildFiles();
+
+        files.Should().Contain(f => f.Path == adapters, "the SDK adapters project exists (S.2i3c1)");
+        files.Single(f => f.Path == adapters).Packages.Should().BeEmpty("the SDK adapters project has no package reference (S.2i3c1)");
+        var references = files.Where(f => f.Path.StartsWith("src/", StringComparison.Ordinal)
+                && f.Path.EndsWith(".csproj", StringComparison.OrdinalIgnoreCase))
+            .SelectMany(f => XDocument.Load(Path.Combine(RepoRoot, f.Path)).Descendants()
+                .Where(e => e.Name.LocalName == "ProjectReference"
+                    && ((string?)e.Attribute("Include") ?? "").Replace('\\', '/').EndsWith("/Xrmd.Sdk.Adapters.csproj", StringComparison.Ordinal))
+                .Select(e => (f.Path, Output: (string?)e.Attribute("ReferenceOutputAssembly"))))
+            .ToList();
+        references.Should().ContainSingle("only the host references the SDK adapters (S.2i3c1)")
+            .Which.Should().Be((host, "false"), "the host loads the adapters by path, never as a referenced assembly");
+    }
+
+    [Fact]
     public void Crm_sdk_packages_are_referenced_only_under_tests()
     {
         var violations = CrmSdkViolations(LoadBuildFiles());

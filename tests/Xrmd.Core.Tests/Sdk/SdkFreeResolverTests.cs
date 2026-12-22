@@ -23,6 +23,17 @@ public class SdkFreeResolverTests
     }
 
     [Fact]
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    public void Skips_the_adapters_and_names_their_caller()
+    {
+        var assembly = Xrmd.Sdk.Adapters.ResolverProbe.AdaptersFrame.Resolve("Microsoft.Xrm.Sdk");
+
+        assembly.Should().BeNull();
+        SdkFreeResolver.Refusals.Should().Equal(
+            new SdkFreeRefusal("Microsoft.Xrm.Sdk", "Xrmd.Core.Tests.Sdk.SdkFreeResolverTests.Skips_the_adapters_and_names_their_caller"));
+    }
+
+    [Fact]
     public void Ignores_other_assemblies()
     {
         SdkFreeResolver.OnResolving(AssemblyLoadContext.Default, new AssemblyName("Newtonsoft.Json")).Should().BeNull();

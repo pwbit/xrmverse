@@ -2,7 +2,6 @@
   "referenceSdk": [
     "Xrmd.Abstractions",
     "Xrmd.Core",
-    "Xrmd.Host",
     "Xrmd.Metadata",
     "Xrmd.Pipeline",
     "Xrmd.Query",

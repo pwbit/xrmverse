@@ -24,9 +24,10 @@ internal static class AsyncJobData
     /// current on both paths.</remarks>
     /// <exception cref="System.Runtime.Serialization.SerializationException">A value is not a known data contract, or its type is outside
     /// the allowed types.</exception>
-    /// <exception cref="ArgumentNullException"><paramref name="context"/> or <paramref name="chain"/> is null.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="edge"/>, <paramref name="context"/> or <paramref name="chain"/> is null.</exception>
     internal static string WriteStep(IChainEdge edge, IChainMirror chain, StepContext context)
     {
+        ArgumentNullException.ThrowIfNull(edge);
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(chain);
         var remote = context.ToRemote();
@@ -42,9 +43,10 @@ internal static class AsyncJobData
     /// </summary>
     /// <exception cref="System.Runtime.Serialization.SerializationException">The payload is not a valid context, names a type outside the
     /// allowed types, or is not well-formed XML.</exception>
-    /// <exception cref="ArgumentNullException"><paramref name="data"/> is null.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="edge"/> or <paramref name="data"/> is null.</exception>
     internal static (RemoteContext Context, IChainMirror Chain) ReadStep(IChainEdge edge, string data)
     {
+        ArgumentNullException.ThrowIfNull(edge);
         ArgumentNullException.ThrowIfNull(data);
         var chain = edge.NewChain();
         return (ContextXml.TryRead(data, out var model) ? model! : edge.DeserializeStep(chain, data), chain);
@@ -56,9 +58,10 @@ internal static class AsyncJobData
     /// </summary>
     /// <exception cref="System.Runtime.Serialization.SerializationException">The payload is not a query, names a type outside the allowed
     /// types, or is not well-formed XML.</exception>
-    /// <exception cref="ArgumentNullException"><paramref name="data"/> is null.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="edge"/> or <paramref name="data"/> is null.</exception>
     internal static QueryDefinition ReadJobQuery(IChainEdge edge, string data)
     {
+        ArgumentNullException.ThrowIfNull(edge);
         ArgumentNullException.ThrowIfNull(data);
         return QueryXml.TryRead(data, out var model) ? model! : edge.DeserializeJobQuery(data);
     }
