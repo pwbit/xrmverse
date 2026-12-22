@@ -76,7 +76,7 @@ without that header is never overwritten (exit 5; `server init --force` replaces
 | `ORG_<ORG>_PORT` | host port of the organization (`<ORG>` is the name in upper case), mapped to container port 5000 |
 | `ORG_<ORG>_ADMIN_OBJECT_ID` | object id (GUID) of the organization's initial System Administrator (`Seed:AdminObjectId`) |
 | `ORG_<ORG>_SDK_MODE` | `none` for an organization on the xrmverse SDK (written by `server init --sdk-free` and `server org add --sdk-free`); absent, empty or `standard` for an organization on the Microsoft SDK, the default. Another value is exit 5. See [Organizations on the xrmverse SDK](microsoft-sdk.md#organizations-on-the-xrmverse-sdk) |
-| `ORG_<ORG>_AUDIENCE` | optional; empty = `http://localhost:<port>/`. With `AUTH_MODE=Entra`, the API's Application ID URI for that organization (`Auth:Audience`; several values may be listed, see [Several audiences](#several-audiences)). With `AUTH_MODE=Development` it must be empty or a list that includes the profile URL (dev tokens carry the profile URL as audience) |
+| `ORG_<ORG>_AUDIENCE` | optional; empty = `http://localhost:<port>/`. With `AUTH_MODE=Entra`, the API's Application ID URI for that organization followed by its application (client) id, the `aud` of Entra v2.0 tokens (`Auth:Audience`; several values may be listed, see [Several audiences](#several-audiences)). With `AUTH_MODE=Development` it must be empty or a list that includes the profile URL (dev tokens carry the profile URL as audience) |
 | `SQL_CONNECTION` | empty for the bundled `sqlserver` service, or an external SQL Server (see below), single-quoted |
 | `SQL_BACKUP_DIRECTORY` | with an external SQL Server: its backup directory, as a path on the SQL Server host (empty = `/var/opt/mssql/backup`) |
 | `SA_PASSWORD` | the bundled SQL Server's `sa` password (generated; kept by `server init --force`; absent with an external SQL Server) |
@@ -300,9 +300,14 @@ audience is that name:
 ORG_ACME_AUDIENCE=http://localhost:5001/;http://xrmd-acme:5000/
 ```
 
-With `AUTH_MODE=Entra`, list the API's Application ID URI plus the other values. Entra issues tokens for the
-Application ID URI of the API, so a token is only accepted if it carries one of the listed values as its `aud`; an
+With `AUTH_MODE=Entra`, list the API's Application ID URI first, then its application (client) id, a GUID: Entra
+v2.0 access tokens carry the client id as their `aud`, and a token is only accepted if it carries one of the listed
+values. The CLI accepts a GUID in the list only with `AUTH_MODE=Entra`; every other value must be an absolute URI. An
 extra internal name only helps when something issues tokens with that audience.
+
+```
+ORG_ACME_AUDIENCE=https://acme.example.com;6f1b2c3d-1111-2222-3333-444455556666
+```
 
 ## Known limits
 

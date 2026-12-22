@@ -127,8 +127,8 @@ external SQL Server and the single-instance guard. Notes about the generated fil
   `--to <version>`. `server versions` lists the releases, newest first, and marks the version in `.env` (`installed`)
   and the CLI's (`cli`). Both send two anonymous requests to `api.github.com`, only when you run them.
 - Each organization's audience is `http://localhost:<port>/` unless `ORG_<ORG>_AUDIENCE` is set. With Entra the
-  audience **must** equal the API's Application ID URI (the audience of the tokens): set `ORG_<ORG>_AUDIENCE` when
-  that is not the organization's URL, and `AUTH_TENANT_ID` to the tenant GUID (see [Development token](getting-started.md#development-token-auth_modedevelopment)).
+  audience **must** include the API's application (client) id, the `aud` of Entra v2.0 tokens: set `ORG_<ORG>_AUDIENCE`
+  to the Application ID URI followed by the client id (a GUID, accepted only with `AUTH_MODE=Entra`), and `AUTH_TENANT_ID` to the tenant GUID (see [Development token](getting-started.md#development-token-auth_modedevelopment)).
 - The SDK is chosen per organization and fixed at creation (see [Organizations on the xrmverse SDK](microsoft-sdk.md#organizations-on-the-xrmverse-sdk)).
   An organization on the xrmverse SDK has `ORG_<ORG>_SDK_MODE=none` in `.env`, and its compose service gets `Sdk__Mode`
   resolving to `none` and no `./sdk` mount; an organization on the Microsoft SDK has no such key. `server up`,

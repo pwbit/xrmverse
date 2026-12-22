@@ -100,10 +100,11 @@ Development tokens (`--auth dev`, the default) are for evaluation only. In produ
 
 - Application ID URI `https://<org>.<domain>` (Entra refuses a trailing slash; the server accepts the audience with
   or without it). That is the organization's default audience once it has a public host, and the URL the CLI derives
-  its scope from, so the CLI works with no `ORG_<ORG>_AUDIENCE`. **Verify with a real token:** this assumes the
-  token's `aud` claim is the Application ID URI. Entra v2.0 access tokens may carry the API's application (client) id,
-  a GUID, instead; decode one token (`aud` claim) before going to production, and if it is the GUID set
-  `ORG_<ORG>_AUDIENCE` to it. This has not been checked against a real tenant yet. Entra accepts an `https://` Application ID URI only on
+  its scope from. Entra v2.0 access tokens carry the API's application (client) id, a GUID, as their `aud` claim, not
+  the Application ID URI, so set `ORG_<ORG>_AUDIENCE` to the Application ID URI followed by the client id, for example
+  `ORG_ACME_AUDIENCE=https://acme.example.com;<client id>` (the first value is the one the web admin asks a token
+  for; the CLI accepts a GUID in the list only with `AUTH_MODE=Entra`). `server init` and `server org add` print
+  this line. Entra accepts an `https://` Application ID URI only on
   a domain verified in your tenant: see
   [Restrictions on identifier URIs](https://learn.microsoft.com/entra/identity-platform/identifier-uri-restrictions).
   If you cannot verify the domain, use an `api://` URI and set `ORG_<ORG>_AUDIENCE` (with the CLI limitation

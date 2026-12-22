@@ -188,7 +188,8 @@ public class ServerOrgCommandsTests : IDisposable
         Profiles(cli).Profiles.Should().BeEmpty();
         cli.Out.ToString().Should().Contain($"xrmd auth login --profile orbit --url http://localhost:5002/")
             .And.Contain($"--tenant-id {tenant}").And.Contain("audience http://localhost:5002/").And.Contain("ORG_ORBIT_AUDIENCE")
-            .And.Contain("the CLI's `auth login` then cannot sign in");
+            .And.Contain("the CLI's `auth login` then cannot sign in")
+            .And.Contain("ORG_ORBIT_AUDIENCE=http://localhost:5002;<API client id>", "Entra v2.0 tokens carry the API's client id (#356)");
     }
 
     [Fact]

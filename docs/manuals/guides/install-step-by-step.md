@@ -140,8 +140,9 @@ You need two registrations in the Entra portal (Microsoft Entra admin center →
 Note three values: the **Tenant ID** (a GUID), the **Object ID** of your Entra user (it becomes the first System
 Administrator) and the **Client ID** of the single-page app.
 
-> At the first sign-in, decode one token (the `aud` claim) before going to production: Entra v2.0 tokens may carry the
-> API's GUID instead of the Application ID URI. If `aud` is the GUID, set `ORG_CONTOSO_AUDIENCE` to that GUID in `.env`
+> Entra v2.0 tokens carry the API's application (client) id, a GUID, as their audience (the `aud` claim), not the
+> Application ID URI. After step 4, set both in `.env`, the Application ID URI first:
+> `ORG_CONTOSO_AUDIENCE=https://contoso.example.com;<API client id>`
 > (see [Entra app registrations](../administrator/install.md#4-entra-app-registrations)).
 
 ## 4. Initialize the installation

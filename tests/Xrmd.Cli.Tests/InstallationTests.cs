@@ -139,6 +139,45 @@ public class InstallationTests : IDisposable
         Installation.Load(_dir).Orgs.Single().Audience.Should().Be("api://acme-api;http://xrmd-acme:5000/");
     }
 
+    [Fact]
+    public async Task Entra_audience_list_accepts_the_application_client_id()
+    {
+        // #356: Entra v2.0 access tokens carry the API's application (client) id, a GUID, as their aud.
+        var clientId = Guid.NewGuid().ToString("D");
+        await InitAsync("--org", "acme", "--auth", "entra", "--tenant-id", Guid.NewGuid().ToString(), "--admin-object-id", Guid.NewGuid().ToString());
+        EditEnv(text => text.Replace("ORG_ACME_AUDIENCE=\n", $"ORG_ACME_AUDIENCE=api://{clientId};{clientId}\n"));
+
+        Installation.Load(_dir).Orgs.Single().Audience.Should().Be($"api://{clientId};{clientId}");
+        Installation.Load(_dir).Save();
+        ComposeYaml.Resolve(_dir)["xrmd-acme"].Environment["Auth__Audience"].Should().Be($"api://{clientId};{clientId}");
+    }
+
+    [Theory]
+    [InlineData("{6f1b2c3d-1111-2222-3333-444455556666}")]
+    [InlineData("6f1b2c3d111122223333444455556666")]
+    [InlineData("not-a-guid")]
+    public async Task Entra_audience_that_is_neither_a_uri_nor_a_client_id_is_rejected(string value)
+    {
+        await InitAsync("--org", "acme", "--auth", "entra", "--tenant-id", Guid.NewGuid().ToString(), "--admin-object-id", Guid.NewGuid().ToString());
+        EditEnv(text => text.Replace("ORG_ACME_AUDIENCE=\n", $"ORG_ACME_AUDIENCE={value}\n"));
+
+        var error = FluentActions.Invoking(() => Installation.Load(_dir)).Should().Throw<CliException>().Which;
+        error.ExitCode.Should().Be(ExitCodes.Rejected);
+        error.Message.Should().Contain("ORG_ACME_AUDIENCE").And.Contain("application (client) ids").And.Contain(value);
+    }
+
+    [Fact]
+    public async Task Client_id_audience_is_rejected_outside_Entra()
+    {
+        var clientId = Guid.NewGuid().ToString("D");
+        await InitAsync("--org", "acme");
+        EditEnv(text => text.Replace("ORG_ACME_AUDIENCE=\n", $"ORG_ACME_AUDIENCE=http://localhost:5001/;{clientId}\n"));
+
+        var error = FluentActions.Invoking(() => Installation.Load(_dir)).Should().Throw<CliException>().Which;
+        error.ExitCode.Should().Be(ExitCodes.Rejected);
+        error.Message.Should().Contain("ORG_ACME_AUDIENCE").And.Contain(clientId).And.NotContain("client) ids");
+    }
+
     public static IEnumerable<object[]> InconsistentHostEdits() =>
     [
         ["XRMD_DOMAIN=xrm.test", "XRMD_DOMAIN=XRM_test", "XRMD_DOMAIN"],

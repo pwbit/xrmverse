@@ -74,6 +74,8 @@ public sealed partial class Installation
     public const string DevAuthMode = "Development";
     /// <summary>The <c>AUTH_MODE</c> of the server's own identity provider (plan 2.8).</summary>
     public const string LocalAuthMode = "Local";
+    /// <summary>The <c>AUTH_MODE</c> of Microsoft Entra ID.</summary>
+    public const string EntraAuthMode = "Entra";
     public const string SqlEditionKey = "MSSQL_PID";
     public const string ImageKey = "XRMD_IMAGE";
     /// <summary>X.17a: the key that encrypts secrets at rest (base64 of 32 random bytes); written by <c>server init</c> and <c>upgrade</c>, never printed.</summary>
@@ -555,9 +557,13 @@ public sealed partial class Installation
             if (values.TryGetValue(audienceKey, out var audienceText) && audienceText.Length > 0)
             {
                 var audienceValues = SplitAudiences(audienceText);
+                // #356: Entra v2.0 access tokens carry the API's application (client) id, a GUID, as their aud.
+                var isEntra = authMode == EntraAuthMode;
                 foreach (var value in audienceValues)
-                    if (!IsAbsoluteAudience(value))
-                        throw Inconsistent(envPath, audienceKey, $"must be empty or a list of absolute URIs (the API's Application ID URI): '{value}'");
+                    if (!IsAbsoluteAudience(value) && !(isEntra && IsClientIdAudience(value)))
+                        throw Inconsistent(envPath, audienceKey, isEntra
+                            ? $"must be empty or a list of absolute URIs (the API's Application ID URI) and application (client) ids (GUIDs, the aud of Entra v2.0 tokens): '{value}'"
+                            : $"must be empty or a list of absolute URIs (the API's Application ID URI): '{value}'");
                 if (isDev)
                 {
                     var clientUrl = new OrgEntry(name, port, "", Host: host).ClientUrl;
@@ -1024,6 +1030,9 @@ public sealed partial class Installation
     /// </summary>
     internal static IReadOnlyList<string> SplitAudiences(string? value) =>
         (value ?? "").Split([';', ','], StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+
+    /// <summary>An application (client) id in the form Entra writes in <c>aud</c>: a GUID with hyphens and no braces.</summary>
+    private static bool IsClientIdAudience(string value) => Guid.TryParseExact(value, "D", out _);
 
     private static bool IsAbsoluteAudience(string value) =>
         !value.StartsWith('/') && Uri.TryCreate(value, UriKind.Absolute, out var uri) && !uri.IsFile && !value.Any(char.IsWhiteSpace);

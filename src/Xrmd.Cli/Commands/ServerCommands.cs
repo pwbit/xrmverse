@@ -326,7 +326,7 @@ public static partial class ServerCommands
                 ["SA_PASSWORD"] = sql.Length > 0 || isPostgres ? "" : Keep("SA_PASSWORD", GeneratePassword),
                 ["MSSQL_PID"] = edition ?? "",
                 [Installation.SqlEulaKey] = eulaAccepted ? "Y" : "",
-                ["AUTH_MODE"] = isEntra ? "Entra" : isLocal ? Installation.LocalAuthMode : "Development",
+                ["AUTH_MODE"] = isEntra ? Installation.EntraAuthMode : isLocal ? Installation.LocalAuthMode : "Development",
                 ["AUTH_TENANT_ID"] = isEntra ? tenantId!.Trim() : "",
                 ["AUTH_DEV_SIGNING_KEY"] = isEntra || isLocal ? "" : Keep("AUTH_DEV_SIGNING_KEY", () => RandomNumberGenerator.GetString(Lower + Upper + Digits, SigningKeyLength)),
                 [Installation.SecretsKeyKey] = Keep(Installation.SecretsKeyKey, Installation.NewSecretsKey),
@@ -875,6 +875,9 @@ public static partial class ServerCommands
         yield return $"  xrmd auth login --profile {org.Name} --url {org.ClientUrl} --mode device-code --client-id <client-id> --tenant-id {tenant}";
         yield return $"    (token audience {org.EffectiveAudience}; for another Application ID URI set {Installation.AudienceKey(org.Name)} in {installation.EnvPath}: " +
                      "the CLI's `auth login` then cannot sign in, see README, Multiple organizations, Known limitations)";
+        if (!Installation.SplitAudiences(org.EffectiveAudience).Any(a => Guid.TryParseExact(a, "D", out _)))
+            yield return $"    (Entra v2.0 tokens carry the API's application (client) id as their audience: list it too, " +
+                         $"{Installation.AudienceKey(org.Name)}={org.EffectiveAudience.TrimEnd('/')};<API client id>)";
     }
 
     private static Command Org(CliContext ctx) => new("org", "Add or remove an organization of the installation in --dir (one database and xrmd-<org> service each).")

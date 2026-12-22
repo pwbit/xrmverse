@@ -2,7 +2,7 @@
 
 [← xrmverse documentation](../README.md#documentation)
 
-**As of December 21, 2026.** This page lists, in one place, the known issues of xrmverse, the limitations of the current
+**As of December 22, 2026.** This page lists, in one place, the known issues of xrmverse, the limitations of the current
 version and the deliberate divergences from Dataverse. The Status column says whether each entry is planned to change or whether it stays.
 The topic pages have the details; [xrmverse compared with Dataverse](dataverse-comparison.md) gives the feature-by-feature
 view.
@@ -226,6 +226,7 @@ Features that are missing or partial today. Each one fails explicitly where it i
 |---|---|---|
 | Disabled business units | `businessunit` has no `isdisabled` column: a business unit cannot be disabled. | Not scheduled |
 | Data masking | Masking is not supported: `canreadunmasked` other than 0 is refused on a direct write (on solution import it becomes 0 with a warning), and `UnMaskedData` true on a Retrieve or RetrieveMultiple (a plug-in's organization service, or a Web API query option) is a 400 `0x80040203`, since values are never masked. False, or leaving it out, is accepted. See [Field-level security](manuals/administrator/field-security.md#known-limits). | Not scheduled |
+| Entra token audience (#356) | Entra v2.0 access tokens carry the API's application (client) id, a GUID, as their `aud`, not the Application ID URI. List it in `ORG_<ORG>_AUDIENCE` after the Application ID URI (`https://acme.example.com;<client id>`); the CLI accepts a GUID there only with `AUTH_MODE=Entra`. A CLI up to 0.2.0 refuses the GUID, so an Entra organization could not sign anyone in through the `.env`. See [Installing xrmverse](manuals/administrator/install.md). | Stays |
 | Roles per business unit | Roles exist only in the root business unit and are assigned to users and teams of any business unit; there are no per-business-unit copies. See [Security](manuals/administrator/security.md). | Stays |
 | Content of the standard roles | System Administrator, System Customizer, Basic User and Delegate exist with their Dataverse template ids; the privileges of System Customizer and Basic User are xrmverse's own choice, because xrmverse does not have Dataverse's standard tables. Other Dataverse standard roles (for example Salesperson) do not exist. | Stays |
 | Per-activity-table privileges (#66) | All activity tables share the `prv{Verb}Activity` privileges. See [Activities and notes](manuals/developer/activities.md#known-limits). | Not scheduled |
