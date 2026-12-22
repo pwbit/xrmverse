@@ -223,6 +223,19 @@ public sealed class IncomingImportTests(XrmdFixture fx) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Import_KeepsWholeHtmlBody()
+    {
+        var (_, mailbox) = await _kit.UserMailboxAsync("Ada");
+        var body = "<p>" + new string('x', 50_000) + "</p>";
+        var html = "<html><body>" + body + "</body></html>";
+
+        (await _kit.ImportAsync(mailbox, _kit.Message(_kit.Address("Ada"), html: html))).Should().Be(ImportOutcome.Created);
+
+        var email = await EmailAsync((await _kit.EmailsAsync()).Should().ContainSingle().Subject);
+        email.GetAttributeValue<string>("description").Should().Be(body); // the sanitizer unwraps the document elements
+    }
+
+    [Fact]
     public async Task Import_NoDate_SentOnIsReceivedTime()
     {
         var (_, mailbox) = await _kit.UserMailboxAsync();
@@ -598,6 +611,27 @@ public sealed class IncomingImportTests(XrmdFixture fx) : IAsyncLifetime
         }));
         fault.HttpStatus.Should().Be(400);
         fault.Message.Should().Contain("not open");
+    }
+
+    /// <summary>The content id of an inline part is stored without angle brackets, so the body's <c>cid:</c> reference finds it.</summary>
+    [Fact]
+    public async Task Import_StoresAttachmentContentId()
+    {
+        var (_, mailbox) = await _kit.UserMailboxAsync();
+        var builder = new BodyBuilder { HtmlBody = "<p><img src=\"cid:logo@example.com\"></p>" };
+        builder.LinkedResources.Add("logo.png", new byte[] { 0x89, 0x50, 0x4E, 0x47 }, new ContentType("image", "png")).ContentId = "logo@example.com";
+        builder.Attachments.Add("report.txt", "the report"u8.ToArray(), new ContentType("text", "plain"));
+        var m = _kit.Message(_kit.Address("Ada"));
+        m.Body = builder.ToMessageBody();
+
+        (await _kit.ImportAsync(mailbox, m)).Should().Be(ImportOutcome.Created);
+
+        var email = (await _kit.EmailsAsync()).Single();
+        var query = new QueryExpression("activitymimeattachment") { ColumnSet = new ColumnSet("filename", "attachmentcontentid") };
+        query.Criteria.AddCondition("objectid", ConditionOperator.Equal, email);
+        (await Admin.RetrieveMultipleAsync(query)).Entities
+            .Select(a => (a.GetAttributeValue<string>("filename"), a.GetAttributeValue<string>("attachmentcontentid")))
+            .Should().BeEquivalentTo([("logo.png", "logo@example.com"), ("report.txt", (string?)null)]);
     }
 
     [Fact]

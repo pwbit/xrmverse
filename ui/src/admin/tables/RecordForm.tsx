@@ -113,7 +113,8 @@ export function RecordForm() {
   // "No access" only for a secured column the form asked for: the server leaves out what the caller may not read.
   const isUnreadable = (a: AttributeMeta) =>
     a.secured && readable.includes(a) && !creating && !!record.data && !properties(a).some((p) => p in record.data!);
-  const isDisabled = (a: AttributeMeta) => busy || (isFileKind(a.kind) ? creating : creating ? !a.validForCreate : !a.validForUpdate);
+  const isLocked = (a: AttributeMeta) => (isFileKind(a.kind) ? creating : creating ? !a.validForCreate : !a.validForUpdate);
+  const isDisabled = (a: AttributeMeta) => busy || isLocked(a);
 
   async function save() {
     if (!api || !entity?.entitySetName) return;
@@ -222,6 +223,7 @@ export function RecordForm() {
                     value={values[a.logicalName]}
                     onChange={(v) => setValues((prev) => ({ ...prev, [a.logicalName]: v }))}
                     disabled={isDisabled(a)}
+                    readOnly={isLocked(a)}
                     error={errors[a.logicalName]}
                     context={context}
                   />

@@ -126,6 +126,12 @@ describe('QuickViewControl', () => {
     expect(screen.getByLabelText('xv_name label')).toBeEnabled();
   });
 
+  it('quick_view_with_a_hidden_label_draws_no_label', async () => {
+    render({ ...quickViewCell(), showLabel: false }, withContact);
+    expect(await screen.findByLabelText('Full name')).toHaveValue('Carla Rossi');
+    expect(screen.queryByText('Contact card')).toBeNull();
+  });
+
   it('quick_view_empty_lookup_renders_nothing', async () => {
     const { seen, container } = render(quickViewCell(), base);
     await screen.findByLabelText('xv_name label');

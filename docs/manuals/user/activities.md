@@ -41,7 +41,7 @@ Many forms show the timeline of the record, usually on the right or in a tab of 
 | **Filter** | More filters: kind of activity, status (Active, Overdue, Closed), status reason, due date, modified date, owner |
 | **+** | Creates a note or an activity for this record |
 | **More options** | **Newest first** or **Oldest first**, **Expand all** or collapse all, **Refresh** |
-| Items | One line per activity or note; click it to expand it and read the text |
+| Items | One line per activity or note, with a short preview of its text; click it to expand it and read the text. An expanded email shows its formatting |
 | **Load more** | The timeline shows 10 items at a time |
 
 You see only the activities and notes you may read. The timeline updates after a change you make in it; for a change made
@@ -83,12 +83,18 @@ app, if it has one.
 |---|---|
 | **From** | You, or a queue you may send from (for example a support address); your organization may allow queues only |
 | **To**, **Cc**, **Bcc** | Type a name or an address: a matching contact, account or user becomes a chip; an address that matches nobody stays as a dashed chip marked unresolved. Paste a list separated by `;` or `,` |
-| **Subject**, body | The message |
+| **Subject**, body | The message. The body has a toolbar: bold, italic, underline, size, color, lists, indent, alignment, link, **Clear formatting** and **HTML source** |
 | **Attachments** | Drop files on the box or **browse**; **Preview** shows PDF files, images and plain text, **Download** saves the file, **Delete** removes it. The box appears once the email is saved |
 | **Send** | Saves the email and sends it. If some recipients are unresolved and your organization does not send to plain addresses, the app tells you which ones |
 
 After **Send** the email shows **Pending Send** until the server has sent it, then **Sent** (with the time) or
 **Failed** (with the reason). A sent email opens read-only.
+
+### Reading an email
+
+A received or sent email shows with its formatting, pictures and links. Pictures that would be downloaded from the
+internet are not loaded, because that can tell the sender you opened the message: choose **Show images** to load them.
+Links open in a new tab.
 
 ## Queues
 
@@ -117,6 +123,8 @@ flowchart LR
 ## Known limits
 
 - Posts appear in the timeline only when your app turns them on.
+- While you edit a message, pictures embedded from attachments and pictures from the internet are not shown; they are
+  kept in the message.
 - An attachment of a type your organization blocks (for example a program) cannot be added; an HTML, SVG or XML file is
   never previewed, only downloaded.
 - More limits are in [Known issues and limitations](../../known-issues.md).

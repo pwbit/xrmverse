@@ -1,10 +1,12 @@
 import { Badge, Button, Card, Link, makeStyles, mergeClasses, Text, tokens, Tooltip } from '@fluentui/react-components';
-import type { MouseEvent, ReactNode } from 'react';
+import { useMemo, type MouseEvent, type ReactNode } from 'react';
 import type { TimelineItem } from '../../../../apps/record/timeline/timelineQuery';
 import type { PcfFormatting } from '../../../../pcf/formatting';
+import { isHtml, toPlainText } from '../../../../richtext/safeHtml';
 import { t } from '../../../../shell/i18n/t';
 import { ActivityIcon, AssignIcon, AttachmentIcon, CollapseItemIcon, CompleteIcon, DeleteIcon, DownloadIcon, EditIcon, ExpandItemIcon, OpenIcon, RECORD_TYPE_ICONS } from '../../../../shell/icons';
 import type { TimelineAppearance } from '../controlEnv';
+import { EmailBody } from './EmailBody';
 import { activityStatusOf, overdueDays, sameDay } from './useTimeline';
 
 const useStyles = makeStyles({
@@ -39,9 +41,13 @@ const useStyles = makeStyles({
   overdue: { color: tokens.colorPaletteRedForeground1 },
   notice: { color: tokens.colorNeutralForeground3, fontStyle: 'italic' },
   body: { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' },
+  preview: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: tokens.colorNeutralForeground2 },
   file: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalXS },
   actions: { display: 'flex' },
 });
+
+/** A body as one line of a preview holds: an HTML one as its text. */
+const PREVIEW_CHARS = 200;
 
 const STATUS_COLOR = { active: 'informative', overdue: 'danger', closed: 'subtle' } as const;
 
@@ -132,8 +138,8 @@ function RegardingLine({ name, href, onOpen }: NonNullable<TimelineItemRowProps[
 
 /**
  * One timeline record: its type icon, the title in bold, the type and owner, the date at the bottom right (the time only when
- * it is today) and, for an activity, its status tag and how many days it is overdue. Expanded, it adds the body and a note's
- * attachment name and size. A post's title is its text and its owner its author; an auto or ActionHub post (`source` 1 or 3) shows "Auto post"
+ * it is today) and, for an activity, its status tag and how many days it is overdue. Collapsed, an activity previews its body
+ * on one line; expanded, it adds the body (an email's rendered, see {@link EmailBody}) and a note's attachment name and size. A post's title is its text and its owner its author; an auto or ActionHub post (`source` 1 or 3) shows "Auto post"
  * and a notice instead of its text, an XML whose format is not documented.
  */
 export function TimelineItemRow({ item, typeName, expanded, onToggle, now, zone, formatting, actions = {}, tabIndex, onFocus, onOpen, titleContent, titleLabel, footer, look, regarding }: TimelineItemRowProps) {
@@ -146,6 +152,15 @@ export function TimelineItemRow({ item, typeName, expanded, onToggle, now, zone,
   const autoPost = item.kind === 'post' && (item.source === 1 || item.source === 3);
   const cards = look?.appearance === 'cards';
   const compact = look?.density === 'compact';
+  const text = useMemo(
+    () => (item.kind === 'activity' && item.body && isHtml(item.body) ? toPlainText(item.body, PREVIEW_CHARS) : item.body),
+    [item.kind, item.body],
+  );
+  const bodyText = (value: ReactNode) => (
+    <Text size={300} className={styles.body}>
+      {value}
+    </Text>
+  );
   const content = (
     <>
       <Button
@@ -175,11 +190,12 @@ export function TimelineItemRow({ item, typeName, expanded, onToggle, now, zone,
             {days === 1 ? t('record.timeline.overdueDay') : t('record.timeline.overdueDays', { count: days })}
           </Text>
         )}
-        {expanded && item.body && (
-          <Text size={300} className={styles.body}>
-            {item.body}
+        {!expanded && item.kind === 'activity' && text && (
+          <Text size={200} className={styles.preview} data-testid="timeline-item-preview">
+            {text}
           </Text>
         )}
+        {expanded && item.body && (item.table === 'email' ? <EmailBody key={item.modifiedOn} id={item.id} fallback={bodyText(text)} /> : bodyText(item.body))}
         {expanded && item.fileName && (
           <Text size={200} className={styles.file}>
             <AttachmentIcon aria-hidden />

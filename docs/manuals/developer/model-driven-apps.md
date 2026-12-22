@@ -26,7 +26,7 @@ that names the member.
 | Dashboards and charts | system dashboards and charts, drawn with Fluent UI React Charts | Differs: own chart drawing |
 | Timeline | activities, notes and, when switched on, posts | Same idea; own look |
 | Queues | **Add to queue** on lists of queue-enabled tables; **Pick**, **Release**, **Route** and **Remove from queue** on the queue item grid | Same idea; own look (see [Email and queues](../administrator/email-and-queues.md)) |
-| Email form | editable party lists, **Send**, the send status, attachments with a preview of PDF files, images and plain text | Same idea; own look (see [Email form](#email-form)) |
+| Email form | editable party lists, a [rich text](#rich-text-columns) body, **Send**, the send status, attachments with a preview of PDF files, images and plain text | Same idea; own look (see [Email form](#email-form)) |
 | Modern look | presentation overlay, board, calendar, cards, wizard, free grid, coloured choice values | Extra; the background colour of a choice value is Dataverse's own `Color` |
 | `XrmVerse`, app side panes, app notifications, app OnLoad | a client extension, panes beside the page, app-wide notifications and a `xrmverse_AppOnLoad` setting | Extra (see [xrmverse extensions](#xrmverse-extensions)) |
 | Business process flows, client-side business rules, editable grids, offline, canvas apps, custom pages | not available | Narrower |
@@ -712,7 +712,8 @@ column, is drawn with the standard control).
 - **Numbers and currency** show digit grouping and the column's decimals in the user's language (`1.234.567,50` in
   Italian) when the field is not being edited; while editing, the value has no grouping and takes the language's decimal
   mark, and Italian dots are read as grouping. **Multiple lines of text** can be made taller by dragging the field's
-  corner.
+  corner. A multiple lines of text column with the format **Rich text** shows formatted HTML instead (see
+  [Rich text columns](#rich-text-columns)).
 - **Dates** use the Fluent date picker: type the date as `YYYY-MM-DD` (the text is stored as typed) or pick it in the
   calendar, whose month and day names follow the user's language (Italian weeks start on Monday). A date and time column
   adds a time box beside it: type `HH:mm` (24 hours) or pick a time in 30-minute steps; without a time the value is
@@ -797,6 +798,25 @@ look settings are: the app's `appsetting` value, else the environment's `organiz
 API), else the default. An unknown value gives a console warning and `sidepane`. The side pane is an xrmverse extension:
 Dataverse opens a lookup's record on the full page.
 
+### Rich text columns
+
+A multiple lines of text column whose format is `RichText` (`Format` or `FormatName` of its `MemoAttributeMetadata`) holds
+HTML. `email.description` is one (maximum length 1073741823); choose the format for your own columns when you add them
+(see [Rich text columns](../administrator/web-admin.md#rich-text-columns) in the web admin), or bring it in a solution.
+
+- **On write** the server sanitizes the value sent by a client or a plug-in, before the length check (values a plug-in
+  sets in the `Target` of a pre-operation step are not sanitized, see [known issues](../../known-issues.md)): text
+  formatting, headings, lists, tables, links and images stay, with a limited set of attributes and CSS properties; the
+  schemes allowed are `http`, `https`, `mailto`, `tel` and `cid`, and `data:image` for an image. The rest is removed,
+  never refused. A value without markup is stored as written.
+- **Read-only** fields show the formatted text, isolated so that the message's styles do not affect the app. Images from
+  another host are blocked until you choose **Show images**; `cid:` images of an email come from its attachments; links
+  open in a new tab. Plain text keeps its line breaks.
+- **Editable** fields use an editor with bold, italic, underline, font size, text color, bulleted and numbered lists,
+  indent, alignment, link, **Clear formatting** and **HTML source**. Pasted HTML is sanitized.
+
+The limits are in [Known issues and limitations](../../known-issues.md).
+
 ### Email form
 
 Roadmap item 4.1b adds what an email form needs to write and send an email (see
@@ -811,6 +831,8 @@ Roadmap item 4.1b adds what an email form needs to write and send an email (see
   policy `queueOnly` the user is listed but cannot be chosen. On save, each changed list is written in
   `{activity}_activity_parties` (on an update, the whole party set; see
   [Activities and notes](activities.md#party-lists)). A read-only form shows the chips only.
+- **Body.** `description` is a [rich text column](#rich-text-columns): a draft is edited with the editor, and a received
+  or sent email shows as formatted HTML.
 - **Send.** The command bar of an open email that the user can write has **Send** first. It saves the form, warns before
   sending to unresolved recipients when the organization does not allow them, and runs `SendEmail` with `IssueSend` true. A
   refusal of the server shows as a form notification.

@@ -36,6 +36,8 @@ export interface ColumnInput {
   type: ColumnType;
   label?: string;
   maxLength?: number;
+  /** A memo column whose value is HTML; absent: plain text. */
+  format?: 'RichText';
   precision?: number;
   /** The global choice a choice or choices column uses. */
   choice?: string;
@@ -92,6 +94,10 @@ function attribute(column: ColumnInput): Json {
     SchemaName: column.schemaName ?? column.name,
   };
   if ((column.type === 'string' || column.type === 'memo') && column.maxLength !== undefined) body.MaxLength = column.maxLength;
+  if (column.type === 'memo' && column.format) {
+    body.Format = column.format;
+    body.FormatName = { Value: column.format };
+  }
   if (column.type === 'decimal' && column.precision !== undefined) body.Precision = column.precision;
   if (column.type === 'bool') body.OptionSet = { TrueOption: yesNo('Yes', 1), FalseOption: yesNo('No', 0) };
   if (column.type === 'choice' || column.type === 'choices') {

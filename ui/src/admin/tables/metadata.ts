@@ -175,6 +175,7 @@ export interface RawAttribute {
   OptionSet?: RawOptionSet;
   MaxLength?: number;
   Format?: string;
+  FormatName?: { Value?: string | null } | null;
   /** `{ Value: 'UserLocal' }` as the server writes it (a plain string is read too). */
   DateTimeBehavior?: { Value?: string | null } | string | null;
   MinValue?: number | null;
@@ -298,7 +299,8 @@ export function parseAttribute(raw: RawAttribute): AttributeMeta {
     options,
     globalOptionSet,
     maxLength: raw.MaxLength,
-    format: raw.Format || undefined,
+    // A memo made through the API may state only its FormatName.
+    format: raw.Format || (raw.FormatName?.Value === 'RichText' ? 'RichText' : undefined),
     minValue: raw.MinValue ?? undefined,
     maxValue: raw.MaxValue ?? undefined,
     precision: raw.Precision ?? undefined,

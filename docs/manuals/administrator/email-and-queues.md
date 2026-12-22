@@ -594,7 +594,7 @@ correlate through `In-Reply-To` and `References`, or through the tracking token.
 |---|---|
 | `directioncode` | false (incoming) |
 | `statecode`, `statuscode` | 1 Completed, 4 Received |
-| `subject`, `description` | The subject; the HTML body, or the text body as HTML (encoded, line breaks as `<br>`) |
+| `subject`, `description` | The subject; the HTML body, or the text body as HTML (encoded, line breaks as `<br>`). `description` is a [rich text column](../developer/model-driven-apps.md#rich-text-columns): the body is sanitized when it is stored |
 | `from`, `to`, `cc`, `bcc`, `emailsender`, `isduplicatesenderunresolved`, `sender`, `torecipients` | See [Parties](#parties) |
 | `messageid` | The `Message-ID` that made the [key](#duplicates), with its angle brackets: the message's header, else the id the server reports (Graph's `internetMessageId`). Empty when the message was keyed by its content, or when the id with its brackets is longer than the column (320 characters): an id is never stored cut |
 | `inreplyto`, `conversationindex` | From the message's headers (the id with its angle brackets) |
@@ -606,7 +606,8 @@ A value longer than its column (`subject`, `sender`, `torecipients`, `inreplyto`
 to the column's length.
 
 Each part of the message that is not the text of its body becomes an `activitymimeattachment` of the email: the parts marked
-as attachments, the inline parts an HTML body references by content id (images, which become plain attachments, see
+as attachments, the inline parts an HTML body references by content id (images; the content id is kept in
+`attachmentcontentid`, see
 [Known limits](#known-limits)) and the parts without a `Content-Disposition` header. One without a file name is named `attachment1`,
 `attachment2` and so on, with the extension of its MIME type. An attachment whose extension is in
 `organization.blockedattachments`, or that is larger than `maxuploadfilesize`, is not stored: a note (`annotation`) on the
@@ -795,10 +796,13 @@ None of these is silent: each is refused with an explicit error or stated here.
   seeded.
 - **Incoming: four party tables.** Addresses are matched against `account`, `contact`, `systemuser` and `queue` only;
   custom email-enabled tables are not.
-- **Incoming: inline images.** An image embedded in the HTML body (an inline part referenced by content id) is imported as a
-  plain attachment of the email. The body keeps its `cid:` reference, which is not rewritten, so the image is not shown in
-  place.
-- **Incoming: HTML in the email form.** The email form shows the HTML body of a received email as source text (#335).
+- **Incoming: inline images.** An image embedded in the HTML body (an inline part referenced by content id) is imported as an
+  attachment of the email, with its content id in `attachmentcontentid`; the body keeps its `cid:` reference, and the form
+  and the timeline show the attachment in its place (PNG, JPEG, GIF, WebP and BMP only). Email imported by an earlier
+  version has no stored content id, so its inline images are not shown in place.
+- **Incoming: HTML of the body.** The body is stored sanitized (scripts, forms, frames and style sheets are removed) and
+  shown formatted, with images from other hosts blocked until the reader chooses **Show images** (see
+  [Rich text columns](../developer/model-driven-apps.md#rich-text-columns)).
 - **Incoming: one process per database.** The synchronization assumes one `xrmd` process per organization database, as the
   job worker does.
 - **Incoming: conversation index of sent email.** Email sent by xrmverse (over SMTP or Graph) stores no conversation index,

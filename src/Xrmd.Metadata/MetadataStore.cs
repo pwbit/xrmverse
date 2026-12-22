@@ -820,6 +820,30 @@ public sealed partial class MetadataStore(IDbConnectionFactory factory, IEnumera
     }
 
     /// <summary>
+    /// Seed-only path: gives the stored memo column the format and the length of its seed definition
+    /// (<c>email.description</c> became RichText; an update through the public API does not change a format). Writes nothing
+    /// when the stored column has them already.
+    /// </summary>
+    internal Task SetSeedMemoFormatAsync(string entityLogicalName, MemoColumn seeded, CancellationToken ct = default) =>
+        InOwnSessionAsync(async session =>
+        {
+            var pending = await EnterAsync(session, ct);
+            var (entity, attribute) = FindAttribute(pending.Working, entityLogicalName, seeded.LogicalName!);
+            var current = (MemoColumn)attribute;
+            if (current.Format == seeded.Format && current.FormatName?.Value == seeded.FormatName?.Value && current.MaxLength == seeded.MaxLength)
+                return;
+            var updated = (MemoColumn)MetadataJson.Clone(attribute);
+            updated.Format = seeded.Format;
+            updated.FormatName = seeded.FormatName;
+            updated.MaxLength = seeded.MaxLength; // nvarchar(max) holds any length
+            var stamp = await BumpVersionStampAsync(session, pending, ct);
+            await StoreAttributeAsync(session, entityLogicalName, updated, stamp, ct, pending.Working.ImageOrder);
+            var copy = MetadataJson.Clone(entity);
+            copy.SetAttributes((entity.Attributes ?? []).Select(a => a.LogicalName == updated.LogicalName ? updated : a));
+            pending.Working.Put(copy, previous: entity);
+        }, ct);
+
+    /// <summary>
     /// Seed-only path (plan 3.2): gives the seeded lookup <paramref name="lookup"/> of <paramref name="entity"/> the targets
     /// <paramref name="targets"/> of its seed definition (an organization made before <c>sdkmessageprocessingstep.eventhandler</c>
     /// took <c>serviceendpoint</c>). When a single-target lookup becomes polymorphic, the <c>&lt;lookup&gt;type</c> column is

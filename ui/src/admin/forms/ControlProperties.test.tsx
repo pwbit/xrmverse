@@ -141,6 +141,17 @@ describe('ControlProperties', { timeout: PAGE_TEST_TIMEOUT }, () => {
     ]);
   });
 
+  it('a quick view can hide its label', async () => {
+    const user = userEvent.setup();
+    const calls = installControls();
+    openForm();
+    const panel = await select(user, 'Parent card (Quick view)');
+    await user.click(toggle(panel, en['forms.props.showLabel']));
+
+    const form = await saved(user, calls);
+    expect(controlById(form, 'parent_qv')?.parentElement?.getAttribute('showlabel')).toBe('false');
+  });
+
   it('edits a web resource: resource, data, pass parameters, cross-frame scripting, scrolling and border (G4)', async () => {
     const user = userEvent.setup();
     const calls = installControls();

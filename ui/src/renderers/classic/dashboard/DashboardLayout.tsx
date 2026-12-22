@@ -46,6 +46,8 @@ export function dashboardEnv(lcid: number, appId: string | undefined, cache: Rea
     isReadOnly: () => false,
     isRequired: () => false,
     checkRequired: () => true,
+    markUnreported: () => {},
+    flushUnreported: () => {},
     setValue: () => undefined,
     setDefault: () => undefined,
     save: nothing,

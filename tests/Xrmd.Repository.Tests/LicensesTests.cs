@@ -324,6 +324,39 @@ public sealed class LicensesTests : IDisposable
         loaded.Check(packages).Warnings.Should().NotContain(w => w.Contains("packageOverrides"));
     }
 
+    private LicensePolicy PolicyWithOverride(string entry)
+    {
+        var path = Path.Combine(_temp, "policy-license.json");
+        var policy = File.ReadAllText(PolicyPath).TrimEnd().TrimEnd('}').TrimEnd();
+        File.WriteAllText(path, $"{policy},\n  \"packageOverrides\": [ {entry} ]\n}}");
+        return LicensePolicy.Load(path, Path.Combine(DataDir, "reviewed-exceptions.json"));
+    }
+
+    [Fact]
+    public void Package_override_elects_one_license_of_a_dual_license()
+    {
+        var loaded = PolicyWithOverride("""{ "id": "tslib", "version": "2.8.1", "license": "Apache-2.0", "source": "test" }""");
+        var pnpm = Path.Combine(_temp, "pnpm-dual.json");
+        File.WriteAllText(pnpm, """{ "(MPL-2.0 OR Apache-2.0)": [ { "name": "tslib", "versions": ["2.8.1"], "license": "(MPL-2.0 OR Apache-2.0)" } ] }""");
+
+        var tslib = Find(Inventory.Load(new InventoryInputs([], _temp, pnpm, null, null), loaded), "npm", "tslib", "2.8.1");
+
+        tslib.License.Should().Be("Apache-2.0");
+        tslib.Description.Should().Be("dual licensed (MPL-2.0 OR Apache-2.0), used under Apache-2.0");
+    }
+
+    [Fact]
+    public void Package_override_cannot_elect_a_license_the_package_does_not_offer()
+    {
+        var loaded = PolicyWithOverride("""{ "id": "tslib", "version": "2.8.1", "license": "MIT", "source": "test" }""");
+        var pnpm = Path.Combine(_temp, "pnpm-other.json");
+        File.WriteAllText(pnpm, """{ "(MPL-2.0 AND MIT)": [ { "name": "tslib", "versions": ["2.8.1"], "license": "(MPL-2.0 AND MIT)" } ] }""");
+
+        var load = () => Inventory.Load(new InventoryInputs([], _temp, pnpm, null, null), loaded);
+
+        load.Should().Throw<InputException>().WithMessage("*tslib 2.8.1*MIT*");
+    }
+
     [Fact]
     public void Repository_policy_overrides_the_sora_copyright()
     {

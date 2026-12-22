@@ -94,6 +94,27 @@ describe('TableDetail', () => {
     expect(entityReads).toBe(2);
   });
 
+  it('Add_memo_column_offers_rich_text_format', async () => {
+    let posted: unknown;
+    server.use(
+      onPath('post', "EntityDefinitions(LogicalName='xv_project')/Attributes", async ({ request }) => {
+        posted = await request.json();
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
+    const user = userEvent.setup();
+    render(<App initialEntries={['/manage/tables/xv_project']} />);
+    await user.click(await screen.findByRole('button', { name: en['column.add.open'] }));
+    await typeSchemaNameAfterPrefix(user, 'xv_Body');
+    // The format is offered for multiple lines of text only.
+    expect(screen.queryByLabelText(en['column.field.format'])).not.toBeInTheDocument();
+    await user.selectOptions(screen.getByLabelText(/^Type/), 'memo');
+    await user.selectOptions(screen.getByLabelText(en['column.field.format']), en['column.format.richText']);
+    await user.click(screen.getByRole('button', { hidden: true, name: en['column.add.submit'] }));
+    expect(await screen.findByText('Column "xv_body" added.')).toBeInTheDocument();
+    expect(posted).toMatchObject({ '@odata.type': 'Microsoft.Dynamics.CRM.MemoAttributeMetadata', Format: 'RichText', FormatName: { Value: 'RichText' } });
+  });
+
   it('Add_image_column_sends_max_size_and_full_image_choice', async () => {
     let posted: unknown;
     server.use(

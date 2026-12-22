@@ -156,6 +156,7 @@ public sealed class IncomingMessageReaderTests
         attachment.FileName.Should().Be("logo.png");
         attachment.MimeType.Should().Be("image/png");
         attachment.Body.Should().Equal(0x89, 0x50, 0x4E, 0x47);
+        attachment.ContentId.Should().Be("logo@example.com", "the angle brackets of the header are not part of the id");
         mail.HtmlBody.Should().Contain("cid:logo@example.com", "the body is not rewritten");
     }
 

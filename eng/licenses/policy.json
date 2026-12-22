@@ -1,5 +1,5 @@
 {
-  "_comment": "License policy of the guardrails, spec section 4 (Plan 10, Global Constraints and ruling P4). SPDX ids are compared case-insensitively; a trailing * matches any suffix. allowedFor lists licenses allowed only for the packages whose id matches one of its patterns: OFL-1.1 for font packages only (user decision 2026-11-14, guardrails sections 4 and 6, #11, #102, #154). PostgreSQL (the PostgreSQL License, Npgsql) is allowed since 2026-11-19 (#279, plan 2.7a ruling P13). A license that is neither allowed nor forbidden needs review. packageOverrides correct the copyright or project URL that one exact package version states, with the source of the correction.",
+  "_comment": "License policy of the guardrails, spec section 4 (Plan 10, Global Constraints and ruling P4). SPDX ids are compared case-insensitively; a trailing * matches any suffix. allowedFor lists licenses allowed only for the packages whose id matches one of its patterns: OFL-1.1 for font packages only (user decision 2026-11-14, guardrails sections 4 and 6, #11, #102, #154). PostgreSQL (the PostgreSQL License, Npgsql) is allowed since 2026-11-19 (#279, plan 2.7a ruling P13). A license that is neither allowed nor forbidden needs review. packageOverrides correct the copyright or project URL that one exact package version states, or elect the license of a dual license (a OR b) under which it is used, with the source of the correction.",
   "allowed": [ "MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "PostgreSQL", "ISC", "MS-PL", "Unlicense", "0BSD" ],
   "allowedFor": { "OFL-1.1": [ "@fontsource/*", "@fontsource-variable/*" ] },
   "review": [ "MPL-2.0", "LGPL-*", "EPL-*", "LicenseRef-*" ],
@@ -13,6 +13,12 @@
     "http://go.microsoft.com/fwlink/?LinkId=329770": "LicenseRef-MS-NET-Library"
   },
   "packageOverrides": [
+    {
+      "id": "dompurify",
+      "version": "3.5.2",
+      "license": "Apache-2.0",
+      "source": "package.json of the npm package declares (MPL-2.0 OR Apache-2.0); its LICENSE holds both texts, checked 2026-12-22."
+    },
     {
       "id": "@fontsource-variable/sora",
       "version": "5.3.0",

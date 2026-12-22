@@ -7,7 +7,8 @@ namespace Xrmd.Core.Mail;
 /// <param name="FileName">The file name the message gives, else <c>attachment{n}</c> plus the extension of its MIME type.</param>
 /// <param name="MimeType">The MIME type of the part, such as <c>application/pdf</c>.</param>
 /// <param name="Body">The decoded content.</param>
-public sealed record IncomingAttachment(string FileName, string MimeType, byte[] Body);
+/// <param name="ContentId">The <c>Content-ID</c> without angle brackets; null when the part has none.</param>
+public sealed record IncomingAttachment(string FileName, string MimeType, byte[] Body, string? ContentId = null);
 
 /// <summary>What an incoming message gives the email it becomes (plan 4.1c, task 8).</summary>
 /// <param name="MessageId">The MIME <c>Message-ID</c> without its angle brackets; null when the message has none.</param>
@@ -80,7 +81,8 @@ public static class IncomingMessageReader
                 body = content.ToArray();
             }
             var name = entity.ContentDisposition?.FileName ?? entity.ContentType.Name;
-            attachments.Add(new IncomingAttachment(string.IsNullOrWhiteSpace(name) ? DefaultName(n, mimeType) : name.Trim(), mimeType, body));
+            attachments.Add(new IncomingAttachment(string.IsNullOrWhiteSpace(name) ? DefaultName(n, mimeType) : name.Trim(), mimeType, body,
+                string.IsNullOrWhiteSpace(entity.ContentId) ? null : entity.ContentId.Trim().TrimStart('<').TrimEnd('>')));
         }
         return attachments;
     }

@@ -129,6 +129,12 @@ public sealed class SystemSeed(IMetadataStore store, IDbConnectionFactory factor
     /// </summary>
     public const string IncomingEmailFilteringDefaultStep = "usersettings-incomingemailfilteringmethod-default";
 
+    /// <summary>
+    /// The <c>meta.upgrade_step</c> name of the one-time RichText format and Dataverse length of <c>email.description</c> in an
+    /// organization made before them (never renamed).
+    /// </summary>
+    public const string EmailDescriptionRichTextStep = "email-description-richtext";
+
     private const string ResourcePrefix = "Xrmd.Metadata.Seed.";
 
     // Referenced entities first, though lookup targets are not validated.
@@ -225,6 +231,7 @@ public sealed class SystemSeed(IMetadataStore store, IDbConnectionFactory factor
         if (store is not MetadataStore queueStore)
             throw new NotSupportedException("The system seed needs the metadata store of the server to write the relationship 'queuemembership_association'.");
         await queueStore.EnsureSeedManyToManyAsync(QueueSchema.MembershipRelationship(), ct);
+        await UpgradeEmailDescriptionAsync(queueStore, ct);
 
         await using var conn = await factory.OpenAsync(ct);
         await using var tx = await conn.BeginTransactionAsync(ct);
@@ -389,6 +396,23 @@ public sealed class SystemSeed(IMetadataStore store, IDbConnectionFactory factor
         // Plan 2.7b, ruling Q3 (#299): the unique keys on text columns of a 2.7a PostgreSQL organization compare text keys.
         await RebuildTextKeysAsync(conn, tx, now, ct);
 
+        await tx.CommitAsync(ct);
+    }
+
+    /// <summary>
+    /// <c>email.description</c> is RichText with the Dataverse length in an organization made before, once
+    /// (<see cref="EmailDescriptionRichTextStep"/>). A transaction of its own: the metadata store writes in its own session.
+    /// </summary>
+    private async Task UpgradeEmailDescriptionAsync(MetadataStore metadata, CancellationToken ct)
+    {
+        var seeded = (MemoColumn)LoadDefinition("email").Attributes!.Single(a => a.LogicalName == "description");
+        await using var conn = await factory.OpenAsync(ct);
+        await using var tx = await conn.BeginTransactionAsync(ct);
+        await UpgradeOnceAsync(conn, tx, EmailDescriptionRichTextStep, DateTime.UtcNow, async () =>
+        {
+            await metadata.SetSeedMemoFormatAsync("email", seeded, ct);
+            return true;
+        }, ct);
         await tx.CommitAsync(ct);
     }
 

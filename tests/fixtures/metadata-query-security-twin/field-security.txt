@@ -4,7 +4,7 @@ SX_SECURED.sx_text: System.Boolean True
 SX_SECURED.SX_MONEY_BASE: System.Boolean True
 === IsSecured, every published table ===
 account (26 columns): []
-activitymimeattachment (20 columns): []
+activitymimeattachment (21 columns): []
 activityparty (20 columns): []
 activitypointer (30 columns): []
 annotation (23 columns): []

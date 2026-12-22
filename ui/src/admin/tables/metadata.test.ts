@@ -36,3 +36,14 @@ describe('parseOptions: colours', () => {
     expect('color' in options[2]).toBe(false);
   });
 });
+
+describe('parseAttribute: rich text memo', () => {
+  const memo = (extra: Record<string, unknown>) =>
+    parseAttribute({ '@odata.type': '#Microsoft.Dynamics.CRM.MemoAttributeMetadata', LogicalName: 'xv_body', ...extra } as never);
+
+  it('reads RichText from Format or FormatName', () => {
+    expect(memo({ Format: 'RichText' }).format).toBe('RichText');
+    expect(memo({ FormatName: { Value: 'RichText' } }).format).toBe('RichText');
+    expect(memo({ Format: 'TextArea', FormatName: { Value: 'TextArea' } }).format).toBe('TextArea');
+  });
+});

@@ -122,6 +122,25 @@
       "MaxValue": 1000000000
     },
     {
+      "@odata.type": "Microsoft.Dynamics.CRM.StringAttributeMetadata",
+      "LogicalName": "attachmentcontentid",
+      "SchemaName": "AttachmentContentId",
+      "DisplayName": {
+        "LocalizedLabels": [
+          {
+            "Label": "Content Id",
+            "LanguageCode": 1033
+          }
+        ],
+        "UserLocalizedLabel": {
+          "Label": "Content Id",
+          "LanguageCode": 1033
+        }
+      },
+      "MaxLength": 250,
+      "Format": "Text"
+    },
+    {
       "@odata.type": "Microsoft.Dynamics.CRM.MemoAttributeMetadata",
       "LogicalName": "body",
       "SchemaName": "Body",

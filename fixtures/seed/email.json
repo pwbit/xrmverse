@@ -90,7 +90,11 @@
           "LanguageCode": 1033
         }
       },
-      "MaxLength": 1073741823
+      "MaxLength": 1073741823,
+      "Format": "RichText",
+      "FormatName": {
+        "Value": "RichText"
+      }
     },
     {
       "@odata.type": "Microsoft.Dynamics.CRM.LookupAttributeMetadata",

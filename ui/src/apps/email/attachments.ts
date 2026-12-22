@@ -36,6 +36,20 @@ export async function listAttachments(api: XrmApi, emailId: string): Promise<Att
   return result.value.map((r) => ({ id: r.activitymimeattachmentid, fileName: r.filename || 'attachment', size: r.filesize ?? 0, ...(r.mimetype ? { mimeType: r.mimetype } : {}) }));
 }
 
+/**
+ * The attachments of the email a `cid:` reference of its body can name: those with a content id whose type is a raster
+ * image. Any other type (SVG included) is never given a URL of the application's origin.
+ */
+export async function listInlineImages(api: XrmApi, emailId: string): Promise<{ id: string; contentId: string }[]> {
+  const filter = `_objectid_value eq ${emailId} and attachmentcontentid ne null`;
+  const result = await api.get<{ value: { activitymimeattachmentid: string; attachmentcontentid?: string | null; mimetype?: string | null }[] }>(
+    `activitymimeattachments?$select=activitymimeattachmentid,attachmentcontentid,mimetype&$filter=${encodeURIComponent(filter)}`,
+  );
+  return result.value.flatMap((r) =>
+    r.attachmentcontentid && /^image\/(png|jpe?g|gif|webp|bmp)$/i.test(r.mimetype ?? '') ? [{ id: r.activitymimeattachmentid, contentId: r.attachmentcontentid }] : [],
+  );
+}
+
 /** `organization.maxuploadfilesize` (5 MB when not set) and `blockedattachments` (`;`-separated extensions). */
 export async function attachmentLimits(api: XrmApi): Promise<AttachmentLimits> {
   const result = await api.get<{ value: { maxuploadfilesize?: number | null; blockedattachments?: string | null }[] }>(

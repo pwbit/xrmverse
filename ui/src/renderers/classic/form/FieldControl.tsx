@@ -59,7 +59,8 @@ export function FieldControl({ cell, control, env, forceReadOnly = false }: { ce
   const error = state.errors[column.logicalName] ?? notes.find((n) => n.level === 'ERROR')?.message;
   const recommendation = notes.find((n) => n.level === 'RECOMMENDATION')?.message;
   // A control a script disabled or enabled; else the FormXml and the record decide.
-  const disabled = forceReadOnly || state.busy || (own.disabled ?? control.disabled) || state.isReadOnly(column.logicalName);
+  const locked = forceReadOnly || (own.disabled ?? control.disabled) || state.isReadOnly(column.logicalName);
+  const disabled = state.busy || locked;
   const name = column.logicalName;
   const onChange = (v: Parameters<typeof state.setValue>[1]) => {
     if (!typed(column.kind)) return state.setValue(name, v);
@@ -108,7 +109,9 @@ export function FieldControl({ cell, control, env, forceReadOnly = false }: { ce
       attr={attr}
       value={state.values[column.logicalName]}
       onChange={onChange}
+      onDirty={(flush) => state.markUnreported(name, flush)}
       disabled={disabled}
+      readOnly={locked}
       error={error}
       context={ctx.fieldContext}
       preSearch={env.overlay?.preSearch(cell)}

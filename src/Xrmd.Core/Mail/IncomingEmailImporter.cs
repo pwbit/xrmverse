@@ -3,6 +3,7 @@ using System.Text;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using MimeKit;
+using Xrmd.Core.RichText;
 using Xrmd.Abstractions;
 using Xrmd.Abstractions.Storage;
 using Xrmd.Core.Errors;
@@ -176,7 +177,7 @@ public sealed class IncomingEmailImporter(IDbConnectionFactory factory, Pipeline
             ["statecode"] = new ChoiceValue(1),
             ["statuscode"] = new ChoiceValue(QueueSchema.ReceivedEmailStatus),
             ["subject"] = Fit(table, "subject", mail.Subject),
-            ["description"] = Fit(table, "description", mail.HtmlBody),
+            ["description"] = FitBody(table, "description", mail.HtmlBody),
             ["to"] = to,
             ["cc"] = cc,
             ["bcc"] = bcc,
@@ -261,13 +262,17 @@ public sealed class IncomingEmailImporter(IDbConnectionFactory factory, Pipeline
                         $"'{fileName}': it is {attachment.Body.LongLength} bytes long, more than the organization's maximum upload file size of {maxSize} bytes (maxuploadfilesize)."));
                     continue;
                 }
-                await execute(Create(new Record(MailSchema.Attachment)
+                var stored = new Record(MailSchema.Attachment)
                 {
                     [ActivitySchema.ObjectId] = email,
                     [ActivitySchema.FileName] = fileName,
                     [ActivitySchema.MimeType] = Fit(attachmentTable, ActivitySchema.MimeType, attachment.MimeType),
                     [MailSchema.AttachmentBody] = Convert.ToBase64String(attachment.Body),
-                }));
+                };
+                // A cut id would match nothing: one longer than the column is not stored.
+                if (attachment.ContentId is { } contentId && Fit(attachmentTable, MailSchema.AttachmentContentId, contentId) == contentId)
+                    stored[MailSchema.AttachmentContentId] = contentId;
+                await execute(Create(stored));
             }
         }
         if (skipped.Count == 0) return;
@@ -312,6 +317,23 @@ public sealed class IncomingEmailImporter(IDbConnectionFactory factory, Pipeline
     /// </summary>
     private static string? Stored(TableDefinition table, string column, string? normalized) =>
         normalized is null || Bracketed(normalized) is not { } value || Fit(table, column, value) != value ? null : value;
+
+    /// <summary>
+    /// <see cref="Fit"/> for a body. The Create sanitizes a RichText one before its length check, and closing tags or escaping can make it
+    /// longer than what it was cut from: it is cut shorter until its sanitized form fits.
+    /// </summary>
+    private static string? FitBody(TableDefinition table, string column, string? value)
+    {
+        var cut = Fit(table, column, value);
+        var memo = table.Attributes?.OfType<MemoColumn>().FirstOrDefault(a => a.LogicalName == column);
+        // Heuristic, not a guarantee, which only matters for a RichText body column with a small MaxLength (email.description
+        // has the largest one): sanitizing rarely makes a value 16 times longer, so one far below the column is not sanitized
+        // twice here. One that did grow past the column would fail the length check of the Create.
+        if (cut is null || memo is not { MaxLength: { } max } || !RichTextSanitizer.IsRichText(memo) || cut.Length <= max / 16) return cut;
+        while (RichTextSanitizer.Sanitize(cut) is var clean && clean.Length > max)
+            cut = cut[..Math.Min(cut.Length - 1, (int)((long)cut.Length * max / clean.Length))];
+        return cut;
+    }
 
     /// <summary>
     /// <paramref name="value"/> cut to the <c>MaxLength</c> of the text or memo column <paramref name="column"/> of <paramref name="table"/>;

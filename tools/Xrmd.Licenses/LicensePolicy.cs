@@ -15,9 +15,10 @@ public sealed record DeniedPackage(string Id, string MinVersion, string Reason);
 
 /// <summary>
 /// Corrects what a package's metadata states (for example a nuspec without <c>&lt;copyright&gt;</c>, whose authors are not a
-/// copyright notice) for one exact version. <paramref name="Source"/> records where the values were verified.
+/// copyright notice) for one exact version, or elects with <paramref name="License"/> the license of a dual license (<c>a OR b</c>)
+/// under which it is used. <paramref name="Source"/> records where the values were verified.
 /// </summary>
-public sealed record PackageOverride(string Id, string Version, string? Copyright, string? ProjectUrl, string Source);
+public sealed record PackageOverride(string Id, string Version, string? Copyright, string? ProjectUrl, string Source, string? License = null);
 
 /// <summary>Findings of a license check: violations fail the check, warnings are only reported.</summary>
 public sealed record CheckFindings(IReadOnlyList<string> Violations, IReadOnlyList<string> Warnings);
@@ -100,7 +101,8 @@ public sealed class LicensePolicy
                 e.GetProperty("id").GetString()!, e.GetProperty("version").GetString()!,
                 e.TryGetProperty("copyright", out var c) ? c.GetString() : null,
                 e.TryGetProperty("projectUrl", out var url) ? url.GetString() : null,
-                e.GetProperty("source").GetString()!)).ToArray()
+                e.GetProperty("source").GetString()!,
+                e.TryGetProperty("license", out var l) ? l.GetString() : null)).ToArray()
             : Array.Empty<PackageOverride>();
         var reviewed = exceptions.RootElement.GetProperty("exceptions").EnumerateArray()
             .Select(e => new ReviewedException(

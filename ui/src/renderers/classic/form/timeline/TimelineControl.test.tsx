@@ -511,18 +511,55 @@ describe('TimelineControl', () => {
       notes: [{ id: 'n1', subject: 'Kickoff minutes', notetext: 'Agreed scope', filename: 'minutes.pdf', filesize: 245_760, at: today('08:30') }],
     });
     await waitFor(() => expect(titles()).toHaveLength(2));
-    expect(screen.queryByText('Check phase 2')).toBeNull();
+    // A collapsed activity previews its description; a note does not.
+    expect(screen.getByTestId('timeline-item-preview')).toHaveTextContent('Check phase 2');
     expect(screen.queryByText('Agreed scope')).toBeNull();
     await userEvent.click(screen.getByRole('button', { name: 'Expand all' }));
+    expect(screen.queryByTestId('timeline-item-preview')).toBeNull();
     expect(screen.getByText('Check phase 2')).toBeInTheDocument();
     expect(screen.getByText('Agreed scope')).toBeInTheDocument();
     expect(screen.getByText('minutes.pdf (240 KB)')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Collapse all' }));
-    expect(screen.queryByText('Check phase 2')).toBeNull();
+    expect(screen.getByTestId('timeline-item-preview')).toHaveTextContent('Check phase 2');
     // One item on its own.
     await userEvent.click(screen.getAllByRole('button', { name: 'Show details' })[1]!);
     expect(screen.getByText('Agreed scope')).toBeInTheDocument();
-    expect(screen.queryByText('Check phase 2')).toBeNull();
+    expect(screen.getByTestId('timeline-item-preview')).toBeInTheDocument();
+  });
+
+  it('email_previews_as_text_and_expands_to_the_rendered_full_body', async () => {
+    // The list reads the first 2000 characters only, which may cut the HTML.
+    renderTimeline({ activities: [{ id: 'a1', type: 'email', subject: 'Offer', description: '<div><p>Hi <b>you</b></p><p', at: today('09:00') }] });
+    const reads: string[] = [];
+    server.use(
+      onPath('get', 'emails(a1)', ({ request }) => {
+        reads.push(new URL(request.url).searchParams.get('$select') ?? '');
+        return HttpResponse.json({ description: '<div><p>Hi <b>you</b></p><p>The rest</p></div>' });
+      }),
+      http.get('*/api/data/v9.2/activitymimeattachments', () => HttpResponse.json({ value: [] })),
+    );
+    expect(await screen.findByTestId('timeline-item-preview')).toHaveTextContent(/^Hi you$/);
+    expect(reads).toEqual([]);
+    await userEvent.click(screen.getByRole('button', { name: 'Show details' }));
+    await waitFor(() => expect(screen.getByTestId('richtext').shadowRoot?.textContent).toContain('The rest'));
+    expect(screen.getByTestId('richtext').shadowRoot!.querySelector('b')?.textContent).toBe('you');
+    expect(screen.queryByTestId('timeline-item-preview')).toBeNull();
+    expect(reads).toEqual(['description']);
+  });
+
+  it('email_body_that_cannot_be_read_shows_the_plain_preview', async () => {
+    renderTimeline({ activities: [{ id: 'a1', type: 'email', subject: 'Offer', description: '<p>Hi <b>you</b></p>', at: today('09:00') }] });
+    server.use(onPath('get', 'emails(a1)', () => new HttpResponse(null, { status: 500 })));
+    await userEvent.click(await screen.findByRole('button', { name: 'Show details' }));
+    expect(await screen.findByText('Hi you')).toBeInTheDocument();
+    expect(screen.queryByTestId('richtext')).toBeNull();
+  });
+
+  it('a_task_description_stays_plain_text_when_expanded', async () => {
+    renderTimeline({ activities: [{ id: 'a1', subject: 'Call back', description: 'if a<b then\nring', at: today('09:00') }] });
+    await userEvent.click(await screen.findByRole('button', { name: 'Show details' }));
+    expect(screen.getByText(/if a<b then/)).toHaveTextContent('if a<b then ring');
+    expect(screen.queryByTestId('richtext')).toBeNull();
   });
 
   it('failed_counts_keep_the_list', async () => {

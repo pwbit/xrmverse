@@ -581,7 +581,9 @@ public static class CustomizationsWriter
                 }
                 break;
             case MemoColumn m:
-                yield return Optional("Format", m.Format?.ToString().ToLowerInvariant());
+                // A column made through the API may state only its FormatName: a rich text one keeps its format.
+                var format = m.Format ?? (m.FormatName?.Value == "RichText" ? TextDisplayFormat.RichText : null);
+                yield return Optional("Format", format?.ToString().ToLowerInvariant());
                 if (m.MaxLength is { } memoLength) yield return new XElement("MaxLength", Text(memoLength));
                 break;
             case IntegerColumn i:

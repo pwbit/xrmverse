@@ -511,3 +511,39 @@ test('an email whose sender cannot send ends Failed, and its form says why', asy
     await page.context().close();
   }
 });
+
+test('a reply draft keeps its quoted original when edited in the rich text editor', async ({ browser }) => {
+  test.setTimeout(180_000);
+  // The app has no Reply command: the draft quotes the original as a reply does.
+  const emailId = await create(admin, 'emails', {
+    subject: `Re: ${SUBJECT}`,
+    description:
+      '<div>Hello Grace</div><blockquote><div>On Monday Grace wrote:</div>' +
+      '<table border="1"><tbody><tr><td>Invoice 1042</td><td>overdue</td></tr></tbody></table></blockquote>',
+  });
+  emails.push(emailId);
+
+  const page = await signedIn(browser, recordUrl(emailId));
+  try {
+    const body = page.getByRole('textbox', { name: /^Description/ });
+    await expect(body.getByRole('table')).toContainText('Invoice 1042');
+    await body.getByText('Hello Grace').click();
+    await page.keyboard.press('End');
+    await page.keyboard.press('Enter');
+    await page.getByRole('button', { name: 'Bold', exact: true }).click();
+    await page.keyboard.type('Paid today');
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect
+      .poll(async () => (await json<{ description: string }>(admin, `emails(${emailId})?$select=description`)).description, { timeout: 30_000 })
+      .toContain('Paid today');
+
+    await page.reload();
+    const bold = body.getByText('Paid today');
+    await expect(bold).toBeVisible();
+    expect(await bold.evaluate((e) => Number(getComputedStyle(e).fontWeight))).toBeGreaterThanOrEqual(600);
+    await expect(body.getByRole('table')).toContainText('Invoice 1042');
+    await shot(page, 'ui-richtext.png');
+  } finally {
+    await page.context().close();
+  }
+});

@@ -217,6 +217,13 @@ In **Tables** (see [Activities and notes](../developer/activities.md)):
   create or update, and are not offered as list columns. Change participants with the SDK or the Web API.
 - A note's form hides `documentbody`. Timelines, activity forms and a note editor are not part of the web admin.
 
+### Rich text columns
+
+When you add a column of the type **Multiple lines of text**, **Format** is **Plain text** or **Rich text**. A rich text
+column stores sanitized HTML and is edited with a rich text editor, in the web admin's record pages and in model-driven
+apps (see [Rich text columns](../developer/model-driven-apps.md#rich-text-columns)). Set a **Maximum length** that leaves
+room for the markup, not only for the visible text. The format is chosen when the column is added.
+
 ## Queues
 
 `queue`, `queueitem` and `queuemembership` are tables like the others: Tables lists them, and you can add your own columns,

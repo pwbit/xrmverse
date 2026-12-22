@@ -31,6 +31,7 @@ export function AddColumnDialog({ table, onClose, onAdded }: Props) {
   const name = useSchemaName(label);
   const [type, setType] = useState<ColumnType>('string');
   const [maxLength, setMaxLength] = useState('');
+  const [richText, setRichText] = useState(false);
   const [precision, setPrecision] = useState('');
   const [choice, setChoice] = useState('');
   const [target, setTarget] = useState('');
@@ -65,6 +66,7 @@ export function AddColumnDialog({ table, onClose, onAdded }: Props) {
       type,
       label: label.trim() || name.schemaName,
       maxLength: (type === 'string' || type === 'memo') && !blank(maxLength) ? Number(maxLength) : undefined,
+      format: type === 'memo' && richText ? 'RichText' : undefined,
       precision: type === 'decimal' && !blank(precision) ? Number(precision) : undefined,
       choice: isChoice ? choice : undefined,
       target: type === 'lookup' ? target : undefined,
@@ -116,6 +118,14 @@ export function AddColumnDialog({ table, onClose, onAdded }: Props) {
             {(type === 'string' || type === 'memo') && (
               <Field label={t('column.field.maxLength')} validationMessage={maxLengthError}>
                 <Input inputMode="numeric" value={maxLength} onChange={(_, d) => setMaxLength(d.value)} />
+              </Field>
+            )}
+            {type === 'memo' && (
+              <Field label={t('column.field.format')}>
+                <Select value={richText ? 'RichText' : ''} onChange={(_, d) => setRichText(d.value === 'RichText')}>
+                  <option value="">{t('column.format.text')}</option>
+                  <option value="RichText">{t('column.format.richText')}</option>
+                </Select>
               </Field>
             )}
             {type === 'decimal' && (

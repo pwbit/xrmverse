@@ -2097,7 +2097,9 @@ public sealed class MailMessageProbeTests(XrmdFixture fx)
             var row = (await TestSql.RowsAsync(kit.ConnectionString, "SELECT subject, description, messageid FROM data.email WHERE activityid = @id",
                 ("@id", email))).Single();
             row[0].Should().Be(m.Subject[..subjectMax]);
-            row[1].Should().Be(m.HtmlBody![..DescriptionMax]);
+            // Cut short of the column by the length of the closing tag the sanitizer adds, so that the stored value fits.
+            row[1].Should().Be(m.HtmlBody![..(DescriptionMax - "</p>".Length)] + "</p>");
+            ((string)row[1]!).Length.Should().BeLessThanOrEqualTo(DescriptionMax);
             row[2].Should().BeNull();
         }
         finally

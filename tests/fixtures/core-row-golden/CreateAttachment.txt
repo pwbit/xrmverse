@@ -31,6 +31,7 @@ Results: ParameterCollection[1]
 data.activitymimeattachment where activitymimeattachmentid = {a:created}: 1 row(s)
   [0]
     activitymimeattachmentid: Guid:{a:created}
+    attachmentcontentid: null
     attachmentnumber: Int32:1
     createdby: Guid:{user}
     createdon: DateTime:{date}

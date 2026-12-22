@@ -4,10 +4,11 @@ import { describe, expect, it } from 'vitest';
 
 const root = join(__dirname, '..');
 /**
- * Files allowed to hold colour values: the theme, the chart XML parser (colours there are customization data), and the
+ * Files allowed to hold colour values: the theme, the chart XML parser (colours there are customization data), the rich
+ * text editor's text colours (written into the content, not drawn by the theme) and the
  * empty view's illustration (the fur and the box are artwork colours, the same in every theme).
  */
-const allowed = new Set(['shell/theme.ts', 'parsers/chartXml.ts']);
+const allowed = new Set(['shell/theme.ts', 'parsers/chartXml.ts', 'richtext/textColors.ts']);
 
 function sources(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {

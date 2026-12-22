@@ -19,6 +19,9 @@ public static partial class MailSchema
     public const string AttachmentBody = "body", AttachmentNumber = "attachmentnumber", AttachmentCount = "attachmentcount",
         BlockedAttachments = "blockedattachments";
 
+    /// <summary>The MIME <c>Content-ID</c> of an attachment, without angle brackets: what a <c>cid:</c> reference of the body names.</summary>
+    public const string AttachmentContentId = "attachmentcontentid";
+
     /// <summary>
     /// The default of <c>organization.blockedattachments</c>: the list a new Dataverse environment holds, as Learn gives it ("Files and
     /// images overview", Block certain types of files). Written for a new organization, and once for an older one whose value is empty

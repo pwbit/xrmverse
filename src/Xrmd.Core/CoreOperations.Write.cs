@@ -6,6 +6,7 @@ using Xrmd.Audit;
 using Xrmd.Core.Elastic;
 using Xrmd.Core.Errors;
 using Xrmd.Core.Mail;
+using Xrmd.Core.RichText;
 using Xrmd.Core.Validation;
 using Xrmd.Metadata;
 using Xrmd.Metadata.Computed;
@@ -38,6 +39,9 @@ public sealed partial class CoreOperations
         var attrs = ColumnsOf(m);
         // Plan 2.10, ruling X3: a currency's rate out of range is InvalidExchangeRate, not the generic range error.
         CurrencyRules.DemandRateInRange(record);
+        // Before plug-ins and audit see the record: RichText bodies keep only the allow-list (sanitizing removes, never rejects).
+        // Before the validation: the length check is on the value that is stored.
+        SanitizeRichText(record, attrs);
         EntityValidator.Validate(record, m, attrs, isCreate);
         // Plan 2.12a, ruling K5 (and 2.12c F9 for a formula column): a value sent for a calculated column is ignored; it is dropped here, so that it never reaches a
         // plug-in's Target nor the audit of the write. Plan 2.12b, ruling R11: the same for a rollup column, its companions and the
@@ -51,6 +55,14 @@ public sealed partial class CoreOperations
         ElasticWriteRules.DemandWrite(m, record, isCreate);
         if (!isCreate) UpdateId(record, m, SystemAttributes.PrimaryIdName(m));
         return (m, attrs);
+    }
+
+    /// <summary>Replaces the value of each RichText memo column of <paramref name="record"/> by its sanitized form.</summary>
+    private static void SanitizeRichText(Record record, Dictionary<string, ColumnDefinition> attrs)
+    {
+        foreach (var (name, value) in record.Attributes.ToList())
+            if (value is string html && attrs.GetValueOrDefault(name) is { } column && RichTextSanitizer.IsRichText(column))
+                record[name] = RichTextSanitizer.Sanitize(html);
     }
 
     /// <summary>The columns of <paramref name="m"/> by logical name.</summary>

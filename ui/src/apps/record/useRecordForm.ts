@@ -51,6 +51,13 @@ export interface RecordForm {
   /** Changes a value; `source` `user` (the default) raises the column's OnChange through `onUserChange`. */
   setValue(attribute: string, value: FieldValue, source?: ChangeSource): void;
   /**
+   * `attribute` changed, but its editor has not given the value yet (a large rich text body): the form is dirty, and
+   * `flushUnreported` (run by every save) makes the editor call `setValue`, which ends this state.
+   */
+  markUnreported(attribute: string, flush: () => void): void;
+  /** Takes the values editors still hold; a caller that reads values before `save` runs it first. */
+  flushUnreported(): void;
+  /**
    * Sets a create default: part of the original values, so it is not a user change (the form stays clean) but is still saved.
    * A field the user has already changed keeps the user's value (a default read asynchronously arrives late).
    */
@@ -165,12 +172,21 @@ export function useRecordForm(ctx: RecordContext, form: FormModel, options: Reco
   // The fields the user changed on this form: a late create default does not overwrite them.
   const touched = useRef(new Set<string>());
 
+  // Columns changed whose editor has not reported the value yet, with what asks it to.
+  const unreported = useRef(new Map<string, () => void>());
+  const [hasUnreported, setHasUnreported] = useState(false);
+  const forgetUnreported = () => {
+    unreported.current.clear();
+    setHasUnreported(false);
+  };
+
   // A different record or form (or the same record reloaded by the caller) replaces the state.
   const seen = useRef({ ctx, form });
   useEffect(() => {
     if (seen.current.ctx === ctx && seen.current.form === form) return;
     seen.current = { ctx, form };
     touched.current = new Set();
+    forgetUnreported();
     createdId.current = undefined;
     setAwaitingRead(false);
     const loaded = load(ctx.record);
@@ -234,10 +250,11 @@ export function useRecordForm(ctx: RecordContext, form: FormModel, options: Reco
   /** The columns a save may send: Learn, setSubmitMode: `never` is never sent; a disabled column is (a script set it). */
   const sendable = (): AttributeMeta[] => bodyFields.filter((a) => !refusedByServer(a.logicalName) && !neverSubmitted(a.logicalName));
   const changed = (o: FormValues, v: FormValues) => sendable().some((a) => !sameValue(a, o[a.logicalName], v[a.logicalName]));
-  const dirty = changed(original, values);
+  const dirty = changed(original, values) || hasUnreported;
 
   const setValue = (attribute: string, value: FieldValue, source: ChangeSource = 'user') => {
     touched.current.add(attribute);
+    if (unreported.current.delete(attribute) && unreported.current.size === 0) setHasUnreported(false);
     latestRef.current = { ...latestRef.current, values: { ...latestRef.current.values, [attribute]: value } };
     setValues((prev) => ({ ...prev, [attribute]: value }));
     setErrors((prev) => {
@@ -246,6 +263,19 @@ export function useRecordForm(ctx: RecordContext, form: FormModel, options: Reco
       return rest;
     });
     if (source === 'user') onUserChange.current?.(attribute);
+  };
+
+  const markUnreported = (attribute: string, flush: () => void) => {
+    if (refusedByServer(attribute) || neverSubmitted(attribute)) return;
+    touched.current.add(attribute);
+    unreported.current.set(attribute, flush);
+    setHasUnreported(true);
+  };
+
+  const flushUnreported = () => {
+    for (const flush of [...unreported.current.values()]) flush();
+    // An editor that is gone reported as it went.
+    forgetUnreported();
   };
 
   const setDefault = (attribute: string, value: FieldValue) => {
@@ -261,6 +291,7 @@ export function useRecordForm(ctx: RecordContext, form: FormModel, options: Reco
     const fresh = await fetchRecord(api, ctx.entity, id, columns, partyNavigation);
     const loaded = load(fresh);
     latestRef.current = { values: loaded, original: loaded };
+    forgetUnreported();
     setRecord(fresh);
     setOriginal(loaded);
     setValues(loaded);
@@ -344,6 +375,7 @@ export function useRecordForm(ctx: RecordContext, form: FormModel, options: Reco
 
   async function save(): Promise<{ id: string } | undefined> {
     if (!api || !set || readOnly || busyRef.current) return undefined;
+    flushUnreported();
     // Created already: the page is loading the new record; the form does not create it twice. A value a script set since the
     // create cannot be sent yet: the save fails with a message instead of losing it silently.
     if (creating && createdId.current) {
@@ -405,6 +437,7 @@ export function useRecordForm(ctx: RecordContext, form: FormModel, options: Reco
   }
 
   const checkRequired = (attributes: string[]): boolean => {
+    flushUnreported();
     const wanted = new Set(attributes);
     const toCheck = writable().filter((a) => wanted.has(a.logicalName));
     const found = requiredErrors(missingRequired(toCheck, latestRef.current.values));
@@ -462,6 +495,8 @@ export function useRecordForm(ctx: RecordContext, form: FormModel, options: Reco
     isRequired,
     checkRequired,
     setValue,
+    markUnreported,
+    flushUnreported,
     setDefault,
     save,
     remove,

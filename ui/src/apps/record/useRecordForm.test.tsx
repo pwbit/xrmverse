@@ -378,6 +378,18 @@ describe('useRecordForm guards and reloads', () => {
   });
 });
 
+describe('useRecordForm unreported changes (a large rich text body)', () => {
+  it('is dirty before the value arrives, and clean again when the value equals what was loaded', async () => {
+    const { hook } = setup(contextOf([name, note], RECORD), formOf([cell('xv_name'), cell('xv_note')]));
+    await ready(hook);
+    expect(hook.result.current.dirty).toBe(false);
+    act(() => hook.result.current.markUnreported('xv_note', () => hook.result.current.setValue('xv_note', 'n1', 'script')));
+    expect(hook.result.current.dirty).toBe(true);
+    act(() => hook.result.current.flushUnreported());
+    expect(hook.result.current.dirty).toBe(false);
+  });
+});
+
 describe('useRecordForm assign', () => {
   it('assign_patches_ownerid_with_bind', async () => {
     const { hook, sent } = setup(contextOf([name], RECORD), formOf([cell('xv_name')]));

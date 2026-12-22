@@ -1,13 +1,14 @@
-import { act, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { onPath } from '../../../admin/security/testSupport';
 import { attr } from '../../../admin/tables/testAttrs';
 import { createUiOverlay } from '../../../client-api/uiOverlay';
 import { setUiLanguage } from '../../../shell/i18n/t';
 import type { Cell } from '../../../model/form';
 import { server } from '../../../test/server';
-import { contextOf, field, formOf, labelsOf, renderForm, section, simpleForm, tab } from './formTestSupport';
+import { contextOf, field, formOf, labelsOf, RECORD_ID, renderForm, section, simpleForm, tab } from './formTestSupport';
 
 afterEach(() => setUiLanguage(undefined));
 
@@ -586,5 +587,42 @@ describe('FormView email layout (aside, memo height)', () => {
   it('a memo cell without rowspan keeps the default text area', async () => {
     renderForm(simpleForm([field('xv_body')]), contextOf([body], { ...RECORD, xv_body: 'hi' }));
     expect(await screen.findByLabelText('xv_body label')).not.toHaveAttribute('rows');
+  });
+});
+
+describe('FormView rich text memo', () => {
+  it('keeps the editor mounted while a save runs, and saves what was typed', async () => {
+    const body = attr('xv_body', { kind: 'memo', displayName: 'Body', format: 'RichText' });
+    let release!: () => void;
+    const held = new Promise<void>((resolve) => (release = resolve));
+    let sent: unknown;
+    renderForm(simpleForm([field('xv_body')]), contextOf([body], { xv_body: '<p>one</p>' }), {
+      setup: () =>
+        server.use(
+          onPath('patch', `xv_projects(${RECORD_ID})`, async ({ request }) => {
+            sent = await request.json();
+            await held;
+            return new HttpResponse(null, { status: 204 });
+          }),
+        ),
+    });
+    const box = await screen.findByRole('textbox', { name: 'xv_body label' });
+    // With the timers held, the editor's throttle never fires: only leaving it can give the form what was typed.
+    const save = screen.getByRole('button', { name: 'Save now' });
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      box.innerHTML = '<div>two</div>';
+      fireEvent.input(box);
+      fireEvent.focusOut(box, { relatedTarget: save });
+    } finally {
+      vi.useRealTimers();
+    }
+    fireEvent.click(save);
+    await waitFor(() => expect(box).toHaveAttribute('contenteditable', 'false'));
+    expect(screen.getByRole('textbox', { name: 'xv_body label' })).toBe(box);
+    expect(screen.queryByTestId('richtext')).toBeNull();
+    release();
+    await waitFor(() => expect(box).toHaveAttribute('contenteditable', 'true'));
+    expect(JSON.stringify(sent)).toContain('two');
   });
 });

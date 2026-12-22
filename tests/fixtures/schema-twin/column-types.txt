@@ -269,6 +269,7 @@ table account
   websiteurl (TextColumn) type string generated false column {name: "websiteurl", schemaName: "WebSiteURL", type: "string", label: "Website", maxLength: 200}
 table activitymimeattachment
   activitymimeattachmentid (UniqueIdentifierColumn) type null generated false column null
+  attachmentcontentid (TextColumn) type string generated false column {name: "attachmentcontentid", schemaName: "AttachmentContentId", type: "string", label: "Content Id", maxLength: 250}
   attachmentnumber (IntegerColumn) type int generated false column {name: "attachmentnumber", schemaName: "AttachmentNumber", type: "int", label: "Attachment Number"}
   body (MemoColumn) type memo generated false column {name: "body", schemaName: "Body", type: "memo", label: "Body", maxLength: 1073741823}
   createdby (LookupColumn) type lookup generated false column {name: "createdby", schemaName: "CreatedBy", type: "lookup", label: "Created By", target: "systemuser"}

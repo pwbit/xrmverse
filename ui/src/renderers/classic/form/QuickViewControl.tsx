@@ -19,12 +19,6 @@ class InvalidForm extends Error {
 const LOOKUP_LOGICAL_NAME = '@Microsoft.Dynamics.CRM.lookuplogicalname';
 
 const useStyles = makeStyles({
-  card: {
-    borderInlineStartWidth: '3px',
-    borderInlineStartStyle: 'solid',
-    borderInlineStartColor: tokens.colorNeutralStroke2,
-    paddingInlineStart: tokens.spacingHorizontalM,
-  },
   label: { display: 'block', marginBlockEnd: tokens.spacingVerticalXXS },
 });
 
@@ -117,12 +111,12 @@ function QuickViewLoader({ table, id, formId, env, label }: { table: string; id:
 
 /** The quick form's tabs one after another (a quick view draws no tab list), through the form renderer in read-only mode. */
 function QuickViewForm({ ctx, form, env }: { ctx: RecordContext; form: FormModel; env: ControlEnv }) {
-  const styles = useStyles();
   const state = useRecordForm(ctx, form, { lcid: env.lcid });
   // The host form's subgrid modes belong to the host's subgrids (ruling S1): the quick view's subgrids stay grids.
   const inner: ControlEnv = { ...env, ctx, state, currencySymbol: undefined, subgridModes: undefined, subgridFilters: undefined, subgridFiltersStatus: undefined };
   return (
-    <div className={styles.card} data-testid="quickview">
+    // No frame of its own (owner, 2026-12-22): the quick form's sections already draw their cards.
+    <div data-testid="quickview">
       {form.tabs
         .filter((tab) => tab.visible)
         .map((tab, i) => (

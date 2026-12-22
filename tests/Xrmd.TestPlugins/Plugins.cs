@@ -14,6 +14,22 @@ using Microsoft.Xrm.Sdk.Query;
 
 namespace Xrmd.TestPlugins
 {
+    /// <summary><c>"source=destination"</c> sets <c>Target[destination] = Target[source]</c>, to show what the plug-in received.</summary>
+    public class CopyAttributePlugin : IPlugin
+    {
+        private readonly string _config;
+
+        public CopyAttributePlugin(string unsecure, string secure) { _config = unsecure; }
+
+        public void Execute(IServiceProvider serviceProvider)
+        {
+            var context = (IPluginExecutionContext)serviceProvider.GetService(typeof(IPluginExecutionContext));
+            var target = (Entity)context.InputParameters["Target"];
+            var i = _config.IndexOf('=');
+            target[_config.Substring(i + 1)] = target[_config.Substring(0, i)];
+        }
+    }
+
     /// <summary><c>"attr=value"</c> sets <c>Target[attr] = value</c> (<c>Targets[0]</c> on a bulk message, #76).</summary>
     public class SetAttributePlugin : IPlugin
     {

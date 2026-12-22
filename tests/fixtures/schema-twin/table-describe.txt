@@ -27,6 +27,7 @@ table account
   websiteurl #Microsoft.Dynamics.CRM.StringAttributeMetadata AttributeType String prints string
 table activitymimeattachment
   activitymimeattachmentid #Microsoft.Dynamics.CRM.UniqueIdentifierAttributeMetadata AttributeType Uniqueidentifier prints Uniqueidentifier
+  attachmentcontentid #Microsoft.Dynamics.CRM.StringAttributeMetadata AttributeType String prints string
   attachmentnumber #Microsoft.Dynamics.CRM.IntegerAttributeMetadata AttributeType Integer prints int
   body #Microsoft.Dynamics.CRM.MemoAttributeMetadata AttributeType Memo prints memo
   createdby #Microsoft.Dynamics.CRM.LookupAttributeMetadata AttributeType Lookup prints lookup

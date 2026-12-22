@@ -299,6 +299,8 @@ function LoadedRecord({ ctx, form, forms, notice, lcid, appId, asyncHandlers, ti
     if (saving.current) return 'failed';
     saving.current = true;
     try {
+      // A large body not reported yet: the OnSave handlers read it too.
+      state.flushUnreported();
       // OnSave runs first (awaiting its handlers' promises when the app says so); a handler that calls preventDefault() stops the save.
       if (await scriptsRef.current?.onSave(mode)) return 'prevented';
       const saved = await state.save();

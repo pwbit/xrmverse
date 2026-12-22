@@ -320,8 +320,11 @@ public static class Inventory
 
         // A reviewed override (eng/licenses/policy.json, packageOverrides) corrects what the metadata states.
         var projectUrl = Value("projectUrl");
+        string? description = null;
         if (policy.Override(id, version) is { } fix)
         {
+            (license, description) = Elect(fix, license);
+
             if (fix.Copyright is not null)
             {
                 copyright = fix.Copyright;
@@ -333,7 +336,26 @@ public static class Inventory
 
         return new Package(
             "nuget", Value("id") ?? id, version, license, copyright, projectUrl, shipped, licenseText, sourceUrl,
-            files.NoticeText, embed);
+            files.NoticeText, embed, description);
+    }
+
+    /// <summary>The license an override elects out of a dual license, with the sentence that says so.</summary>
+    private static (string License, string? Description) Elect(PackageOverride fix, string declared)
+    {
+        if (fix.License is null)
+        {
+            return (declared, null);
+        }
+
+        var offered = SpdxExpression.TryParse(declared) is SpdxExpression.Or or
+            && new[] { or.Left, or.Right }.Any(b => b is SpdxExpression.License { Exception: null } leaf && leaf.Id == fix.License);
+        if (!offered)
+        {
+            throw new InputException($"packageOverrides: {fix.Id} {fix.Version} declares '{declared}', which does not offer '{fix.License}'");
+        }
+
+        var expression = declared.Trim('(', ')');
+        return (fix.License, $"dual licensed ({expression}), used under {fix.License}");
     }
 
     private static IEnumerable<Package> ReadPnpm(string path, bool shipped, LicensePolicy policy)
@@ -370,8 +392,12 @@ public static class Inventory
                     var embed = copyright is null && files.LicenseText is not null;
                     var name = entry.GetProperty("name").GetString()!;
                     var projectUrl = String(entry, "homepage");
+                    var elected = license;
+                    string? description = null;
                     if (policy.Override(name, version) is { } fix)
                     {
+                        (elected, description) = Elect(fix, license);
+
                         if (fix.Copyright is not null)
                         {
                             copyright = fix.Copyright;
@@ -382,8 +408,8 @@ public static class Inventory
                     }
 
                     result.Add(new Package(
-                        "npm", name, version, license,
-                        copyright, projectUrl, shipped, files.LicenseText, null, files.NoticeText, embed));
+                        "npm", name, version, elected,
+                        copyright, projectUrl, shipped, files.LicenseText, null, files.NoticeText, embed, description));
                 }
             }
         }
