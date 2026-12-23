@@ -19,8 +19,9 @@ namespace Xrmd.Core;
 /// <summary>
 /// S.2e3b: the Update body on the model (Assign and SetState come through it with their own audit action, SendEmail and its send job
 /// with the values the server adds, <see cref="UpdateRecordForMessageAsync"/>, which has no SDK twin since S.2e4c2). The SDK twin
-/// <c>UpdateAsync(... Entity ...)</c> (<c>Sdk/CoreOperations.Records.Sdk.cs</c>) reads the caller's entity into a record and runs the
-/// same body. The helpers of other steps, the file helpers included (since S.2f3), are called directly on the model.
+/// <c>UpdateAsync(... Entity ...)</c> (<c>Xrmd.Sdk.Adapters/Core/Sdk/CoreOperations.Records.Sdk.cs</c>, in the SDK adapters since S.2i3c3,
+/// Decision 2) reads the caller's entity into a record and runs the same body. The helpers of other steps, the file helpers included (since
+/// S.2f3), are called directly on the model.
 /// </summary>
 public sealed partial class CoreOperations
 {

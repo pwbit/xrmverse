@@ -22,10 +22,15 @@
     <InternalsVisibleTo Include="Xrmd.Pipeline.Tests" />
     <!-- For the worker's test seam around the delete of a succeeded job. -->
     <InternalsVisibleTo Include="Xrmd.Integration.Tests" />
-    <!-- Plan 2.14, W17: a failed call of a custom workflow activity dooms the real-time run's transaction, as a plug-in's does. -->
+    <!--
+      ExecuteWorkflow reads its input arguments through the executor's chain edge (PipelineExecutor.Edge). The doom call of a
+      failed custom workflow activity is in the SDK adapters (S.2i3c3, Decision 3).
+    -->
     <InternalsVisibleTo Include="Xrmd.Workflows" />
     <!-- S.2e3a: the core's entry adapter reads the request the pipeline holds at the core (CoreHandOff). -->
     <InternalsVisibleTo Include="Xrmd.Core" />
+    <!-- S.2i3c3, Decision 3: the custom workflow activity runner, moved to the SDK adapters, dooms the run's transaction (MarkDoomed). -->
+    <InternalsVisibleTo Include="Xrmd.Sdk.Adapters" />
     <!-- For AsyncContextSerializer.WarmUpSdk, which the race probe calls like the plug-in loader does. -->
     <InternalsVisibleTo Include="Xrmd.Pipeline.RaceProbe" />
   </ItemGroup>

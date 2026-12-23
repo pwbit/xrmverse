@@ -25,6 +25,14 @@ public static class WebhookBody
     {
         ArgumentNullException.ThrowIfNull(context);
         if (!ModelSet.CanCarry(context)) throw new SerializationException("The context holds a value outside the model set.");
+        return Write(context, limit);
+    }
+
+    /// <summary>
+    /// <see cref="Build"/> without its model set check, for a caller that has made its own (S.2i3c2, Decision 4): one check per body.
+    /// </summary>
+    internal static (byte[] Body, bool Trimmed) Write(RemoteContext context, int limit)
+    {
         var body = ContextJson.Write(context);
         return body.Length <= limit ? (body, false) : (ContextJson.Write(ContextJson.Trim(context)), true);
     }

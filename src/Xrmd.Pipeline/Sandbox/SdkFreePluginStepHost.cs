@@ -13,9 +13,10 @@ namespace Xrmd.Pipeline.Sandbox;
 public sealed class SdkFreePluginStepHost : IPluginStepHost
 {
     /// <inheritdoc />
-    /// <exception cref="XrmdFaultException">Always: 400 <see cref="ErrorCodes.FeatureNotAvailable"/>,
-    /// <see cref="Xrmd.Abstractions.Sdk.SdkFreeMessages.PluginAssembly"/>.</exception>
+    /// <returns>Always a faulted task (S.2i3c2, Decision 5): 400 <see cref="ErrorCodes.FeatureNotAvailable"/>,
+    /// <see cref="Xrmd.Abstractions.Sdk.SdkFreeMessages.PluginAssembly"/> (<see cref="XrmdFaultException"/>).</returns>
     public Task<PluginStepOutcome> RunAsync(PipelineExecutor executor, PluginStep step, StepContext context, DataSession session,
         IChainMirror mirror, CancellationToken ct) =>
-        throw new XrmdFaultException(ErrorCodes.FeatureNotAvailable, Xrmd.Abstractions.Sdk.SdkFreeMessages.PluginAssembly, 400);
+        Task.FromException<PluginStepOutcome>(
+            new XrmdFaultException(ErrorCodes.FeatureNotAvailable, Xrmd.Abstractions.Sdk.SdkFreeMessages.PluginAssembly, 400));
 }

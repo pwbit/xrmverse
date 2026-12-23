@@ -423,6 +423,21 @@ public sealed class ModelChainEdgeTests : IDisposable
         (await _sdk.ImageAsync(_sdk.NewChain(), core, reference, null, null!, CancellationToken.None)).Should().BeNull();
     }
 
+    [Fact]
+    public async Task Project_image_refuses_a_record_the_chain_did_not_read()
+    {
+        var record = ImageRecord(Guid.NewGuid());
+        var chain = _model.NewChain();
+        await _model.ImageAsync(chain, new FakeCore { Image = () => record }, new MR.RecordReference { LogicalName = "account", Id = record.Id },
+            null, null!, CancellationToken.None);
+
+        foreach (var other in new[] { ImageRecord(record.Id), new MR.Record("account", Guid.NewGuid()) })
+            _model.Invoking(e => e.ProjectImage(chain, other, null)).Should().Throw<InvalidOperationException>()
+                .WithMessage("The image was not read through the chain's edge (a server bug).");
+        _model.Invoking(e => e.ProjectImage(_model.NewChain(), record, null)).Should().Throw<InvalidOperationException>()
+            .WithMessage("The image was not read through the chain's edge (a server bug).");
+    }
+
     /// <summary>
     /// A webhook step's images: the pre and post images projected on each edge give the same webhook body (the model branch of the
     /// executor, which both edges take for such a context).
@@ -518,7 +533,7 @@ public sealed class ModelChainEdgeTests : IDisposable
     /// copy of its Target. On both edges the inner crossing gives a new request and a new bag with the inner request's instances.
     /// </summary>
     [Fact]
-    public void Inner_entry_gives_fresh_copies()
+    public void Inner_entry_gives_a_fresh_request_of_the_same_values()
     {
         foreach (var edge in new IChainEdge[] { _sdk, _model })
         {

@@ -18,7 +18,7 @@ namespace Xrmd.Core;
 /// metadata-write messages from a plug-in, and the lookups the pipeline asks the core for (<see cref="LockExistsAsync"/>, the image read
 /// of <c>RetrieveImageAsync</c>), on the model request and <see cref="Record"/>s. Each read runs in the caller's session, so a plug-in's
 /// call sees its uncommitted rows. The members other modules still call with SDK requests keep SDK twins of the same names
-/// (<c>Sdk/CoreOperations.Records.Sdk.cs</c>).
+/// (<c>Xrmd.Sdk.Adapters/Core/Sdk/CoreOperations.Records.Sdk.cs</c>, in the SDK adapters since S.2i3c3, Decision 2).
 /// </summary>
 public sealed partial class CoreOperations
 {

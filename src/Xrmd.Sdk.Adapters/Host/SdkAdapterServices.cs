@@ -36,9 +36,10 @@ public sealed class SdkAdapterServices : ISdkAdapters
         services.AddSingleton(sp => new PluginRunner(sp.GetRequiredService<IOptions<PipelineOptions>>().Value));
         // Plan 2.14, W17: runs the custom workflow activities; the engine passes it the executor of the run (never resolved here).
         services.AddScoped<Xrmd.Workflows.Engine.ICustomActivityHost, Xrmd.Workflows.Custom.CustomActivityRunner>();
-        // S.2i3b1 (Decision 3): the run of a plug-in step; one SDK step host in every organization.
+        // S.2i3b1 (Decision 3): the run of a plug-in step; one SDK step host in every organization on the Microsoft SDK.
         services.AddScoped<IPluginStepHost, SdkPluginStepHost>();
-        // S.2i3b2a (Decision 2): the SDK edge of the execution chains; one edge in every organization, as there is one step host.
+        // S.2i3b2a (Decision 2): the SDK edge of the execution chains; one edge in every organization on the Microsoft SDK, as there
+        // is one step host.
         services.AddSingleton<IChainEdge, SdkChainEdge>();
         services.AddScoped<IOrganizationService>(sp => new SdkOrganizationService(sp.GetRequiredService<OrganizationService>()));
     }

@@ -14,7 +14,6 @@ using Xrmd.Pipeline;
 using Xrmd.Pipeline.Registration;
 using Xrmd.Pipeline.Sandbox;
 using Xrmd.Pipeline.Tracing;
-using Xrmd.Workflows.Authoring;
 using Xrmd.Workflows.Engine;
 using Xrmd.Workflows.Xaml;
 

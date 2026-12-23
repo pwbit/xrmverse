@@ -21,6 +21,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="Xrmd.Integration.Tests" />
+    <InternalsVisibleTo Include="Xrmd.Sdk.Adapters" />
   </ItemGroup>
 
   <PropertyGroup>

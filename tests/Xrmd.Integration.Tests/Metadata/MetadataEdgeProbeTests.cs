@@ -438,7 +438,7 @@ public sealed class MetadataEdgeProbeTests(XrmdFixture fx)
             .Select(m => m.Name).Should().NotContain("Retrieve");
         var root = RepositoryRoot();
         // The SDK edge still calls ops.RetrieveUserPrivilegesAsync and ops.RetrieveAppComponentsAsync: only the two metadata wrappers go.
-        File.ReadAllText(Path.Combine(root, "src", "Xrmd.Core", "Sdk", "OrganizationService.Sdk.cs"))
+        File.ReadAllText(Path.Combine(root, "src", "Xrmd.Sdk.Adapters", "Core", "Sdk", "OrganizationService.Sdk.cs"))
             .Should().NotContain("ops.RetrieveEntity").And.NotContain("ops.RetrieveAttribute");
         var applier = File.ReadAllText(Path.Combine(root, "src", "Xrmd.Admin", "SchemaApplier.cs"));
         applier.Should().Contain("MetadataReads.Execute").And.NotContain("MetadataOperations.Retrieve");

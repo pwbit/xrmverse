@@ -818,7 +818,7 @@ public sealed class OrgElasticEdgeProbeTests(XrmdFixture fx)
         File.Exists(Path.Combine(root, "src/Xrmd.Core/Sdk/Elastic.Sdk.cs")).Should().BeFalse("the SDK half of the elastic members is deleted");
         File.ReadAllText(Path.Combine(root, "src/Xrmd.Core/OrganizationService.cs")).Should().Contain("Task<string?> StoredPartitionAsync(",
             "the stored partition is read on the model");
-        var edge = File.ReadAllText(Path.Combine(root, "src/Xrmd.Core/Sdk/OrganizationService.Sdk.cs"));
+        var edge = File.ReadAllText(Path.Combine(root, "src/Xrmd.Sdk.Adapters/Core/Sdk/OrganizationService.Sdk.cs"));
         foreach (var call in new[]
                  {
                      "ElasticRecords.CarryParameters(", "ElasticRecords.CarrySessionToken(", "ElasticRecords.NeedsKey(", "ElasticRecords.StoredPartitionAsync(",

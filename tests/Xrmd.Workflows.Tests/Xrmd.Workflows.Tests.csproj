@@ -31,6 +31,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Xrmd.Workflows\Xrmd.Workflows.csproj" />
+    <ProjectReference Include="..\..\src\Xrmd.Sdk.Adapters\Xrmd.Sdk.Adapters.csproj" />
   </ItemGroup>
 
   <ItemGroup>

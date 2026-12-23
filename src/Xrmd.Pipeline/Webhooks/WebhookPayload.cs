@@ -46,7 +46,7 @@ public static class WebhookPayload
     /// <summary>
     /// The body to send: the JSON of <paramref name="context"/>, or, when it exceeds <paramref name="limit"/> bytes, the JSON of a
     /// copy without <c>ParentContext</c>, <c>InputParameters</c>, <c>PreEntityImages</c> and <c>PostEntityImages</c>
-    /// (trimmed on the model by <see cref="WebhookBody.Build"/> when the own serializer carries the context, else on the SDK object; <c>Trimmed</c> true, sent with <c>x-ms-dynamics-msg-size-exceeded: true</c>). <paramref name="context"/> is not changed.
+    /// (trimmed on the model by <see cref="WebhookBody.Write"/> when the own serializer carries the context, else on the SDK object; <c>Trimmed</c> true, sent with <c>x-ms-dynamics-msg-size-exceeded: true</c>). <paramref name="context"/> is not changed.
     /// </summary>
     /// <exception cref="SerializationException">A value is not a known data contract.</exception>
     public static (byte[] Body, bool Trimmed) Build(RemoteExecutionContext context, int limit = WebhookBody.SizeLimit)
@@ -57,7 +57,7 @@ public static class WebhookPayload
             var sdkBody = SerializeWithSdk(context);
             return sdkBody.Length <= limit ? (sdkBody, false) : (SerializeWithSdk(Trim(context)), true);
         }
-        return WebhookBody.Build(context.ToModel(), limit);
+        return WebhookBody.Write(context.ToModel(), limit);
     }
 
     /// <summary>The JSON of a model context: <see cref="ContextJson"/> when <see cref="ModelSet.CanCarry(RemoteContext)"/>, else the SDK
@@ -71,14 +71,14 @@ public static class WebhookPayload
 
     /// <summary>
     /// <see cref="Build(RemoteExecutionContext, int)"/> of a model context, with the same size rule: the model path trims with
-    /// <see cref="ContextJson.Trim"/> (<see cref="WebhookBody.Build"/>, S.2i3c2, Decision 4); a context the model set does not carry is built from <c>ToSdk()</c>. <paramref name="context"/>
+    /// <see cref="ContextJson.Trim"/> (<see cref="WebhookBody.Write"/>, S.2i3c2, Decision 4); a context the model set does not carry is built from <c>ToSdk()</c>. <paramref name="context"/>
     /// is not changed.
     /// </summary>
     /// <exception cref="SerializationException">A value is not a known data contract.</exception>
     public static (byte[] Body, bool Trimmed) Build(RemoteContext context, int limit = WebhookBody.SizeLimit)
     {
         ArgumentNullException.ThrowIfNull(context);
-        return ModelSet.CanCarry(context) ? WebhookBody.Build(context, limit) : Build(context.ToSdk(), limit);
+        return ModelSet.CanCarry(context) ? WebhookBody.Write(context, limit) : Build(context.ToSdk(), limit);
     }
 
     /// <summary>The members of <see cref="RemoteExecutionContext"/> a trimmed body leaves out (or leaves empty).</summary>

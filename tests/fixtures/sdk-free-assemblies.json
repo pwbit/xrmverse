@@ -1,11 +1,9 @@
 {
   "referenceSdk": [
     "Xrmd.Abstractions",
-    "Xrmd.Core",
     "Xrmd.Metadata",
     "Xrmd.Pipeline",
     "Xrmd.Query",
-    "Xrmd.Solution",
-    "Xrmd.Workflows"
+    "Xrmd.Solution"
   ]
 }

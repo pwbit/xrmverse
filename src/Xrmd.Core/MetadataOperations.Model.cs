@@ -43,8 +43,9 @@ namespace Xrmd.Core;
 /// CreateEntity to DeleteOptionSet (S.2f6d1, Decision 3), PublishXml, PublishAllXml, AddSolutionComponent, RemoveSolutionComponent
 /// (S.2f6c5b1, Decision 3), InsertOptionValue and UpdateOptionValue (S.2f6c5b2, Decision 3). <c>MetadataOperations.Writes.cs</c> holds the
 /// body of the thirteen and <c>MetadataOperations.OptionValues.cs</c> that of the two option value messages, both SDK-free;
-/// <c>Sdk/MetadataOperations.Sdk.cs</c> is the SDK member, an edge that reads a write in, answers it through the model entry and returns
-/// today's typed response, and answers the reads itself (S.2f6d1, Decision 5).
+/// <c>Xrmd.Sdk.Adapters/Core/Sdk/MetadataOperations.Sdk.cs</c> (in the SDK adapters since S.2i3c3, Decision 2) is the SDK member, an edge
+/// that reads a write in, answers it through the model entry and returns today's typed response, and answers the reads itself (S.2f6d1,
+/// Decision 5).
 /// </para>
 /// </summary>
 public sealed partial class MetadataOperations(IMetadataStore store, IDbConnectionFactory factory, SecurityGuard guard,

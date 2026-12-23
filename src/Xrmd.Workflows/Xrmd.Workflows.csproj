@@ -3,7 +3,7 @@
   <!--
     Classic workflows (plan 2.14): the XAML parser and step model (Task 1), the workflow store, activation and registry with
     the pipeline hook (Task 2), what the host found of the customer's workflow SDK (Task 8, WorkflowSdk). Later tasks add the
-    engine, the background job handler and the custom activity runner.
+    engine, the background job handler and the custom activity runner (in the SDK adapters since S.2i3c3, Decision 2).
   -->
 
   <ItemGroup>

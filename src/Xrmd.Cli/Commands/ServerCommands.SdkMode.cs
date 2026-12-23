@@ -15,12 +15,14 @@ public static partial class ServerCommands
     /// <summary>The <c>--sdk-free</c> option of <c>server init</c> (S.2m1, Decision 4).</summary>
     internal const string InitSdkFreeDescription =
         "Experimental: the organizations this command creates use the xrmverse SDK and never load the Microsoft SDK (no Microsoft SDK " +
-        "plug-ins or custom workflow activities, no migration from Dataverse yet). Fixed at creation. See docs/manuals/administrator/microsoft-sdk.md.";
+        "plug-ins or custom workflow activities; migration from Dataverse takes format 3 packages without them). Fixed at creation. " +
+        "See docs/manuals/administrator/microsoft-sdk.md.";
 
     /// <summary>The <c>--sdk-free</c> option of <c>server org add</c> (S.2m1, Decision 5).</summary>
     internal const string OrgAddSdkFreeDescription =
         "Experimental: the organization uses the xrmverse SDK and never loads the Microsoft SDK (no Microsoft SDK plug-ins or custom " +
-        "workflow activities, no migration from Dataverse yet). Fixed at creation; without it the organization uses the Microsoft SDK. " +
+        "workflow activities; migration from Dataverse takes format 3 packages without them). Fixed at creation; without it the " +
+        "organization uses the Microsoft SDK. " +
         "See docs/manuals/administrator/microsoft-sdk.md.";
 
     /// <summary><c>server init --sdk-free --accept-microsoft-license</c> (S.2m1, Decision 4).</summary>

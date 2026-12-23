@@ -20,9 +20,9 @@ namespace Xrmd.Core;
 
 /// <summary>
 /// S.2e3b: the Delete body and its cascades on the model. The SDK twin <c>DeleteAsync(... string, Guid ...)</c>
-/// (<c>Sdk/CoreOperations.Records.Sdk.cs</c>) runs the same body. The helpers of other steps, the file helpers included (since
-/// S.2f3), are called directly on the model. A cascaded child goes as a model <see cref="Request"/> named Delete, marked with
-/// <see cref="CascadeHint.Mark(Request)"/>, through the model <see cref="NestedRequest"/>.
+/// (<c>Xrmd.Sdk.Adapters/Core/Sdk/CoreOperations.Records.Sdk.cs</c>, in the SDK adapters since S.2i3c3, Decision 2) runs the same body. The
+/// helpers of other steps, the file helpers included (since S.2f3), are called directly on the model. A cascaded child goes as a model
+/// <see cref="Request"/> named Delete, marked with <see cref="CascadeHint.Mark(Request)"/>, through the model <see cref="NestedRequest"/>.
 /// </summary>
 public sealed partial class CoreOperations
 {

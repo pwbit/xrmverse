@@ -1,5 +1,4 @@
 using Xrmd.Pipeline;
-using Xrmd.Workflows.Authoring;
 using Xrmd.Workflows.Xaml;
 
 namespace Xrmd.Workflows.Engine;
@@ -13,11 +12,11 @@ namespace Xrmd.Workflows.Engine;
 public sealed class SdkFreeCustomActivityHost : ICustomActivityHost
 {
     /// <inheritdoc />
-    /// <exception cref="Xrmd.Core.Errors.XrmdFaultException">Always: 400 <c>InvalidArgument</c> (<see cref="CustomActivityFault.Of"/> with
-    /// <see cref="XamlWorkflowParser.WorkflowSdkMissingReason"/>).</exception>
+    /// <returns>Always a faulted task (S.2i3c2, Decision 5): 400 <c>InvalidArgument</c> (<see cref="CustomActivityFault.Of"/> with
+    /// <see cref="XamlWorkflowParser.WorkflowSdkMissingReason"/>, a <see cref="Xrmd.Core.Errors.XrmdFaultException"/>).</returns>
     public Task<CustomActivityResult> RunAsync(CustomActivityStep step, IReadOnlyDictionary<string, object?> inputs, WorkflowRun run,
         PipelineExecutor executor, CancellationToken ct) =>
-        throw CustomActivityFault.Of(run, step, XamlWorkflowParser.WorkflowSdkMissingReason);
+        Task.FromException<CustomActivityResult>(CustomActivityFault.Of(run, step, XamlWorkflowParser.WorkflowSdkMissingReason));
 
     /// <inheritdoc />
     /// <returns>Null: no activity's arguments can be read.</returns>

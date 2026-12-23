@@ -9,6 +9,7 @@ using Xrmd.Metadata;
 using Xrmd.Model.Metadata;
 using Xrmd.TestSupport;
 using Xrmd.Workflows.Authoring;
+using Xrmd.Workflows.Engine;
 using Fake = Xrmd.Workflows.Tests.Authoring.FakeAuthoringEnvironment;
 
 namespace Xrmd.Workflows.Tests.Authoring;

@@ -76,10 +76,13 @@ public sealed class ModelChainEdge : IChainEdge
     /// <inheritdoc/>
     /// <remarks>Today's projection: a new record with the image's logical name and id, the attributes named (all of them for null) in
     /// the image's order, the same instances, and the formatted values of the attributes kept.</remarks>
+    /// <exception cref="InvalidOperationException"><paramref name="image"/> was not read through <see cref="ImageAsync"/> of
+    /// <paramref name="chain"/>, as the SDK edge refuses an image it has no twin for (S.2i3c2, Decision 3).</exception>
     public Record ProjectImage(IChainMirror chain, Record image, string[]? attributes)
     {
-        _ = (ModelChain)chain;
+        var model = (ModelChain)chain;
         ArgumentNullException.ThrowIfNull(image);
+        if (!model.IsImage(image)) throw new InvalidOperationException("The image was not read through the chain's edge (a server bug).");
         var copy = new Record(image.LogicalName, image.Id);
         foreach (var (name, value) in image.Attributes)
             if (attributes is null || attributes.Contains(name, StringComparer.Ordinal)) copy.Attributes[name] = value;

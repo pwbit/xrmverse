@@ -19,9 +19,9 @@ namespace Xrmd.Core;
 
 /// <summary>
 /// S.2e3b: the Create body on the model. The SDK twin <c>CreateAsync(... Entity ...)</c> (<c>CoreOperationsSdk</c> in
-/// <c>Sdk/CoreOperations.Records.Sdk.cs</c>, with the Update twins: S.2i2b, Decision 4; S.2i3a, Decision 2) reads the caller's entity
-/// into a record and runs the same body.
-/// The helpers of other steps, the file helpers included (since S.2f3), are called directly on the model.
+/// <c>Xrmd.Sdk.Adapters/Core/Sdk/CoreOperations.Records.Sdk.cs</c>, with the Update twins: S.2i2b, Decision 4; S.2i3a, Decision 2; in the
+/// SDK adapters since S.2i3c3, Decision 2) reads the caller's entity into a record and runs the same body. The helpers of other steps, the
+/// file helpers included (since S.2f3), are called directly on the model.
 /// </summary>
 public sealed partial class CoreOperations
 {

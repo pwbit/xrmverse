@@ -1,0 +1,91 @@
+=== CreateTaskActivity, real time, as a user (the output read by the next step) ===
+account {id:1}
+answer: 204 | - | -
+account read back: HTTP 200
+tasks {id:2}:
+  subject: String "Follow up"
+  regardingobjectid: EntityReference account {id:1}
+  createdby: EntityReference systemuser {id:3}
+annotations {id:4}:
+  subject: String "Note on the task"
+  notetext: null
+  objectid: EntityReference task {id:2}
+  createdby: EntityReference systemuser {id:3}
+=== DescribeContextActivity, real time, as a user ===
+account {id:5}
+answer: 204 | - | -
+account read back: HTTP 200
+annotations {id:6}:
+  subject: null
+  notetext: String "depth=1;stage=PostOperation;entity=account;id={id:5};message=Create;mode=0;workflowmode=1;category=0;user={id:3};service={id:3};parent=null"
+  objectid: EntityReference account {id:5}
+  createdby: EntityReference systemuser {id:3}
+=== DescribeContextActivity, background (run as the job owner), started by a user ===
+account {id:7}
+answer: 204 | - | -
+account read back: HTTP 200
+annotations {id:8}:
+  subject: null
+  notetext: String "depth=1;stage=PostOperation;entity=account;id={id:7};message=Create;mode=1;workflowmode=0;category=0;user={id:9};service={id:9};parent=null"
+  objectid: EntityReference account {id:7}
+  createdby: EntityReference systemuser {id:9}
+job: state Int32 3, status Int32 30, message String ""
+=== a missing required argument, real time ===
+account {id:10}
+answer: 400 | 0x80040203 | String "Workflow 'Move twin No subject': the step '0/0 (CustomActivityStep1: create a task)': the step does not set the required input argument 'Subject' of the custom workflow activity 'Xrmd.TestWorkflowActivities.CreateTaskActivity'."
+account read back: HTTP 404
+=== ThrowActivity abort, real time ===
+account {id:11}
+answer: 400 | 0x80040265 | String "Refused now"
+account read back: HTTP 404
+plugintracelogs {id:12}:
+  typename: String "Xrmd.TestWorkflowActivities.ThrowActivity"
+  operationtype: Int32 2
+  exceptiondetails: String (lines)
+    | Microsoft.Xrm.Sdk.InvalidPluginExecutionException: Refused now
+    |    {frames}
+=== ThrowActivity abort, background ===
+account {id:13}
+answer: 204 | - | -
+account read back: HTTP 200
+plugintracelogs {id:14}:
+  typename: String "Xrmd.TestWorkflowActivities.ThrowActivity"
+  operationtype: Int32 2
+  exceptiondetails: String (lines)
+    | Microsoft.Xrm.Sdk.InvalidPluginExecutionException: Refused later
+    |    {frames}
+job: state Int32 3, status Int32 31, message String "Refused later"
+=== ThrowActivity crash, real time ===
+account {id:15}
+answer: 500 | 0x80040224 | String "Unexpected exception from plug-in (Execute): Xrmd.TestWorkflowActivities.ThrowActivity: System.InvalidOperationException: Broken now"
+account read back: HTTP 404
+plugintracelogs {id:16}:
+  typename: String "Xrmd.TestWorkflowActivities.ThrowActivity"
+  operationtype: Int32 2
+  exceptiondetails: String (lines)
+    | System.InvalidOperationException: Broken now
+    |    {frames}
+log: fail Xrmd.Workflows.Custom.CustomActivityRunner[0]
+  |      The custom workflow activity Xrmd.TestWorkflowActivities.ThrowActivity (workflow Move twin Crash now, step 0/0 (CustomActivityStep1: the activity)) failed: System.InvalidOperationException: Broken now
+  |         {frames}
+  |      Trace:
+  |
+=== a failure of the activity's service, swallowed, real time ===
+account {id:17}
+answer: 500 | 0x80040224 | String "There is no active transaction. This error is usually caused by custom plug-ins that ignore errors from service calls and continue processing."
+account read back: HTTP 404
+=== Stop succeeded, real time ===
+account {id:18}
+answer: 204 | - | -
+account read back: HTTP 200
+=== Stop canceled, real time ===
+account {id:19}
+answer: 400 | 0x80040265 | String "Halt now"
+account read back: HTTP 404
+=== an unregistered activity type, real time ===
+account {id:20}
+answer: 400 | 0x80040203 | String "Workflow 'Move twin Unregistered': the step '0/0 (CustomActivityStep1: the activity)': the custom workflow activity 'Xrmd.TestWorkflowActivities.NotAnActivity' of the assembly 'Xrmd.TestWorkflowActivities' is not registered."
+account read back: HTTP 404
+=== POST /authoring/workflows/apply?dryRun=true: EchoTypesActivity with the input Label and the unknown input mtNoInput ===
+HTTP 400
+error (8, 157) String "The custom activity 'Xrmd.TestWorkflowActivities.EchoTypesActivity' has no input 'mtNoInput' (inputs: InAccount, InCount, InDate, InDecimal, InDouble, InFlag, InMoney, InOption, InText, Label)."

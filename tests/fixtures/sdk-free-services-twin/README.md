@@ -35,5 +35,5 @@ The same files pass on SQL Server and on PostgreSQL.
 
 ## A missing file
 
-`CoreDump.AssertGolden` writes a missing file once and fails the test; an existing file is never rewritten. After this item's first
-task these files are not edited.
+`CoreDump.AssertGolden` writes a missing file once and fails the test; an existing file is never rewritten. These files are not
+edited once written.

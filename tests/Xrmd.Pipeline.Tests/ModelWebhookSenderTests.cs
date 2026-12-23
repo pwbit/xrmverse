@@ -185,7 +185,7 @@ public class ModelWebhookSenderTests
             public bool IsEnabled(LogLevel logLevel) => true;
 
             public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter) =>
-                lines.Enqueue($"{category} {logLevel} {formatter(state, exception)}" + (exception is null ? "" : " " + exception));
+                lines.Enqueue($"{category} {logLevel} {formatter(state, exception)}" + (exception is null ? "" : " " + exception.GetType().FullName + ": " + exception.Message));
         }
     }
 }

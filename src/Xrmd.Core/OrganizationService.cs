@@ -25,10 +25,10 @@ namespace Xrmd.Core;
 /// <para>
 /// S.2i3b3a (Decision 4): model code, naming no SDK type: the migration lock and change-set rules, the caller, the organization id,
 /// and the run of a model request through the pipeline's model entry (<see cref="PipelineExecutor.ExecuteModelAsync"/>). The SDK edge
-/// is a class of its own in <c>Sdk/OrganizationService.Sdk.cs</c>: <see cref="OrganizationServiceSdk"/> holds the public SDK members as
-/// extensions of this class, crosses the caller's request into the model once and answers with the SDK twin of the model response;
-/// <see cref="SdkOrganizationService"/> is the synchronous <c>IOrganizationService</c> over it. The members that edge reads are
-/// <c>internal</c> (S.2i3b3a, Decision 5).
+/// is a class of its own in <c>src/Xrmd.Sdk.Adapters/Core/Sdk/OrganizationService.Sdk.cs</c> (in the SDK adapters since S.2i3c3,
+/// Decision 2): <c>OrganizationServiceSdk</c> holds the public SDK members as extensions of this class, crosses the caller's request into
+/// the model once and answers with the SDK twin of the model response; <c>SdkOrganizationService</c> is the synchronous
+/// <c>IOrganizationService</c> over it. The members that edge reads are <c>internal</c> (S.2i3b3a, Decision 5).
 /// </para>
 /// <para>
 /// S.2f6b1 (Decisions 2 and 3): this class also holds the model door, the model twins of the SDK members a front end on the model calls

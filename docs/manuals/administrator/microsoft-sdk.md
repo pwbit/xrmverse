@@ -210,8 +210,8 @@ message `Sdk:Mode '<value>' is not valid: use 'standard' or 'none'.`
 ### Compared with Dataverse
 
 Dataverse always has the SDK. An organization on the xrmverse SDK is a smaller organization, not a Dataverse replacement:
-from Dataverse it takes solutions and format 3 migration packages without SDK plug-ins or custom activities, and refuses
-the rest explicitly (see the table below). An organization on the Microsoft SDK keeps the Dataverse
+from Dataverse it takes solutions and format 3 migration packages without SDK plug-ins or custom activities, and serves
+clients written for Dataverse through the Web API; it refuses the rest explicitly (see the table below). An organization on the Microsoft SDK keeps the Dataverse
 client and plug-in shapes that the SDK brings.
 
 ### Tasks
