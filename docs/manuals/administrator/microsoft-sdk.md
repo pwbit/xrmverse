@@ -87,8 +87,9 @@ The default `~/.xrmd/sdk` (`%USERPROFILE%\.xrmd\sdk` on Windows) is the same for
   `/var/lib/xrmd/sdk`).
 
 The host's own Microsoft SDK adapters ship with it as `Xrmd.Sdk.Adapters.dll`, beside `Xrmd.Host.dll` (in the image, in
-`/app`). They are xrmverse code, Apache-2.0, built against the SDK but holding no Microsoft assembly, and the host loads
-them from its own folder at startup. A host whose adapters are missing or cannot be loaded writes
+`/app`). They are xrmverse code, Apache-2.0, built against the SDK but holding no Microsoft assembly, and the host of an
+organization on the Microsoft SDK loads them from its own folder at startup; the host of an organization on the xrmverse SDK
+never loads them. A host on the Microsoft SDK whose adapters are missing or cannot be loaded writes
 `This host cannot start: its SDK adapters (<path>) are missing or cannot be loaded. Reinstall xrmverse: the server image ships them next to Xrmd.Host.dll.`
 and exits with code 3, before any start-up database work: no database is created or written.
 
@@ -184,9 +185,9 @@ to the Web API, the CLI or MCP as above before you upgrade. Nothing in the datab
 
 One installation can mix the two kinds: each organization runs in its own `xrmd-<org>` process (see
 [Multiple organizations](multiple-organizations.md)), so an organization on the xrmverse SDK loads no Microsoft SDK
-assembly even when its neighbours do. This release has the choice, the refusals and the tool that tracks what is left, but
-an organization on the xrmverse SDK does **not start yet**: its process exits with code 3 and says which component still
-needs the Microsoft SDK (see [Known limits](#known-limits)). Organizations on the Microsoft SDK are not affected.
+assembly even when its neighbours do. An organization on the xrmverse SDK starts and serves the Web API, webhooks, workflows
+and the other features listed in [Known limits](#known-limits); it is still **experimental**, and a feature that still needs
+the Microsoft SDK in this release answers with an error. Organizations on the Microsoft SDK are not affected.
 
 ### Introduction
 
@@ -209,7 +210,8 @@ message `Sdk:Mode '<value>' is not valid: use 'standard' or 'none'.`
 ### Compared with Dataverse
 
 Dataverse always has the SDK. An organization on the xrmverse SDK is a smaller organization, not a Dataverse replacement:
-nothing comes into it from Dataverse yet (see the table below). An organization on the Microsoft SDK keeps the Dataverse
+from Dataverse it takes solutions and format 3 migration packages without SDK plug-ins or custom activities, and refuses
+the rest explicitly (see the table below). An organization on the Microsoft SDK keeps the Dataverse
 client and plug-in shapes that the SDK brings.
 
 ### Tasks
@@ -254,8 +256,7 @@ The SDK of an organization is also recorded in its database, in the table `meta.
 `standard` or `none`, and the time it was recorded). The organization's own process writes the record at its first start,
 right after it migrates the database, with the SDK it is started with; nothing changes the record afterwards (no command,
 Admin API route or migration writes it). A database created with `xrmd org create` (`POST /admin/orgs`) has no record until
-a process serves it (`xrmd server org add`). An organization on the xrmverse SDK does not start yet in this release (see
-[Known limits](#known-limits)), so it gets its record at its first start once it can.
+a process serves it (`xrmd server org add`).
 
 Every start checks the record. A process whose `Sdk:Mode` differs from it stops with exit code 3 before it loads the
 Microsoft SDK, writes nothing, and prints one line without a stack trace:
@@ -273,9 +274,8 @@ the database server is not reachable yet, the first check waits with the startup
 Once the organization is recorded (at its first start), this covers every way of starting it with the other SDK: a hand edit
 of `ORG_<ORG>_SDK_MODE` in `.env`, `xrmd server org remove` followed by `xrmd server org add` with the other choice over the
 kept database, and a backup of an organization of the other kind restored over the database (the record travels with the
-backup). An organization that has never started has no record yet, so nothing is refused before its first start: an
-organization on the xrmverse SDK, which does not start yet in this release, is in that case, and a hand edit of its key to
-the Microsoft SDK makes its first start record the Microsoft SDK. A database cannot change its SDK: to use the other SDK,
+backup). An organization that has never started has no record yet, so nothing is refused before its first start: a hand
+edit of its key before then makes its first start record the SDK of the edit. A database cannot change its SDK: to use the other SDK,
 create a new organization; the old database can be deleted with `xrmd org delete <name>`.
 
 The CLI reports the same case before it writes, pulls or starts anything, when it can read the record: it asks
@@ -334,20 +334,25 @@ the support statement; it is not enforced. Exporting a solution works as in any 
 
 Reporting, for each organization: in an organization on the xrmverse SDK, `GET /admin/health` has `sdkMode` `none` and a
 null `sdkVersion`, `xrmd server doctor` shows the `sdk` and `sdk-workflow` checks as ok with
-`Not used (this organization uses the xrmverse SDK).`, and the About page of the web admin says
+`Not used (this organization uses the xrmverse SDK).` (a `pluginassembly` row, which such an organization cannot register,
+is reported as the check `pluginAssembly:<name>` with status error and the plug-in assembly refusal above, and the other
+checks are still reported), and the About page of the web admin says
 `SDK: xrmverse SDK (the Microsoft SDK is not used)`. An organization on the Microsoft SDK reports `standard`, its SDK
 version and its usual checks.
 
 ### Known limits
 
-- An organization on the xrmverse SDK does not start yet. With `Sdk:Mode` `none` its process refuses every load of a
-  Microsoft SDK assembly, prints `sdk-free: refused <assembly> requested by <component>` and
-  `This build cannot run an organization on the xrmverse SDK yet: <component> still needs the Microsoft SDK (…)`, and exits
-  with code 3. Modules still use the Microsoft SDK internally; later releases remove it step by step. Organizations on the
-  Microsoft SDK, in the same installation or not, are not affected.
+- An organization on the xrmverse SDK is experimental. Its process starts without loading any Microsoft SDK assembly or the
+  SDK adapters (`Xrmd.Sdk.Adapters.dll`), so the missing-adapters refusal (exit code 3) applies to organizations on the
+  Microsoft SDK only. In it, the health checks, the Web API (`WhoAmI`, records, metadata, OData and FetchXML queries),
+  security, webhooks, workflows, custom APIs, solution export and import, audit, files, MCP, the web admin, apps, the
+  workflow studio and the CLI work, as the probe below checks. Modules still hold Microsoft SDK code, which later releases remove step by step: a
+  feature that still reaches it answers with an error, and the process refuses the load and logs
+  `sdk-free: refused <assembly> requested by <component>`. Organizations on the Microsoft SDK, in the same installation or
+  not, are not affected.
 - The probe, the integration test `SdkFreeProbeTests`, runs a fixed tour in the process of an organization on the xrmverse
   SDK and compares it with the checked-in baselines `tests/fixtures/sdk-free-baseline.json` (the steps that still need the
-  Microsoft SDK) and `tests/fixtures/sdk-free-assemblies.json`. The lists only shrink: see
+  Microsoft SDK: none in this release) and `tests/fixtures/sdk-free-assemblies.json`. The lists only shrink: see
   [Development](../developer/development.md#sdk-free-probe).
 - Microsoft SDK plug-ins and custom workflow activities are not available in an organization on the xrmverse SDK; use
   webhooks, service endpoints and workflows. Migration from Dataverse into it takes packages of format 3 only, whose

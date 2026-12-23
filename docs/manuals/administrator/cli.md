@@ -136,8 +136,8 @@ external SQL Server and the single-instance guard. Notes about the generated fil
   Microsoft SDK, and name them. `init --force` keeps the SDK of each existing organization and refuses `--sdk-free` (exit 2,
   before anything is written) when an existing organization uses the Microsoft SDK; `--accept-microsoft-license` is exit 2
   when every organization uses the xrmverse SDK. `server status` gains an `sdk` column (`Microsoft` or `xrmverse`) when
-  some organization uses the xrmverse SDK (`sdkMode`, `standard` or `none`, in each JSON row). An organization on the
-  xrmverse SDK does not start yet in this release.
+  some organization uses the xrmverse SDK (`sdkMode`, `standard` or `none`, in each JSON row). Organizations on the
+  xrmverse SDK are experimental (see [Known limits](microsoft-sdk.md#known-limits)).
 - The SDK of an organization is also recorded in its database at its first start, and a process started with the other SDK
   refuses to start (exit code 3; see [Fixed at creation](microsoft-sdk.md#fixed-at-creation)). When another organization
   of the installation is running, the CLI reads the records through `GET /admin/orgs` and reports a difference first,

@@ -62,3 +62,4 @@ tests/fixtures/pipeline-entry-twin/** -text
 tests/fixtures/org-service-edge-twin/** -text
 tests/fixtures/async-data-twin/** -text
 tests/fixtures/sdk-adapters-twin/** -text
+tests/fixtures/sdk-free-services-twin/** -text

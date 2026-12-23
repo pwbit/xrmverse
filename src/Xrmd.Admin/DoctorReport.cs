@@ -451,6 +451,12 @@ public sealed class DoctorReport(HealthReport health, IServiceProvider services,
             {
                 checks.Add(new(check, Error, "The assembly cannot be loaded: " + ex.Message));
             }
+            catch (XrmdFaultException ex) when (ex.HttpStatus == 400)
+            {
+                // (S.2i3c2, Decision 6) The inspector refuses the assembly (an organization on the xrmverse SDK): this check is an
+                // error with the refusal's text; the other checks are still reported.
+                checks.Add(new(check, Error, ex.Message));
+            }
         }
 
         return checks;

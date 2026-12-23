@@ -25,12 +25,9 @@ public sealed class SdkAdapterServices : ISdkAdapters
     public void AddServices(IServiceCollection services)
     {
         services.AddSingleton<PluginAssemblyLoader>();
-        // (S.2g1, Decision 2; S.2i3a, Decision 6) The registration's plug-in type check and the doctor's assembly check: the loader in an
-        // organization on the Microsoft SDK, a refusal in one on the xrmverse SDK.
-        services.AddSingleton<Xrmd.Pipeline.Registration.IPluginAssemblyInspector>(sp =>
-            sp.GetRequiredService<Xrmd.Abstractions.Sdk.SdkModeInfo>().IsSdkFree
-                ? new Xrmd.Pipeline.Registration.SdkFreePluginAssemblyInspector()
-                : sp.GetRequiredService<PluginAssemblyLoader>());
+        // (S.2g1, Decision 2; S.2i3a, Decision 6) The registration's plug-in type check and the doctor's assembly check: the loader (an
+        // organization on the xrmverse SDK registers its refusal itself, S.2i3c2, Decision 2).
+        services.AddSingleton<Xrmd.Pipeline.Registration.IPluginAssemblyInspector>(sp => sp.GetRequiredService<PluginAssemblyLoader>());
         // Posts the context to a webhook (plan 3.2), with its own handler: no redirects, connections renewed every 5 minutes.
         services.AddSingleton(sp => new Xrmd.Pipeline.Webhooks.WebhookSender(sp.GetRequiredService<IOptions<PipelineOptions>>().Value,
             sp.GetRequiredService<ILogger<Xrmd.Pipeline.Webhooks.WebhookSender>>()));

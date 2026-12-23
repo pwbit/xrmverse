@@ -263,7 +263,7 @@ public sealed class WebhookDeliveryTests(XrmdFixture fx) : IAsyncLifetime
         var endpoint = await CreateEndpointAsync(receiver);
         await CreateWebhookStepAsync(Admin, endpoint, "AddToQueue", null, 20);
         await CreateWebhookStepAsync(Admin, endpoint, "Create", "email", 20);
-        var html = trimmed ? "<p>" + new string('x', WebhookPayload.SizeLimit) + "</p>" : "<p>Hi</p>";
+        var html = trimmed ? "<p>" + new string('x', WebhookBody.SizeLimit) + "</p>" : "<p>Hi</p>";
 
         (await kit.ImportAsync(mailbox, kit.Message(kit.Address("Desk"), html: html))).Should().Be(Xrmd.Core.Mail.ImportOutcome.Created);
 

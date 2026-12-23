@@ -850,8 +850,8 @@ Migration into it goes through solutions only: its structure comes only from the
 - The MCP tools answer with a tool error carrying the same text.
 
 An organization on the Microsoft SDK takes packages of format 1, 2 and 3 and runs no content check. An organization on the
-xrmverse SDK does not start yet (see [Known limits](microsoft-sdk.md#known-limits)): these rules make the migration ready
-for it.
+xrmverse SDK, which is experimental (see [Known limits](microsoft-sdk.md#known-limits)), takes packages of format 3 under
+these rules.
 
 ## The package (`.xrmpkg`, format versions 1 to 3)
 

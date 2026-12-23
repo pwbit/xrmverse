@@ -37,7 +37,7 @@ public sealed record InvocationContext(Caller Caller, Guid InitiatingUserId, int
     /// The mirror of the execution chain: the twins of the SDK objects of every level, which the plug-in views of the chain lend and
     /// read back. Null at the first SDK entry, which creates one; every nested invocation inherits it (through <c>with</c>), so a
     /// request crossing into the model again finds the twins its plug-in already holds. Opaque to the model (S.2i3b1, Decision 2):
-    /// only the SDK edge reads it.
+    /// only the chain's edge reads it: the SDK edge, or the model edge of an organization on the xrmverse SDK (S.2i3c2, Decision 3).
     /// </summary>
     public IChainMirror? Mirror { get; init; }
 
@@ -93,8 +93,9 @@ public sealed record InvocationContext(Caller Caller, Guid InitiatingUserId, int
 /// A Create, Update or Delete of the custom API tables by a caller other than <see cref="Caller.Internal"/> goes through the
 /// <see cref="CustomApiAuthoring"/> rules right before the core operation (and, for the Delete of an API, right after it).
 /// The executor calls the <see cref="SecurityGuard"/> for a message at every depth.
-/// The class is model code in every file (S.2i3b2b2, Decision 7): it reaches the SDK side of its chain through <see cref="IChainEdge"/>,
-/// and its SDK entry is the extension <c>PipelineExecutorSdk.ExecuteAsync</c>.
+/// The class is model code in every file (S.2i3b2b2, Decision 7): it reaches the SDK side of its chain through <see cref="IChainEdge"/>
+/// (the SDK edge, or the model edge of an organization on the xrmverse SDK, S.2i3c2, Decision 3), and its SDK entry is the extension
+/// <c>PipelineExecutorSdk.ExecuteAsync</c>.
 /// </summary>
 public sealed partial class PipelineExecutor(IPipelineCore core, StepRegistry registry, IPluginStepHost steps,
     PluginTraceWriter traces, AsyncOperationQueue asyncQueue, IDbConnectionFactory factory, IOptions<PipelineOptions> options,

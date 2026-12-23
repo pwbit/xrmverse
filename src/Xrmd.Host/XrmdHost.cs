@@ -215,8 +215,10 @@ public static class XrmdHost
         // X.12b: the delivery of those notifications (operationtype 99014) to the flows' callbacks.
         services.AddSingleton<Xrmd.WebApi.Connector.FlowCallbackSender>();
         services.AddScoped<IAsyncOperationHandler, Xrmd.WebApi.Connector.FlowNotificationHandler>();
-        // The Microsoft SDK adapters, loaded by path from the host's folder (S.2i3c1, Decision 5).
-        SdkAdaptersLoader.Load(AppContext.BaseDirectory).AddServices(services);
+        // The services of each kind of organization (S.2i3c2, Decision 2): the model services on the xrmverse SDK, where the SDK
+        // adapters are never loaded; the Microsoft SDK adapters, loaded by path from the host's folder (S.2i3c1, Decision 5).
+        if (sdkMode == Xrmd.Abstractions.Sdk.SdkMode.None) SdkFreeServices.AddServices(services);
+        else SdkAdaptersLoader.Load(AppContext.BaseDirectory).AddServices(services);
         services.AddSingleton<RegistrationValidator>();
         // The write-only authvalue of the webhook endpoints (plan 3.2): taken at stage 20, read for the delivery.
         services.AddSingleton<Xrmd.Pipeline.Webhooks.WebhookSecrets>();
@@ -389,8 +391,10 @@ public static class XrmdHost
         if (app.Configuration.GetSection(TdsRemoval.Section).GetChildren().Any())
             app.Logger.LogWarning(TdsRemoval.SettingsIgnored);
 
-        // The SDK adapters' start-up work, before any database work (S.2i3c1, Decision 5).
-        SdkAdaptersLoader.Load(AppContext.BaseDirectory).Start();
+        // The SDK adapters' start-up work, before any database work (S.2i3c1, Decision 5), on the Microsoft SDK only (S.2i3c2,
+        // Decision 2).
+        if (app.Services.GetRequiredService<Xrmd.Abstractions.Sdk.SdkModeInfo>().Mode == Xrmd.Abstractions.Sdk.SdkMode.Standard)
+            SdkAdaptersLoader.Load(AppContext.BaseDirectory).Start();
 
         // Startup DB work only when an organization database is configured (a bare host still serves /healthz).
         if (!string.IsNullOrWhiteSpace(app.Configuration.GetConnectionString("Org")))

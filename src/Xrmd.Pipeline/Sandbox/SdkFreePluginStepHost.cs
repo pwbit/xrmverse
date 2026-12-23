@@ -1,0 +1,21 @@
+using Xrmd.Abstractions;
+using Xrmd.Core.Errors;
+using Xrmd.Model.Messages;
+using Xrmd.Pipeline.Registration;
+
+namespace Xrmd.Pipeline.Sandbox;
+
+/// <summary>
+/// The plug-in step host of an organization on the xrmverse SDK (S.2i3c2, Decision 5). Such an organization has no plug-in step:
+/// registration, import and migration refuse plug-in assemblies built on the Microsoft SDK. A step that reaches this host anyway is
+/// refused with the same 400 as their registration (<see cref="Xrmd.Abstractions.Sdk.SdkFreeMessages.PluginAssembly"/>).
+/// </summary>
+public sealed class SdkFreePluginStepHost : IPluginStepHost
+{
+    /// <inheritdoc />
+    /// <exception cref="XrmdFaultException">Always: 400 <see cref="ErrorCodes.FeatureNotAvailable"/>,
+    /// <see cref="Xrmd.Abstractions.Sdk.SdkFreeMessages.PluginAssembly"/>.</exception>
+    public Task<PluginStepOutcome> RunAsync(PipelineExecutor executor, PluginStep step, StepContext context, DataSession session,
+        IChainMirror mirror, CancellationToken ct) =>
+        throw new XrmdFaultException(ErrorCodes.FeatureNotAvailable, Xrmd.Abstractions.Sdk.SdkFreeMessages.PluginAssembly, 400);
+}

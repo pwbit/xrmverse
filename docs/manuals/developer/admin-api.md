@@ -47,7 +47,7 @@ use `GET /healthz` (as the Docker health check does; see [Observability](../admi
 `GET /admin/orgs` answers an array with one row per organization database: `name`, `database`, `schemaVersion`, `served`
 (true for the database of the process that answers) and `sdkMode`, the SDK recorded in the database: `standard` (the
 Microsoft SDK), `none` (the xrmverse SDK), or null when it has no record (a schema of an earlier release, a database made by
-`POST /admin/orgs` that no process has served yet, or an organization on the xrmverse SDK that has not started). A value this
+`POST /admin/orgs` that no process has served yet, or an organization that has not started yet). A value this
 build does not know is returned as stored. See [Fixed at creation](../administrator/microsoft-sdk.md#fixed-at-creation); `xrmd org list`
 prints the rows.
 

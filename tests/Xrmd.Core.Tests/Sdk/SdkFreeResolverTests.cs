@@ -24,13 +24,13 @@ public class SdkFreeResolverTests
 
     [Fact]
     [MethodImpl(MethodImplOptions.NoInlining)]
-    public void Skips_the_adapters_and_names_their_caller()
+    public void Names_a_frame_of_the_adapters()
     {
         var assembly = Xrmd.Sdk.Adapters.ResolverProbe.AdaptersFrame.Resolve("Microsoft.Xrm.Sdk");
 
         assembly.Should().BeNull();
         SdkFreeResolver.Refusals.Should().Equal(
-            new SdkFreeRefusal("Microsoft.Xrm.Sdk", "Xrmd.Core.Tests.Sdk.SdkFreeResolverTests.Skips_the_adapters_and_names_their_caller"));
+            new SdkFreeRefusal("Microsoft.Xrm.Sdk", "Xrmd.Sdk.Adapters.ResolverProbe.AdaptersFrame.Resolve"));
     }
 
     [Fact]

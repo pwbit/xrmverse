@@ -1,6 +1,4 @@
 using System.Globalization;
-using System.Net;
-using System.Net.Sockets;
 using System.Text;
 using FluentAssertions;
 using Microsoft.AspNetCore.Builder;
@@ -10,33 +8,22 @@ using Xrmd.Abstractions.Storage;
 using Xrmd.Host;
 using Xrmd.Pipeline;
 using Xrmd.TestSupport;
-using Xunit.Abstractions;
 
 namespace Xrmd.Integration.Tests;
 
 /// <summary>
-/// The twin pins (S.2i3c1, Decision 10) of the host's service registrations, of the refusal of an out-of-range webhook timeout, of
-/// the start of an organization on the xrmverse SDK and of the <c>Xrmd.*</c> files of the published host, written on the code before
-/// the host's SDK registrations move into the SDK adapters, into <c>tests/fixtures/sdk-adapters-twin/</c>. Every value is printed
-/// with its kind and its invariant text; a type is printed as its namespace and name, its generic arguments in <c>&lt;…&gt;</c>,
-/// never with an assembly name. A missing file is written once and the test fails; an existing file is never rewritten.
+/// The twin pins (S.2i3c1, Decision 10) of the host's service registrations, of the refusal of an out-of-range webhook timeout and of
+/// the <c>Xrmd.*</c> files of the published host, written on the code before the host's SDK registrations move into the SDK adapters,
+/// into <c>tests/fixtures/sdk-adapters-twin/</c> (the pin of the start of an organization on the xrmverse SDK retired in S.2i3c2,
+/// Decision 8: the host now starts). Every value is printed with its kind and its invariant text; a type is printed as its namespace
+/// and name, its generic arguments in <c>&lt;…&gt;</c>, never with an assembly name. A missing file is written once and the test
+/// fails; an existing file is never rewritten.
 /// </summary>
 [Collection("xrmd")]
-public sealed class HostRegistrationTwinTests(XrmdFixture fx, ITestOutputHelper output) : IAsyncLifetime
+public sealed class HostRegistrationTwinTests
 {
     private const string TwinDirectory = "sdk-adapters-twin";
     private const string AdaptersPrefix = "Xrmd.Sdk.Adapters.";
-
-    private readonly List<RunningProcess> _hosts = [];
-    private readonly List<string> _databases = [];
-
-    public Task InitializeAsync() => Task.CompletedTask;
-
-    public async Task DisposeAsync()
-    {
-        foreach (var host in _hosts) host.Dispose();
-        foreach (var database in _databases) await fx.DropDatabaseAsync(database);
-    }
 
     /// <summary>
     /// <c>registrations.txt</c>: every descriptor of the host's services after <see cref="XrmdHost.AddXrmd"/>, on SQL Server then on
@@ -58,6 +45,35 @@ public sealed class HostRegistrationTwinTests(XrmdFixture fx, ITestOutputHelper 
         }
 
         CoreDump.AssertGolden("registrations.txt", text.ToString(), TwinDirectory);
+    }
+
+    /// <summary>
+    /// The descriptors after <see cref="XrmdHost.AddXrmd"/> with <c>Sdk:Mode</c> <c>none</c>, on SQL Server then on PostgreSQL, in the
+    /// line format of <c>registrations.txt</c>: that pin's lines of the provider without the nine of the host's SDK registration
+    /// (S.2i3c1, Decision 6) and with the five services of an organization on the xrmverse SDK (S.2i3c2, Decision 2).
+    /// </summary>
+    [Fact]
+    public void Sdk_free_registrations_are_the_model_services()
+    {
+        var pinned = File.ReadAllText(Path.Combine(CoreDump.RepositoryRoot(), "tests", "fixtures", TwinDirectory, "registrations.txt"))
+            .Split('\n');
+        foreach (var provider in new[] { "SqlServer", "PostgreSql" })
+        {
+            var start = Array.IndexOf(pinned, "## " + provider);
+            start.Should().BeGreaterThanOrEqualTo(0, "the pin has a ## " + provider + " part");
+            var expected = pinned.Skip(start + 1).TakeWhile(l => !l.StartsWith("count ", StringComparison.Ordinal))
+                .Where(l => !SdkServiceTypes.Contains(l[..l.IndexOf(" | ", StringComparison.Ordinal)]))
+                .Concat(ModelServiceLines)
+                .OrderBy(l => l[..l.IndexOf(" | ", StringComparison.Ordinal)], StringComparer.Ordinal).ToList();
+
+            var builder = Builder(provider);
+            builder.Configuration["Sdk:Mode"] = "none";
+            builder.AddXrmd();
+            var actual = builder.Services.Select(d => (Service: TypeText(d.ServiceType), Line: Line(d)))
+                .OrderBy(e => e.Service, StringComparer.Ordinal).Select(e => e.Line).ToList();
+
+            string.Join("\n", actual).Should().Be(string.Join("\n", expected), provider);
+        }
     }
 
     /// <summary>
@@ -91,31 +107,6 @@ public sealed class HostRegistrationTwinTests(XrmdFixture fx, ITestOutputHelper 
     }
 
     /// <summary>
-    /// <c>sdk-free-start.txt</c>: the published host with <c>Sdk:Mode</c> <c>none</c> and an empty SDK folder, on a new database: its
-    /// exit code, its <c>sdk-free:</c> and <c>This build cannot run</c> lines in order (the database name masked), and whether it printed
-    /// a stack trace.
-    /// </summary>
-    [Fact]
-    public async Task Sdk_free_start_is_todays()
-    {
-        var database = "sdkfree_" + Guid.NewGuid().ToString("N")[..10];
-        _databases.Add(database);
-        var host = await StartHostAsync(PublishedApps.NewFolder("sdk-free"), "none", database);
-
-        (await host.WaitForExitAsync(TimeSpan.FromMinutes(4))).Should().BeTrue("the host stops at startup\n" + host.Output);
-
-        var all = host.Output.Split('\n').Select(l => l.TrimEnd('\r')).ToList();
-        var text = new StringBuilder();
-        text.Append("exit ").Append(host.Process.ExitCode.ToString(CultureInfo.InvariantCulture)).Append('\n');
-        foreach (var line in all.Where(l => l.StartsWith("sdk-free:", StringComparison.Ordinal)
-                                            || l.StartsWith("This build cannot run", StringComparison.Ordinal)))
-            text.Append(line.Replace(database, "{database}", StringComparison.Ordinal)).Append('\n');
-        text.Append("stack trace: ").Append(all.Any(l => l.Contains("   at ", StringComparison.Ordinal)) ? "yes" : "no").Append('\n');
-
-        CoreDump.AssertGolden("sdk-free-start.txt", text.ToString(), TwinDirectory);
-    }
-
-    /// <summary>
     /// <c>published-files.txt</c>: the names of the top-level files of the published host that match <c>Xrmd.*</c>, the adapters' own
     /// files aside, sorted ordinal.
     /// </summary>
@@ -131,6 +122,25 @@ public sealed class HostRegistrationTwinTests(XrmdFixture fx, ITestOutputHelper 
     }
 
     // ---- helpers ----------------------------------------------------------------------------------------------------
+
+    /// <summary>The service types of the host's SDK registration (S.2i3c1, Decision 6).</summary>
+    private static readonly HashSet<string> SdkServiceTypes = new(StringComparer.Ordinal)
+    {
+        "Xrmd.Pipeline.Sandbox.PluginAssemblyLoader", "Xrmd.Pipeline.Registration.IPluginAssemblyInspector",
+        "Xrmd.Pipeline.Webhooks.WebhookSender", "Xrmd.Pipeline.Webhooks.IWebhookSender", "Xrmd.Pipeline.Sandbox.PluginRunner",
+        "Xrmd.Workflows.Engine.ICustomActivityHost", "Xrmd.Pipeline.Sandbox.IPluginStepHost", "Xrmd.Pipeline.Sandbox.IChainEdge",
+        "Microsoft.Xrm.Sdk.IOrganizationService",
+    };
+
+    /// <summary>The lines of the services of an organization on the xrmverse SDK (S.2i3c2, Decision 2).</summary>
+    private static readonly string[] ModelServiceLines =
+    [
+        "Xrmd.Pipeline.Registration.IPluginAssemblyInspector | Singleton | type Xrmd.Pipeline.Registration.SdkFreePluginAssemblyInspector",
+        "Xrmd.Pipeline.Webhooks.IWebhookSender | Singleton | factory",
+        "Xrmd.Workflows.Engine.ICustomActivityHost | Scoped | type Xrmd.Workflows.Engine.SdkFreeCustomActivityHost",
+        "Xrmd.Pipeline.Sandbox.IPluginStepHost | Scoped | type Xrmd.Pipeline.Sandbox.SdkFreePluginStepHost",
+        "Xrmd.Pipeline.Sandbox.IChainEdge | Singleton | type Xrmd.Pipeline.Sandbox.ModelChainEdge",
+    ];
 
     /// <summary>The host's builder on <paramref name="provider"/>, <c>Auth:Mode</c> <c>Development</c>, no <c>Sdk:Mode</c>.</summary>
     private static WebApplicationBuilder Builder(string provider)
@@ -173,41 +183,5 @@ public sealed class HostRegistrationTwinTests(XrmdFixture fx, ITestOutputHelper 
         // A nested type's arguments include its declaring type's: only its own are printed after its name.
         var own = type.IsNested ? arguments.Skip(type.DeclaringType!.GetGenericArguments().Length).ToArray() : arguments;
         return own.Length == 0 ? owner + name : owner + name + "<" + string.Join(", ", own.Select(TypeText)) + ">";
-    }
-
-    /// <summary>
-    /// Starts the published host as <c>SdkFreeHostTests</c> does: the SDK folder <paramref name="sdk"/>, <c>Sdk:Mode</c>
-    /// <paramref name="mode"/>, on <paramref name="database"/> (the caller drops it).
-    /// </summary>
-    private async Task<RunningProcess> StartHostAsync(string sdk, string mode, string database)
-    {
-        var psi = await PublishedApps.HostStartInfoAsync(sdk);
-        psi.Environment.Remove("XRMD_SDK_MODE");
-        psi.Environment["Sdk__Mode"] = mode;
-        psi.Environment["ASPNETCORE_URLS"] = $"http://127.0.0.1:{FreePort()}/";
-        psi.Environment["ConnectionStrings__Org"] = TestProvider.WithDatabase(fx.ConnectionString, database);
-        psi.Environment["Storage__Provider"] = TestProvider.Setting(fx.Provider);
-        psi.Environment["Auth__Mode"] = "Development";
-        psi.Environment["Auth__Audience"] = fx.BaseUrl;
-        psi.Environment["Auth__DevSigningKey"] = DevTokenFactory.SigningKey;
-        psi.Environment["Seed__OrgName"] = XrmdFixture.OrgName;
-        psi.Environment["Seed__AdminObjectId"] = fx.AdminObjectId.ToString();
-        psi.Environment["Seed__AdminName"] = XrmdFixture.AdminName;
-        psi.Environment["Pipeline__AsyncWorkerEnabled"] = "false";
-        psi.Environment["Files__FileSystem__Root"] = PublishedApps.NewFolder("files");
-
-        var host = new RunningProcess(psi, line =>
-        {
-            try { output.WriteLine(line); } catch (InvalidOperationException) { }
-        });
-        _hosts.Add(host);
-        return host;
-    }
-
-    private static int FreePort()
-    {
-        using var listener = new TcpListener(IPAddress.Loopback, 0);
-        listener.Start();
-        return ((IPEndPoint)listener.LocalEndpoint).Port;
     }
 }

@@ -9,23 +9,23 @@ using Microsoft.Extensions.DependencyInjection;
 using Xrmd.Abstractions.Sdk;
 using Xrmd.Abstractions.Storage;
 using Xrmd.Admin;
+using Xrmd.Host;
 using Xrmd.TestSupport;
 using Xunit.Abstractions;
 
 namespace Xrmd.Integration.Tests.SdkFree;
 
 /// <summary>
-/// Plan S.2a, Task 2: the published host with <c>Sdk:Mode</c> <c>none</c> loads no SDK assembly; while the rest of the host still
-/// needs the SDK it stops at startup, naming the component that asked for it. Mode <c>standard</c> is unchanged. A process whose
+/// Plan S.2a, Task 2: the published host with <c>Sdk:Mode</c> <c>none</c> loads no SDK assembly; it starts without the SDK adapters,
+/// which it never loads (S.2i3c2, Decision 2). Mode <c>standard</c> is unchanged. A process whose
 /// organization records the other SDK is refused before the SDK is loaded (S.2m2, Decision 5).
 /// </summary>
 [Collection("xrmd")]
 public sealed class SdkFreeHostTests(XrmdFixture fx, ITestOutputHelper output) : IAsyncLifetime
 {
-    private const string DocsLink = "https://xrmverse.com/docs/microsoft-sdk#organizations-on-the-xrmverse-sdk";
-
     private readonly List<RunningProcess> _hosts = [];
     private readonly List<string> _databases = [];
+    private readonly List<string> _folders = [];
     private readonly HttpClient _http = new() { Timeout = TimeSpan.FromSeconds(30) };
 
     public Task InitializeAsync() => Task.CompletedTask;
@@ -35,20 +35,45 @@ public sealed class SdkFreeHostTests(XrmdFixture fx, ITestOutputHelper output) :
         foreach (var host in _hosts) host.Dispose();
         _http.Dispose();
         foreach (var database in _databases) await fx.DropDatabaseAsync(database);
+        foreach (var folder in _folders) PublishedApps.DeleteFolder(folder);
     }
 
     [Fact]
-    public async Task Host_in_sdk_free_mode_names_the_component_that_needs_the_sdk()
+    public async Task Host_in_sdk_free_mode_starts_without_the_adapters()
     {
-        var (host, _) = await StartHostAsync(PublishedApps.NewFolder("sdk-free"), "none");
+        var published = await PublishedApps.HostAsync();
+        var copy = PublishedApps.NewFolder("host-no-adapters");
+        _folders.Add(copy);
+        PublishedApps.CopyFolder(published, copy);
+        var adapters = Path.Combine(copy, "Xrmd.Sdk.Adapters.dll");
+        File.Delete(adapters);
+        var database = "sdkfree_" + Guid.NewGuid().ToString("N")[..10];
+        _databases.Add(database);
 
-        (await host.WaitForExitAsync(TimeSpan.FromMinutes(4))).Should().BeTrue("the host stops at startup\n" + host.Output);
+        var (host, url) = await StartHostAsync(PublishedApps.NewFolder("sdk-free"), "none", database, copy);
 
-        host.Process.ExitCode.Should().Be(3, host.Output);
-        host.Output.Should().Contain("sdk-free: refused Microsoft.Xrm.Sdk requested by Xrmd.")
-            .And.Contain("This build cannot run an organization on the xrmverse SDK yet:")
-            .And.Contain(DocsLink);
-        host.Output.Should().NotContain("   at ", "no stack trace is printed");
+        var deadline = DateTime.UtcNow + TimeSpan.FromMinutes(4);
+        while (true)
+        {
+            if (host.Process.HasExited) throw new Xunit.Sdk.XunitException($"The host exited with {host.Process.ExitCode}:\n{host.Output}");
+            try
+            {
+                if ((await _http.GetAsync(url + "healthz")).StatusCode == HttpStatusCode.OK) break;
+            }
+            catch (HttpRequestException) { }
+            catch (TaskCanceledException) { }
+            if (DateTime.UtcNow > deadline) throw new Xunit.Sdk.XunitException("The host did not answer /healthz:\n" + host.Output);
+            await Task.Delay(500);
+        }
+
+        host.Output.Should().NotContain("sdk-free:")
+            .And.NotContain("This build cannot run")
+            .And.NotContain("Unable to resolve service")
+            .And.NotContain(SdkAdaptersLoader.MissingMessage(adapters))
+            .And.NotContain("   at ", "no stack trace is printed");
+        var record = await TestSql.RowsAsync(fx.ConnectionStringOf(database),
+            "SELECT value FROM meta.organization_setting WHERE name = @name", ("@name", OrganizationSdkRecord.SettingName));
+        record.Select(r => r[0]).Should().Equal(["none"], "the organization records the xrmverse SDK");
     }
 
     [Fact]
@@ -136,10 +161,12 @@ public sealed class SdkFreeHostTests(XrmdFixture fx, ITestOutputHelper output) :
     }
 
     /// <summary>
-    /// Starts the published host with the SDK folder <paramref name="sdk"/> and <c>Sdk:Mode</c> <paramref name="mode"/>, on
-    /// <paramref name="database"/> when given (the caller drops it), else on a new database.
+    /// Starts the published host, or the copy of it in <paramref name="folder"/> when given, with the SDK folder <paramref name="sdk"/>
+    /// and <c>Sdk:Mode</c> <paramref name="mode"/>, on <paramref name="database"/> when given (the caller drops it), else on a new
+    /// database.
     /// </summary>
-    private async Task<(RunningProcess Host, string Url)> StartHostAsync(string sdk, string mode, string? database = null)
+    private async Task<(RunningProcess Host, string Url)> StartHostAsync(string sdk, string mode, string? database = null,
+        string? folder = null)
     {
         if (database is null)
         {
@@ -148,6 +175,14 @@ public sealed class SdkFreeHostTests(XrmdFixture fx, ITestOutputHelper output) :
         }
         var url = $"http://127.0.0.1:{FreePort()}/";
         var psi = await PublishedApps.HostStartInfoAsync(sdk);
+        if (folder is not null)
+        {
+            var published = Path.Combine(await PublishedApps.HostAsync(), "Xrmd.Host.dll");
+            var index = psi.ArgumentList.IndexOf(published);
+            index.Should().BeGreaterThanOrEqualTo(0, "the start of the published host names its Xrmd.Host.dll");
+            psi.WorkingDirectory = folder;
+            psi.ArgumentList[index] = Path.Combine(folder, "Xrmd.Host.dll");
+        }
         psi.Environment.Remove("XRMD_SDK_MODE");
         psi.Environment["Sdk__Mode"] = mode;
         psi.Environment["ASPNETCORE_URLS"] = url;

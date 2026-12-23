@@ -3,7 +3,12 @@ using System.Net.Http.Headers;
 using System.Text.Json.Nodes;
 using FluentAssertions;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Xrm.Sdk;
+using Xrmd.Abstractions;
 using Xrmd.Abstractions.Sdk;
+using Xrmd.Abstractions.Storage;
+using Xrmd.Core;
 using Xrmd.TestSupport;
 
 namespace Xrmd.Integration.Tests.SdkFree;
@@ -67,6 +72,39 @@ public sealed class SdkFreeAdminTests(XrmdFixture fx)
         standardDetail.Should().NotBeNull();
         standardDetail!.GetValue<string>().Should().NotBe(SdkFreeMessages.NotUsed);
     }
+
+    [Fact]
+    public async Task Doctor_in_mode_none_reports_a_plugin_assembly_row_as_an_error()
+    {
+        // (S.2i3c2, Decision 6) A plug-in assembly row in an organization on the xrmverse SDK: its check is an error with the
+        // refusal's text, and every other check is still reported.
+        await using var app = NewSdkFreeApp();
+        var before = Names(await GetAsync(app, "/admin/doctor"));
+        var caller = await TestServices.CallerAsync(app.Services, fx.AdminObjectId);
+        await using (var conn = await app.Services.GetRequiredService<IDbConnectionFactory>().OpenAsync())
+        {
+            using var scope = app.Services.CreateScope();
+            // Written by the core operation, past the registration rules (an assembly registered while the server was standard).
+            await scope.ServiceProvider.GetRequiredService<CoreOperations>().CreateAsync(new DataSession(conn, null), caller,
+                new Entity("pluginassembly", Guid.NewGuid())
+                {
+                    ["name"] = "Xrmd.TestPlugins",
+                    ["content"] = Convert.ToBase64String(PluginTestHelper.TestPluginBytes),
+                    ["sourcetype"] = new OptionSetValue(0),
+                    ["isolationmode"] = new OptionSetValue(2),
+                }, default);
+        }
+
+        var doctor = await GetAsync(app, "/admin/doctor");
+
+        var check = doctor["checks"]!.AsArray().Single(c => c!["name"]!.GetValue<string>() == "pluginAssembly:Xrmd.TestPlugins")!;
+        check["status"]!.GetValue<string>().Should().Be("error");
+        check["detail"]!.GetValue<string>().Should().Be(SdkFreeMessages.PluginAssembly);
+        Names(doctor).Should().BeEquivalentTo(before.Append("pluginAssembly:Xrmd.TestPlugins"));
+    }
+
+    private static List<string> Names(JsonObject doctor) =>
+        doctor["checks"]!.AsArray().Select(c => c!["name"]!.GetValue<string>()).ToList();
 
     private static JsonNode SdkCheck(JsonObject doctor) =>
         doctor["checks"]!.AsArray().Single(c => c!["name"]!.GetValue<string>() == "sdk")!;

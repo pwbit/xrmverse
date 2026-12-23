@@ -123,7 +123,7 @@ public sealed class MailboxDeliveryContractTests(XrmdFixture fx) : IAsyncLifetim
         };
         context.SharedVariables[Key] = mailbox;
         context.InputParameters["Target"] = new EntityReference("email", context.PrimaryEntityId);
-        if (trimmed) context.InputParameters["Padding"] = new string('x', WebhookPayload.SizeLimit);
+        if (trimmed) context.InputParameters["Padding"] = new string('x', WebhookBody.SizeLimit);
 
         var (body, wasTrimmed) = WebhookPayload.Build(AsyncContextSerializer.ToRemote(context));
 

@@ -1,4 +1,0 @@
-exit 3
-sdk-free: refused Microsoft.Xrm.Sdk requested by Xrmd.Host.XrmdHost.AddXrmd
-This build cannot run an organization on the xrmverse SDK yet: Xrmd.Host.XrmdHost.AddXrmd still needs the Microsoft SDK (organizations on the xrmverse SDK are experimental, see https://xrmverse.com/docs/microsoft-sdk#organizations-on-the-xrmverse-sdk).
-stack trace: no

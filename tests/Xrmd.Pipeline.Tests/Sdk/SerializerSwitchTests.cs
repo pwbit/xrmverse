@@ -272,7 +272,7 @@ public class SerializerSwitchTests
     {
         var context = ContextCorpus.Context(name);
         var whole = Run(() => SdkReferenceSerializers.SerializeContextJson(context)).Value;
-        var limits = new List<int> { 1, 1000, WebhookPayload.SizeLimit, int.MaxValue };
+        var limits = new List<int> { 1, 1000, WebhookBody.SizeLimit, int.MaxValue };
         if (whole is not null)
         {
             limits.Add(whole.Length);
@@ -306,7 +306,7 @@ public class SerializerSwitchTests
         var context = WithManagedProperty();
         context.InputParameters["a"] = "x";
         Assert.False(SdkRemoteContext.ModelCanCarry(context));
-        foreach (var limit in new[] { 1, WebhookPayload.SizeLimit })
+        foreach (var limit in new[] { 1, WebhookBody.SizeLimit })
         {
             var expected = ReferenceBuild(context, limit);
             var actual = WebhookPayload.Build(context, limit);
@@ -321,7 +321,7 @@ public class SerializerSwitchTests
     {
         var context = new RemoteExecutionContext();
         context.InputParameters["Target"] = EarlyBound();
-        var expected = ReferenceBuild(context, WebhookPayload.SizeLimit);
+        var expected = ReferenceBuild(context, WebhookBody.SizeLimit);
         var (actual, actualError) = Run(() => WebhookPayload.Build(context));
         AssertSameError(expected.Error, actualError, "early bound");
         if (expected.Error is null) Assert.Equal(expected.Body, actual.Body);

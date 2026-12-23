@@ -70,6 +70,7 @@ public sealed class SdkFreeProbeTests(XrmdFixture fx, ITestOutputHelper output) 
                 + "\n\nFailing steps: " + JsonArrayOf(failing)
                 + "\n\nErrors:\n" + string.Join("\n", results.Where(r => r.Error is not null).Select(r => $"{r.Name}: {FirstLine(r.Error!)}"))
                 + "\n\nSdkFreeResolver lines of the host:\n" + string.Join("\n", resolver));
+        ctx.Host.Output.Should().NotContain("sdk-free:").And.NotContain("Unable to resolve service");
     }
 
     [Fact]

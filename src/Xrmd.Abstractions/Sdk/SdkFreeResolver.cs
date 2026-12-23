@@ -19,7 +19,6 @@ public sealed record SdkFreeRefusal(string Assembly, string? RequestedBy);
 public static class SdkFreeResolver
 {
     private const string OwnNamespace = "Xrmd.Abstractions.Sdk";
-    private const string AdaptersNamespace = "Xrmd.Sdk.Adapters";
 
     private static readonly object Gate = new();
     private static readonly List<SdkFreeRefusal> RefusalList = [];
@@ -113,8 +112,7 @@ public static class SdkFreeResolver
     }
 
     /// <summary>
-    /// The first xrmd method on the stack outside this namespace and the SDK adapters, as <c>Namespace.Type.Method</c>: the adapters
-    /// only carry the SDK side, so the requester named is the product code that reached them.
+    /// The first xrmd method on the stack outside this namespace, as <c>Namespace.Type.Method</c> (S.2i3c2, Decision 8).
     /// </summary>
     private static string? RequestedBy()
     {
@@ -123,7 +121,6 @@ public static class SdkFreeResolver
             if (frame.GetMethod() is not { DeclaringType: { } type } method) continue;
             var ns = type.Namespace;
             if (ns is null || !ns.StartsWith("Xrmd.", StringComparison.Ordinal) || ns == OwnNamespace) continue;
-            if (ns == AdaptersNamespace || ns.StartsWith(AdaptersNamespace + ".", StringComparison.Ordinal)) continue;
             return $"{type.FullName}.{method.Name}";
         }
 

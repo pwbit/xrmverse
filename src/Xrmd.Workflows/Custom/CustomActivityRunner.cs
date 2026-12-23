@@ -73,7 +73,7 @@ public sealed class CustomActivityRunner(PluginAssemblyLoader loader, StepRegist
         ArgumentNullException.ThrowIfNull(executor);
 
         var contextInterface = WorkflowSdk.Assembly?.GetType(WorkflowContextProxy.InterfaceName, throwOnError: false)
-                               ?? throw Fault(run, step, XamlWorkflowParser.WorkflowSdkMissingReason);
+                               ?? throw CustomActivityFault.Of(run, step, XamlWorkflowParser.WorkflowSdkMissingReason);
         var type = await ActivityTypeAsync(step, run, ct);
         var arguments = Arguments(type);
         // (S.2h1d, Decision 9): the activity takes SDK values, converted before the checks so that their texts name the SDK types.
@@ -81,7 +81,7 @@ public sealed class CustomActivityRunner(PluginAssemblyLoader loader, StepRegist
         var invokerInputs = Inputs(step, sdkInputs, arguments, run, type);
         foreach (var output in step.Outputs.Keys)
             if (!arguments.TryGetValue(output, out var argument) || !argument.IsOutput)
-                throw Fault(run, step, $"the custom workflow activity '{type.FullName}' has no output argument '{output}'.");
+                throw CustomActivityFault.Of(run, step, $"the custom workflow activity '{type.FullName}' has no output argument '{output}'.");
 
         var organization = await WithSessionAsync(run, (s, c) => core.OrganizationAsync(s, c), ct);
         // Read before the activity runs (a failing activity may doom the transaction), as for a plug-in step.
@@ -159,7 +159,7 @@ public sealed class CustomActivityRunner(PluginAssemblyLoader loader, StepRegist
     private static Activity Create(Type type, CustomActivityStep step, WorkflowRun run)
     {
         var constructor = type.GetConstructor(Type.EmptyTypes)
-                          ?? throw new PluginExecutionException(Fault(run, step, $"Type '{type.FullName}' has no supported constructor."), false);
+                          ?? throw new PluginExecutionException(CustomActivityFault.Of(run, step, $"Type '{type.FullName}' has no supported constructor."), false);
         try
         {
             return (Activity)constructor.Invoke(null);
@@ -288,23 +288,23 @@ public sealed class CustomActivityRunner(PluginAssemblyLoader loader, StepRegist
         foreach (var (name, value) in values)
         {
             if (!arguments.TryGetValue(name, out var argument) || !argument.IsInput)
-                throw Fault(run, step, $"the custom workflow activity '{type.FullName}' has no input argument '{name}'.");
+                throw CustomActivityFault.Of(run, step, $"the custom workflow activity '{type.FullName}' has no input argument '{name}'.");
             var target = argument.ValueType;
             if (value is null)
             {
                 if (target.IsValueType && Nullable.GetUnderlyingType(target) is null)
-                    throw Fault(run, step, $"the value of the input argument '{name}' of the custom workflow activity '{type.FullName}' is empty, " +
+                    throw CustomActivityFault.Of(run, step, $"the value of the input argument '{name}' of the custom workflow activity '{type.FullName}' is empty, " +
                                            $"and its type {target.FullName} cannot be empty. xrmverse converts no value.");
                 result[name] = null!;
                 continue;
             }
 
             if (!target.IsInstanceOfType(value))
-                throw Fault(run, step, $"the input argument '{name}' of the custom workflow activity '{type.FullName}' is of type {target.FullName}, " +
+                throw CustomActivityFault.Of(run, step, $"the input argument '{name}' of the custom workflow activity '{type.FullName}' is of type {target.FullName}, " +
                                        $"but its value is of type {value.GetType().FullName}. xrmverse converts no value.");
             if (argument.ReferenceTarget is { Length: > 0 } table && value is EntityReference reference
                 && !string.Equals(reference.LogicalName, table, StringComparison.OrdinalIgnoreCase))
-                throw Fault(run, step, $"the input argument '{name}' of the custom workflow activity '{type.FullName}' takes a reference to " +
+                throw CustomActivityFault.Of(run, step, $"the input argument '{name}' of the custom workflow activity '{type.FullName}' takes a reference to " +
                                        $"'{table}', not to '{reference.LogicalName}'.");
             result[name] = value;
         }
@@ -313,10 +313,10 @@ public sealed class CustomActivityRunner(PluginAssemblyLoader loader, StepRegist
         foreach (var argument in arguments.Values.Where(a => (a.IsInput || a.Required) && !values.ContainsKey(a.Name)))
         {
             if (argument.Required)
-                throw Fault(run, step, $"the step does not set the required input argument '{argument.Name}' of the custom workflow activity '{type.FullName}'" +
+                throw CustomActivityFault.Of(run, step, $"the step does not set the required input argument '{argument.Name}' of the custom workflow activity '{type.FullName}'" +
                                        (argument.IsInput ? "." : ", which has no [Input] attribute: no step can set it."));
             if (argument.HasDefault)
-                throw Fault(run, step, $"the step does not set the input argument '{argument.Name}' of the custom workflow activity '{type.FullName}', " +
+                throw CustomActivityFault.Of(run, step, $"the step does not set the input argument '{argument.Name}' of the custom workflow activity '{type.FullName}', " +
                                        "and xrmverse does not apply the [Default] value of an argument.");
         }
 
@@ -348,7 +348,7 @@ public sealed class CustomActivityRunner(PluginAssemblyLoader loader, StepRegist
         if (rows.Count > 1 && name.Version is { } version)
             rows = rows.Where(r => r.AssemblyVersion == version.ToString()).ToList();
         if (rows.Count != 1)
-            throw Fault(run, step, rows.Count == 0
+            throw CustomActivityFault.Of(run, step, rows.Count == 0
                 ? $"the custom workflow activity '{step.TypeName}' of the assembly '{name.Name}' is not registered."
                 : $"the custom workflow activity '{step.TypeName}' is registered in several assemblies named '{name.Name}'.");
         var (id, rowVersion, _) = rows[0];
@@ -370,7 +370,4 @@ public sealed class CustomActivityRunner(PluginAssemblyLoader loader, StepRegist
         await using var conn = await factory.OpenAsync(ct);
         return await operation(new DataSession(conn, null), ct);
     }
-
-    internal static XrmdFaultException Fault(WorkflowRun run, CustomActivityStep step, string what) =>
-        XrmdFaultException.InvalidArgument($"Workflow '{run.Workflow.Name}': the step '{step.Label}': {what}");
 }

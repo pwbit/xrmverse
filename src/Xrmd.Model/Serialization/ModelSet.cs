@@ -55,6 +55,17 @@ public static class ModelSet
         return true;
     }
 
+    /// <summary>
+    /// True when every value of <paramref name="query"/> is inside the model set and not nested deeper than the own reader reads, so
+    /// the own query writer writes it (S.2i3c2, Decision 3): the rule of the SDK-side check of a query
+    /// (<c>SdkRemoteContext.ModelCanCarry</c>), walked in the query style from the root depth.
+    /// </summary>
+    public static bool CanCarry(QueryDefinition query)
+    {
+        ArgumentNullException.ThrowIfNull(query);
+        return new Walk(null).CanCarry(query, Style.Query, Step);
+    }
+
     private sealed class Walk(Func<object, bool>? admit)
     {
         private bool Admit(object value) => admit is null || admit(value);

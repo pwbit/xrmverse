@@ -24,8 +24,8 @@ namespace Xrmd.Pipeline;
 /// The SDK side of the <see cref="PipelineExecutor"/> (S.2i3b2b2, Decision 7): its public entry on an <see cref="OrganizationRequest"/>,
 /// an extension that starts the model run from the entry of the request (<see cref="SdkEntry"/>) and answers with the SDK twin of the
 /// model answer, and the crossing of the model entry (<see cref="CrossOut"/>). The executor itself is model code; it reaches the SDK
-/// side of its chain through <see cref="IChainEdge"/>, whose one implementation, <see cref="SdkChainEdge"/>, follows in this file
-/// (S.2i3b2a, Decision 6).
+/// side of its chain through <see cref="IChainEdge"/>, whose SDK implementation, <see cref="SdkChainEdge"/>, follows in this file
+/// (S.2i3b2a, Decision 6; an organization on the xrmverse SDK has the model edge, S.2i3c2, Decision 3).
 /// </summary>
 public static class PipelineExecutorSdk
 {
@@ -95,7 +95,7 @@ public static class PipelineExecutorSdk
 }
 
 /// <summary>
-/// The SDK edge of an execution chain (S.2i3b2a, Decision 2): the one <see cref="IChainEdge"/>, over the chain's
+/// The SDK edge of an execution chain (S.2i3b2a, Decision 2): the SDK's <see cref="IChainEdge"/>, over the chain's
 /// <see cref="SdkMirror"/>, read from the handle with an explicit cast (a handle of another kind is an
 /// <see cref="InvalidCastException"/>). It also holds the registry of the levels the core holds and their readers, and the lending
 /// of a view (S.2i3b2a, Decision 3), and the SDK lines of the run's entries (S.2i3b2b2, Decisions 3, 4 and 6): the chain's mirror, the
@@ -552,7 +552,7 @@ public sealed class SdkChainEdge(WebhookSender webhooks) : IChainEdge
 }
 
 /// <summary>
-/// The entry of a run on an SDK request (S.2i3b2b2, Decision 2): the one <see cref="IChainEntry"/>, read by the edge with an explicit
+/// The entry of a run on an SDK request (S.2i3b2b2, Decision 2): the <see cref="IChainEntry"/> of the SDK edge, read by it with an explicit
 /// cast (an entry of another kind is an <see cref="InvalidCastException"/>). <see cref="Crossed"/> is the model request when the
 /// request crossed already (the model entry), else null: the crossing reads <see cref="Request"/> in.
 /// </summary>

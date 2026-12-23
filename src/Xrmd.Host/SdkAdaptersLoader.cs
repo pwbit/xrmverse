@@ -22,8 +22,13 @@ internal static class SdkAdaptersLoader
 
     /// <summary>
     /// The adapters' entry of <paramref name="folder"/>. A missing or unreadable assembly throws
-    /// <see cref="SdkAdaptersMissingException"/>; an assembly that names no entry is a build fault.
+    /// <see cref="SdkAdaptersMissingException"/>: a missing file, or a <see cref="BadImageFormatException"/>,
+    /// <see cref="FileLoadException"/> or <see cref="FileNotFoundException"/> (a file removed after the existence check) of the load.
     /// </summary>
+    /// <remarks>
+    /// An assembly that names no entry throws <see cref="InvalidOperationException"/>: a build fault, not a refusal: it escapes the host
+    /// with its stack trace.
+    /// </remarks>
     public static ISdkAdapters Load(string folder)
     {
         var path = Path.GetFullPath(Path.Combine(folder, FileName));

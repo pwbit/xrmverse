@@ -1,0 +1,70 @@
+## standard
+### delivery
+answer | 204 | OData-EntityId {base}/api/data/v9.2/emails({id:1})
+request /hook/ ?code={secret}
+header x-ms-correlation-request-id: {id:2}
+header x-ms-dynamics-entity-name: email
+header x-ms-dynamics-organization: Test Org
+header x-ms-dynamics-request-name: Create
+body {"BusinessUnitId":"{id:3}","CorrelationId":"{id:2}","Depth":1,"InitiatingUserAgent":null,"InitiatingUserAzureActiveDirectoryObjectId":"00000000-0000-0000-0000-000000000000","InitiatingUserId":"{id:4}","InputParameters":[{"key":"Target","value":{"__type":"Entity:http:\/\/schemas.microsoft.com\/xrm\/2011\/Contracts","Attributes":[{"key":"subject","value":"Twin delivery"},{"key":"description","value":"Twin hooked"}],"EntityState":null,"FormattedValues":[],"Id":"00000000-0000-0000-0000-000000000000","KeyAttributes":[],"LogicalName":"email","RelatedEntities":[],"RowVersion":null}}],"IsExecutingOffline":false,"IsInTransaction":true,"IsOfflinePlayback":false,"IsolationMode":2,"MessageName":"Create","Mode":0,"OperationCreatedOn":"{time}","OperationId":"{id:5}","OrganizationId":"{id:6}","OrganizationName":"Test Org","OutputParameters":[{"key":"id","value":"{id:1}"}],"OwningExtension":{"Id":"{id:7}","KeyAttributes":[],"LogicalName":"sdkmessageprocessingstep","Name":"twin hook step","RowVersion":null},"ParentContext":null,"PostEntityImages":[],"PreEntityImages":[],"PrimaryEntityId":"{id:1}","PrimaryEntityName":"email","RequestId":"{id:8}","SecondaryEntityName":"none","SharedVariables":[],"Stage":40,"UserAzureActiveDirectoryObjectId":"00000000-0000-0000-0000-000000000000","UserId":"{id:4}"}
+### trimmed
+answer | 204 | OData-EntityId {base}/api/data/v9.2/emails({id:9})
+request /hook/ ?code={secret}
+header x-ms-correlation-request-id: {id:10}
+header x-ms-dynamics-entity-name: email
+header x-ms-dynamics-msg-size-exceeded: true
+header x-ms-dynamics-organization: Test Org
+header x-ms-dynamics-request-name: Create
+body {"BusinessUnitId":"{id:3}","CorrelationId":"{id:10}","Depth":1,"InitiatingUserAgent":null,"InitiatingUserAzureActiveDirectoryObjectId":"00000000-0000-0000-0000-000000000000","InitiatingUserId":"{id:4}","InputParameters":[],"IsExecutingOffline":false,"IsInTransaction":true,"IsOfflinePlayback":false,"IsolationMode":2,"MessageName":"Create","Mode":0,"OperationCreatedOn":"{time}","OperationId":"{id:11}","OrganizationId":"{id:6}","OrganizationName":"Test Org","OutputParameters":[{"key":"id","value":"{id:9}"}],"OwningExtension":{"Id":"{id:7}","KeyAttributes":[],"LogicalName":"sdkmessageprocessingstep","Name":"twin hook step","RowVersion":null},"ParentContext":null,"PostEntityImages":[],"PreEntityImages":[],"PrimaryEntityId":"{id:9}","PrimaryEntityName":"email","RequestId":"{id:12}","SecondaryEntityName":"none","SharedVariables":[],"Stage":40,"UserAzureActiveDirectoryObjectId":"00000000-0000-0000-0000-000000000000","UserId":"{id:4}"}
+log Information Xrmd.Pipeline.Webhooks.WebhookSender: The context sent to webhook twin hook (http://127.0.0.1:{port}/hook/) exceeds 262144 bytes; it is sent without its parameters and images.
+### 503 twice
+answer | 500 | {"error":{"code":"0x80050201","message":"Endpoint unavailable: webhook \u0027twin hook\u0027 returned 503 Service Unavailable."}}
+request /hook/ ?code={secret}
+header x-ms-correlation-request-id: {id:13}
+header x-ms-dynamics-entity-name: email
+header x-ms-dynamics-organization: Test Org
+header x-ms-dynamics-request-name: Create
+body {"BusinessUnitId":"{id:3}","CorrelationId":"{id:13}","Depth":1,"InitiatingUserAgent":null,"InitiatingUserAzureActiveDirectoryObjectId":"00000000-0000-0000-0000-000000000000","InitiatingUserId":"{id:4}","InputParameters":[{"key":"Target","value":{"__type":"Entity:http:\/\/schemas.microsoft.com\/xrm\/2011\/Contracts","Attributes":[{"key":"subject","value":"Twin 503 twice"},{"key":"description","value":"Twin refused"}],"EntityState":null,"FormattedValues":[],"Id":"00000000-0000-0000-0000-000000000000","KeyAttributes":[],"LogicalName":"email","RelatedEntities":[],"RowVersion":null}}],"IsExecutingOffline":false,"IsInTransaction":true,"IsOfflinePlayback":false,"IsolationMode":2,"MessageName":"Create","Mode":0,"OperationCreatedOn":"{time}","OperationId":"{id:14}","OrganizationId":"{id:6}","OrganizationName":"Test Org","OutputParameters":[{"key":"id","value":"{id:15}"}],"OwningExtension":{"Id":"{id:7}","KeyAttributes":[],"LogicalName":"sdkmessageprocessingstep","Name":"twin hook step","RowVersion":null},"ParentContext":null,"PostEntityImages":[],"PreEntityImages":[],"PrimaryEntityId":"{id:15}","PrimaryEntityName":"email","RequestId":"{id:16}","SecondaryEntityName":"none","SharedVariables":[],"Stage":40,"UserAzureActiveDirectoryObjectId":"00000000-0000-0000-0000-000000000000","UserId":"{id:4}"}
+request /hook/ ?code={secret}
+header x-ms-correlation-request-id: {id:13}
+header x-ms-dynamics-entity-name: email
+header x-ms-dynamics-organization: Test Org
+header x-ms-dynamics-request-name: Create
+body {"BusinessUnitId":"{id:3}","CorrelationId":"{id:13}","Depth":1,"InitiatingUserAgent":null,"InitiatingUserAzureActiveDirectoryObjectId":"00000000-0000-0000-0000-000000000000","InitiatingUserId":"{id:4}","InputParameters":[{"key":"Target","value":{"__type":"Entity:http:\/\/schemas.microsoft.com\/xrm\/2011\/Contracts","Attributes":[{"key":"subject","value":"Twin 503 twice"},{"key":"description","value":"Twin refused"}],"EntityState":null,"FormattedValues":[],"Id":"00000000-0000-0000-0000-000000000000","KeyAttributes":[],"LogicalName":"email","RelatedEntities":[],"RowVersion":null}}],"IsExecutingOffline":false,"IsInTransaction":true,"IsOfflinePlayback":false,"IsolationMode":2,"MessageName":"Create","Mode":0,"OperationCreatedOn":"{time}","OperationId":"{id:14}","OrganizationId":"{id:6}","OrganizationName":"Test Org","OutputParameters":[{"key":"id","value":"{id:15}"}],"OwningExtension":{"Id":"{id:7}","KeyAttributes":[],"LogicalName":"sdkmessageprocessingstep","Name":"twin hook step","RowVersion":null},"ParentContext":null,"PostEntityImages":[],"PreEntityImages":[],"PrimaryEntityId":"{id:15}","PrimaryEntityName":"email","RequestId":"{id:16}","SecondaryEntityName":"none","SharedVariables":[],"Stage":40,"UserAzureActiveDirectoryObjectId":"00000000-0000-0000-0000-000000000000","UserId":"{id:4}"}
+log Information Xrmd.Pipeline.Webhooks.WebhookSender: Webhook twin hook (http://127.0.0.1:{port}/hook/) returned 503; trying once more.
+log Warning Xrmd.Pipeline.Webhooks.WebhookSender: Delivery to webhook twin hook (http://127.0.0.1:{port}/hook/) failed: returned 503 Service Unavailable (retryable).
+## none
+### delivery
+answer | 204 | OData-EntityId {base}/api/data/v9.2/emails({id:17})
+request /hook/ ?code={secret}
+header x-ms-correlation-request-id: {id:18}
+header x-ms-dynamics-entity-name: email
+header x-ms-dynamics-organization: Test Org
+header x-ms-dynamics-request-name: Create
+body {"BusinessUnitId":"{id:3}","CorrelationId":"{id:18}","Depth":1,"InitiatingUserAgent":null,"InitiatingUserAzureActiveDirectoryObjectId":"00000000-0000-0000-0000-000000000000","InitiatingUserId":"{id:19}","InputParameters":[{"key":"Target","value":{"__type":"Entity:http:\/\/schemas.microsoft.com\/xrm\/2011\/Contracts","Attributes":[{"key":"subject","value":"Twin delivery"},{"key":"description","value":"Twin hooked"}],"EntityState":null,"FormattedValues":[],"Id":"00000000-0000-0000-0000-000000000000","KeyAttributes":[],"LogicalName":"email","RelatedEntities":[],"RowVersion":null}}],"IsExecutingOffline":false,"IsInTransaction":true,"IsOfflinePlayback":false,"IsolationMode":2,"MessageName":"Create","Mode":0,"OperationCreatedOn":"{time}","OperationId":"{id:20}","OrganizationId":"{id:21}","OrganizationName":"Test Org","OutputParameters":[{"key":"id","value":"{id:17}"}],"OwningExtension":{"Id":"{id:22}","KeyAttributes":[],"LogicalName":"sdkmessageprocessingstep","Name":"twin hook step","RowVersion":null},"ParentContext":null,"PostEntityImages":[],"PreEntityImages":[],"PrimaryEntityId":"{id:17}","PrimaryEntityName":"email","RequestId":"{id:23}","SecondaryEntityName":"none","SharedVariables":[],"Stage":40,"UserAzureActiveDirectoryObjectId":"00000000-0000-0000-0000-000000000000","UserId":"{id:19}"}
+### trimmed
+answer | 204 | OData-EntityId {base}/api/data/v9.2/emails({id:24})
+request /hook/ ?code={secret}
+header x-ms-correlation-request-id: {id:25}
+header x-ms-dynamics-entity-name: email
+header x-ms-dynamics-msg-size-exceeded: true
+header x-ms-dynamics-organization: Test Org
+header x-ms-dynamics-request-name: Create
+body {"BusinessUnitId":"{id:3}","CorrelationId":"{id:25}","Depth":1,"InitiatingUserAgent":null,"InitiatingUserAzureActiveDirectoryObjectId":"00000000-0000-0000-0000-000000000000","InitiatingUserId":"{id:19}","InputParameters":[],"IsExecutingOffline":false,"IsInTransaction":true,"IsOfflinePlayback":false,"IsolationMode":2,"MessageName":"Create","Mode":0,"OperationCreatedOn":"{time}","OperationId":"{id:26}","OrganizationId":"{id:21}","OrganizationName":"Test Org","OutputParameters":[{"key":"id","value":"{id:24}"}],"OwningExtension":{"Id":"{id:22}","KeyAttributes":[],"LogicalName":"sdkmessageprocessingstep","Name":"twin hook step","RowVersion":null},"ParentContext":null,"PostEntityImages":[],"PreEntityImages":[],"PrimaryEntityId":"{id:24}","PrimaryEntityName":"email","RequestId":"{id:27}","SecondaryEntityName":"none","SharedVariables":[],"Stage":40,"UserAzureActiveDirectoryObjectId":"00000000-0000-0000-0000-000000000000","UserId":"{id:19}"}
+log Information Xrmd.Pipeline.Webhooks.WebhookSender: The context sent to webhook twin hook (http://127.0.0.1:{port}/hook/) exceeds 262144 bytes; it is sent without its parameters and images.
+### 503 twice
+answer | 500 | {"error":{"code":"0x80050201","message":"Endpoint unavailable: webhook \u0027twin hook\u0027 returned 503 Service Unavailable."}}
+request /hook/ ?code={secret}
+header x-ms-correlation-request-id: {id:28}
+header x-ms-dynamics-entity-name: email
+header x-ms-dynamics-organization: Test Org
+header x-ms-dynamics-request-name: Create
+body {"BusinessUnitId":"{id:3}","CorrelationId":"{id:28}","Depth":1,"InitiatingUserAgent":null,"InitiatingUserAzureActiveDirectoryObjectId":"00000000-0000-0000-0000-000000000000","InitiatingUserId":"{id:19}","InputParameters":[{"key":"Target","value":{"__type":"Entity:http:\/\/schemas.microsoft.com\/xrm\/2011\/Contracts","Attributes":[{"key":"subject","value":"Twin 503 twice"},{"key":"description","value":"Twin refused"}],"EntityState":null,"FormattedValues":[],"Id":"00000000-0000-0000-0000-000000000000","KeyAttributes":[],"LogicalName":"email","RelatedEntities":[],"RowVersion":null}}],"IsExecutingOffline":false,"IsInTransaction":true,"IsOfflinePlayback":false,"IsolationMode":2,"MessageName":"Create","Mode":0,"OperationCreatedOn":"{time}","OperationId":"{id:29}","OrganizationId":"{id:21}","OrganizationName":"Test Org","OutputParameters":[{"key":"id","value":"{id:30}"}],"OwningExtension":{"Id":"{id:22}","KeyAttributes":[],"LogicalName":"sdkmessageprocessingstep","Name":"twin hook step","RowVersion":null},"ParentContext":null,"PostEntityImages":[],"PreEntityImages":[],"PrimaryEntityId":"{id:30}","PrimaryEntityName":"email","RequestId":"{id:31}","SecondaryEntityName":"none","SharedVariables":[],"Stage":40,"UserAzureActiveDirectoryObjectId":"00000000-0000-0000-0000-000000000000","UserId":"{id:19}"}
+request /hook/ ?code={secret}
+header x-ms-correlation-request-id: {id:28}
+header x-ms-dynamics-entity-name: email
+header x-ms-dynamics-organization: Test Org
+header x-ms-dynamics-request-name: Create
+body {"BusinessUnitId":"{id:3}","CorrelationId":"{id:28}","Depth":1,"InitiatingUserAgent":null,"InitiatingUserAzureActiveDirectoryObjectId":"00000000-0000-0000-0000-000000000000","InitiatingUserId":"{id:19}","InputParameters":[{"key":"Target","value":{"__type":"Entity:http:\/\/schemas.microsoft.com\/xrm\/2011\/Contracts","Attributes":[{"key":"subject","value":"Twin 503 twice"},{"key":"description","value":"Twin refused"}],"EntityState":null,"FormattedValues":[],"Id":"00000000-0000-0000-0000-000000000000","KeyAttributes":[],"LogicalName":"email","RelatedEntities":[],"RowVersion":null}}],"IsExecutingOffline":false,"IsInTransaction":true,"IsOfflinePlayback":false,"IsolationMode":2,"MessageName":"Create","Mode":0,"OperationCreatedOn":"{time}","OperationId":"{id:29}","OrganizationId":"{id:21}","OrganizationName":"Test Org","OutputParameters":[{"key":"id","value":"{id:30}"}],"OwningExtension":{"Id":"{id:22}","KeyAttributes":[],"LogicalName":"sdkmessageprocessingstep","Name":"twin hook step","RowVersion":null},"ParentContext":null,"PostEntityImages":[],"PreEntityImages":[],"PrimaryEntityId":"{id:30}","PrimaryEntityName":"email","RequestId":"{id:31}","SecondaryEntityName":"none","SharedVariables":[],"Stage":40,"UserAzureActiveDirectoryObjectId":"00000000-0000-0000-0000-000000000000","UserId":"{id:19}"}
+log Information Xrmd.Pipeline.Webhooks.WebhookSender: Webhook twin hook (http://127.0.0.1:{port}/hook/) returned 503; trying once more.
+log Warning Xrmd.Pipeline.Webhooks.WebhookSender: Delivery to webhook twin hook (http://127.0.0.1:{port}/hook/) failed: returned 503 Service Unavailable (retryable).

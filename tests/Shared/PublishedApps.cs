@@ -183,6 +183,15 @@ public static class PublishedApps
         return path;
     }
 
+    /// <summary>Copies every folder and file of <paramref name="source"/> into <paramref name="target"/> (which exists).</summary>
+    public static void CopyFolder(string source, string target)
+    {
+        foreach (var directory in Directory.EnumerateDirectories(source, "*", SearchOption.AllDirectories))
+            Directory.CreateDirectory(Path.Combine(target, Path.GetRelativePath(source, directory)));
+        foreach (var file in Directory.EnumerateFiles(source, "*", SearchOption.AllDirectories))
+            File.Copy(file, Path.Combine(target, Path.GetRelativePath(source, file)));
+    }
+
     /// <summary>
     /// A new SDK folder filled by <see cref="SdkInstaller"/> from the cached package; with <paramref name="withWorkflow"/>, also
     /// from the cached workflow SDK package.

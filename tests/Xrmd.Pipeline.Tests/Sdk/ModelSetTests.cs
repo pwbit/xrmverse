@@ -239,7 +239,7 @@ public class ModelSetTests : IDisposable
         AssertSameError(jsonError, modelJsonError, name + " json");
         Assert.Equal(json, modelJson);
 
-        foreach (var limit in new[] { WebhookPayload.SizeLimit, 1 })
+        foreach (var limit in new[] { WebhookBody.SizeLimit, 1 })
         {
             var (built, builtError) = Run(() => WebhookPayload.Build(context, limit));
             var (modelBuilt, modelBuiltError) = Run(() => WebhookPayload.Build(model, limit));
@@ -260,7 +260,7 @@ public class ModelSetTests : IDisposable
         Assert.False(ModelSet.CanCarry(model));
         Assert.Equal(SdkReferenceSerializers.SerializeContext(context), AsyncContextSerializer.Serialize(model));
         Assert.Equal(SdkReferenceSerializers.SerializeContextJson(context), WebhookPayload.Serialize(model));
-        foreach (var limit in new[] { WebhookPayload.SizeLimit, 1 })
+        foreach (var limit in new[] { WebhookBody.SizeLimit, 1 })
         {
             var expected = WebhookPayload.Build(context, limit);
             var actual = WebhookPayload.Build(model, limit);

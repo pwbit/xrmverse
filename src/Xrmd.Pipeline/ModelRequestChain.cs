@@ -13,8 +13,8 @@ namespace Xrmd.Pipeline;
 public sealed class ModelRequestChain
 {
     /// <summary>
-    /// The chain's mirror, opaque, made by the SDK edge on first use (S.2i3b3a, Decision 3). A field, so the SDK side initialises it
-    /// once.
+    /// The chain's handle, opaque, made on first use by the chain's edge (S.2i3b3a, Decision 3): the SDK edge, or the model edge of an
+    /// organization on the xrmverse SDK (S.2i3c2, Decision 3). A field, so the edge initialises it once.
     /// </summary>
     internal IChainMirror? Handle;
 }
