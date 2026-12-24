@@ -26,13 +26,13 @@ namespace Xrmd.Core;
 /// S.2e3b (Task 8): the eight CRUD messages (Create, Retrieve, Update, Delete, RetrieveMultiple, Assign, Associate, Disassociate)
 /// dispatched on the model request: the parameters are read as model values and the model bodies run, with no conversion of the
 /// request. The answer is a model <see cref="Response"/> with today's results; the SDK boundary of the pipeline
-/// (<see cref="CoreSdkBoundary"/>, S.2e3c3b1) pairs it with today's typed SDK response for an SDK caller. The helpers of other
+/// (<c>CoreSdkBoundary</c>, S.2e3c3b1) pairs it with today's typed SDK response for an SDK caller. The helpers of other
 /// steps that took SDK values moved onto the model (S.2e3c2a, S.2f1, S.2f5c).
 /// </para>
 /// <para>
 /// S.2e3c3b1 (Decision 2): the core is model only. The members of <see cref="IPipelineCore"/> below are plain calls of the model
 /// dispatch: they register no mirror, pair no response with a typed SDK one and write no image out (the entry adapter
-/// <c>Sdk/CoreOperations.Sdk.cs</c> that did is now <see cref="CoreSdkBoundary"/>). The bridge that stayed SDK went in S.2f4.
+/// <c>Sdk/CoreOperations.Sdk.cs</c> that did is now <c>CoreSdkBoundary</c>). The bridge that stayed SDK went in S.2f4.
 /// </para>
 /// </summary>
 public sealed partial class CoreOperations
@@ -66,7 +66,7 @@ public sealed partial class CoreOperations
     /// <inheritdoc />
     /// <remarks>
     /// S.2e3c1 (Task 6): the image is read on the model (<see cref="ReadImageAsync"/>). S.2e3c3b1 (Decision 3): nothing is converted
-    /// here; a caller that wants the record's SDK twin writes it out itself (<see cref="CoreSdkBoundary"/>).
+    /// here; a caller that wants the record's SDK twin writes it out itself (<c>CoreSdkBoundary</c>).
     /// </remarks>
     public async Task<Record?> RetrieveImageAsync(RecordReference target, string[]? attributes, DataSession session, CancellationToken ct)
     {
@@ -138,7 +138,7 @@ public sealed partial class CoreOperations
 
     /// <summary>
     /// The queue messages (S.2e3c1 Task 5) on the model request (<see cref="Core.QueueMessages"/>, plan 4.1a): the item and membership
-    /// writes run through the pipeline, one level deeper (decision 4), as model requests the SDK boundary (<see cref="CoreSdkBoundary"/>)
+    /// writes run through the pipeline, one level deeper (decision 4), as model requests the SDK boundary (<c>CoreSdkBoundary</c>)
     /// pairs with today's request classes.
     /// </summary>
     /// <exception cref="InvalidOperationException">Server values (written on a Create only).</exception>

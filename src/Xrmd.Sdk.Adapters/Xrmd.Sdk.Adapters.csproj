@@ -17,8 +17,18 @@
   <ItemGroup>
     <!-- For the custom workflow activity runner's Inputs, Arguments, ActivityArgument and Stopped. -->
     <InternalsVisibleTo Include="Xrmd.Workflows.Tests" />
-    <!-- For MetadataOperationsSdk.ModelRequestOf, which the metadata write and solution removal twins call. -->
+    <!--
+      For MetadataOperationsSdk.ModelRequestOf, which the metadata write and solution removal twins call, and CoreResponses,
+      SdkChainEdge.InnerRequest and the internal members of CoreSdkBoundary, which the core and chain twins call.
+    -->
     <InternalsVisibleTo Include="Xrmd.Integration.Tests" />
+    <!--
+      For the internals of the moved pipeline code that the pipeline tests read: the serializer's counters and views, the SDK chain edge
+      and its entry, the custom API checks and the WebhookSender constructor that takes its HttpMessageHandler (S.2i3c4, Decision 3).
+    -->
+    <InternalsVisibleTo Include="Xrmd.Pipeline.Tests" />
+    <!-- For AsyncContextSerializer.WarmUpSdk, which the race probe calls like the plug-in loader does. -->
+    <InternalsVisibleTo Include="Xrmd.Pipeline.RaceProbe" />
   </ItemGroup>
 
 </Project>

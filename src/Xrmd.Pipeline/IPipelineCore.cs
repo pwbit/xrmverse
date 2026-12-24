@@ -17,7 +17,7 @@ public delegate Task<Response> NestedRequest(Request request, CancellationToken 
 /// messages it writes through the pipeline (null when the caller has no pipeline), and with the columns the server writes on a Create
 /// (<paramref name="ServerSetValues"/>, plan 4.1c; null for every other call). S.2e3c3b1 (Decision 3): the values that reach the core
 /// are model values; <see cref="InvocationContext.ServerSetValues"/> holds SDK or model values, whose SDK values the SDK boundary
-/// (<see cref="CoreSdkBoundary.CoreAsync"/>) reads in.
+/// (<c>CoreSdkBoundary.CoreAsync</c>) reads in.
 /// </summary>
 public sealed record CoreCall(Caller Caller, DataSession Session, NestedRequest? Nested = null,
     IReadOnlyDictionary<string, object?>? ServerSetValues = null);
@@ -25,7 +25,7 @@ public sealed record CoreCall(Caller Caller, DataSession Session, NestedRequest?
 /// <summary>
 /// The data-layer operations the pipeline calls into (stage 30 core and the lookups plugins need), on the model only (S.2e3c3b1,
 /// Decision 2). The SDK signatures of the callers that still hold SDK objects are the members of the SDK boundary
-/// (<see cref="CoreSdkBoundary"/>).
+/// (<c>CoreSdkBoundary</c>).
 /// <para>
 /// A message on the model (<see cref="IsCoreMessage"/>, and the messages answered outside the pipeline whose body runs on the model)
 /// answers with a model response of its own: the core registers no mirror for the request, pairs nothing with the response and keeps
@@ -45,7 +45,7 @@ public interface IPipelineCore
     /// </para>
     /// <para>
     /// <see cref="CoreCall.ServerSetValues"/> are the columns the server writes on a Create (plan 4.1c), as model values (S.2e3c3b1; the
-    /// SDK or model values of <see cref="InvocationContext.ServerSetValues"/> are read in by <see cref="CoreSdkBoundary.CoreAsync"/>): set after
+    /// SDK or model values of <see cref="InvocationContext.ServerSetValues"/> are read in by <c>CoreSdkBoundary.CoreAsync</c>): set after
     /// the Target is validated, so a column not valid for Create may be among them; the Target never holds them. Null for every other
     /// call.
     /// </para>

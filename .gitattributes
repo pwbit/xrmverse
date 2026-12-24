@@ -64,3 +64,4 @@ tests/fixtures/async-data-twin/** -text
 tests/fixtures/sdk-adapters-twin/** -text
 tests/fixtures/sdk-free-services-twin/** -text
 tests/fixtures/sdk-adapters-move-twin/** -text
+tests/fixtures/sdk-adapters-pipeline-twin/** -text

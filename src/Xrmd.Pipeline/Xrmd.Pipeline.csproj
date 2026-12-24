@@ -11,14 +11,21 @@
     <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" Version="10.0.15" />
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.15" />
     <PackageReference Include="Microsoft.Extensions.Options" Version="10.0.15" />
-    <!-- Plan 2.14, W17: the base type of a custom workflow activity is read without loading the assembly. -->
+    <!--
+      Plan 2.14, W17: the base type of a custom workflow activity is read without loading the assembly (read by the plug-in assembly
+      loader, in the SDK adapters since S.2i3c4, Decision 3).
+    -->
     <PackageReference Include="System.Reflection.MetadataLoadContext" Version="10.0.15" />
   </ItemGroup>
 
   <ItemGroup>
     <!-- For the CustomApiRegistry constructor that takes its definitions from a delegate. -->
     <InternalsVisibleTo Include="Xrmd.WebApi.Tests" />
-    <!-- For the cached reference paths of the workflow activity check, and the WebhookSender constructor that takes its HttpMessageHandler. -->
+    <!--
+      For the ModelWebhookSender constructor that takes its HttpMessageHandler, the worker's jobs and the other internals the pipeline
+      tests read; the workflow activity check's cached reference paths and the WebhookSender constructor are in the SDK adapters
+      (S.2i3c4, Decision 3).
+    -->
     <InternalsVisibleTo Include="Xrmd.Pipeline.Tests" />
     <!-- For the worker's test seam around the delete of a succeeded job. -->
     <InternalsVisibleTo Include="Xrmd.Integration.Tests" />
@@ -29,10 +36,13 @@
     <InternalsVisibleTo Include="Xrmd.Workflows" />
     <!-- S.2e3a: the core's entry adapter reads the request the pipeline holds at the core (CoreHandOff). -->
     <InternalsVisibleTo Include="Xrmd.Core" />
-    <!-- S.2i3c3, Decision 3: the custom workflow activity runner, moved to the SDK adapters, dooms the run's transaction (MarkDoomed). -->
+    <!--
+      The SDK code in the adapters reads the pipeline's internals: the custom workflow activity runner and the plug-in organization
+      service doom a transaction (MarkDoomed), the SDK chain edge enters the executor (ExecuteEntryAsync), the webhook sender posts
+      through WebhookPost and WebhookBody, and the SDK stage checks and custom API checks share the bulk target and custom API rules
+      (S.2i3c3 and S.2i3c4, Decision 3).
+    -->
     <InternalsVisibleTo Include="Xrmd.Sdk.Adapters" />
-    <!-- For AsyncContextSerializer.WarmUpSdk, which the race probe calls like the plug-in loader does. -->
-    <InternalsVisibleTo Include="Xrmd.Pipeline.RaceProbe" />
   </ItemGroup>
 
 </Project>

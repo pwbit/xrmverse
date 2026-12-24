@@ -202,13 +202,15 @@ public sealed class CoreSdkBoundaryTests(XrmdFixture fx)
     }
 
     /// <summary>
-    /// S.2e3c3b1 Task 3 (Decision 3): the SDK crossing is named at the call. No type of the pipeline assembly declares an extension
-    /// method on <see cref="IPipelineCore"/>; a caller names <see cref="CoreSdkBoundary"/> or calls the model members.
+    /// S.2e3c3b1 Task 3 (Decision 3): the SDK crossing is named at the call. No type of the pipeline assembly, nor of the SDK
+    /// adapters that hold <see cref="CoreSdkBoundary"/> since S.2i3c4 (Decision 10), declares an extension method on
+    /// <see cref="IPipelineCore"/>; a caller names <see cref="CoreSdkBoundary"/> or calls the model members.
     /// </summary>
     [Fact]
     public void No_sdk_extension_methods_on_the_core()
     {
-        var found = typeof(IPipelineCore).Assembly.GetTypes()
+        var found = new[] { typeof(IPipelineCore).Assembly, typeof(CoreSdkBoundary).Assembly }
+            .SelectMany(a => a.GetTypes())
             .Where(t => t.IsSealed && t.IsAbstract && !t.IsGenericType)
             .SelectMany(t => t.GetMethods(System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Public
                 | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.DeclaredOnly))

@@ -70,8 +70,8 @@ public sealed partial class CoreOperations(IMetadataStore store, QueryExecutor q
     /// the role privilege messages, RetrieveExchangeRate and RetrieveEntityChanges, Task 4; the queue messages, Task 5; ExecuteWorkflow,
     /// refused, Task 6; CalculateRollupField, S.2e4a; the four duplicate messages, S.2e4b; SendEmail and GetTrackingTokenEmail, S.2e4c2;
     /// ExecuteCosmosSqlQuery and the elastic Upsert, S.2e4d2; the six file messages, S.2f4), since S.2f4, when the bridge went. The SDK
-    /// boundary (<see cref="CoreSdkBoundary"/>) pairs its model response with today's typed SDK response. Each such name has a model
-    /// case in <see cref="ExecuteMessageAsync"/> and a typed response in <see cref="CoreResponses.Typed"/>. Invariant: the model response
+    /// boundary (<c>CoreSdkBoundary</c>) pairs its model response with today's typed SDK response. Each such name has a model
+    /// case in <see cref="ExecuteMessageAsync"/> and a typed response in <c>CoreResponses.Typed</c>. Invariant: the model response
     /// of each such message is named with its canonical name, because the boundary pairs it with <c>CoreResponses.Typed(response.Name)</c>.
     /// </para>
     /// </summary>

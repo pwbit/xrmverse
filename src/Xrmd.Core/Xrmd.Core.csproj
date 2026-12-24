@@ -21,6 +21,10 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="Xrmd.Integration.Tests" />
+    <!--
+      The organization service's SDK edge, in the SDK adapters, reads the organization service's internal members, and the SDK
+      record twins read CoreOperations.ServerValues (S.2i3c3, Decision 3).
+    -->
     <InternalsVisibleTo Include="Xrmd.Sdk.Adapters" />
   </ItemGroup>
 

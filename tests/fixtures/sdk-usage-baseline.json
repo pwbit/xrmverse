@@ -2,9 +2,8 @@
   "files": {
     "Xrmd.Abstractions": 6,
     "Xrmd.Metadata": 9,
-    "Xrmd.Pipeline": 18,
     "Xrmd.Query": 1,
-    "Xrmd.Sdk.Adapters": 7,
+    "Xrmd.Sdk.Adapters": 25,
     "Xrmd.Solution": 1
   }
 }

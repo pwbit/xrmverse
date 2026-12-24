@@ -7,7 +7,7 @@ namespace Xrmd.Pipeline.Workflows;
 
 /// <summary>
 /// An activated XAML action (a process of category 3, plan 2.14, ruling W14) whose message <see cref="Message"/> the pipeline runs:
-/// its request is checked against <see cref="Inputs"/> before stage 10 (with <see cref="CustomApiValidator"/>'s type rules), and stage 30
+/// its request is checked against <see cref="Inputs"/> before stage 10 (with <c>CustomApiValidator</c>'s type rules), and stage 30
 /// runs its steps (<see cref="IWorkflowPipelineHook.RunActionAsync"/>).
 /// </summary>
 /// <param name="ActivationId">The activation row (<c>workflow</c> of type 2) that runs.</param>

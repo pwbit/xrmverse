@@ -751,6 +751,8 @@ public sealed class CustomActivityHost : IAsyncDisposable
         psi.Environment["Pipeline__AsyncWorkerEnabled"] = "true";
         psi.Environment["Pipeline__AsyncPollInterval"] = "00:00:01";
         psi.Environment["Pipeline__PluginTimeout"] = PluginTimeout.ToString("c");
+        // A webhook of a test posts to a receiver of its own on 127.0.0.1 and a free port (S.2i3c4, Decision 8).
+        psi.Environment["Pipeline__WebhookAllowAnyPort"] = "true";
         psi.Environment["Files__FileSystem__Root"] = PublishedApps.NewFolder("files");
 
         var process = new RunningProcess(psi, line =>

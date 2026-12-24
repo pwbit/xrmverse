@@ -7,7 +7,7 @@ namespace Xrmd.Pipeline.Webhooks;
 
 /// <summary>
 /// The webhook sender of an organization on the xrmverse SDK (S.2i3c2, Decision 4): the body of <see cref="WebhookBody.Build"/>
-/// posted by the same delivery as <see cref="WebhookSender"/>, with the same headers, attempts, faults and log lines (under the
+/// posted by the same delivery as <c>WebhookSender</c>, with the same headers, attempts, faults and log lines (under the
 /// same category, <see cref="WebhookPost.LogCategory"/>). A context outside the model set is refused before anything is sent.
 /// </summary>
 public sealed class ModelWebhookSender : IWebhookSender, IDisposable
@@ -37,7 +37,7 @@ public sealed class ModelWebhookSender : IWebhookSender, IDisposable
     /// </summary>
     /// <param name="organizationName">The <c>x-ms-dynamics-organization</c> header.</param>
     /// <exception cref="SerializationException">A value of <paramref name="context"/> is outside the model set; nothing was sent.</exception>
-    /// <exception cref="PluginExecutionException">The delivery failed (see <see cref="WebhookSender"/>).</exception>
+    /// <exception cref="PluginExecutionException">The delivery failed (see <c>WebhookSender</c>).</exception>
     /// <exception cref="OperationCanceledException"><paramref name="ct"/> was cancelled.</exception>
     public async Task SendAsync(WebhookEndpoint endpoint, RemoteContext context, string organizationName, CancellationToken ct)
     {

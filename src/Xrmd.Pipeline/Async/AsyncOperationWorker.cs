@@ -30,7 +30,7 @@ namespace Xrmd.Pipeline.Async;
 /// <c>createdby</c>), never as the users its payload names; an owner that does not exist or is disabled fails the job 3/31
 /// with <see cref="OwnerUnavailableMessage"/> before any plug-in runs, and a step whose impersonating user does not exist
 /// or is disabled fails it 3/31 at once (no retry) with that error. The payload is read through the
-/// <see cref="Serialization.SdkTypeAllowlist"/>: a type outside it fails the job 3/31 at once.
+/// <c>Serialization.SdkTypeAllowlist</c>: a type outside it fails the job 3/31 at once.
 /// Ready jobs (0, or 1/10 once postponeuntil has passed) are taken oldest <c>createdon</c> first.
 /// A job of another operation type (e.g. a queued solution import, 203) runs with the <see cref="IAsyncOperationHandler"/>
 /// registered for that type, as the owner of its row and without retry (see <see cref="RunHandlerJobAsync"/>).

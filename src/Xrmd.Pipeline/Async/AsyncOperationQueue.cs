@@ -158,7 +158,7 @@ public sealed class AsyncOperationQueue
     /// calls this (<see cref="Sandbox.IChainEdge.SyncHeld"/>): internal for that reason, the executor is its only caller.
     /// </remarks>
     /// <exception cref="XrmdFaultException">500 when the context cannot be serialized (e.g. a shared variable of a type that
-    /// is not a known data contract or is outside the <see cref="Serialization.SdkTypeAllowlist"/>).</exception>
+    /// is not a known data contract or is outside the <c>Serialization.SdkTypeAllowlist</c>).</exception>
     internal async Task EnqueueAsync(DataSession session, PluginStep step, StepContext context, IChainMirror mirror, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(session);

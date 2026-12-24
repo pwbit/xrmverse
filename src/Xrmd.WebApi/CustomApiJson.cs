@@ -22,7 +22,7 @@ namespace Xrmd.WebApi;
 /// Each declared parameter is read to the model type of its <see cref="CustomApiType"/> (a <see cref="ChoiceValue"/> for a
 /// Picklist, a <see cref="MoneyValue"/> for Money, a <see cref="Record"/> for an Entity, …: the model twins of the SDK types
 /// <see cref="CustomApiTypes.SdkType"/> gives), and a JSON value that does not fit that type is 400 <c>0x80040203</c> naming
-/// the parameter. Everything else is left to <see cref="CustomApiValidator"/>,
+/// the parameter. Everything else is left to <c>CustomApiValidator</c>,
 /// which the organization service runs on the request: a missing or null required parameter, an undeclared parameter (kept
 /// here as its raw text) and the table of a record.
 /// </para>

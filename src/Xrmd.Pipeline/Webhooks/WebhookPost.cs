@@ -11,7 +11,7 @@ using Xrmd.Pipeline.Sandbox;
 namespace Xrmd.Pipeline.Webhooks;
 
 /// <summary>
-/// The HTTP delivery of a webhook body (plan 3.2; S.2i3c2, Decision 4), shared by <see cref="WebhookSender"/> and
+/// The HTTP delivery of a webhook body (plan 3.2; S.2i3c2, Decision 4), shared by <c>WebhookSender</c> and
 /// <see cref="ModelWebhookSender"/>: <c>POST {url}</c> with the body, the <c>x-ms-*</c> headers and the endpoint's authentication;
 /// one more attempt at once on 502, 503 or 504; no redirect followed; <see cref="PipelineOptions.WebhookTimeout"/> per attempt. A
 /// failure is a <see cref="PluginExecutionException"/> with the fault 500 <see cref="ErrorCodes.WebhooksNonSuccessHttpResponse"/>

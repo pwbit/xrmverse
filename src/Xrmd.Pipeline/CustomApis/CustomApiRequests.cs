@@ -8,7 +8,7 @@ namespace Xrmd.Pipeline.CustomApis;
 
 /// <summary>
 /// The request rules of a custom API and of a XAML action on the model request (S.2i3b1, Decision 5): the model counterparts of
-/// <see cref="CustomApiValidator.Validate"/> and <see cref="CustomApiValidator.ValidateRequest"/>, which share one rule body,
+/// <c>CustomApiValidator.Validate</c> and <c>CustomApiValidator.ValidateRequest</c>, which share one rule body,
 /// <see cref="ValidateValues"/>. A text that names a value's type names it with the type namer the caller gives (S.2i3b2a,
 /// Decision 5): in the pipeline the chain's edge (<see cref="Sandbox.IChainEdge.TypeName"/>), which names the SDK type the caller
 /// sent.
@@ -21,7 +21,7 @@ public static class CustomApiRequests
     private const string Tag = "tag";
 
     /// <summary>
-    /// Checks <paramref name="request"/> against <paramref name="api"/>, in the order of <see cref="CustomApiValidator.Validate"/>:
+    /// Checks <paramref name="request"/> against <paramref name="api"/>, in the order of <c>CustomApiValidator.Validate</c>:
     /// the <c>Target</c> of an entity-bound API (a <see cref="RecordReference"/> to a record of the bound table); every required
     /// parameter present and not null; every present value of its model type, and of the declared table for the record types; no
     /// other parameter than the declared ones, <c>tag</c>, and <c>Target</c> on an entity-bound API.

@@ -1,0 +1,303 @@
+=== set-up: a table, plug-in tracing for every run, an environment variable, the test plug-in assembly and seven types ===
+=== SetAttributePlugin, stage 20, Create of an account ===
+answer: 204 | - | -
+accounts {id:1}:
+  name: String "Named by the plug-in"
+  createdby: EntityReference systemuser {id:2}
+plugintracelogs {id:3}:
+  typename: String "Xrmd.TestPlugins.SetAttributePlugin"
+  messagename: String "Create"
+  primaryentity: String "account"
+  operationtype: Int32 1
+  mode: Int32 0
+  depth: Int32 1
+  messageblock: String ""
+  exceptiondetails: null
+=== CreateRecordPlugin, stage 40, configuration pb_pipelinetwin|system: its service from CreateOrganizationService(null) ===
+answer: 204 | - | -
+accounts {id:4}:
+  name: String "Pipeline twin CreateRecordPlugin, stage 40, configuration pb_pipelinetwin|system: its service from CreateOrganizationService(null)"
+  createdby: EntityReference systemuser {id:2}
+pb_pipelinetwins {id:5}:
+  pb_name: String "Create|40|1|{id:4}"
+  pb_data: null
+  createdby: EntityReference systemuser {id:6}
+plugintracelogs {id:7}:
+  typename: String "Xrmd.TestPlugins.CreateRecordPlugin"
+  messagename: String "Create"
+  primaryentity: String "account"
+  operationtype: Int32 1
+  mode: Int32 0
+  depth: Int32 1
+  messageblock: String ""
+  exceptiondetails: null
+=== ContextDumpPlugin, stage 40, Update of an account with a pre and a post image ===
+answer: 204 | - | -
+pb_pipelinetwins {id:8}:
+  pb_name: String "Update|40|0|1"
+  pb_data: String (lines)
+    | Seq: 1
+    | Context: @obj{load}-1
+    |   AuthenticatedUserId: Guid:{id:2}
+    |   BusinessUnitId: Guid:{id:9}
+    |   CorrelationId: Guid:{id:10}
+    |   Depth: Int32:1
+    |   EnvironmentId: null
+    |   InitiatingUserAgent: null
+    |   InitiatingUserApplicationId: Guid:{id:11}
+    |   InitiatingUserAzureActiveDirectoryObjectId: Guid:{id:11}
+    |   InitiatingUserId: Guid:{id:2}
+    |   InputParameters: ParameterCollection[1] @obj{load}-2
+    |     Target: Entity(account) @obj{load}-3
+    |       Id: Guid:{id:12}
+    |       EntityState: null
+    |       RowVersion: null
+    |       Attributes: AttributeCollection[1] @obj{load}-4
+    |         name: String:"Pipeline twin dumped, renamed"
+    |       FormattedValues: FormattedValueCollection[0] @obj{load}-5
+    |       KeyAttributes: KeyAttributeCollection[0] @obj{load}-6
+    |       RelatedEntities: RelatedEntityCollection[0] @obj{load}-7
+    |   IsApplicationUser: Boolean:False
+    |   IsExecutingOffline: Boolean:False
+    |   IsInTransaction: Boolean:True
+    |   IsOfflinePlayback: Boolean:False
+    |   IsPortalsClientCall: Boolean:False
+    |   IsolationMode: Int32:2
+    |   MessageName: String:"Update"
+    |   Mode: Int32:0
+    |   OperationCreatedOn: DateTime:{date}
+    |   OperationId: Guid:{id:13}
+    |   OrganizationId: Guid:{id:14}
+    |   OrganizationName: String:"Test Org"
+    |   OutputParameters: ParameterCollection[0] @obj{load}-8
+    |   OwningExtension: EntityReference @obj{load}-9
+    |     LogicalName: String:"sdkmessageprocessingstep"
+    |     Id: Guid:{id:15}
+    |     Name: String:"pipeline twin ContextDumpPlugin Update account 40"
+    |     KeyAttributes: KeyAttributeCollection[0] @obj{load}-10
+    |     RowVersion: null
+    |   ParentContext: Context @obj{load}-11
+    |     AuthenticatedUserId: Guid:{id:2}
+    |     BusinessUnitId: Guid:{id:9}
+    |     CorrelationId: Guid:{id:10}
+    |     Depth: Int32:1
+    |     EnvironmentId: null
+    |     InitiatingUserAgent: null
+    |     InitiatingUserApplicationId: Guid:{id:11}
+    |     InitiatingUserAzureActiveDirectoryObjectId: Guid:{id:11}
+    |     InitiatingUserId: Guid:{id:2}
+    |     InputParameters: ParameterCollection[1] @obj{load}-12
+    |       Target: Entity(account) @obj{load}-13
+    |         Id: Guid:{id:12}
+    |         EntityState: null
+    |         RowVersion: null
+    |         Attributes: AttributeCollection[1] @obj{load}-14
+    |           name: String:"Pipeline twin dumped, renamed"
+    |         FormattedValues: FormattedValueCollection[0] @obj{load}-15
+    |         KeyAttributes: KeyAttributeCollection[0] @obj{load}-16
+    |         RelatedEntities: RelatedEntityCollection[0] @obj{load}-17
+    |     IsApplicationUser: Boolean:False
+    |     IsExecutingOffline: Boolean:False
+    |     IsInTransaction: Boolean:False
+    |     IsOfflinePlayback: Boolean:False
+    |     IsPortalsClientCall: Boolean:False
+    |     IsolationMode: Int32:2
+    |     MessageName: String:"Upsert"
+    |     Mode: Int32:0
+    |     OperationCreatedOn: DateTime:{date}
+    |     OperationId: Guid:{id:16}
+    |     OrganizationId: Guid:{id:14}
+    |     OrganizationName: String:"Test Org"
+    |     OutputParameters: ParameterCollection[0] @obj{load}-18
+    |     OwningExtension: EntityReference @obj{load}-19
+    |       LogicalName: null
+    |       Id: Guid:{id:11}
+    |       Name: null
+    |       KeyAttributes: KeyAttributeCollection[0] @obj{load}-20
+    |       RowVersion: null
+    |     ParentContext: null
+    |     PortalsContactId: Guid:{id:11}
+    |     PostEntityImages: EntityImageCollection[0] @obj{load}-21
+    |     PostEntityImagesCollection: EntityImageCollection[][0] @obj{load}-22
+    |     PreEntityImages: EntityImageCollection[0] @obj{load}-23
+    |     PreEntityImagesCollection: EntityImageCollection[][0] @obj{load}-24
+    |     PrimaryEntityId: Guid:{id:12}
+    |     PrimaryEntityName: String:"account"
+    |     RequestId: Guid:{id:17}
+    |     SecondaryEntityName: String:"none"
+    |     SharedVariables: ParameterCollection[0] @obj{load}-25
+    |     Stage: Int32:30
+    |     TenantId: Guid:{id:11}
+    |     UserAzureActiveDirectoryObjectId: Guid:{id:11}
+    |     UserId: Guid:{id:2}
+    |   PortalsContactId: Guid:{id:11}
+    |   PostEntityImages: EntityImageCollection[1] @obj{load}-26
+    |     post: Entity(account) @obj{load}-27
+    |       Id: Guid:{id:12}
+    |       EntityState: null
+    |       RowVersion: null
+    |       Attributes: AttributeCollection[1] @obj{load}-28
+    |         name: String:"Pipeline twin dumped, renamed"
+    |       FormattedValues: FormattedValueCollection[0] @obj{load}-29
+    |       KeyAttributes: KeyAttributeCollection[0] @obj{load}-30
+    |       RelatedEntities: RelatedEntityCollection[0] @obj{load}-31
+    |   PostEntityImagesCollection: EntityImageCollection[][0] @obj{load}-32
+    |   PreEntityImages: EntityImageCollection[1] @obj{load}-33
+    |     pre: Entity(account) @obj{load}-34
+    |       Id: Guid:{id:12}
+    |       EntityState: null
+    |       RowVersion: null
+    |       Attributes: AttributeCollection[1] @obj{load}-35
+    |         name: String:"Pipeline twin dumped"
+    |       FormattedValues: FormattedValueCollection[0] @obj{load}-36
+    |       KeyAttributes: KeyAttributeCollection[0] @obj{load}-37
+    |       RelatedEntities: RelatedEntityCollection[0] @obj{load}-38
+    |   PreEntityImagesCollection: EntityImageCollection[][0] @obj{load}-39
+    |   PrimaryEntityId: Guid:{id:12}
+    |   PrimaryEntityName: String:"account"
+    |   RequestId: Guid:{id:18}
+    |   SecondaryEntityName: String:"none"
+    |   SharedVariables: ParameterCollection[1] @obj{load}-40
+    |     dump: Int32:40
+    |   Stage: Int32:40
+    |   TenantId: Guid:{id:11}
+    |   UserAzureActiveDirectoryObjectId: Guid:{id:11}
+    |   UserId: Guid:{id:2}
+  createdby: EntityReference systemuser {id:2}
+plugintracelogs {id:19}:
+  typename: String "Xrmd.TestPlugins.ContextDumpPlugin"
+  messagename: String "Update"
+  primaryentity: String "account"
+  operationtype: Int32 1
+  mode: Int32 0
+  depth: Int32 1
+  messageblock: String ""
+  exceptiondetails: null
+=== EnvironmentVariablePlugin, stage 20, Create of a pb_pipelinetwin, reading a variable ===
+answer: 204 | - | -
+pb_pipelinetwins {id:20}:
+  pb_name: String "variable read"
+  pb_data: String "the value of the setting"
+  createdby: EntityReference systemuser {id:2}
+plugintracelogs {id:21}:
+  typename: String "Xrmd.TestPlugins.EnvironmentVariablePlugin"
+  messagename: String "Create"
+  primaryentity: String "pb_pipelinetwin"
+  operationtype: Int32 1
+  mode: Int32 0
+  depth: Int32 1
+  messageblock: String ""
+  exceptiondetails: null
+=== ThrowPlugin invalid, stage 20 ===
+answer: 400 | 0x80040265 | String "Refused by the plug-in"
+plugintracelogs {id:22}:
+  typename: String "Xrmd.TestPlugins.ThrowPlugin"
+  messagename: String "Create"
+  primaryentity: String "account"
+  operationtype: Int32 1
+  mode: Int32 0
+  depth: Int32 1
+  messageblock: String "ThrowPlugin start"
+  exceptiondetails: String (lines)
+    | Microsoft.Xrm.Sdk.InvalidPluginExecutionException: Refused by the plug-in
+    |    {frames}
+=== ThrowPlugin crash, stage 20 ===
+answer: 500 | 0x80040224 | String "Unexpected exception from plug-in (Execute): Xrmd.TestPlugins.ThrowPlugin: System.InvalidOperationException: Broken in the plug-in"
+plugintracelogs {id:23}:
+  typename: String "Xrmd.TestPlugins.ThrowPlugin"
+  messagename: String "Create"
+  primaryentity: String "account"
+  operationtype: Int32 1
+  mode: Int32 0
+  depth: Int32 1
+  messageblock: String "ThrowPlugin start"
+  exceptiondetails: String (lines)
+    | System.InvalidOperationException: Broken in the plug-in
+    |    {frames}
+log: fail Xrmd.WebApi.ODataErrorMiddleware[0]
+  |      Unhandled exception for /api/data/v9.2/accounts
+  |      Xrmd.Core.Errors.XrmdFaultException: Unexpected exception from plug-in (Execute): Xrmd.TestPlugins.ThrowPlugin: System.InvalidOperationException: Broken in the plug-in
+  |         {frames}
+=== CreateRecordPlugin, an asynchronous step (mode 1), stage 40 ===
+answer: 204 | - | -
+job:
+  name: String "pipeline twin CreateRecordPlugin Create account 40"
+  operationtype: Int32 1
+  statecode: Int32 3
+  statuscode: Int32 30
+  message: null
+  messagename: String "Create"
+  primaryentitytype: String "account"
+accounts {id:24}:
+  name: String "Pipeline twin CreateRecordPlugin, an asynchronous step (mode 1), stage 40"
+  createdby: EntityReference systemuser {id:2}
+pb_pipelinetwins {id:25}:
+  pb_name: String "Create|40|1|{id:24}"
+  pb_data: null
+  createdby: EntityReference systemuser {id:2}
+plugintracelogs {id:26}:
+  typename: String "Xrmd.TestPlugins.CreateRecordPlugin"
+  messagename: String "Create"
+  primaryentity: String "account"
+  operationtype: Int32 1
+  mode: Int32 1
+  depth: Int32 1
+  messageblock: String ""
+  exceptiondetails: null
+=== a webhook, stage 40, Create of an account ===
+answer: 204 | - | -
+webhook request: POST
+  header content-type: application/json; charset=utf-8
+  header x-ms-dynamics-entity-name: account
+  header x-ms-dynamics-organization: Test Org
+  header x-ms-dynamics-request-name: Create
+  header x-pipeline-twin: pipeline twin
+  body: {"BusinessUnitId":"{id:9}","CorrelationId":"{id:27}","Depth":1,"InitiatingUserAgent":null,"InitiatingUserAzureActiveDirectoryObjectId":"{id:11}","InitiatingUserId":"{id:2}","InputParameters":[{"key":"Target","value":{"__type":"Entity:http:\/\/schemas.microsoft.com\/xrm\/2011\/Contracts","Attributes":[{"key":"accountid","value":"{id:28}"},{"key":"name","value":"Pipeline twin webhook"}],"EntityState":null,"FormattedValues":[],"Id":"{id:11}","KeyAttributes":[],"LogicalName":"account","RelatedEntities":[],"RowVersion":null}}],"IsExecutingOffline":false,"IsInTransaction":true,"IsOfflinePlayback":false,"IsolationMode":2,"MessageName":"Create","Mode":0,"OperationCreatedOn":"{time}","OperationId":"{id:29}","OrganizationId":"{id:14}","OrganizationName":"Test Org","OutputParameters":[{"key":"id","value":"{id:28}"}],"OwningExtension":{"Id":"{id:30}","KeyAttributes":[],"LogicalName":"sdkmessageprocessingstep","Name":"pipeline twin hook step","RowVersion":null},"ParentContext":null,"PostEntityImages":[],"PreEntityImages":[],"PrimaryEntityId":"{id:28}","PrimaryEntityName":"account","RequestId":"{id:31}","SecondaryEntityName":"none","SharedVariables":[],"Stage":40,"UserAzureActiveDirectoryObjectId":"{id:11}","UserId":"{id:2}"}
+accounts {id:28}:
+  name: String "Pipeline twin webhook"
+  createdby: EntityReference systemuser {id:2}
+=== a custom API bound to CustomApiEchoPlugin, one input and one output ===
+answer: 200 | - | -
+body: String "{"@odata.context":"{host}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.new_PipeTwinEchoResponse","TextOut":"pipeline twin"}"
+plugintracelogs {id:32}:
+  typename: String "Xrmd.TestPlugins.CustomApiEchoPlugin"
+  messagename: String "new_PipeTwinEcho"
+  primaryentity: String "none"
+  operationtype: Int32 1
+  mode: Int32 0
+  depth: Int32 1
+  messageblock: String ""
+  exceptiondetails: null
+log: warn Xrmd.Pipeline.PipelineExecutor[0]
+  |      Custom API new_PipeTwinEcho does not declare the response key(s) Context that its plug-ins set; they are left out of the response.
+=== a custom API bound to CustomApiWrongTypePlugin, its Integer output set to a text ===
+answer: 500 | 0x80040224 | String "Custom API 'new_PipeTwinWrong' declares the response property 'Count' as Integer (Int32), but a plug-in of the call set it to String."
+body: String "{"error":{"code":"0x80040224","message":"Custom API \u0027new_PipeTwinWrong\u0027 declares the response property \u0027Count\u0027 as Integer (Int32), but a plug-in of the call set it to String."}}"
+plugintracelogs {id:33}:
+  typename: String "Xrmd.TestPlugins.CustomApiWrongTypePlugin"
+  messagename: String "new_PipeTwinWrong"
+  primaryentity: String "none"
+  operationtype: Int32 1
+  mode: Int32 0
+  depth: Int32 1
+  messageblock: String ""
+  exceptiondetails: null
+log: fail Xrmd.WebApi.ODataErrorMiddleware[0]
+  |      Unhandled exception for /api/data/v9.2/new_PipeTwinWrong
+  |      Xrmd.Core.Errors.XrmdFaultException: Custom API 'new_PipeTwinWrong' declares the response property 'Count' as Integer (Int32), but a plug-in of the call set it to String.
+  |         {frames}
+=== ThrowPlugin sleep 60 s, stage 20: the plug-in timeout ===
+answer: 500 | 0x80040224 | String "The plug-in execution failed because the operation has timed-out at the Sandbox Host."
+plugintracelogs {id:34}:
+  typename: String "Xrmd.TestPlugins.ThrowPlugin"
+  messagename: String "Create"
+  primaryentity: String "account"
+  operationtype: Int32 1
+  mode: Int32 0
+  depth: Int32 1
+  messageblock: String "ThrowPlugin start"
+  exceptiondetails: String "The plug-in execution failed because the operation has timed-out at the Sandbox Host."
+log: fail Xrmd.WebApi.ODataErrorMiddleware[0]
+  |      Unhandled exception for /api/data/v9.2/accounts
+  |      Xrmd.Core.Errors.XrmdFaultException: The plug-in execution failed because the operation has timed-out at the Sandbox Host.
+  |         {frames}

@@ -21,10 +21,10 @@ public class SdkFreeHostsTests
     {
         var host = new SdkFreePluginStepHost();
 
-        host.RunAsync(null!, null!, null!, null!, null!, CancellationToken.None).IsFaulted.Should().BeTrue();
-        var act = () => host.RunAsync(null!, null!, null!, null!, null!, CancellationToken.None);
+        var task = host.RunAsync(null!, null!, null!, null!, null!, CancellationToken.None);
+        task.IsFaulted.Should().BeTrue();
 
-        var fault = (await act.Should().ThrowAsync<XrmdFaultException>()).Which;
+        var fault = (await FluentActions.Awaiting(() => task).Should().ThrowAsync<XrmdFaultException>()).Which;
         fault.HttpStatus.Should().Be(400);
         fault.ErrorCode.Should().Be(ErrorCodes.FeatureNotAvailable);
         fault.Message.Should().Be(SdkFreeMessages.PluginAssembly);
@@ -44,10 +44,10 @@ public class SdkFreeHostsTests
         var step = new CustomActivityStep("0", "Custom", "Contoso.Activities.Stamp", "Contoso.Activities",
             new Dictionary<string, ValueExpr>(), new Dictionary<string, string>());
 
-        host.RunAsync(step, new Dictionary<string, object?>(), run, null!, CancellationToken.None).IsFaulted.Should().BeTrue();
-        var act = () => host.RunAsync(step, new Dictionary<string, object?>(), run, null!, CancellationToken.None);
+        var task = host.RunAsync(step, new Dictionary<string, object?>(), run, null!, CancellationToken.None);
+        task.IsFaulted.Should().BeTrue();
 
-        var fault = (await act.Should().ThrowAsync<XrmdFaultException>()).Which;
+        var fault = (await FluentActions.Awaiting(() => task).Should().ThrowAsync<XrmdFaultException>()).Which;
         fault.HttpStatus.Should().Be(400);
         fault.ErrorCode.Should().Be(ErrorCodes.InvalidArgument);
         fault.Message.Should().Be(

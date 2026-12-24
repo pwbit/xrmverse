@@ -27,6 +27,11 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Xrmd.Pipeline\Xrmd.Pipeline.csproj" />
+    <!--
+      Without the runtime of the packages that come through the adapters (CoreWF, Power Fx): WorkflowActivityResolveTests needs a
+      folder with no System.Activities, as on a host without CoreWF (S.2i3c4, Decision 4).
+    -->
+    <ProjectReference Include="..\..\src\Xrmd.Sdk.Adapters\Xrmd.Sdk.Adapters.csproj" ExcludeAssets="runtime" />
     <!-- Built only: LoadContextRaceTests runs it as a child process from its own output directory. -->
     <ProjectReference Include="..\Xrmd.Pipeline.RaceProbe\Xrmd.Pipeline.RaceProbe.csproj" ReferenceOutputAssembly="false" />
   </ItemGroup>

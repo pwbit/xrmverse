@@ -5,7 +5,7 @@ namespace Xrmd.Pipeline.CustomApis;
 
 /// <summary>
 /// The texts of a custom API call's checks that name no SDK type: the type of a parameter as the faults name it and the warning
-/// about undeclared response keys (S.2i3a, Decision 5). <see cref="CustomApiValidator"/>, the pipeline and the workflow hooks
+/// about undeclared response keys (S.2i3a, Decision 5). <c>CustomApiValidator</c>, the pipeline and the workflow hooks
 /// share them.
 /// </summary>
 public static class CustomApiTexts
