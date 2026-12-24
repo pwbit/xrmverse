@@ -668,7 +668,7 @@ public sealed class CustomActivityHosts : IAsyncLifetime
         await _gate.WaitAsync();
         try
         {
-            return _withoutSdk = _withoutSdk is { Broken: false } ? _withoutSdk : await StartAsync(fx, output, withWorkflowSdk: false, false);
+            return _withoutSdk = _withoutSdk is { Broken: false } ? _withoutSdk : await StartAsync(fx, output, withWorkflowSdk: false, webhooksOnAnyPort: false);
         }
         finally
         {

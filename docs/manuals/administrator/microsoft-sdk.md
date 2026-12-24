@@ -176,7 +176,7 @@ to the Web API, the CLI or MCP as above before you upgrade. Nothing in the datab
 
 ## Organizations on the xrmverse SDK
 
-**Experimental.** Each organization of an installation uses one of two SDKs, chosen when it is created and fixed:
+Each organization of an installation uses one of two SDKs, chosen when it is created and fixed:
 
 - an organization that uses the **Microsoft SDK** (the default) loads the Microsoft SDK that you install with
   `xrmd sdk install`, as the sections above describe;
@@ -186,8 +186,8 @@ to the Web API, the CLI or MCP as above before you upgrade. Nothing in the datab
 One installation can mix the two kinds: each organization runs in its own `xrmd-<org>` process (see
 [Multiple organizations](multiple-organizations.md)), so an organization on the xrmverse SDK loads no Microsoft SDK
 assembly even when its neighbours do. An organization on the xrmverse SDK starts and serves the Web API, webhooks, workflows
-and the other features listed in [Known limits](#known-limits); it is still **experimental**, and a feature that still needs
-the Microsoft SDK in this release answers with an error. Organizations on the Microsoft SDK are not affected.
+and the other features listed in [Known limits](#known-limits); no feature of the server needs the Microsoft SDK in it; what
+it refuses is listed in [What is refused](#what-is-refused). Organizations on the Microsoft SDK are not affected.
 
 ### Introduction
 
@@ -216,7 +216,7 @@ the Dataverse client and plug-in shapes that the SDK brings.
 
 ### Tasks
 
-Create an installation whose organizations use the xrmverse SDK (experimental):
+Create an installation whose organizations use the xrmverse SDK:
 
 ```bash
 xrmd server init --dir ./xrmd --org acme --sdk-free
@@ -342,18 +342,17 @@ version and its usual checks.
 
 ### Known limits
 
-- An organization on the xrmverse SDK is experimental. Its process starts without loading any Microsoft SDK assembly or the
-  SDK adapters (`Xrmd.Sdk.Adapters.dll`), so the missing-adapters refusal (exit code 3) applies to organizations on the
-  Microsoft SDK only. In it, the health checks, the Web API (`WhoAmI`, records, metadata, OData and FetchXML queries),
-  security, webhooks, workflows, custom APIs, solution export and import, audit, files, MCP, the web admin, apps, the
-  workflow studio and the CLI work, as the probe below checks. Modules still hold Microsoft SDK code, which later releases remove step by step: a
-  feature that still reaches it answers with an error, and the process refuses the load and logs
-  `sdk-free: refused <assembly> requested by <component>`. Organizations on the Microsoft SDK, in the same installation or
-  not, are not affected.
+- An organization on the xrmverse SDK starts without loading any Microsoft SDK assembly or the SDK adapters
+  (`Xrmd.Sdk.Adapters.dll`), so the missing-adapters refusal (exit code 3) applies to organizations on the Microsoft SDK
+  only. In it, the health checks, the Web API (`WhoAmI`, records, metadata, OData and FetchXML queries), security,
+  webhooks, workflows, custom APIs, solution export and import, audit, files, MCP, the web admin, apps, the workflow studio
+  and the CLI work. Every feature listed above runs without the Microsoft SDK, as the probe below checks. Should a
+  component still request a Microsoft SDK assembly, the process refuses the load, logs
+  `sdk-free: refused <assembly> requested by <component>` and, at start, exits with code 3; report it as a bug.
+  Organizations on the Microsoft SDK, in the same installation or not, are not affected.
 - The probe, the integration test `SdkFreeProbeTests`, runs a fixed tour in the process of an organization on the xrmverse
-  SDK and compares it with the checked-in baselines `tests/fixtures/sdk-free-baseline.json` (the steps that still need the
-  Microsoft SDK: none in this release) and `tests/fixtures/sdk-free-assemblies.json`. The lists only shrink: see
-  [Development](../developer/development.md#sdk-free-probe).
+  SDK, where every step must pass, and checks that `Xrmd.Sdk.Adapters` is the only published assembly that references the
+  Microsoft SDK: see [Development](../developer/development.md#sdk-free-probe).
 - Microsoft SDK plug-ins and custom workflow activities are not available in an organization on the xrmverse SDK; use
   webhooks, service endpoints and workflows. Migration from Dataverse into it takes packages of format 3 only, whose
   structure comes from the diff solution.

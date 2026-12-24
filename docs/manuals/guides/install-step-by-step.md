@@ -355,18 +355,17 @@ imports). Configuration examples are in [Your own reverse proxy](../administrato
 
 ### Organizations on the xrmverse SDK
 
-`--sdk-free` on `server init` or `server org add` creates organizations that never load the Microsoft SDK. It is
-experimental and fixed at creation; such an organization starts, and a feature that still needs the Microsoft SDK in this
-release answers with an error (see
-[Organizations on the xrmverse SDK](../administrator/microsoft-sdk.md#organizations-on-the-xrmverse-sdk)). Use the
-Microsoft SDK for an installation you rely on today.
+`--sdk-free` on `server init` or `server org add` creates organizations that never load the Microsoft SDK. It is fixed at
+creation; such an organization never loads the Microsoft SDK, so it refuses Microsoft SDK plug-ins and custom workflow
+activities (see [Organizations on the xrmverse SDK](../administrator/microsoft-sdk.md#organizations-on-the-xrmverse-sdk)).
+Use the Microsoft SDK when your apps bring such plug-ins.
 
 ## Known limits
 
 - The server runs on Linux x86-64 in Docker only: no Windows service, IIS, Kubernetes or `arm64`
   ([Not supported yet](../administrator/install.md#11-not-supported-yet)).
 - The database engine is chosen at `init` and cannot be changed later.
-- Organizations on the xrmverse SDK are experimental (see above).
+- Organizations on the xrmverse SDK refuse Microsoft SDK plug-ins and custom workflow activities (see above).
 - The full list is in [Known issues and limitations](../../known-issues.md).
 
 ## See also

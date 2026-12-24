@@ -5,7 +5,9 @@ using System.Net;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
 using System.Xml.Linq;
+using FluentAssertions;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Crm.Sdk.Messages;
 using Microsoft.Extensions.Configuration;
@@ -994,10 +996,20 @@ public sealed class SolutionRemovalProbeTests(XrmdFixture fx, Xunit.Abstractions
 
             dump.Line("  rows:");
             var lines = new List<string>();
+            var built = new Dictionary<Guid, byte[]>
+            {
+                [plugins] = PluginTestHelper.TestPluginBytes, [activities] = PluginTestHelper.TestWorkflowActivityBytes,
+                [early] = PluginTestHelper.EarlyBoundPluginBytes,
+            };
             foreach (var r in await TestSql.RowsAsync(cs, "SELECT pluginassemblyid, name, version, culture, publickeytoken, content FROM data.pluginassembly"))
                 if (r[0] is Guid g && (g == plugins || g == broken || g == activities || g == early))
+                {
+                    // The content of a built test assembly is checked against the file here; its length is masked in the comparison.
+                    if (built.TryGetValue(g, out var bytes))
+                        (r[5] as string).Should().Be(B64(bytes), "{0} stores the content it was given ({1})", w.RoleOf(g, "assembly"), title);
                     lines.Add($"    {w.RoleOf(r[0], "assembly")}: name {Cell(r[1])}, version {Cell(r[2])}, culture {Cell(r[3])}, publickeytoken {Cell(r[4])}, content " +
                               (r[5] is string c ? I(c.Length) + " characters" : "null"));
+                }
             foreach (var r in await TestSql.RowsAsync(cs, "SELECT plugintypeid, typename, name, isworkflowactivity, pluginassemblyid FROM data.plugintype"))
                 if (r[0] is Guid g && types.ContainsValue(g))
                     lines.Add($"    {w.RoleOf(r[0], "type")}: typename {Cell(r[1])}, name {Cell(r[2])}, isworkflowactivity {Cell(r[3])}, assembly {w.RoleOf(r[4], "assembly")}");
@@ -1017,8 +1029,36 @@ public sealed class SolutionRemovalProbeTests(XrmdFixture fx, Xunit.Abstractions
         {
             await free.DisposeAsync();
         }
-        CoreDump.AssertGolden("registration.txt", Normalize(kit, text.ToString()), Golden);
+        AssertGoldenWithoutBuiltLengths("registration.txt", Normalize(kit, text.ToString()));
         Timed(clock, nameof(Registrations_are_todays));
+    }
+
+    /// <summary>
+    /// The content length of a row of a built test assembly (<c>Xrmd.TestPlugins</c>, <c>Xrmd.TestWorkflowActivities</c>,
+    /// <c>Xrmd.TestPlugins.EarlyBound</c>): it differs between the Debug and Release builds of those assemblies.
+    /// </summary>
+    private static readonly Regex BuiltContentLength = new(
+        @"^(    assembly Xrmd\.Test(?:Plugins|WorkflowActivities|Plugins\.EarlyBound): .*, content )\d+( characters)$",
+        RegexOptions.Multiline | RegexOptions.CultureInvariant);
+
+    /// <summary>
+    /// <see cref="CoreDump.AssertGolden"/> of <paramref name="text"/>, with the content length of each built test assembly's row masked
+    /// in both texts, so that the probe passes on any build configuration; the content itself is checked against the built file when the
+    /// rows are read. Every other byte is compared as written.
+    /// </summary>
+    private static void AssertGoldenWithoutBuiltLengths(string name, string text)
+    {
+        var path = Path.Combine(CoreDump.RepositoryRoot(), "tests", "fixtures", Golden, name);
+        if (!File.Exists(path))
+        {
+            CoreDump.AssertGolden(name, text, Golden);
+            return;
+        }
+
+        static string Mask(string t) => BuiltContentLength.Replace(t, "${1}(length of the built file)${2}");
+        var golden = File.ReadAllText(path, Encoding.UTF8);
+        Mask(golden).Should().Be(Mask(text));
+        Encoding.UTF8.GetBytes(Mask(golden)).Should().Equal(Encoding.UTF8.GetBytes(Mask(text)));
     }
 
     /// <summary>

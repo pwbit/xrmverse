@@ -100,7 +100,7 @@ xrmd server status --dir ./xrmd                 # http://localhost:5001/
 (one per `--org`, in the same order), `--sql-connection`, `--sql-edition` (default `Express`, see
 [SQL Server editions](sql-server-editions.md)), `--accept-sql-server-eula` (you accept the bundled SQL Server's license
 terms, written as `ACCEPT_EULA=Y`; without it init asks at a terminal, see
-[License terms](sql-server-editions.md#license-terms-accept_eula)), `--accept-microsoft-license` (installs the SDK into `<dir>/sdk` now), `--sdk-free` (experimental: the organizations this init creates use the xrmverse SDK and never load the Microsoft SDK; without it they use the Microsoft SDK; it excludes `--accept-microsoft-license`, see [Organizations on the xrmverse SDK](microsoft-sdk.md#organizations-on-the-xrmverse-sdk)); `--force` overwrites, keeping the `SA_PASSWORD`, the dev signing
+[License terms](sql-server-editions.md#license-terms-accept_eula)), `--accept-microsoft-license` (installs the SDK into `<dir>/sdk` now), `--sdk-free` (the organizations this init creates use the xrmverse SDK and never load the Microsoft SDK; without it they use the Microsoft SDK; it excludes `--accept-microsoft-license`, see [Organizations on the xrmverse SDK](microsoft-sdk.md#organizations-on-the-xrmverse-sdk)); `--force` overwrites, keeping the `SA_PASSWORD`, the dev signing
 key, the `XRMD_SECRETS_KEY` and each `ORG_<ORG>_SDK_MODE` of an existing `.env`) generates the SQL Server password, the secrets key that protects stored Git credentials (never printed; `server up` and `upgrade` add it to an older `.env`; see [Security](security.md#secrets-key-and-git-credentials)) and,
 in dev mode, the signing key, and creates one dev profile per organization. `server org add|remove` change the set of
 organizations (`server org add --sdk-free` adds an organization on the xrmverse SDK; without it the organization uses the
@@ -136,8 +136,8 @@ external SQL Server and the single-instance guard. Notes about the generated fil
   Microsoft SDK, and name them. `init --force` keeps the SDK of each existing organization and refuses `--sdk-free` (exit 2,
   before anything is written) when an existing organization uses the Microsoft SDK; `--accept-microsoft-license` is exit 2
   when every organization uses the xrmverse SDK. `server status` gains an `sdk` column (`Microsoft` or `xrmverse`) when
-  some organization uses the xrmverse SDK (`sdkMode`, `standard` or `none`, in each JSON row). Organizations on the
-  xrmverse SDK are experimental (see [Known limits](microsoft-sdk.md#known-limits)).
+  some organization uses the xrmverse SDK (`sdkMode`, `standard` or `none`, in each JSON row). What organizations on the
+  xrmverse SDK refuse is listed in [What is refused](microsoft-sdk.md#what-is-refused).
 - The SDK of an organization is also recorded in its database at its first start, and a process started with the other SDK
   refuses to start (exit code 3; see [Fixed at creation](microsoft-sdk.md#fixed-at-creation)). When another organization
   of the installation is running, the CLI reads the records through `GET /admin/orgs` and reports a difference first,
@@ -233,9 +233,10 @@ For servers with `Auth:Mode=Local` (`server init --auth local`); see [Local iden
 | 7 | `org restore` finished, but the restored database references files the file store does not hold (FilesIncomplete; listed on stderr) |
 | 8 | a migration package that cannot be read or trusted: not a package, an unknown format version, or entries that fail verification (listed on stderr) |
 
-Columns that are settable on create but whose values are not plain data (types the CLI cannot read, image, file, the
-party lists of activities) are never exported or seeded: `data export` and `dev seed` print "Skipped column ..." on stderr
-for each, and `data import` of a file naming one exits 2.
+Columns that are settable on create but whose values are not plain data (state, status, image, the party lists of
+activities) are never exported or seeded: `data export` and `dev seed` print "Skipped column ..." on stderr for each, and
+`data import` of a file naming one exits 2. Columns that are not settable on create (a file column among them) are neither
+exported nor named.
 
 Destructive commands (`solution delete` with and without `--cascade`, `table delete`, `table column remove`,
 `plugin step remove`, `webhook delete`, `server down --volumes`, `org delete`, `org restore --overwrite`) ask for confirmation;

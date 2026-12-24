@@ -109,9 +109,9 @@ containers or a host of their own (`HostRoutingAcceptanceTests`, `MultiOrgAccept
 
 `tests/Xrmd.Integration.Tests/SdkFree/SdkFreeProbeTests.cs` starts a published host process in `Sdk:Mode` `none`, the process of
 an organization on the xrmverse SDK, and runs a fixed tour; the same tour passes on a process in `Sdk:Mode` `standard`, the
-process of an organization on the Microsoft SDK. Its results are compared with `tests/fixtures/sdk-free-baseline.json` (the steps
-that still need the Microsoft SDK) and `tests/fixtures/sdk-free-assemblies.json`. A step that fails and is not in the baseline is
-a regression; a step in the baseline that now passes must be removed from it, so the lists only shrink. Since each organization
+process of an organization on the Microsoft SDK. On the xrmverse SDK every step of the tour must pass, and
+`Xrmd.Sdk.Adapters` must be the only assembly of the published host that references the Microsoft SDK; a failure names the
+failed steps or the assemblies. The shrink-only baselines the probe compared with until S.2i4 are gone. Since each organization
 runs in its own process, the probe holds for every organization on the xrmverse SDK of an installation, mixed or not (see
 [The SDK chosen per organization](#the-sdk-chosen-per-organization-s2m1)). See
 [Organizations on the xrmverse SDK](../administrator/microsoft-sdk.md#organizations-on-the-xrmverse-sdk).
@@ -121,15 +121,15 @@ doors of the time; S.2r1 removed it (see [The SOAP organization service removed]
 Those before S.2r2 also name the SQL (TDS) endpoint, its tests and its packages; S.2r2 removed it (see
 [The SQL (TDS) endpoint removed](#the-sql-tds-endpoint-removed-s2r2)).
 
-### SDK usage counter
+### SDK usage rule
 
-`tests/Xrmd.Repository.Tests/SdkUsageTests.cs` counts, per project, the `.cs` files under `src/` that use the
-`Microsoft.Xrm.Sdk*`, `Microsoft.Crm.Sdk*` or `Microsoft.PowerPlatform.Dataverse*` namespaces: a using directive (also `global`,
-alias and `static`) or a fully qualified name in code (`Microsoft.Xrm.Sdk.Entity`, also after `global::`). Comments and string
-literals do not count (strings hold wire-format names such as the package id or workflow XAML namespaces). It compares the
-counts with `tests/fixtures/sdk-usage-baseline.json`. The count of a project may only go down. When it goes down, lower its
-number in the baseline in the same pull request; when it goes up, the test fails. The test reads `git ls-files`, so a new file
-must be `git add`ed before the test sees it.
+`tests/Xrmd.Repository.Tests/SdkUsageTests.cs` fails for each tracked `.cs` file under `src/` outside `src/Xrmd.Sdk.Adapters/`
+that uses the `Microsoft.Xrm.Sdk*`, `Microsoft.Crm.Sdk*` or `Microsoft.PowerPlatform.Dataverse*` namespaces, and names the file: a
+using directive (also `global`, alias and `static`) or a fully qualified name in code (`Microsoft.Xrm.Sdk.Entity`, also after
+`global::`). Comments and string literals do not count (strings hold wire-format names such as the package id or workflow XAML
+namespaces). It also checks that files of the adapters do use those namespaces, so the rule cannot pass on a pattern that matches
+nothing. There is no baseline: since S.2i4 the rule replaces the per-project counter of S.2b1. The test reads `git ls-files`, so a
+new file must be `git add`ed before the test sees it.
 
 ### Xrmd.Model
 
@@ -183,7 +183,7 @@ type the converters do not know passes through unchanged, and a typed SDK reques
 `OrganizationRequest`, so that conversion keeps the name and parameters but not the request's CLR type. The golden files under `tests/fixtures/remote-context-golden` capture the remote execution context as
 today's code writes it; they are the contract that the own writer of S.2e2 must meet byte for byte. The work is split in four:
 S.2e1 is the model and the converters, S.2e2 the pipeline, the SDK plug-in adapter and the own serializer, S.2e3 the Core
-operations, and S.2e4 Mail, Elastic, Duplicates and Rollups. S.2e4 is itself split in four, S.2e4a Rollups and the S.2d carry-overs (done), S.2e4b Duplicates (done), S.2e4c Mail, itself split in S.2e4c1 and S.2e4c2 (both done, so S.2e4c is done), and S.2e4d Elastic, itself split in S.2e4d1 and S.2e4d2 (both done, so S.2e4d and S.2e4 are done; see [The elastic row rules on the model](#the-elastic-row-rules-on-the-model-s2e4d1) and [The elastic messages and the bulk fan-out on the model](#the-elastic-messages-and-the-bulk-fan-out-on-the-model-s2e4d2)); Solutions moved to S.2g (see [Rollups and the S.2d carry-overs on the model](#rollups-and-the-s2d-carry-overs-on-the-model-s2e4a), [Duplicates on the model](#duplicates-on-the-model-s2e4b), [Mail row rules on the model](#mail-row-rules-on-the-model-s2e4c1) and [The mail messages, the send job and incoming email on the model](#the-mail-messages-the-send-job-and-incoming-email-on-the-model-s2e4c2)). S.2f is split by subsystem: the audit writes S.2f1 (done; see [Audit writes on the model](#audit-writes-on-the-model-s2f1)), the audit reads S.2f2 (done; see [Audit reads on the model](#audit-reads-on-the-model-s2f2)), the file rows S.2f3 (done; see [File rows on the model](#file-rows-on-the-model-s2f3)), the file messages S.2f4 (done; see [File messages on the model](#file-messages-on-the-model-s2f4)) and S.2f5, itself split in S.2f5a (done; see [The seams that see nothing, one predicate and the test-only twins](#the-seams-that-see-nothing-one-predicate-and-the-test-only-twins-s2f5a)), S.2f5b (done; see [The organization service's elastic edge on the model](#the-organization-services-elastic-edge-on-the-model-s2f5b)) and S.2f5c (done; see [The `CoreSdkBridges` members on the model](#the-coresdkbridges-members-on-the-model-s2f5c)), so S.2f5 is done, then S.2f6, the Web API, itself split by kind of use: S.2f6a (done; see [The Web API's metadata reads on the model](#the-web-apis-metadata-reads-on-the-model-s2f6a)), S.2f6b, itself split in S.2f6b1 (done; see [The organization service's model door and the record JSON on the model](#the-organization-services-model-door-and-the-record-json-on-the-model-s2f6b1)) and S.2f6b2, itself split in S.2f6b2a (done; see [Relations and change pages on the organization service's model door](#relations-and-change-pages-on-the-organization-services-model-door-s2f6b2a)) and S.2f6b2b (done; see [The bulk actions on the organization service's model door](#the-bulk-actions-on-the-organization-services-model-door-s2f6b2b)), so S.2f6b2 and S.2f6b are done, then S.2f6c, itself split in S.2f6c1 (done; see [The record team, role privilege, queue, email and workflow operations on the organization service's model door](#the-record-team-role-privilege-queue-email-and-workflow-operations-on-the-organization-services-model-door-s2f6c1)) to S.2f6c5, all done, so S.2f6c is done (the last part: see [The solution actions of `ActionController` on the organization service's model door, and the file SDK-free](#the-solution-actions-of-actioncontroller-on-the-organization-services-model-door-and-the-file-sdk-free-s2f6c5c)), and S.2f6d, itself split in S.2f6d1 (done; see [the section](#the-metadata-writes-of-metadataoperations-on-the-model-s2f6d1)) and S.2f6d2 (done; see [the section](#metadatacontroller-on-the-model-s2f6d2)), so S.2f6d, S.2f6 and S.2f are done. S.2f7, the TDS endpoint, was dropped: S.2r2 removed the endpoint instead (see [The SQL (TDS) endpoint removed](#the-sql-tds-endpoint-removed-s2r2)). S.2g, solutions, is split in S.2g1 (done; see [the section](#solution-removal-on-the-model-s2g1)) and S.2g2, import and export on the model, itself split in S.2g2a (done; see [the section](#solution-import-and-export-on-the-model-part-one-s2g2a)), S.2g2b (done; see [the section](#solution-import-and-export-on-the-model-part-two-s2g2b)) and S.2g2c (done; see [the section](#solution-import-and-export-on-the-model-part-three-s2g2c)), so S.2g2 and S.2g are done. S.2h1, workflows on the model, is split in S.2h1a (done; see [the section](#calculated-formula-and-rollup-columns-on-the-model-s2h1a)), S.2h1b (done; see [the section](#workflow-authoring-on-the-model-s2h1b)), S.2h1c (done; see [the section](#workflow-rows-store-and-activation-on-the-model-s2h1c)) and S.2h1d (done; see [the section](#the-workflow-engine-hooks-and-background-jobs-on-the-model-s2h1d)), so S.2h1 is done. S.2h2, MCP, Admin and the migration import on the model, is split in S.2h2a (done; see [the section](#mcp-the-web-apis-last-sdk-shims-and-the-hierarchy-security-settings-on-the-model-s2h2a)) and S.2h2b (the migration import, and migration from Dataverse into an organization on the xrmverse SDK), itself split in S.2h2b1 (the record phases, done; see [the section](#the-migration-imports-record-phases-on-the-model-s2h2b1)) and S.2h2b2 (the schema delta, the diff solutions and migration into an organization on the xrmverse SDK, done; see [the section](#the-schema-delta-the-diff-solutions-and-migration-into-an-organization-on-the-xrmverse-sdk-s2h2b2)), so S.2h2b and S.2h2 are done. S.2h3, the CLI and `Xrmd.Schema` on the model, is split in S.2h3a (done; see [the section](#xrmdschema-the-schema-apply-and-the-clis-table-commands-on-the-model-s2h3a)) and S.2h3b, the CLI's `data` and `dev` commands (done; see [the section](#the-clis-data-and-dev-commands-on-the-model-s2h3b)), so S.2h3 and S.2h are done. S.2i, the adapters and zero, is split in S.2i1 (done; see [the section](#metadata-query-and-security-without-the-microsoft-sdk-s2i1)), S.2i2, itself split in S.2i2a and S.2i2b (both done, so S.2i2 is done; see [S.2i2a](#solution-admin-and-host-without-the-microsoft-sdk-s2i2a) and [S.2i2b](#core-down-to-the-organization-services-sdk-edge-s2i2b)), S.2i3, itself split in S.2i3a (done; see [the section](#the-sdk-halves-become-classes-of-their-own-s2i3a)), S.2i3b, itself split in S.2i3b1 (done; see [the section](#the-plug-in-step-host-and-the-request-checks-on-the-model-s2i3b1)), S.2i3b2, itself split in S.2i3b2a (done; see [the section](#the-engines-sdk-edge-and-its-model-files-s2i3b2a)) and S.2i3b2b, itself split in S.2i3b2b1 (done; see [the section](#stage-30-and-the-response-on-the-model-s2i3b2b1)) and S.2i3b2b2 (done; see [the section](#the-run-on-the-model-s2i3b2b2)), so S.2i3b2b and S.2i3b2 are done, and S.2i3b3, itself split in S.2i3b3a (done; see [the section](#the-organization-services-sdk-edge-a-class-of-its-own-s2i3b3a)) and S.2i3b3b (done; see [the section](#the-asynchronous-job-data-and-the-last-sdk-helpers-at-the-edge-s2i3b3b)), so S.2i3b3 and S.2i3b are done, and S.2i3c, itself split in S.2i3c1 to S.2i3c5 (done; see [S.2i3c1](#the-microsoft-sdk-adapters-project-and-the-hosts-sdk-registration-s2i3c1), [S.2i3c2](#the-xrmverse-sdks-own-services-and-an-organization-on-the-xrmverse-sdk-that-starts-s2i3c2), [S.2i3c3](#the-workflows-and-core-sdk-files-in-the-adapters-s2i3c3), [S.2i3c4](#the-pipeline-sdk-files-in-the-adapters-s2i3c4) and [S.2i3c5](#the-last-sdk-files-in-the-adapters-and-their-own-sdk-reference-s2i3c5)), so S.2i3c and S.2i3 are done, and S.2i4.
+operations, and S.2e4 Mail, Elastic, Duplicates and Rollups. S.2e4 is itself split in four, S.2e4a Rollups and the S.2d carry-overs (done), S.2e4b Duplicates (done), S.2e4c Mail, itself split in S.2e4c1 and S.2e4c2 (both done, so S.2e4c is done), and S.2e4d Elastic, itself split in S.2e4d1 and S.2e4d2 (both done, so S.2e4d and S.2e4 are done; see [The elastic row rules on the model](#the-elastic-row-rules-on-the-model-s2e4d1) and [The elastic messages and the bulk fan-out on the model](#the-elastic-messages-and-the-bulk-fan-out-on-the-model-s2e4d2)); Solutions moved to S.2g (see [Rollups and the S.2d carry-overs on the model](#rollups-and-the-s2d-carry-overs-on-the-model-s2e4a), [Duplicates on the model](#duplicates-on-the-model-s2e4b), [Mail row rules on the model](#mail-row-rules-on-the-model-s2e4c1) and [The mail messages, the send job and incoming email on the model](#the-mail-messages-the-send-job-and-incoming-email-on-the-model-s2e4c2)). S.2f is split by subsystem: the audit writes S.2f1 (done; see [Audit writes on the model](#audit-writes-on-the-model-s2f1)), the audit reads S.2f2 (done; see [Audit reads on the model](#audit-reads-on-the-model-s2f2)), the file rows S.2f3 (done; see [File rows on the model](#file-rows-on-the-model-s2f3)), the file messages S.2f4 (done; see [File messages on the model](#file-messages-on-the-model-s2f4)) and S.2f5, itself split in S.2f5a (done; see [The seams that see nothing, one predicate and the test-only twins](#the-seams-that-see-nothing-one-predicate-and-the-test-only-twins-s2f5a)), S.2f5b (done; see [The organization service's elastic edge on the model](#the-organization-services-elastic-edge-on-the-model-s2f5b)) and S.2f5c (done; see [The `CoreSdkBridges` members on the model](#the-coresdkbridges-members-on-the-model-s2f5c)), so S.2f5 is done, then S.2f6, the Web API, itself split by kind of use: S.2f6a (done; see [The Web API's metadata reads on the model](#the-web-apis-metadata-reads-on-the-model-s2f6a)), S.2f6b, itself split in S.2f6b1 (done; see [The organization service's model door and the record JSON on the model](#the-organization-services-model-door-and-the-record-json-on-the-model-s2f6b1)) and S.2f6b2, itself split in S.2f6b2a (done; see [Relations and change pages on the organization service's model door](#relations-and-change-pages-on-the-organization-services-model-door-s2f6b2a)) and S.2f6b2b (done; see [The bulk actions on the organization service's model door](#the-bulk-actions-on-the-organization-services-model-door-s2f6b2b)), so S.2f6b2 and S.2f6b are done, then S.2f6c, itself split in S.2f6c1 (done; see [The record team, role privilege, queue, email and workflow operations on the organization service's model door](#the-record-team-role-privilege-queue-email-and-workflow-operations-on-the-organization-services-model-door-s2f6c1)) to S.2f6c5, all done, so S.2f6c is done (the last part: see [The solution actions of `ActionController` on the organization service's model door, and the file SDK-free](#the-solution-actions-of-actioncontroller-on-the-organization-services-model-door-and-the-file-sdk-free-s2f6c5c)), and S.2f6d, itself split in S.2f6d1 (done; see [the section](#the-metadata-writes-of-metadataoperations-on-the-model-s2f6d1)) and S.2f6d2 (done; see [the section](#metadatacontroller-on-the-model-s2f6d2)), so S.2f6d, S.2f6 and S.2f are done. S.2f7, the TDS endpoint, was dropped: S.2r2 removed the endpoint instead (see [The SQL (TDS) endpoint removed](#the-sql-tds-endpoint-removed-s2r2)). S.2g, solutions, is split in S.2g1 (done; see [the section](#solution-removal-on-the-model-s2g1)) and S.2g2, import and export on the model, itself split in S.2g2a (done; see [the section](#solution-import-and-export-on-the-model-part-one-s2g2a)), S.2g2b (done; see [the section](#solution-import-and-export-on-the-model-part-two-s2g2b)) and S.2g2c (done; see [the section](#solution-import-and-export-on-the-model-part-three-s2g2c)), so S.2g2 and S.2g are done. S.2h1, workflows on the model, is split in S.2h1a (done; see [the section](#calculated-formula-and-rollup-columns-on-the-model-s2h1a)), S.2h1b (done; see [the section](#workflow-authoring-on-the-model-s2h1b)), S.2h1c (done; see [the section](#workflow-rows-store-and-activation-on-the-model-s2h1c)) and S.2h1d (done; see [the section](#the-workflow-engine-hooks-and-background-jobs-on-the-model-s2h1d)), so S.2h1 is done. S.2h2, MCP, Admin and the migration import on the model, is split in S.2h2a (done; see [the section](#mcp-the-web-apis-last-sdk-shims-and-the-hierarchy-security-settings-on-the-model-s2h2a)) and S.2h2b (the migration import, and migration from Dataverse into an organization on the xrmverse SDK), itself split in S.2h2b1 (the record phases, done; see [the section](#the-migration-imports-record-phases-on-the-model-s2h2b1)) and S.2h2b2 (the schema delta, the diff solutions and migration into an organization on the xrmverse SDK, done; see [the section](#the-schema-delta-the-diff-solutions-and-migration-into-an-organization-on-the-xrmverse-sdk-s2h2b2)), so S.2h2b and S.2h2 are done. S.2h3, the CLI and `Xrmd.Schema` on the model, is split in S.2h3a (done; see [the section](#xrmdschema-the-schema-apply-and-the-clis-table-commands-on-the-model-s2h3a)) and S.2h3b, the CLI's `data` and `dev` commands (done; see [the section](#the-clis-data-and-dev-commands-on-the-model-s2h3b)), so S.2h3 and S.2h are done. S.2i, the adapters and zero, is split in S.2i1 (done; see [the section](#metadata-query-and-security-without-the-microsoft-sdk-s2i1)), S.2i2, itself split in S.2i2a and S.2i2b (both done, so S.2i2 is done; see [S.2i2a](#solution-admin-and-host-without-the-microsoft-sdk-s2i2a) and [S.2i2b](#core-down-to-the-organization-services-sdk-edge-s2i2b)), S.2i3, itself split in S.2i3a (done; see [the section](#the-sdk-halves-become-classes-of-their-own-s2i3a)), S.2i3b, itself split in S.2i3b1 (done; see [the section](#the-plug-in-step-host-and-the-request-checks-on-the-model-s2i3b1)), S.2i3b2, itself split in S.2i3b2a (done; see [the section](#the-engines-sdk-edge-and-its-model-files-s2i3b2a)) and S.2i3b2b, itself split in S.2i3b2b1 (done; see [the section](#stage-30-and-the-response-on-the-model-s2i3b2b1)) and S.2i3b2b2 (done; see [the section](#the-run-on-the-model-s2i3b2b2)), so S.2i3b2b and S.2i3b2 are done, and S.2i3b3, itself split in S.2i3b3a (done; see [the section](#the-organization-services-sdk-edge-a-class-of-its-own-s2i3b3a)) and S.2i3b3b (done; see [the section](#the-asynchronous-job-data-and-the-last-sdk-helpers-at-the-edge-s2i3b3b)), so S.2i3b3 and S.2i3b are done, and S.2i3c, itself split in S.2i3c1 to S.2i3c5 (done; see [S.2i3c1](#the-microsoft-sdk-adapters-project-and-the-hosts-sdk-registration-s2i3c1), [S.2i3c2](#the-xrmverse-sdks-own-services-and-an-organization-on-the-xrmverse-sdk-that-starts-s2i3c2), [S.2i3c3](#the-workflows-and-core-sdk-files-in-the-adapters-s2i3c3), [S.2i3c4](#the-pipeline-sdk-files-in-the-adapters-s2i3c4) and [S.2i3c5](#the-last-sdk-files-in-the-adapters-and-their-own-sdk-reference-s2i3c5)), so S.2i3c and S.2i3 are done, and S.2i4 (done; see [the section](#the-final-probe-and-the-xrmverse-sdk-out-of-experimental-s2i4)), so S.2i and S.2 are done.
 
 Queries in messages follow the same pattern (S.2e2a). `Xrmd.Model.Query` now also holds the query definitions, our counterparts of `QueryExpression`, `QueryByAttribute`,
 `FetchExpression`, `FilterExpression`, `ConditionExpression`, `LinkEntity`, `OrderExpression` and `PagingInfo` (with their own
@@ -423,8 +423,8 @@ texts that name a value type keep the SDK name they show today.
   bridge; `CountCrossings()` was the test seam that proved it, removed in S.2f5a (since S.2f3 no bridge converted a row, so it counted nothing). Each bridge goes away with the step
   that moves its helper (S.2e3c2a for Security, S.2e4a for Rollups, S.2e4b for Duplicates, S.2e4c1 for Mail, S.2e4d1 for Elastic, S.2f1 for the audit writes, S.2f3 for Files).
 - **The mark copies.** `CascadeHint` and `AuditActionHint` have model keys (`Mark(Request)`, `IsMarked(Request)`, `Of(Request)`)
-  in SDK-free files; their SDK overloads are in `src/Xrmd.Abstractions/Sdk/RequestHints.Sdk.cs` (in `src/Xrmd.Sdk.Adapters/Abstractions/Sdk/` since S.2i3c5). The pipeline copies the marks at its
-  crossings: an SDK `AuditActionHint` goes onto the model request after the request crosses in, and a model `CascadeHint` goes onto
+  in SDK-free files; their SDK overloads are in `src/Xrmd.Sdk.Adapters/Abstractions/Sdk/RequestHints.Sdk.cs` (in
+  `src/Xrmd.Abstractions/Sdk/` until S.2i3c5). The pipeline copies the marks at its crossings: an SDK `AuditActionHint` goes onto the model request after the request crosses in, and a model `CascadeHint` goes onto
   the SDK twin of a core-issued nested request, because the stage-20 guard still reads it there. A query model that a front end
   gives is attached to the model request with `QueryModelHint.Attach` and read with `QueryModelHint.Of`.
 - **Typed responses by name.** The handlers return model responses. For these eight messages the adapter pairs the model response
@@ -6958,6 +6958,70 @@ object it had; an organization on the xrmverse SDK never loads it.
 
 S.2i3c5 is the last of the five parts of S.2i3c, so S.2i3c and S.2i3 are done.
 
+### The final probe and the xrmverse SDK out of experimental (S.2i4)
+
+S.2i4 is the last part of S.2i. The SDK-free probe and the SDK usage check reach their final state, with no fixture: the tour must
+pass in full in an organization on the xrmverse SDK, only `Xrmd.Sdk.Adapters` may reference the Microsoft SDK among the published
+assemblies, and only files under `src/Xrmd.Sdk.Adapters/` may use the SDK namespaces. The four shrink-only baselines
+(`sdk-free-baseline.json`, `sdk-free-assemblies.json`, `sdk-usage-baseline.json`, `sdk-wrapper-baseline.json`) are deleted.
+Organizations on the xrmverse SDK (`server init --sdk-free`, `server org add --sdk-free`, `ORG_<ORG>_SDK_MODE=none`) are no longer
+marked experimental. Every answer, exit code, stored byte and loaded assembly stays as it was; only the label and the texts that
+carried it change.
+
+- **The scope** (S.2i4, Decision 1). Before the work, `sdk-free-baseline.json` held no step, `sdk-free-assemblies.json` no assembly,
+  `sdk-usage-baseline.json` the adapters' 42 files only, and the wrapper baseline 21 files, none of which can reach an SDK type: no
+  product project but the adapters compiles against the SDK, and only the host references the adapters, without their assembly.
+  The probe and two repository test classes were the only readers of the four files. The label was carried by the `--sdk-free`
+  help of `server init` and `server org add`, the comment above `XRMD_ORGS` in the `.env` template, the host's start refusal in
+  mode `none`, a known-issues row and seven manual pages.
+- **The probe** (S.2i4, Decision 2). `Tour_passes_in_an_organization_on_the_xrmverse_sdk` checks that the tour returns one result
+  per step and that none failed; a failure names each failed step with its error, the `SdkFreeResolver` lines of the host and the
+  tail of its output. `Only_the_adapters_reference_the_sdk` reads more than ten `Xrmd.*.dll` files of the published host and checks
+  that `Xrmd.Sdk.Adapters` is the only one that references an SDK assembly. `Tour_passes_on_a_standard_server` is unchanged. The
+  checks that the tour ran every step and that the scan read assemblies keep the probe from passing on nothing.
+- **The usage rule** (S.2i4, Decision 3). See [SDK usage rule](#sdk-usage-rule): a file outside the adapters that uses the SDK
+  fails the repository tests with its path, and the adapters must use it, so a pattern that matches nothing fails too. The
+  detection is unchanged.
+- **The wrapper counter** (S.2i4, Decision 4). `SdkWrapperUseTests` and its baseline are deleted: a file of another product project
+  cannot reach an SDK type through a wrapper, since its project neither compiles against the SDK nor references the adapters
+  (`ArchitectureTests`, unchanged).
+- **The texts** (S.2i4, Decision 5). The `--sdk-free` help of `server init` and `server org add` says that the organizations use
+  the xrmverse SDK and never load the Microsoft SDK, what that leaves out, and that it is fixed at creation. A new `.env` gets the
+  comment "and ORG_<ORG>_SDK_MODE=none when it uses the xrmverse SDK (`--sdk-free`); without it, the organization uses the Microsoft
+  SDK."; an existing `.env` keeps the comment it has, which nothing reads. The host's start refusal in mode `none` reads "This build
+  cannot run an organization on the xrmverse SDK: <component> needs the Microsoft SDK, which such an organization never loads (see
+  …)". No component of this build requests the SDK there (the probe's tour and `SdkFreeHostTests`); the guard and its exit code 3
+  stay as a safety net. Tests pin the two help texts, the template line and the message.
+- **The manuals and the known issue** (S.2i4, Decisions 6 and 7). [Organizations on the xrmverse
+  SDK](../administrator/microsoft-sdk.md#organizations-on-the-xrmverse-sdk), the CLI reference and the migration,
+  multiple-organization, install and app-building pages say what such an organization is and refuses instead of calling it
+  experimental. The known-issues row "Organizations on the xrmverse SDK" lists what works in it and what it refuses; no other row
+  changes.
+- **The carries** (S.2i4, Decision 8). The SDK mirror's refusal without a metadata converter names the SDK adapters as its
+  installer (reachable through a test seam only); the path of the request hints' SDK overloads and the columns the data commands
+  skip are described as they are; the metadata twin pin's README says how properties are ordered; two tests were tidied; the
+  compute probe's member floor is the lower of the Debug and Release counts, and the registration probe passes on any build
+  configuration. The CLI keeps its SDK resolver and its catch of a missing SDK: `plugin register` and `sdk` still use the SDK
+  folder, and the catch is the CLI's safety net, as the host's start guard is. Test helpers copied between the frozen pins of S.2e
+  to S.2h stay as they are (test-only, no behaviour). The shard timings were refreshed from PR #551's run.
+- **The roadmap image** (S.2i4, Decision 9). Three texts of `docs/images/xrmverse-roadmap.svg` change (the SDK stop reads
+  `S.3–S.4`, the cross-cutting pill marks the edges done, the caption under "We are here" says SDK S.2 is done), and the PNG is
+  rendered from it; see [The roadmap image](#the-roadmap-image).
+- **Both kinds of organization** (S.2i4, Decision 10).
+  - Microsoft SDK: nothing changes; every pin under `tests/fixtures` is byte-identical but the four deleted baselines. It stays the
+    default of `server init` and `server org add`; `--sdk-free` is opt-in.
+  - xrmverse SDK: the same process, answers, refusals, exit codes, health, doctor and About texts; only the texts above lose the
+    label.
+
+  Nothing here exists to keep anything importable into Dataverse.
+- **The cost and the perf gate** (S.2i4). None expected: no product change, the probe runs the same tour, and two repository test
+  classes shrink. The budget is the CI integration shards: sum at most 229:07 and slowest shard at most 42:58 (PR #551's run, plus
+  10%). The performance budget of S.2 on servers that use the Microsoft SDK (the timed tests no more than 10% slower than before
+  S.2a) is held by these per-step gates: each step of S.2 kept the integration shards within the run of the step before it plus
+  10%. The tree before S.2a cannot build today's timing tests, so no direct comparison with it is made.
+
+S.2i4 is the last of the four parts of S.2i, so S.2i and S.2 are done.
+
 ## Tests on PostgreSQL
 
 The integration tests run on SQL Server by default. `XRMD_TEST_PROVIDER` chooses the engine of the run:
@@ -7003,3 +7067,32 @@ Rules for code that touches SQL:
   `PG_VERSION`, `PG_SHA256` (the `.sha256` file published next to the tarball on `ftp.postgresql.org`) and the `version` of
   the `postgresql` entry in `eng/licenses/image-packages.json` together, in one pull request (`LicensesTests` fails when the
   two versions differ), then regenerate the notices with `eng/licenses.sh notices --out THIRD_PARTY_NOTICES.md`.
+
+## The roadmap image
+
+`docs/images/xrmverse-roadmap.svg` is the roadmap drawing; `docs/images/xrmverse-roadmap.png` is the same drawing rendered at
+scale 2 (3800 × 1440), which the README shows. The SVG is edited by hand, text node by text node, without moving a coordinate or
+changing a colour the update does not need; the PNG is then rendered from it by a headless Chromium or Google Chrome on the
+developer's machine, with the Sora font in `site/assets/fonts` (OFL-1.1, its notice beside it). Nothing else is added to the
+repository. With `R` the repository root:
+
+```bash
+mkdir -p /tmp/t/roadmap && cat > /tmp/t/roadmap/page.html <<EOF
+<!DOCTYPE html><html><head><style>
+@font-face{font-family:Sora;src:url(file://$R/site/assets/fonts/sora-latin-wght-normal.woff2) format('woff2');font-weight:100 800;}
+@font-face{font-family:Sora;src:url(file://$R/site/assets/fonts/sora-latin-ext-wght-normal.woff2) format('woff2');font-weight:100 800;unicode-range:U+0100-024F,U+2000-206F;}
+html,body{margin:0;padding:0;}svg{display:block}</style></head><body>
+$(cat $R/docs/images/xrmverse-roadmap.svg)
+</body></html>
+EOF
+google-chrome --headless=new --no-sandbox --disable-gpu --hide-scrollbars --force-device-scale-factor=2 \
+  --window-size=1900,720 --virtual-time-budget=3000 --screenshot=$R/docs/images/xrmverse-roadmap.png file:///tmp/t/roadmap/page.html
+```
+
+The same page opened by Playwright's Chromium in a 1900 × 720 viewport with a device scale factor of 2, screenshotted once
+`document.fonts.ready` has resolved, gives the same PNG.
+
+Check before committing. Render the SVG as it was first and compare it with the committed PNG: the same size, and at most 0.1% of
+the pixels differing by more than 30 in summed RGB, so the recipe is known to reproduce it. Then check that the new PNG is
+3800 × 1440, that it differs from that first render only inside the edited texts, and look at it: no text overlaps another or runs
+out of its shape. A text that grows too long for its shape keeps the shape and gets a `textLength` on its `<text>` node.

@@ -73,11 +73,11 @@ namespace Xrmd.Abstractions.Sdk;
 /// The metadata twins (S.2e3c3b2b2, Decision 3): a model metadata value (a <see cref="TableDefinition"/>,
 /// <see cref="ColumnDefinition"/>, <see cref="RelationshipDefinition"/> or <see cref="ChoiceSetBase"/>, and arrays of exactly
 /// <see cref="TableDefinition"/>[] and <see cref="ChoiceSetBase"/>[]) crosses out through the converter installed with
-/// <see cref="MetadataTwins"/> (<c>Xrmd.Metadata</c> installs it; a class apart that names no SDK type, so installing it does not load
-/// the SDK), once: the SDK value is paired both ways and a later
+/// <see cref="MetadataTwins"/> (the SDK adapters' module installs it; a class apart that names no SDK type, so installing it does not
+/// load the SDK), once: the SDK value is paired both ways and a later
 /// <c>Out</c> gives it as it is, never rewritten (a read's copy is not changed on the model side). When no converter is installed
-/// yet, the mirror first runs the module initializer of <c>Xrmd.Metadata</c>, found by name (a module initializer runs only when its
-/// module is first touched); such a value is refused (<see cref="InvalidOperationException"/>), never its own twin, only when that
+/// yet, the mirror first runs the module initializer of the SDK adapters' module, found by name (a module initializer runs only when
+/// its module is first touched); such a value is refused (<see cref="InvalidOperationException"/>), never its own twin, only when that
 /// assembly is absent or the converter is suspended. An SDK metadata value (<c>MetadataBase</c>,
 /// <c>EntityMetadata[]</c>, <c>OptionSetMetadataBase[]</c>) comes in as its paired model value, and an unpaired one (the metadata of
 /// a write request) is its own twin. <c>EntityFilters</c> and <see cref="MetadataFilters"/> cross by value, unchecked; out, a slot
@@ -538,7 +538,7 @@ public sealed class SdkMirror : IChainMirror
         if (_toSdk.TryGetValue(model, out var paired)) return paired;
         var toSdk = MetadataTwins.Converter() ?? throw new InvalidOperationException(
             $"The model metadata value '{model.GetType().Name}' cannot cross the mirror: no metadata converter is installed "
-            + "(Xrmd.Metadata installs it).");
+            + "(the SDK adapters install it).");
         var sdk = toSdk(model);
         _toSdk.AddOrUpdate(model, sdk);
         _toModel.AddOrUpdate(sdk, model);

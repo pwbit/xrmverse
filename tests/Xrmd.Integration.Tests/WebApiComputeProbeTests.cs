@@ -1509,8 +1509,11 @@ public sealed class WebApiComputeProbeTests(XrmdFixture fx, Xunit.Abstractions.I
         found.Distinct().Should().BeEmpty("the rollup, elastic query and duplicate detection routes run on the model door and the model values");
     }
 
-    /// <summary>The number of members <see cref="Compute_routes_name_no_sdk_type"/> walks, as measured when the routes moved to the door.</summary>
-    private const int ComputeMembersFloor = 243;
+    /// <summary>
+    /// The least number of members <see cref="Compute_routes_name_no_sdk_type"/> walks: the lower of the Debug and Release counts, which
+    /// differ (S.2i4, Decision 8).
+    /// </summary>
+    private const int ComputeMembersFloor = 240;
 
     /// <summary>
     /// The names of each route class's <c>DoorMessage</c>, the only names its <c>DoorRequest</c> gives a model request (see

@@ -129,20 +129,18 @@ public sealed class CliWithoutSdkTests : IDisposable
         var sdk = Path.Combine(_root, "no-sdk");
         var missing = SdkPackage.MissingMessage(sdk);
 
-        using var withoutSdk = new MetadataServer();
-        var filesWithoutSdk = await DataCommandsAsync(sdk, withoutSdk, "no-sdk", (name, run) =>
+        void Check(string name, (int Code, string Output) run)
         {
             run.Code.Should().Be(0, $"{name}: {run.Output}");
             run.Output.Should().NotContain(missing, name);
-        });
+        }
+
+        using var withoutSdk = new MetadataServer();
+        var filesWithoutSdk = await DataCommandsAsync(sdk, withoutSdk, "no-sdk", Check);
 
         var installed = await PublishedApps.InstalledSdkAsync();
         using var withSdk = new MetadataServer();
-        var filesWithSdk = await DataCommandsAsync(installed, withSdk, "sdk", (name, run) =>
-        {
-            run.Code.Should().Be(0, $"{name}: {run.Output}");
-            run.Output.Should().NotContain(missing, name);
-        });
+        var filesWithSdk = await DataCommandsAsync(installed, withSdk, "sdk", Check);
 
         filesWithoutSdk.Should().Equal(filesWithSdk);
         filesWithoutSdk[0].Should().Contain("pb_name");

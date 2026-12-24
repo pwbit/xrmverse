@@ -116,6 +116,43 @@ public sealed partial class ServerSdkModeTests : IDisposable
         compose.Should().Contain("Sdk__Mode: ${ORG_XRMD_SDK_MODE:-standard}").And.Contain("./sdk:/var/lib/xrmd/sdk:ro");
     }
 
+    /// <summary>The <c>--sdk-free</c> help of <c>server init</c> (S.2i4, Decision 5).</summary>
+    private const string InitSdkFreeHelp =
+        "The organizations this command creates use the xrmverse SDK and never load the Microsoft SDK (no Microsoft SDK plug-ins or " +
+        "custom workflow activities; migration from Dataverse takes format 3 packages without them). Fixed at creation. " +
+        "See docs/manuals/administrator/microsoft-sdk.md.";
+
+    /// <summary>The <c>--sdk-free</c> help of <c>server org add</c> (S.2i4, Decision 5).</summary>
+    private const string OrgAddSdkFreeHelp =
+        "The organization uses the xrmverse SDK and never loads the Microsoft SDK (no Microsoft SDK plug-ins or custom workflow " +
+        "activities; migration from Dataverse takes format 3 packages without them). Fixed at creation; without it the organization " +
+        "uses the Microsoft SDK. See docs/manuals/administrator/microsoft-sdk.md.";
+
+    [GeneratedRegex(@"\s+")]
+    private static partial Regex Whitespace();
+
+    [Fact]
+    public async Task Sdk_free_help_is_not_experimental()
+    {
+        foreach (var (command, expected) in new[] { (new[] { "init" }, InitSdkFreeHelp), (new[] { "org", "add" }, OrgAddSdkFreeHelp) })
+        {
+            using var cli = new TestCli();
+
+            (await cli.RunAsync(["server", .. command, "--help"])).Should().Be(0, cli.Err.ToString());
+
+            var output = cli.Out.ToString() + cli.Err;
+            Whitespace().Replace(output, " ").Should().Contain(expected, $"server {string.Join(' ', command)} --help");
+            output.Should().NotContain("xperimental", $"server {string.Join(' ', command)} --help");
+        }
+    }
+
+    [Fact]
+    public void Env_template_sdk_mode_comment_has_no_label()
+    {
+        ComposeRenderer.ReadTemplate("env.template").Replace("\r\n", "\n").Split('\n').Should().Contain(
+            "# and ORG_<ORG>_SDK_MODE=none when it uses the xrmverse SDK (`--sdk-free`); without it, the organization uses the Microsoft SDK.");
+    }
+
     [Fact]
     public async Task Init_sdk_free_with_accept_microsoft_license_is_a_usage_error()
     {

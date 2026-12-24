@@ -38,8 +38,9 @@ public partial class Program
 {
     /// <summary>The host itself; not inlined into the entry point, so nothing of it is compiled before <see cref="SdkBootstrap.Ensure"/>.</summary>
     /// <remarks>
-    /// Null once the host has run. In mode <c>none</c> (plan S.2a), a part of the host that still needs the SDK fails to load
-    /// (the <see cref="SdkFreeResolver"/> refuses the assembly): the result is then the message naming it, without a stack trace.
+    /// Null once the host has run. In mode <c>none</c> (plan S.2a), a part of the host that requests the SDK fails to load (the
+    /// <see cref="SdkFreeResolver"/> refuses the assembly): the result is then the message naming it, without a stack trace. No part
+    /// of this build does; the refusal stays as a safety net (S.2i4, Decision 5).
     /// A configured SDK that differs from the one recorded in the organization's database gives its text the same way (S.2m2,
     /// Decision 6). A host whose SDK adapters are missing or cannot be loaded gives their text the same way (S.2i3c1, Decision 5).
     /// </remarks>

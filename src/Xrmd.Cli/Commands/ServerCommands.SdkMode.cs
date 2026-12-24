@@ -12,15 +12,15 @@ namespace Xrmd.Cli.Commands;
 /// </summary>
 public static partial class ServerCommands
 {
-    /// <summary>The <c>--sdk-free</c> option of <c>server init</c> (S.2m1, Decision 4).</summary>
+    /// <summary>The <c>--sdk-free</c> option of <c>server init</c> (S.2m1, Decision 4; S.2i4, Decision 5).</summary>
     internal const string InitSdkFreeDescription =
-        "Experimental: the organizations this command creates use the xrmverse SDK and never load the Microsoft SDK (no Microsoft SDK " +
+        "The organizations this command creates use the xrmverse SDK and never load the Microsoft SDK (no Microsoft SDK " +
         "plug-ins or custom workflow activities; migration from Dataverse takes format 3 packages without them). Fixed at creation. " +
         "See docs/manuals/administrator/microsoft-sdk.md.";
 
-    /// <summary>The <c>--sdk-free</c> option of <c>server org add</c> (S.2m1, Decision 5).</summary>
+    /// <summary>The <c>--sdk-free</c> option of <c>server org add</c> (S.2m1, Decision 5; S.2i4, Decision 5).</summary>
     internal const string OrgAddSdkFreeDescription =
-        "Experimental: the organization uses the xrmverse SDK and never loads the Microsoft SDK (no Microsoft SDK plug-ins or custom " +
+        "The organization uses the xrmverse SDK and never loads the Microsoft SDK (no Microsoft SDK plug-ins or custom " +
         "workflow activities; migration from Dataverse takes format 3 packages without them). Fixed at creation; without it the " +
         "organization uses the Microsoft SDK. " +
         "See docs/manuals/administrator/microsoft-sdk.md.";

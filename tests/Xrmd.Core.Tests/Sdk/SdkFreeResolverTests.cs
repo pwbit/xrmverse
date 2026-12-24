@@ -97,7 +97,7 @@ public class SdkFreeResolverTests
     public void Not_yet_message_names_the_requester_and_the_docs()
     {
         SdkFreeResolver.NotYetMessage("Xrmd.Host.XrmdHost.AddXrmd").Should().Be(
-            "This build cannot run an organization on the xrmverse SDK yet: Xrmd.Host.XrmdHost.AddXrmd still needs the Microsoft SDK " +
-            "(organizations on the xrmverse SDK are experimental, see https://xrmverse.com/docs/microsoft-sdk#organizations-on-the-xrmverse-sdk).");
+            "This build cannot run an organization on the xrmverse SDK: Xrmd.Host.XrmdHost.AddXrmd needs the Microsoft SDK, which such " +
+            "an organization never loads (see https://xrmverse.com/docs/microsoft-sdk#organizations-on-the-xrmverse-sdk).");
     }
 }

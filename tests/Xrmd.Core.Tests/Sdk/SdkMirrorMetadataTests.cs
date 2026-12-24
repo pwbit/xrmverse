@@ -14,14 +14,14 @@ using Xrmd.Model.Metadata;
 namespace Xrmd.Core.Tests.Sdk;
 
 /// <summary>
-/// S.2e3c3b2b2, Task 3 (Decision 3): the metadata twins of the mirror, installed by <c>Xrmd.Metadata</c>. Each response is built as
+/// S.2e3c3b2b2, Task 3 (Decision 3): the metadata twins of the mirror, installed by the SDK adapters' module. Each response is built as
 /// the boundary builds it: a model <see cref="Response"/> paired with its typed SDK response, then written out.
 /// </summary>
 public sealed class SdkMirrorMetadataTests
 {
     /// <summary>The text of the refusal of a model metadata value when no converter is installed.</summary>
     private const string NoConverter =
-        "The model metadata value 'TableDefinition' cannot cross the mirror: no metadata converter is installed (Xrmd.Metadata installs it).";
+        "The model metadata value 'TableDefinition' cannot cross the mirror: no metadata converter is installed (the SDK adapters install it).";
 
     private static (SdkMirror Mirror, Response Response, OrganizationResponse Typed) Out(string name, OrganizationResponse typed, string key,
         object value)

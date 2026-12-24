@@ -1,6 +1,5 @@
 using System.Reflection.Metadata;
 using System.Reflection.PortableExecutable;
-using System.Text.Json.Nodes;
 using FluentAssertions;
 using Xrmd.Abstractions.Sdk;
 using Xrmd.TestSupport;
@@ -9,20 +8,16 @@ using Xunit.Abstractions;
 namespace Xrmd.Integration.Tests.SdkFree;
 
 /// <summary>
-/// Plan S.2a, Task 6: the SDK-free probe. <see cref="SdkFreeTour"/> runs on a published host in mode <c>standard</c>, the process of
-/// an organization on the Microsoft SDK (every step must pass, so the probe cannot pass on a broken tour), and in mode <c>none</c>
-/// with an empty SDK folder, the process of an organization on the xrmverse SDK (S.2m1, Decision 7), whose failing steps must be
-/// exactly <c>tests/fixtures/sdk-free-baseline.json</c>; the published <c>Xrmd.*</c> assemblies that reference an SDK assembly must be
-/// exactly <c>tests/fixtures/sdk-free-assemblies.json</c>. Both baselines only shrink: later plans remove names, never add them.
+/// The SDK-free probe (S.2a; final state since S.2i4, Decision 2). <see cref="SdkFreeTour"/> runs on a published host in mode
+/// <c>standard</c>, the process of an organization on the Microsoft SDK, and in mode <c>none</c> with an empty SDK folder, the
+/// process of an organization on the xrmverse SDK (S.2m1, Decision 7): on both, every step of the tour must run and pass, so the
+/// probe cannot pass on a broken tour. Among the published <c>Xrmd.*</c> assemblies, only <c>Xrmd.Sdk.Adapters</c> may reference
+/// a Microsoft SDK assembly (spec §5.5).
 /// </summary>
 [Collection("xrmd")]
 public sealed class SdkFreeProbeTests(XrmdFixture fx, ITestOutputHelper output) : IAsyncLifetime
 {
-    private const string StepBaseline = "tests/fixtures/sdk-free-baseline.json";
-    private const string AssemblyBaseline = "tests/fixtures/sdk-free-assemblies.json";
-
-    // The adapters are the assembly that references the SDK at the end (spec §5.3, §5.5): never in the baseline, always among the
-    // referencing ones (S.2i3c1, Decision 8).
+    // The adapters are the only published assembly that references the SDK (spec §5.3, §5.5; S.2i4, Decision 2).
     private const string AdaptersAssembly = "Xrmd.Sdk.Adapters";
 
     private readonly List<RunningProcess> _hosts = [];
@@ -56,27 +51,30 @@ public sealed class SdkFreeProbeTests(XrmdFixture fx, ITestOutputHelper output) 
     }
 
     [Fact]
-    public async Task Sdk_free_server_matches_the_baseline()
+    public async Task Tour_passes_in_an_organization_on_the_xrmverse_sdk()
     {
         using var ctx = await StartAsync(PublishedApps.NewFolder("sdk-free-empty"), "none");
 
         var results = await RunTourAsync(ctx);
 
-        var failing = results.Where(r => r.Error is not null).Select(r => r.Name).ToList();
-        var resolver = ctx.Host.Output.Split('\n').Select(l => l.TrimEnd('\r')).Where(l => l.Contains("sdk-free:", StringComparison.Ordinal));
-        var problems = BaselineProblems(failing, ReadBaseline(StepBaseline, "needsSdk"), StepBaseline);
-        if (problems.Count > 0)
-            throw new Xunit.Sdk.XunitException(string.Join("\n", problems)
-                + "\n\nFailing steps: " + JsonArrayOf(failing)
-                + "\n\nErrors:\n" + string.Join("\n", results.Where(r => r.Error is not null).Select(r => $"{r.Name}: {FirstLine(r.Error!)}"))
-                + "\n\nSdkFreeResolver lines of the host:\n" + string.Join("\n", resolver));
+        results.Should().HaveCount(SdkFreeTour.Steps.Count, "every step of the tour runs");
+        var failed = results.Where(r => r.Error is not null).ToList();
+        if (failed.Count > 0)
+        {
+            var resolver = ctx.Host.Output.Split('\n').Select(l => l.TrimEnd('\r')).Where(l => l.Contains("sdk-free:", StringComparison.Ordinal));
+            throw new Xunit.Sdk.XunitException("The tour must pass in an organization on the xrmverse SDK; failed steps:\n"
+                + string.Join("\n\n", failed.Select(f => $"{f.Name}: {f.Error}"))
+                + "\n\nSdkFreeResolver lines of the host:\n" + string.Join("\n", resolver)
+                + "\n\nHost output (tail):\n" + Tail(ctx.Host.Output));
+        }
         ctx.Host.Output.Should().NotContain("sdk-free:").And.NotContain("Unable to resolve service");
     }
 
     [Fact]
-    public async Task Published_assemblies_that_reference_the_sdk_match_the_baseline()
+    public async Task Only_the_adapters_reference_the_sdk()
     {
         var folder = await PublishedApps.HostAsync();
+        var scanned = 0;
         var referencing = new List<string>();
         foreach (var path in Directory.GetFiles(folder, "Xrmd.*.dll").Order(StringComparer.Ordinal))
         {
@@ -85,16 +83,14 @@ public sealed class SdkFreeProbeTests(XrmdFixture fx, ITestOutputHelper output) 
             if (!pe.HasMetadata) continue;
             var reader = pe.GetMetadataReader();
             if (!reader.IsAssembly) continue;
+            scanned++;
             var references = reader.AssemblyReferences.Select(h => reader.GetString(reader.GetAssemblyReference(h).Name));
             if (references.Any(r => SdkModes.AssemblyNames.Contains(r, StringComparer.Ordinal)))
                 referencing.Add(reader.GetString(reader.GetAssemblyDefinition().Name));
         }
 
-        referencing.Should().Contain(AdaptersAssembly);
-        var problems = BaselineProblems(referencing.Where(n => n != AdaptersAssembly).ToList(), ReadBaseline(AssemblyBaseline, "referenceSdk"),
-            AssemblyBaseline);
-        if (problems.Count > 0)
-            throw new Xunit.Sdk.XunitException(string.Join("\n", problems) + "\n\nAssemblies that reference the SDK: " + JsonArrayOf(referencing));
+        scanned.Should().BeGreaterThan(10, "the published host's own assemblies are read");
+        referencing.Should().Equal(new[] { AdaptersAssembly }, "only Xrmd.Sdk.Adapters may reference the Microsoft SDK (spec §5.5)");
     }
 
     // ---- the tour ---------------------------------------------------------------------------------------------------------
@@ -172,35 +168,6 @@ public sealed class SdkFreeProbeTests(XrmdFixture fx, ITestOutputHelper output) 
     {
         try { output.WriteLine(line); } catch (InvalidOperationException) { }
     }
-
-    // ---- baselines --------------------------------------------------------------------------------------------------------
-
-    /// <summary>
-    /// The differences between what was found and the baseline: a name found but not listed is a regression, a listed name not
-    /// found is progress the baseline must record (it only shrinks).
-    /// </summary>
-    private static List<string> BaselineProblems(IReadOnlyCollection<string> found, IReadOnlyCollection<string> baseline, string file)
-    {
-        var problems = new List<string>();
-        foreach (var name in found.Where(n => !baseline.Contains(n)))
-            problems.Add($"regression: {name} needs the Microsoft SDK");
-        foreach (var name in baseline.Where(n => !found.Contains(n)))
-            problems.Add($"{name} no longer needs the SDK: remove it from {file}");
-        return problems;
-    }
-
-    private static List<string> ReadBaseline(string relativePath, string property)
-    {
-        var path = Path.Combine(PublishedApps.RepositoryRoot, relativePath);
-        var json = JsonNode.Parse(File.ReadAllText(path))
-                   ?? throw new InvalidOperationException($"{relativePath} is empty.");
-        return json[property]?.AsArray().Select(n => n!.GetValue<string>()).ToList()
-               ?? throw new InvalidOperationException($"{relativePath} has no '{property}' array.");
-    }
-
-    private static string JsonArrayOf(IEnumerable<string> names) => new JsonArray(names.Select(n => (JsonNode)n).ToArray()).ToJsonString();
-
-    private static string FirstLine(string text) => text.Split('\n')[0].TrimEnd('\r');
 
     private static string Tail(string text, int lines = 80)
     {

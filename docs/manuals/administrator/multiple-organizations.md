@@ -100,7 +100,7 @@ message naming the key; nothing is rendered.
   compose file and runs `docker compose up -d xrmd-<name>`: only the new service starts, the others keep running. The
   database is created and seeded by the new process on its first start. `--admin-object-id` is required with Entra
   (dev default `00000000-0000-0000-0000-000000000001`). The new organization uses the Microsoft SDK, and needs the SDK
-  folder, unless `--sdk-free` makes it an organization on the xrmverse SDK (experimental, fixed at creation, see
+  folder, unless `--sdk-free` makes it an organization on the xrmverse SDK (fixed at creation, see
   [Organizations on the xrmverse SDK](microsoft-sdk.md#organizations-on-the-xrmverse-sdk)).
 - `server org remove <name>` runs `docker compose rm -s -f xrmd-<name>`, removes the organization from `.env` and its
   CLI profile (a current profile on it moves to the first remaining organization). The database is kept.

@@ -17,7 +17,7 @@ declaring type and `+`), its generic arguments in `<…>`, recursively, and neve
 holds while the later parts of S.2i3c move types from one assembly to another.
 
 `sdk-free-start.txt` is the start of an organization on the xrmverse SDK before S.2i3c2: the host is refused at start, exit 3, naming
-the component that still needs the Microsoft SDK (`Xrmd.Host.XrmdHost.AddXrmd`), with no stack trace. S.2i3c2 changes that start by
+the component that needed the Microsoft SDK in that build (`Xrmd.Host.XrmdHost.AddXrmd`), with no stack trace. S.2i3c2 changes that start by
 design and pins it in a file of its own; this file is not rewritten.
 
 ## Facts checked on the code these pins were written on

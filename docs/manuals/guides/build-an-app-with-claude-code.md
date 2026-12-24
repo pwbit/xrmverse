@@ -613,7 +613,8 @@ approved. **What you should see:** the import log; a component that cannot be ho
 - **Workflows in a session with an app file:** finishing compares the regenerated `app.yaml` with the exported folder;
   that a workflow of the solution, which `app.yaml` cannot hold, does not block the finish is not verified yet.
 - **MCP in development mode** needs `XRMD_DEV_SIGNING_KEY` in the environment `claude` starts from.
-- **Organizations on the xrmverse SDK** (`--sdk-free`) are experimental: use the Microsoft SDK for this guide
+- **Organizations on the xrmverse SDK** (`--sdk-free`) run no Microsoft SDK plug-ins or custom workflow activities: an
+  app that brings them needs an organization on the Microsoft SDK
   ([Organizations on the xrmverse SDK](../administrator/microsoft-sdk.md#organizations-on-the-xrmverse-sdk)).
 - What app definitions cannot build is listed in step 8.3; the full list is in
   [Known issues and limitations](../../known-issues.md).

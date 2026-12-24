@@ -10,7 +10,7 @@ namespace Xrmd.Host;
 /// The early check of the SDK recorded in the organization's database, before the SDK is loaded (S.2m2, Decision 5): a process
 /// configured with the other SDK is refused before <see cref="SdkBootstrap.Ensure"/>, so a process for an organization on the
 /// xrmverse SDK never loads the Microsoft SDK, and one for an organization on the Microsoft SDK started without it gets the
-/// mismatch text rather than the text of the missing SDK or of the host that cannot run yet.
+/// mismatch text rather than the text of the missing SDK or the refusal of a component that requests it.
 /// </summary>
 /// <remarks>
 /// Read only: it writes nothing and takes no lock; the record is written, and checked with authority, by the startup's database work

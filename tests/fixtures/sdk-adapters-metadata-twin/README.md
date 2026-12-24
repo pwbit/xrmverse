@@ -8,7 +8,7 @@ format, and nothing here describes Dataverse.
 
 | File | Written by | What each entry holds |
 | --- | --- | --- |
-| `plugin-calls.txt` | `SdkAdaptersMetadataTwinTests.Plugin_calls_are_todays` (`tests/Xrmd.Integration.Tests/`) | a set-up block, then one block per case (`=== {case} ===`): the answer of the case's request (`<status> \| <code> \| <message>`, `-` for a success's code and message), for a query each row of the answer's body (each property with its kind, ordered by its text), the new `accounts` and `pb_metadatatwins` rows read back through the Web API (each column with its kind), and every host output line the case added whose category starts with `Xrmd.Pipeline.Sandbox.`, `Xrmd.Pipeline.PipelineExecutor` or `Xrmd.WebApi.ODataErrorMiddleware` (level, category and event id, then each message line after `  \|`) |
+| `plugin-calls.txt` | `SdkAdaptersMetadataTwinTests.Plugin_calls_are_todays` (`tests/Xrmd.Integration.Tests/`) | a set-up block, then one block per case (`=== {case} ===`): the answer of the case's request (`<status> \| <code> \| <message>`, `-` for a success's code and message), for a query each row of the answer's body (each property with its kind, properties in ordinal order of their names), the new `accounts` and `pb_metadatatwins` rows read back through the Web API (each column with its kind), and every host output line the case added whose category starts with `Xrmd.Pipeline.Sandbox.`, `Xrmd.Pipeline.PipelineExecutor` or `Xrmd.WebApi.ODataErrorMiddleware` (level, category and event id, then each message line after `  \|`) |
 
 ## The corpus
 
@@ -40,7 +40,8 @@ a JSON body), database names `{database}`, the load token of a context dump (`@o
 `@odata.etag` `{etag}`. Each run of stack frame lines (`at <name>(…` and `--- End of … ---`) is one `{frames}` line: a frame's source
 path and line change with any edit and are not behaviour. A text of several lines is written `String (lines)`, then each line after
 `    | `. New rows of a table are ordered by their text with ids and times masked. The same file passes on SQL Server and on
-PostgreSQL.
+PostgreSQL. The dump plug-in writes `{date}` and `{rowversion}` itself; a braced id in the paging cookie reads `{{id:n}}` (the braces of
+the cookie around the mask).
 
 ## Facts found while pinning
 
