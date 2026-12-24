@@ -58,6 +58,7 @@
     <ProjectReference Include="..\..\src\Xrmd.Workflows\Xrmd.Workflows.csproj" />
     <!-- Plan 2.7a, Task 4: PostgresDdlTests write the DDL in the PostgreSQL dialect. -->
     <ProjectReference Include="..\..\src\Xrmd.Storage.PostgreSql\Xrmd.Storage.PostgreSql.csproj" />
+    <ProjectReference Include="..\..\src\Xrmd.Sdk.Adapters\Xrmd.Sdk.Adapters.csproj" />
   </ItemGroup>
 
 </Project>

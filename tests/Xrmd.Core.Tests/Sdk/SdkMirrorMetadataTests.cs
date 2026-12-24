@@ -199,7 +199,7 @@ public sealed class SdkMirrorMetadataTests
     }
 
     /// <summary>
-    /// The hook names no SDK type and holds only BCL or own statics, so touching it (the module initializer of <c>Xrmd.Metadata</c>
+    /// The hook names no SDK type and holds only BCL or own statics, so touching it (the module initializer of the bridge's module
     /// does) never loads the Microsoft SDK.
     /// </summary>
     [Fact]
@@ -224,7 +224,7 @@ public sealed class SdkMirrorMetadataTests
     }
 
     /// <summary>
-    /// The module initializer of <c>Xrmd.Metadata</c> touches the hook only, never <see cref="SdkMirror"/> (whose static constructor
+    /// The module initializer of the bridge's module touches the hook only, never <see cref="SdkMirror"/> (whose static constructor
     /// loads the SDK): every method and field its body references belongs to the hook, the bridge (its converter and the compiler's
     /// delegate cache) or the delegate type.
     /// </summary>
@@ -242,7 +242,7 @@ public sealed class SdkMirrorMetadataTests
     }
 
     /// <summary>
-    /// Run for real: in a fresh load context, running the module initializer of <c>Xrmd.Metadata</c> installs the converter without
+    /// Run for real: in a fresh load context, running the module initializer of the bridge's module installs the converter without
     /// loading the Microsoft SDK (it would load into that context, from the test's output folder, if anything needed it).
     /// </summary>
     [Fact]

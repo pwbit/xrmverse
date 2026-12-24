@@ -3,8 +3,9 @@
   <!--
     The Microsoft SDK adapters (S.2i3c1, Decision 3): what an organization on the Microsoft SDK needs of the host. Only the host
     references this project among the product projects, without its assembly; the test projects that test the code moved here reference
-    it (S.2i3c3, Decision 3). The assembly ships beside Xrmd.Host.dll and the host loads it by path. No package
-    reference: the SDK compile reference comes through Xrmd.Abstractions, as for every product project.
+    it (S.2i3c3, Decision 3). The assembly ships beside Xrmd.Host.dll and the host loads it by path. Its one package reference is
+    the Microsoft SDK, compile-only (ExcludeAssets="runtime"): since S.2i3c5 this is the only product project that compiles against it,
+    and nothing of the SDK ships (S.2i3c5, Decision 7).
   -->
 
   <ItemGroup>
@@ -15,20 +16,36 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="Microsoft.PowerPlatform.Dataverse.Client" Version="1.2.27" ExcludeAssets="runtime" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- For the custom workflow activity runner's Inputs, Arguments, ActivityArgument and Stopped. -->
     <InternalsVisibleTo Include="Xrmd.Workflows.Tests" />
     <!--
       For MetadataOperationsSdk.ModelRequestOf, which the metadata write and solution removal twins call, and CoreResponses,
-      SdkChainEdge.InnerRequest and the internal members of CoreSdkBoundary, which the core and chain twins call.
+      SdkChainEdge.InnerRequest and the internal members of CoreSdkBoundary, which the core and chain twins call; and the
+      internals of the moved converters that the integration tests read.
     -->
     <InternalsVisibleTo Include="Xrmd.Integration.Tests" />
     <!--
       For the internals of the moved pipeline code that the pipeline tests read: the serializer's counters and views, the SDK chain edge
-      and its entry, the custom API checks and the WebhookSender constructor that takes its HttpMessageHandler (S.2i3c4, Decision 3).
+      and its entry, the custom API checks, the workflow activity check's cached reference paths and the WebhookSender constructor that
+      takes its HttpMessageHandler (S.2i3c4, Decision 3).
     -->
     <InternalsVisibleTo Include="Xrmd.Pipeline.Tests" />
     <!-- For AsyncContextSerializer.WarmUpSdk, which the race probe calls like the plug-in loader does. -->
     <InternalsVisibleTo Include="Xrmd.Pipeline.RaceProbe" />
+    <!--
+      For SdkMetadataView.ModelOf, which the test fakes of IMetadataStore that keep SDK fixtures call, and SdkTwin, which the Web API
+      tests call (S.2i3c5, Decision 3).
+    -->
+    <InternalsVisibleTo Include="Xrmd.Core.Tests" />
+    <InternalsVisibleTo Include="Xrmd.Query.Tests" />
+    <InternalsVisibleTo Include="Xrmd.Security.Tests" />
+    <InternalsVisibleTo Include="Xrmd.WebApi.Tests" />
+    <!-- For SdkViewCache, ComputedColumnRulesSdk.ValidateDefinition and the other internals of the moved metadata code that the metadata tests read (S.2i3c5, Decision 3). -->
+    <InternalsVisibleTo Include="Xrmd.Metadata.Tests" />
   </ItemGroup>
 
 </Project>

@@ -211,8 +211,8 @@ public sealed class SolutionTransferTwinTests(XrmdFixture fx)
     /// The SDK use of <c>Xrmd.Solution</c> is under <c>Sdk/</c> (S.2g2c): no other source file of the project (bin and obj skipped) has,
     /// outside comments and string literals, a using directive of an SDK namespace (<c>Microsoft.Xrm.Sdk</c>, <c>Microsoft.Crm.Sdk</c>,
     /// <c>Microsoft.PowerPlatform.Dataverse</c>, <c>Xrmd.Metadata.Sdk</c>, whose extension methods return SDK views without naming a
-    /// type) or a name qualified by one (the rule of <c>SdkUsageTests</c>); and <c>Sdk/</c> holds
-    /// exactly the file kept until S.2i3 (S.2i2a, Decision 4).
+    /// type) or a name qualified by one (the rule of <c>SdkUsageTests</c>); and <c>Sdk/</c> holds no file: the one kept until S.2i3
+    /// (S.2i2a, Decision 4) is in the SDK adapters (S.2i3c5, Decision 2).
     /// </summary>
     [Fact]
     public void Solution_sdk_use_is_under_sdk()
@@ -235,7 +235,7 @@ public sealed class SolutionTransferTwinTests(XrmdFixture fx)
             })
             .ToList();
         outside.Should().BeEmpty();
-        files.Where(f => f.StartsWith("Sdk/", StringComparison.Ordinal)).Should().BeEquivalentTo("Sdk/MetadataRequestRules.Sdk.cs");
+        files.Where(f => f.StartsWith("Sdk/", StringComparison.Ordinal)).Should().BeEmpty();
     }
 
     /// <summary>

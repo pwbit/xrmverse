@@ -61,19 +61,17 @@ public sealed class SdkPackageTests
     [Fact]
     public void Pinned_version_matches_the_package_reference()
     {
-        foreach (var file in new[] { "src/Xrmd.Abstractions/Xrmd.Abstractions.csproj", "src/Xrmd.Schema/Xrmd.Schema.csproj", "tests/Directory.Build.props" })
+        foreach (var file in new[] { "src/Xrmd.Sdk.Adapters/Xrmd.Sdk.Adapters.csproj", "tests/Directory.Build.props" })
         {
             Reference(file).Attribute("Version")!.Value.Should().Be(SdkPackage.Version, file);
         }
     }
 
     [Fact]
-    public void Abstractions_and_schema_reference_the_sdk_compile_only()
+    public void The_adapters_reference_the_sdk_compile_only()
     {
-        foreach (var file in new[] { "src/Xrmd.Abstractions/Xrmd.Abstractions.csproj", "src/Xrmd.Schema/Xrmd.Schema.csproj" })
-        {
-            Reference(file).Attribute("ExcludeAssets")!.Value.Should().Be("runtime", file);
-        }
+        const string adapters = "src/Xrmd.Sdk.Adapters/Xrmd.Sdk.Adapters.csproj";
+        Reference(adapters).Attribute("ExcludeAssets")!.Value.Should().Be("runtime", adapters);
 
         Reference("tests/Directory.Build.props").Attribute("ExcludeAssets").Should().BeNull("tests need the SDK at runtime");
     }

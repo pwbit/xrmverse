@@ -22,9 +22,8 @@
     <!-- For the CustomApiRegistry constructor that takes its definitions from a delegate. -->
     <InternalsVisibleTo Include="Xrmd.WebApi.Tests" />
     <!--
-      For the ModelWebhookSender constructor that takes its HttpMessageHandler, the worker's jobs and the other internals the pipeline
-      tests read; the workflow activity check's cached reference paths and the WebhookSender constructor are in the SDK adapters
-      (S.2i3c4, Decision 3).
+      For the ModelWebhookSender constructor that takes its HttpMessageHandler, the worker's jobs and the other internals of the
+      pipeline that the pipeline tests read (S.2i3c4, Decision 3).
     -->
     <InternalsVisibleTo Include="Xrmd.Pipeline.Tests" />
     <!-- For the worker's test seam around the delete of a succeeded job. -->

@@ -7,7 +7,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.PowerPlatform.Dataverse.Client" Version="1.2.27" ExcludeAssets="runtime" />
     <PackageReference Include="YamlDotNet" Version="18.1.2" />
   </ItemGroup>
 

@@ -3,10 +3,11 @@ using System.Runtime.CompilerServices;
 namespace Xrmd.Abstractions.Sdk;
 
 /// <summary>
-/// The hook through which <see cref="SdkMirror"/> gives the SDK form of a model metadata value (S.2e3c3b2b2, Decision 3): the
-/// converter <c>Xrmd.Metadata</c> installs from its module initializer, and its suspension (a test seam). This class names no SDK
-/// type and holds only BCL statics, so the module initializer of <c>Xrmd.Metadata</c> can install the converter without running
-/// <see cref="SdkMirror"/>'s static constructor (which loads the Microsoft SDK): loading <c>Xrmd.Metadata</c> never requires the SDK.
+/// The hook through which <c>SdkMirror</c> gives the SDK form of a model metadata value (S.2e3c3b2b2, Decision 3): the converter
+/// the SDK adapters' module (where the bridge is since S.2i3c5, Decision 5) installs from its module initializer, and its suspension
+/// (a test seam). This class names no SDK type and holds only BCL statics, so the module initializer of the SDK adapters' module can
+/// install the converter without running <c>SdkMirror</c>'s static constructor (which loads the Microsoft SDK): loading the bridge's
+/// module never requires the SDK.
 /// </summary>
 internal static class MetadataTwins
 {
@@ -20,11 +21,12 @@ internal static class MetadataTwins
     /// The assembly-qualified name of the type whose module installs the converter (<c>SdkMetadataBridge</c>); a test pins it to
     /// that type, so a rename fails there.
     /// </summary>
-    internal const string Installer = "Xrmd.Metadata.SdkMetadataBridge, Xrmd.Metadata";
+    internal const string Installer = "Xrmd.Metadata.SdkMetadataBridge, Xrmd.Sdk.Adapters";
 
     /// <summary>
-    /// Installs the converter that gives the SDK form of a model metadata value (see the remarks of <see cref="SdkMirror"/>);
-    /// <c>Xrmd.Metadata</c> installs it from its module initializer. Installing the same delegate again does nothing.
+    /// Installs the converter that gives the SDK form of a model metadata value (see the remarks of <c>SdkMirror</c>); the SDK
+    /// adapters' module (where the bridge is since S.2i3c5, Decision 5) installs it from its module initializer. Installing the same
+    /// delegate again does nothing.
     /// </summary>
     /// <exception cref="InvalidOperationException">Another converter is already installed.</exception>
     internal static void Install(Func<object, object> toSdk)
@@ -49,9 +51,10 @@ internal static class MetadataTwins
     }
 
     /// <summary>
-    /// The installed converter, or null when it is suspended or none is installed. When none is installed yet, the module of
-    /// <c>Xrmd.Metadata</c> is initialized first: its initializer installs the converter, and a module initializer runs only when its
-    /// module is first touched, which a model definition built without <c>Xrmd.Metadata</c> code would not do.
+    /// The installed converter, or null when it is suspended or none is installed. When none is installed yet, the SDK adapters'
+    /// module (where the bridge is since S.2i3c5, Decision 5) is initialized first: its initializer installs the converter, and a
+    /// module initializer runs only when its module is first touched, which a model definition built without that module's code would
+    /// not do.
     /// </summary>
     internal static Func<object, object>? Converter()
     {

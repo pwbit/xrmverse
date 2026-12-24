@@ -1,0 +1,137 @@
+=== set-up: a table with one row, the test plug-in assembly and five types ===
+=== QueryPlugin, stage 20, RetrieveMultiple of a pb_metadatatwin, configuration edit|pb_name ===
+answer: 200 | - | -
+result row:
+  @odata.etag: {etag}
+  pb_metadatatwinid: String "{id:1}"
+  pb_name: String "set-up row"
+=== QueryPlugin, stage 20, RetrieveMultiple of a pb_metadatatwin, configuration replace|<fetch> ===
+answer: 200 | - | -
+result row:
+  pb_metadatatwinid: String "{id:1}"
+  pb_name: String "set-up row"
+=== ContextDumpPlugin, stage 40, RetrieveMultiple of a pb_metadatatwin, configuration pb_metadatatwin ===
+answer: 200 | - | -
+result row:
+  @odata.etag: {etag}
+  pb_metadatatwinid: String "{id:1}"
+  pb_name: String "set-up row"
+pb_metadatatwins {id:2}:
+  pb_name: String "RetrieveMultiple|40|0|1"
+  pb_data: String (lines)
+    | Seq: 1
+    | Context: @obj{load}-1
+    |   AuthenticatedUserId: Guid:{id:3}
+    |   BusinessUnitId: Guid:{id:4}
+    |   CorrelationId: Guid:{id:5}
+    |   Depth: Int32:1
+    |   EnvironmentId: null
+    |   InitiatingUserAgent: null
+    |   InitiatingUserApplicationId: Guid:{id:6}
+    |   InitiatingUserAzureActiveDirectoryObjectId: Guid:{id:6}
+    |   InitiatingUserId: Guid:{id:3}
+    |   InputParameters: ParameterCollection[1] @obj{load}-2
+    |     Query: QueryExpression
+    |       EntityName: String:"pb_metadatatwin"
+    |       ColumnSet: ColumnSet
+    |         AllColumns: Boolean:False
+    |         Columns: DataCollection[0] @obj{load}-3
+    |       Criteria: FilterExpression
+    |         FilterOperator: LogicalOperator:And
+    |         Conditions: [0]
+    |         Filters: [0]
+    |       Orders: [0]
+    |       LinkEntities: [0]
+    |       TopCount: null
+    |       Distinct: Boolean:False
+    |       NoLock: Boolean:False
+    |       PageInfo: PagingInfo
+    |         Count: Int32:0
+    |         PageNumber: Int32:0
+    |         PagingCookie: null
+    |         ReturnTotalRecordCount: Boolean:False
+    |   IsApplicationUser: Boolean:False
+    |   IsExecutingOffline: Boolean:False
+    |   IsInTransaction: Boolean:True
+    |   IsOfflinePlayback: Boolean:False
+    |   IsPortalsClientCall: Boolean:False
+    |   IsolationMode: Int32:2
+    |   MessageName: String:"RetrieveMultiple"
+    |   Mode: Int32:0
+    |   OperationCreatedOn: DateTime:{date}
+    |   OperationId: Guid:{id:7}
+    |   OrganizationId: Guid:{id:8}
+    |   OrganizationName: String:"Test Org"
+    |   OutputParameters: ParameterCollection[1] @obj{load}-4
+    |     BusinessEntityCollection: EntityCollection @obj{load}-5
+    |       EntityName: String:"pb_metadatatwin"
+    |       Entities: DataCollection[1] @obj{load}-6
+    |         [0]: Entity(pb_metadatatwin) @obj{load}-7
+    |           Id: Guid:{id:1}
+    |           EntityState: null
+    |           RowVersion: {rowversion}
+    |           Attributes: AttributeCollection[3] @obj{load}-8
+    |             pb_metadatatwinid: Guid:{id:1}
+    |             pb_name: String:"set-up row"
+    |             versionnumber: Int64:{rowversion}
+    |           FormattedValues: FormattedValueCollection[0] @obj{load}-9
+    |           KeyAttributes: KeyAttributeCollection[0] @obj{load}-10
+    |           RelatedEntities: RelatedEntityCollection[0] @obj{load}-11
+    |       MoreRecords: Boolean:False
+    |       PagingCookie: String:"<cookie page="1"><pb_metadatatwinid last="{{id:1}}" first="{{id:1}}" /></cookie>"
+    |       TotalRecordCount: Int32:-1
+    |       TotalRecordCountLimitExceeded: Boolean:False
+    |   OwningExtension: EntityReference @obj{load}-12
+    |     LogicalName: String:"sdkmessageprocessingstep"
+    |     Id: Guid:{id:9}
+    |     Name: String:"metadata twin ContextDumpPlugin RetrieveMultiple pb_metadatatwin 40"
+    |     KeyAttributes: KeyAttributeCollection[0] @obj{load}-13
+    |     RowVersion: null
+    |   ParentContext: null
+    |   PortalsContactId: Guid:{id:6}
+    |   PostEntityImages: EntityImageCollection[0] @obj{load}-14
+    |   PostEntityImagesCollection: EntityImageCollection[][0] @obj{load}-15
+    |   PreEntityImages: EntityImageCollection[0] @obj{load}-16
+    |   PreEntityImagesCollection: EntityImageCollection[][0] @obj{load}-17
+    |   PrimaryEntityId: Guid:{id:6}
+    |   PrimaryEntityName: String:"pb_metadatatwin"
+    |   RequestId: Guid:{id:10}
+    |   SecondaryEntityName: String:"none"
+    |   SharedVariables: ParameterCollection[1] @obj{load}-18
+    |     dump: Int32:40
+    |   Stage: Int32:40
+    |   TenantId: Guid:{id:6}
+    |   UserAzureActiveDirectoryObjectId: Guid:{id:6}
+    |   UserId: Guid:{id:3}
+  createdby: EntityReference systemuser {id:3}
+=== NonPipelineCallsPlugin, stage 20, Create of a pb_metadatatwin, empty configuration ===
+answer: 204 | - | -
+pb_metadatatwins {id:11}:
+  pb_name: String "Metadata twin NonPipelineCallsPlugin, stage 20, Create of a pb_metadatatwin, empty configuration"
+  pb_data: String "user={id:3}|bu={id:4}|org={id:8}|entity=pb_metadatatwin|attr=pb_name"
+  createdby: EntityReference systemuser {id:3}
+=== NonPipelineCallsPlugin, stage 20, Create of a pb_metadatatwin, configuration system ===
+answer: 204 | - | -
+pb_metadatatwins {id:12}:
+  pb_name: String "Metadata twin NonPipelineCallsPlugin, stage 20, Create of a pb_metadatatwin, configuration system"
+  pb_data: String "user={id:13}|bu={id:4}|org={id:8}|entity=pb_metadatatwin|attr=pb_name"
+  createdby: EntityReference systemuser {id:3}
+=== TypedResponsesPlugin, stage 40, Create of an account, configuration pb_metadatatwin ===
+answer: 204 | - | -
+accounts {id:14}:
+  name: String "Metadata twin TypedResponsesPlugin, stage 40, Create of an account, configuration pb_metadatatwin"
+  createdby: EntityReference systemuser {id:3}
+pb_metadatatwins {id:15}:
+  pb_name: String "typed"
+  pb_data: null
+  createdby: EntityReference systemuser {id:3}
+pb_metadatatwins {id:16}:
+  pb_name: String "typed-result"
+  pb_data: String "output=True;created={id:15};rows=1;name=typed"
+  createdby: EntityReference systemuser {id:3}
+=== TryExecutePlugin, stage 20, Create of a pb_metadatatwin, configuration RetrieveEntity ===
+answer: 204 | - | -
+pb_metadatatwins {id:17}:
+  pb_name: String "Metadata twin TryExecutePlugin, stage 20, Create of a pb_metadatatwin, configuration RetrieveEntity"
+  pb_data: String "caught -2147220989|Required parameter 'LogicalName' of request 'RetrieveEntity' is missing."
+  createdby: EntityReference systemuser {id:3}

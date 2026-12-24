@@ -26,7 +26,7 @@ namespace Xrmd.Integration.Tests;
 /// </summary>
 [Collection("xrmd")]
 public sealed class SdkAdaptersPipelineTwinTests(XrmdFixture fx, CustomActivityHosts hosts, ITestOutputHelper output)
-    : IClassFixture<CustomActivityHosts>
+    : IClassFixture<CustomActivityHosts>, IDisposable
 {
     private const string TwinDirectory = "sdk-adapters-pipeline-twin";
     private const string Log = "pb_pipelinetwin";
@@ -66,7 +66,7 @@ public sealed class SdkAdaptersPipelineTwinTests(XrmdFixture fx, CustomActivityH
     [Fact]
     public async Task Plugin_runs_are_todays()
     {
-        var host = await hosts.WithSdkAsync(fx, output);
+        var host = await hosts.WithSdkAsync(fx, output, webhooksOnAnyPort: true);
         var file = new StringBuilder();
         await SetUpAsync(host, file);
 
@@ -92,6 +92,8 @@ public sealed class SdkAdaptersPipelineTwinTests(XrmdFixture fx, CustomActivityH
 
         CoreDump.AssertGolden("plugin-runs.txt", Normalized(file.ToString(), host.Url), TwinDirectory);
     }
+
+    public void Dispose() => _http.Dispose();
 
     /// <summary>
     /// The table <c>pb_pipelinetwin</c> (<c>pb_name</c>, <c>pb_data</c>), plug-in tracing for every run, the environment variable
@@ -290,7 +292,7 @@ public sealed class SdkAdaptersPipelineTwinTests(XrmdFixture fx, CustomActivityH
     /// What a case registered (removed at its end) and its run: the run's answer and, for an asynchronous step, the record its job
     /// regards.
     /// </summary>
-    private sealed record Arranged(Guid[] Steps, List<Guid> Images, Func<Task<((HttpStatusCode Status, string Body) Answer, Guid? Job)>> Run);
+    private sealed record Arranged(Guid[] Steps, List<Guid> Images, Func<Task<((HttpStatusCode Status, string Body) Answer, Guid? Regarding)>> Run);
 
     /// <summary>A step of the test plug-in type <paramref name="plugin"/> with its configuration.</summary>
     private Task<Guid> StepAsync(CustomActivityHost host, string plugin, string message, string entity, int stage, string configuration,
@@ -416,14 +418,17 @@ public sealed class SdkAdaptersPipelineTwinTests(XrmdFixture fx, CustomActivityH
     }
 
     /// <summary>
-    /// A JSON value with its kind: <c>null</c>, <c>Int32 n</c>, <c>Boolean True</c>, <c>String "…"</c> on one line, or, for a text
-    /// of several lines, <c>String (lines)</c> and each line after <c>    | </c>.
+    /// A JSON value with its kind: <c>null</c>, <c>Int32 n</c>, <c>Number n</c> (another number, its JSON text), <c>Boolean True</c>,
+    /// <c>Json …</c> (an object or an array, its JSON text), <c>String "…"</c> on one line, or, for a text of several lines,
+    /// <c>String (lines)</c> and each line after <c>    | </c>.
     /// </summary>
     private static string Value(JsonNode? node)
     {
         if (node is null) return "null";
+        if (node is JsonObject or JsonArray) return "Json " + node.ToJsonString();
         var value = node.AsValue();
         if (value.TryGetValue<int>(out var number)) return "Int32 " + number.ToString(CultureInfo.InvariantCulture);
+        if (value.GetValueKind() == System.Text.Json.JsonValueKind.Number) return "Number " + value.ToJsonString();
         if (value.TryGetValue<bool>(out var flag)) return "Boolean " + (flag ? "True" : "False");
         var text = value.GetValue<string>().Replace("\r\n", "\n", StringComparison.Ordinal);
         if (!text.Contains('\n', StringComparison.Ordinal)) return $"String \"{text}\"";

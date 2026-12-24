@@ -11,4 +11,30 @@
   <ItemGroup Condition="!$(MSBuildProjectName.StartsWith('Xrmd.TestPlugins')) And '$(MSBuildProjectName)' != 'Xrmd.TestWorkflowActivities' And '$(MSBuildProjectName)' != 'Xrmd.Model.Tests'">
     <PackageReference Include="Microsoft.PowerPlatform.Dataverse.Client" Version="1.2.27" />
   </ItemGroup>
+
+  <!--
+    Native libraries of other operating systems stay out of the test folders (S.2i3c5). Every test project that references
+    Xrmd.Core, directly or through Xrmd.Sdk.Adapters, gets SkiaSharp's native assets through Xrmd.Files: about 470 MB per
+    folder, most of it the Windows libSkiaSharp.dll and .pdb files (win-x86, win-x64, win-arm64, about 320 MB) and macOS's.
+    A test runs only on the machine that built it, so the native assets of another operating system are never loaded there;
+    with sixteen such folders they filled the CI runner's disk. Only the copy into the test folders (and their deps.json)
+    changes: the operating system's own native assets, every managed RID-specific asset and the product projects' outputs
+    (the published host among them) are untouched.
+  -->
+  <Target Name="XrmdDropForeignNativeAssets" AfterTargets="ResolvePackageAssets">
+    <PropertyGroup>
+      <_XrmdHostOs Condition="$([MSBuild]::IsOSPlatform('Windows'))">win</_XrmdHostOs>
+      <_XrmdHostOs Condition="$([MSBuild]::IsOSPlatform('OSX'))">osx</_XrmdHostOs>
+      <_XrmdHostOs Condition="$([MSBuild]::IsOSPlatform('Linux'))">linux</_XrmdHostOs>
+    </PropertyGroup>
+    <ItemGroup Condition="'$(_XrmdHostOs)' != ''">
+      <_XrmdForeignNative Include="@(RuntimeTargetsCopyLocalItems)"
+                          Condition="'%(RuntimeTargetsCopyLocalItems.AssetType)' == 'native'
+                                     And !$([System.String]::Copy('%(RuntimeTargetsCopyLocalItems.RuntimeIdentifier)').StartsWith('$(_XrmdHostOs)'))
+                                     And ($([System.String]::Copy('%(RuntimeTargetsCopyLocalItems.RuntimeIdentifier)').StartsWith('win'))
+                                          Or $([System.String]::Copy('%(RuntimeTargetsCopyLocalItems.RuntimeIdentifier)').StartsWith('osx'))
+                                          Or $([System.String]::Copy('%(RuntimeTargetsCopyLocalItems.RuntimeIdentifier)').StartsWith('linux')))" />
+      <RuntimeTargetsCopyLocalItems Remove="@(_XrmdForeignNative)" />
+    </ItemGroup>
+  </Target>
 </Project>

@@ -643,12 +643,19 @@ public sealed class CustomActivityHosts : IAsyncLifetime
     private readonly List<string> _sdks = [];
     private CustomActivityHost? _withSdk, _withoutSdk;
 
-    public async Task<CustomActivityHost> WithSdkAsync(XrmdFixture fx, ITestOutputHelper output)
+    /// <summary>
+    /// The host whose SDK folder has the workflow SDK; with <paramref name="webhooksOnAnyPort"/>, one whose webhooks may post to any
+    /// port (<c>Pipeline:WebhookAllowAnyPort</c>), for a test whose webhook posts to a receiver of its own on 127.0.0.1 and a free port
+    /// (S.2i3c4, Decision 8).
+    /// </summary>
+    public async Task<CustomActivityHost> WithSdkAsync(XrmdFixture fx, ITestOutputHelper output, bool webhooksOnAnyPort = false)
     {
         await _gate.WaitAsync();
         try
         {
-            return _withSdk = _withSdk is { Broken: false } ? _withSdk : await StartAsync(fx, output, withWorkflowSdk: true);
+            return _withSdk = _withSdk is { Broken: false } && _withSdk.WebhooksOnAnyPort == webhooksOnAnyPort
+                ? _withSdk
+                : await StartAsync(fx, output, withWorkflowSdk: true, webhooksOnAnyPort);
         }
         finally
         {
@@ -661,7 +668,7 @@ public sealed class CustomActivityHosts : IAsyncLifetime
         await _gate.WaitAsync();
         try
         {
-            return _withoutSdk = _withoutSdk is { Broken: false } ? _withoutSdk : await StartAsync(fx, output, withWorkflowSdk: false);
+            return _withoutSdk = _withoutSdk is { Broken: false } ? _withoutSdk : await StartAsync(fx, output, withWorkflowSdk: false, false);
         }
         finally
         {
@@ -669,12 +676,12 @@ public sealed class CustomActivityHosts : IAsyncLifetime
         }
     }
 
-    private async Task<CustomActivityHost> StartAsync(XrmdFixture fx, ITestOutputHelper output, bool withWorkflowSdk)
+    private async Task<CustomActivityHost> StartAsync(XrmdFixture fx, ITestOutputHelper output, bool withWorkflowSdk, bool webhooksOnAnyPort)
     {
         var sdk = await PublishedApps.InstalledSdkAsync(withWorkflow: withWorkflowSdk);
         _sdks.Add(sdk);
         File.Exists(Path.Combine(sdk, SdkPackage.Workflow.AssemblyFileName)).Should().Be(withWorkflowSdk);
-        var host = await CustomActivityHost.StartAsync(fx, sdk, output);
+        var host = await CustomActivityHost.StartAsync(fx, sdk, output, webhooksOnAnyPort);
         _started.Add(host);
         return host;
     }
@@ -711,11 +718,12 @@ public sealed class CustomActivityHost : IAsyncDisposable
     private readonly RunningProcess _process;
     private readonly HttpClient _http = new() { Timeout = TimeSpan.FromMinutes(3) };
 
-    private CustomActivityHost(XrmdFixture fx, RunningProcess process, string database)
+    private CustomActivityHost(XrmdFixture fx, RunningProcess process, string database, bool webhooksOnAnyPort)
     {
         _fx = fx;
         _process = process;
         Database = database;
+        WebhooksOnAnyPort = webhooksOnAnyPort;
         Admin = Client(fx.AdminObjectId);
     }
 
@@ -727,6 +735,9 @@ public sealed class CustomActivityHost : IAsyncDisposable
 
     public string Database { get; }
 
+    /// <summary>True when the host's webhooks may post to any port (<c>Pipeline:WebhookAllowAnyPort</c>).</summary>
+    public bool WebhooksOnAnyPort { get; }
+
     public string ConnectionString => TestProvider.WithDatabase(_fx.ConnectionString, Database);
 
     public PublishedWebApiClient Admin { get; }
@@ -735,7 +746,7 @@ public sealed class CustomActivityHost : IAsyncDisposable
 
     public PublishedWebApiClient Client(Guid objectId) => new(_http, () => Url, _fx.BaseUrl, objectId);
 
-    public static async Task<CustomActivityHost> StartAsync(XrmdFixture fx, string sdk, ITestOutputHelper output)
+    public static async Task<CustomActivityHost> StartAsync(XrmdFixture fx, string sdk, ITestOutputHelper output, bool webhooksOnAnyPort = false)
     {
         var database = "wfact_" + Guid.NewGuid().ToString("N")[..10];
         var psi = await PublishedApps.HostStartInfoAsync(sdk);
@@ -751,15 +762,15 @@ public sealed class CustomActivityHost : IAsyncDisposable
         psi.Environment["Pipeline__AsyncWorkerEnabled"] = "true";
         psi.Environment["Pipeline__AsyncPollInterval"] = "00:00:01";
         psi.Environment["Pipeline__PluginTimeout"] = PluginTimeout.ToString("c");
-        // A webhook of a test posts to a receiver of its own on 127.0.0.1 and a free port (S.2i3c4, Decision 8).
-        psi.Environment["Pipeline__WebhookAllowAnyPort"] = "true";
+        // Only for a test whose webhook posts to a receiver of its own on 127.0.0.1 and a free port (S.2i3c4, Decision 8).
+        if (webhooksOnAnyPort) psi.Environment["Pipeline__WebhookAllowAnyPort"] = "true";
         psi.Environment["Files__FileSystem__Root"] = PublishedApps.NewFolder("files");
 
         var process = new RunningProcess(psi, line =>
         {
             try { output.WriteLine(line); } catch (InvalidOperationException) { }
         });
-        var host = new CustomActivityHost(fx, process, database);
+        var host = new CustomActivityHost(fx, process, database, webhooksOnAnyPort);
         try
         {
             await host.WaitUntilHealthyAsync();

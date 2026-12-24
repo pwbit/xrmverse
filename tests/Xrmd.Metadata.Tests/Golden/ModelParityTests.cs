@@ -17,7 +17,7 @@ namespace Xrmd.Metadata.Tests.Golden;
 public sealed class ModelParityTests
 {
     private const string SeedPrefix = "Xrmd.Metadata.Seed.";
-    private static readonly Assembly SeedAssembly = typeof(MetadataSerializer).Assembly;
+    private static readonly Assembly SeedAssembly = typeof(SystemSeed).Assembly;
     private static readonly Assembly SdkAssembly = typeof(EntityMetadata).Assembly;
     private static readonly Assembly ModelAssembly = typeof(WireTypeAttribute).Assembly;
 

@@ -40,6 +40,7 @@
     <ProjectReference Include="..\..\src\Xrmd.Schema\Xrmd.Schema.csproj" />
     <!-- Test only: the in-memory org applies the plan with the store's helpers and checks it against the server's rules. -->
     <ProjectReference Include="..\..\src\Xrmd.Solution\Xrmd.Solution.csproj" />
+    <ProjectReference Include="..\..\src\Xrmd.Sdk.Adapters\Xrmd.Sdk.Adapters.csproj" />
   </ItemGroup>
 
   <ItemGroup>

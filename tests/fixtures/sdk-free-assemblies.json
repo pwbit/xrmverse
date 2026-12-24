@@ -1,8 +1,3 @@
 {
-  "referenceSdk": [
-    "Xrmd.Abstractions",
-    "Xrmd.Metadata",
-    "Xrmd.Query",
-    "Xrmd.Solution"
-  ]
+  "referenceSdk": []
 }

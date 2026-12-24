@@ -18,7 +18,7 @@ namespace Xrmd.Pipeline.Bulk;
 /// <remarks>
 /// This class is the model half (S.2e3c3a Decision 3) and names no SDK type; the SDK half, for the callers still on the SDK, is
 /// <c>BulkTargetsSdk</c> in <c>Xrmd.Sdk.Adapters/Pipeline/Sdk/MergeStages.Sdk.cs</c> (in the SDK adapters since S.2i3c4,
-/// Decision 2) (Decision 4; a class of its own since S.2i3a, Decision 2). Both raise their faults through the text helpers below,
+/// Decision 2; a class of its own since S.2i3a, Decision 2; S.2e3c3a, Decision 4). Both raise their faults through the text helpers below,
 /// so a fault has the same code, status and text whichever half raises it.
 /// </remarks>
 public static class BulkTargets

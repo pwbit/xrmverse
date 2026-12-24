@@ -11,6 +11,8 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="Xrmd.Query.Tests" />
+    <!-- The SDK half of the QueryExpression reader, in the SDK adapters, raises the reader's refusals (ExpressionsRefusal, LinkDepthRefusal, FilterDepthRefusal, CompareColumnsRefusal) (S.2i3c5, Decision 3). -->
+    <InternalsVisibleTo Include="Xrmd.Sdk.Adapters" />
   </ItemGroup>
 
 </Project>

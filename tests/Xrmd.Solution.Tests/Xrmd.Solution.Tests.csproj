@@ -26,6 +26,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Xrmd.Solution\Xrmd.Solution.csproj" />
+    <ProjectReference Include="..\..\src\Xrmd.Sdk.Adapters\Xrmd.Sdk.Adapters.csproj" />
   </ItemGroup>
 
   <!-- The solution fixture folder and the zip builder shared with Xrmd.Integration.Tests. -->

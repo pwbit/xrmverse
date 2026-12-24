@@ -109,7 +109,7 @@ public static class MetadataCorpus
         Filling.Clear();
         var result = new List<(string, string, string)>();
 
-        var seedAssembly = typeof(MetadataSerializer).Assembly;
+        var seedAssembly = typeof(SystemSeed).Assembly;
         foreach (var resource in seedAssembly.GetManifestResourceNames()
                      .Where(r => r.StartsWith(SeedPrefix, StringComparison.Ordinal) && r.EndsWith(".json", StringComparison.Ordinal))
                      .OrderBy(r => r, StringComparer.Ordinal))

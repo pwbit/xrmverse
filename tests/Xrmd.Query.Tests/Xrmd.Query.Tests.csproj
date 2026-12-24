@@ -29,6 +29,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\Xrmd.Query\Xrmd.Query.csproj" />
     <ProjectReference Include="..\..\src\Xrmd.Storage.PostgreSql\Xrmd.Storage.PostgreSql.csproj" />
+    <ProjectReference Include="..\..\src\Xrmd.Sdk.Adapters\Xrmd.Sdk.Adapters.csproj" />
   </ItemGroup>
 
   <ItemGroup>

@@ -4,8 +4,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- Compile-time only: the Microsoft SDK is never shipped; customers install it with 'xrmd sdk install' (Plan 12). ExcludeAssets drops the runtime assets of the whole transitive closure, so the open-source runtime dependencies are re-declared below. -->
-    <PackageReference Include="Microsoft.PowerPlatform.Dataverse.Client" Version="1.2.27" ExcludeAssets="runtime" />
+    <!-- The open-source runtime dependencies of the Microsoft SDK, which customers install with 'xrmd sdk install' (Plan 12): they ship with the host so that the installed SDK finds them. The SDK's own compile-only reference is in Xrmd.Sdk.Adapters (S.2i3c5, Decision 7). -->
     <PackageReference Include="Microsoft.Identity.Client" Version="4.84.2" />
     <PackageReference Include="Microsoft.Identity.Client.Extensions.Msal" Version="4.84.2" />
     <PackageReference Include="System.ServiceModel.Http" Version="8.1.2" />
@@ -16,7 +15,7 @@
     <PackageReference Include="Microsoft.Extensions.Http" Version="3.1.9" />
     <PackageReference Include="System.Security.Permissions" Version="6.0.0" />
     <PackageReference Include="Microsoft.Data.SqlClient" Version="7.1.1" />
-    <!-- Transitive packages of the Dataverse client, pinned to patched versions (spec §10, ruling P8). -->
+    <!-- Transitive packages of the Microsoft SDK, pinned to patched versions (spec §10, ruling P8). -->
     <!-- pinned: fixes GHSA-23rf-6693-g89p, GHSA-37gx-xxp4-5rgx, GHSA-6588-8gv4-xfgh, GHSA-7hqp-7c5m-4vq6, GHSA-8q5v-6pqq-x66h, GHSA-c399-9853-6jmj, GHSA-cvvh-rhrc-wg4q, GHSA-g8r8-53c2-pm3f, GHSA-mmjf-rqrv-855v, GHSA-r955-8q5j-3h83, GHSA-vrv5-2jg9-4mmr, GHSA-w3x6-4m5h-cxqf -->
     <PackageReference Include="System.Security.Cryptography.Xml" Version="10.0.15" />
     <!-- pinned: fixes GHSA-846f-f764-76mx, GHSA-2fmv-rv2c-59x7 -->
@@ -31,8 +30,8 @@
   <ItemGroup>
     <!-- Test-only seam: SdkFreeResolver.OnResolving (plan S.2a). -->
     <InternalsVisibleTo Include="Xrmd.Core.Tests" />
-    <!-- The metadata converter of the mirror (MetadataTwins.Install, S.2e3c3b2b2): installed by Xrmd.Metadata's module initializer. -->
-    <InternalsVisibleTo Include="Xrmd.Metadata" />
+    <!-- The metadata converter of the mirror (MetadataTwins): the bridge in the SDK adapters installs it from its module initializer and the mirror reads it (S.2i3c5, Decision 3). -->
+    <InternalsVisibleTo Include="Xrmd.Sdk.Adapters" />
   </ItemGroup>
 
 </Project>

@@ -12,6 +12,8 @@
   <ItemGroup>
     <InternalsVisibleTo Include="Xrmd.Solution.Tests" />
     <InternalsVisibleTo Include="Xrmd.Integration.Tests" />
+    <!-- The SDK half of the metadata request rules, in the SDK adapters, shares the rules' internal members and ExportedSettings.AttributeDefaults (S.2i3c5, Decision 3). -->
+    <InternalsVisibleTo Include="Xrmd.Sdk.Adapters" />
   </ItemGroup>
 
   <ItemGroup>

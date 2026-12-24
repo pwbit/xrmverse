@@ -156,7 +156,7 @@ public static partial class ExportedSettings
     /// <summary>
     /// The properties of <paramref name="emptied"/> that are still null on <paramref name="copy"/> (after the server-owned steps): the
     /// mark of the copy (<see cref="EmptiedSettings"/>). The SDK edge needs it: the SDK form of a copy is its bridge
-    /// (<see cref="SdkMetadataBridge"/>), whose JSON carries no null a constructor overrides, so a property the SDK type's constructor
+    /// (<c>SdkMetadataBridge</c>), whose JSON carries no null a constructor overrides, so a property the SDK type's constructor
     /// sets (a column's <c>AttributeType</c> and <c>AttributeTypeName</c>, a file column's <c>IsValidForCreate</c> and
     /// <c>IsValidForUpdate</c>) would come back with that default instead of the null the read shows; the bridge sets the marked
     /// properties to null.

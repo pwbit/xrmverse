@@ -15,8 +15,7 @@ public sealed class ArchitectureTests
 
     private static readonly string[] DataverseClientAllowed =
     {
-        "src/Xrmd.Abstractions/Xrmd.Abstractions.csproj",
-        "src/Xrmd.Schema/Xrmd.Schema.csproj",
+        "src/Xrmd.Sdk.Adapters/Xrmd.Sdk.Adapters.csproj",
     };
 
     private const string DataverseClient = "Microsoft.PowerPlatform.Dataverse.Client";
@@ -35,11 +34,11 @@ public sealed class ArchitectureTests
     // ---- rules on the repository ----
 
     [Fact]
-    public void Dataverse_client_is_referenced_only_by_abstractions_and_schema()
+    public void Dataverse_client_is_referenced_only_by_the_adapters()
     {
         var violations = DataverseClientViolations(LoadBuildFiles());
 
-        violations.Should().BeEmpty("Microsoft.PowerPlatform.Dataverse.Client may be referenced only by Xrmd.Abstractions and Xrmd.Schema (spec §3)");
+        violations.Should().BeEmpty("Microsoft.PowerPlatform.Dataverse.Client may be referenced only by Xrmd.Sdk.Adapters (spec §3)");
     }
 
     [Fact]
@@ -63,7 +62,7 @@ public sealed class ArchitectureTests
         var files = LoadBuildFiles();
 
         files.Should().Contain(f => f.Path == adapters, "the SDK adapters project exists (S.2i3c1)");
-        files.Single(f => f.Path == adapters).Packages.Should().BeEmpty("the SDK adapters project has no package reference (S.2i3c1)");
+        files.Single(f => f.Path == adapters).Packages.Should().Equal(new[] { DataverseClient }, "the SDK adapters' one package is the Microsoft SDK, compile-only (S.2i3c5)");
         var references = files.Where(f => f.Path.StartsWith("src/", StringComparison.Ordinal)
                 && f.Path.EndsWith(".csproj", StringComparison.OrdinalIgnoreCase))
             .SelectMany(f => XDocument.Load(Path.Combine(RepoRoot, f.Path)).Descendants()
@@ -162,7 +161,7 @@ public sealed class ArchitectureTests
     {
         var files = new[]
         {
-            Build("src/Xrmd.Abstractions/Xrmd.Abstractions.csproj", DataverseClient),
+            Build("src/Xrmd.Sdk.Adapters/Xrmd.Sdk.Adapters.csproj", DataverseClient),
             Build("src/Xrmd.Schema/Xrmd.Schema.csproj", DataverseClient),
             Build("src/Xrmd.Core/Xrmd.Core.csproj", "microsoft.powerplatform.dataverse.client"),
             Build("tests/Xrmd.Core.Tests/Xrmd.Core.Tests.csproj", "xunit"),
@@ -172,9 +171,10 @@ public sealed class ArchitectureTests
 
         var violations = DataverseClientViolations(files);
 
-        violations.Should().HaveCount(2);
-        violations[0].Should().Contain("src/Xrmd.Core/Xrmd.Core.csproj");
-        violations[1].Should().Contain("Directory.Build.props").And.NotContain("tests/");
+        violations.Should().HaveCount(3);
+        violations[0].Should().Contain("src/Xrmd.Schema/Xrmd.Schema.csproj");
+        violations[1].Should().Contain("src/Xrmd.Core/Xrmd.Core.csproj");
+        violations[2].Should().Contain("Directory.Build.props").And.NotContain("tests/");
     }
 
     [Fact]
@@ -351,7 +351,7 @@ public sealed class ArchitectureTests
             .Where(f => f.Packages.Contains(DataverseClient, StringComparer.OrdinalIgnoreCase))
             .Where(f => !DataverseClientAllowed.Contains(f.Path, StringComparer.Ordinal))
             .Where(f => !f.Path.StartsWith("tests/", StringComparison.Ordinal)) // a test dependency, never shipped (Plan 12, B3)
-            .Select(f => $"{f.Path} references {DataverseClient}; only Xrmd.Abstractions and Xrmd.Schema may")
+            .Select(f => $"{f.Path} references {DataverseClient}; only Xrmd.Sdk.Adapters may")
             .ToList();
 
     private static List<string> CrmSdkViolations(IEnumerable<BuildFile> files) =>
