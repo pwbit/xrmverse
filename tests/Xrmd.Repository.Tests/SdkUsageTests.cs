@@ -143,7 +143,7 @@ public sealed class SdkUsageTests
         {
             var normalized = path.Replace('\\', '/');
             var parts = normalized.Split('/');
-            if (parts.Length < 3 || parts[0] != "src" || !path.EndsWith(".cs", StringComparison.OrdinalIgnoreCase)
+            if (parts.Length < 3 || parts[0] != "src" || !normalized.EndsWith(".cs", StringComparison.OrdinalIgnoreCase)
                 || parts.Skip(2).Any(p => p is "obj" or "bin"))
             {
                 continue;

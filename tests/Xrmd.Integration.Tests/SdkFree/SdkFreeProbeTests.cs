@@ -39,6 +39,7 @@ public sealed class SdkFreeProbeTests(XrmdFixture fx, ITestOutputHelper output) 
     [Fact]
     public async Task Tour_passes_on_a_standard_server()
     {
+        SdkFreeTour.Steps.Should().NotBeEmpty("the tour has steps");
         using var ctx = await StartAsync(await PublishedApps.InstalledSdkAsync(withWorkflow: true), "standard");
 
         var results = await RunTourAsync(ctx);
@@ -53,6 +54,7 @@ public sealed class SdkFreeProbeTests(XrmdFixture fx, ITestOutputHelper output) 
     [Fact]
     public async Task Tour_passes_in_an_organization_on_the_xrmverse_sdk()
     {
+        SdkFreeTour.Steps.Should().NotBeEmpty("the tour has steps");
         using var ctx = await StartAsync(PublishedApps.NewFolder("sdk-free-empty"), "none");
 
         var results = await RunTourAsync(ctx);
@@ -142,21 +144,7 @@ public sealed class SdkFreeProbeTests(XrmdFixture fx, ITestOutputHelper output) 
         var url = $"http://127.0.0.1:{SdkFreeTour.FreePort()}/";
         var work = PublishedApps.NewFolder("sdk-probe");
 
-        var psi = await PublishedApps.HostStartInfoAsync(sdk);
-        psi.Environment.Remove("XRMD_SDK_MODE");
-        psi.Environment["Sdk__Mode"] = mode;
-        psi.Environment["ASPNETCORE_URLS"] = url;
-        psi.Environment["ConnectionStrings__Org"] = TestProvider.WithDatabase(fx.ConnectionString, database);
-        psi.Environment["Storage__Provider"] = TestProvider.Setting(fx.Provider);
-        psi.Environment["Auth__Mode"] = "Development";
-        psi.Environment["Auth__Audience"] = url;
-        psi.Environment["Auth__DevSigningKey"] = DevTokenFactory.SigningKey;
-        psi.Environment["Seed__OrgName"] = XrmdFixture.OrgName;
-        psi.Environment["Seed__AdminObjectId"] = fx.AdminObjectId.ToString();
-        psi.Environment["Seed__AdminName"] = XrmdFixture.AdminName;
-        psi.Environment["Pipeline__AsyncWorkerEnabled"] = "false";
-        psi.Environment["Pipeline__WebhookAllowAnyPort"] = "true";
-        psi.Environment["Files__FileSystem__Root"] = PublishedApps.NewFolder("files");
+        var psi = await PublishedOrgHost.StartInfoAsync(fx, sdk, mode, url, database);
 
         var host = new RunningProcess(psi, Echo);
         _hosts.Add(host);

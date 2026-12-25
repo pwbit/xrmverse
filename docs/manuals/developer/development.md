@@ -115,6 +115,9 @@ failed steps or the assemblies. The shrink-only baselines the probe compared wit
 runs in its own process, the probe holds for every organization on the xrmverse SDK of an installation, mixed or not (see
 [The SDK chosen per organization](#the-sdk-chosen-per-organization-s2m1)). See
 [Organizations on the xrmverse SDK](../administrator/microsoft-sdk.md#organizations-on-the-xrmverse-sdk).
+`SdkFreeExtensionTests` starts the same published host in mode `none` with the asynchronous worker on and accepts webhooks there:
+the three authentication types, synchronous and asynchronous steps, images, failed deliveries, the CLI, and the refusals of the
+other service endpoint contracts and of a solution that carries a webhook.
 
 The step sections below record each step as it was merged. Those before S.2r1 name the SOAP organization service among the
 doors of the time; S.2r1 removed it (see [The SOAP organization service removed](#the-soap-organization-service-removed-s2r1)).
@@ -7021,6 +7024,63 @@ carried it change.
   10%. The tree before S.2a cannot build today's timing tests, so no direct comparison with it is made.
 
 S.2i4 is the last of the four parts of S.2i, so S.2i and S.2 are done.
+
+### Extensions without the Microsoft SDK (S.3)
+
+S.3 accepts webhooks in an organization on the xrmverse SDK, in the process of a published host with no Microsoft SDK folder,
+over the Web API and the CLI, and says in the manuals and the README how each kind of organization is extended. No answer, exit
+code, stored byte or loaded assembly changes.
+
+- **The scope** (S.3, Decision 1). xrmverse delivers webhooks only: a service endpoint of any contract but 8 (webhook) is refused
+  with 400 `0x80040203` in both kinds of organization, and Azure Service Bus and Event Hub endpoints stay a known issue. So the
+  service endpoints S.3 accepts are webhooks (`serviceendpoint` rows of contract 8) and their steps; the other contracts are
+  accepted as explicit refusals. Before S.3 the probe's tour covered one Http Header webhook on a synchronous step, and the services
+  twin pinned the request body of a Webhook Key delivery in both kinds of organization.
+- **The host** (S.3, Decision 2). `PublishedOrgHost.StartInfoAsync` holds the probe's start of a published host (every key and
+  value as before), and the probe calls it. The class fixture `SdkFreeExtensionHost` starts one published host in mode `none` with
+  an empty SDK folder, the asynchronous worker on (poll 250 ms, retry delay 1 s, one retry) and a webhook timeout of 10 s, on a
+  database of its own, then runs the tour's `host-start` step; a start failure is reported to every test of the class.
+- **The facts** (S.3, Decision 3). `SdkFreeExtensionTests`, each fact with its own receiver and names, its steps and endpoints
+  deleted afterwards, and the host output free of SDK-free refusals and unresolved services:
+  - a Webhook Key endpoint on a synchronous Create step: the query key, the `x-ms-dynamics-*` headers and the
+    `RemoteExecutionContext` body, whose top-level properties come in the order of the services twin's `none` delivery (the pin is
+    read, never written);
+  - a Query String endpoint on an asynchronous Update step with a post image: the update answers before the delivery, the job
+    succeeds, and the body carries the image with the new value;
+  - a failed synchronous delivery fails the request with `0x80050201` and rolls the record back; a failed asynchronous delivery ends
+    its job failed and keeps the record;
+  - every other contract (1 to 7 and 9 to 11) is refused with its label, and nothing is stored;
+  - a solution that carries a webhook is refused with the import's message, and the solution is not created;
+  - the CLI registers a webhook and its step, a Create reaches the receiver, and the CLI deletes the webhook.
+- **No product change** (S.3, Decision 4). Every fact passed on the code as it was; nothing is added to the probe's tour.
+- **The manuals** (S.3, Decision 5). [Webhooks](webhooks.md) no longer says the Microsoft SDK is needed: webhooks work in both
+  kinds of organization with the same requests, and the body is written by the SDK serializer in one and by xrmverse's own writer
+  in the other. [Plug-ins](plugins.md) says an organization on the xrmverse SDK refuses Microsoft SDK plug-ins. The advice to use
+  "webhooks, service endpoints and workflows" now reads "webhooks (service endpoints of contract 8) and workflows" in the
+  administrator manual, the developer manual's index and the known-issues row; the install guide no longer repeats a clause. No
+  other known-issues row changes.
+- **The README** (S.3, Decision 6). A section "Two ways to extend" sets .NET plug-ins and custom workflow activities (organizations
+  on the Microsoft SDK only), webhooks (both) and workflows and custom APIs without a plug-in (both) against the two kinds of
+  organization; the pipeline bullet says .NET plug-ins run in an organization on the Microsoft SDK; the roadmap row and the status
+  sentence mark S.3 done.
+- **The roadmap image** (S.3, Decision 7). Two texts of `docs/images/xrmverse-roadmap.svg` change (the SDK stop reads `S.4`, the
+  caption under "We are here" says SDK S.2–S.3 is done and S.4 is next), and the PNG is rendered from it; see
+  [The roadmap image](#the-roadmap-image).
+- **The carries** (S.3, Decision 8). The probe's two tour facts first check that the tour has steps; the host's message for an
+  organization that requests the SDK is named `SdkRequestedMessage` (its text unchanged); the solution removal probe masks the
+  built assemblies' lengths by the roles it built; the SDK usage rule tests the normalized path for `.cs`; comments added by
+  S.2i4 name it; the install guide's repeated clause goes with the manuals. The shard timings were refreshed from PR #553's run.
+- **Both kinds of organization** (S.3, Decision 9).
+  - Microsoft SDK: nothing changes; its webhooks stay covered by the in-process delivery and authoring tests and by the `standard`
+    half of the services twin.
+  - xrmverse SDK: the acceptance above checks what it already does; no answer, refusal or text of the product changes.
+
+  A solution that carries a webhook and a service endpoint of another contract are refused explicitly, as before. Nothing here
+  exists to keep anything importable into Dataverse.
+- **The cost and the perf gate** (S.3). One more published-host start and about a minute of facts, in one shard. The budget is the
+  CI integration shards: sum at most 229:05 and slowest shard at most 41:41 (PR #553's run, plus 10%).
+
+S.3 is done.
 
 ## Tests on PostgreSQL
 

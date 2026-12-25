@@ -191,13 +191,13 @@ it refuses is listed in [What is refused](#what-is-refused). Organizations on th
 
 ### Introduction
 
-An organization on the xrmverse SDK is meant for apps that are born on xrmverse: they use the Web API, webhooks, service
-endpoints and workflows, and they do not bring Microsoft SDK plug-ins or custom workflow activities.
+An organization on the xrmverse SDK is meant for apps that are born on xrmverse: they use the Web API, webhooks and workflows,
+and they do not bring Microsoft SDK plug-ins or custom workflow activities.
 
 | | Organization on the Microsoft SDK | Organization on the xrmverse SDK |
 |---|---|---|
 | Microsoft SDK assemblies | Loaded from the SDK folder | Never loaded |
-| Microsoft SDK plug-ins | Registered and run | Refused; use webhooks, service endpoints and workflows |
+| Microsoft SDK plug-ins | Registered and run | Refused; use webhooks (service endpoints of contract 8) and workflows |
 | Custom workflow activities | Registered and run | Refused |
 | Migration from Dataverse | Available, see [Migrating from Dataverse](migration.md) | Available for packages of format 3 (every export of this xrmd); packages of format 1 and 2 are refused, see [Migrating from Dataverse](migration.md#organizations-on-the-xrmverse-sdk) |
 | The `./sdk` mount of its compose service | Yes: `server up`, `server upgrade` and `server org add` require the SDK folder | No: nothing looks for the SDK folder |
@@ -354,8 +354,8 @@ version and its usual checks.
   SDK, where every step must pass, and checks that `Xrmd.Sdk.Adapters` is the only published assembly that references the
   Microsoft SDK: see [Development](../developer/development.md#sdk-free-probe).
 - Microsoft SDK plug-ins and custom workflow activities are not available in an organization on the xrmverse SDK; use
-  webhooks, service endpoints and workflows. Migration from Dataverse into it takes packages of format 3 only, whose
-  structure comes from the diff solution.
+  webhooks (service endpoints of contract 8) and workflows. Migration from Dataverse into it takes packages of format 3
+  only, whose structure comes from the diff solution.
 
 ### See also
 

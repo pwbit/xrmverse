@@ -46,9 +46,9 @@ public static class SdkFreeResolver
     /// <summary>
     /// The message of a host that stops because <paramref name="requestedBy"/> needs the SDK. No component of this build requests
     /// it in an organization on the xrmverse SDK (the SDK-free probe's tour and <c>SdkFreeHostTests</c> check it); the guard and its
-    /// exit stay as a safety net (S.2i4, Decision 5).
+    /// exit stay as a safety net (S.2i4, Decision 5). Named for what it answers, a request of the SDK (S.3, Decision 8).
     /// </summary>
-    public static string NotYetMessage(string? requestedBy) =>
+    public static string SdkRequestedMessage(string? requestedBy) =>
         $"This build cannot run an organization on the xrmverse SDK: {requestedBy ?? "a component of the host"} needs the Microsoft SDK, " +
         $"which such an organization never loads (see {SdkFreeMessages.DocsLink}).";
 

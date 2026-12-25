@@ -356,8 +356,8 @@ imports). Configuration examples are in [Your own reverse proxy](../administrato
 ### Organizations on the xrmverse SDK
 
 `--sdk-free` on `server init` or `server org add` creates organizations that never load the Microsoft SDK. It is fixed at
-creation; such an organization never loads the Microsoft SDK, so it refuses Microsoft SDK plug-ins and custom workflow
-activities (see [Organizations on the xrmverse SDK](../administrator/microsoft-sdk.md#organizations-on-the-xrmverse-sdk)).
+creation, and such an organization refuses Microsoft SDK plug-ins and custom workflow activities (see [Organizations on the
+xrmverse SDK](../administrator/microsoft-sdk.md#organizations-on-the-xrmverse-sdk)).
 Use the Microsoft SDK when your apps bring such plug-ins.
 
 ## Known limits

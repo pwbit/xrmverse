@@ -44,7 +44,7 @@ This is a guided local demo; no hosted demo or video is linked here. Share repro
 
 ## Project status
 
-**Status as of December 24, 2026**: phases 1 (MVP), 2 (platform), 3 (extensibility and UI) and 4 (email and queues) are complete, the last item of phase 2 being PostgreSQL organizations with every feature of SQL Server ones and the last item of phase 3 the workflow studio (3.7); SDK independence is in progress: S.2 is done, so an organization created with `--sdk-free` uses the xrmverse SDK and never loads the Microsoft SDK, and S.3 and S.4 follow; the migration from Dataverse is done (M1–M6) and accepted on a real Dataverse environment; the latest public binary release is [`v0.2.0`](https://github.com/pwbit/xrmverse/releases/tag/v0.2.0). The roadmap below describes the source tree, which can be ahead of those binaries.
+**Status as of December 24, 2026**: phases 1 (MVP), 2 (platform), 3 (extensibility and UI) and 4 (email and queues) are complete, the last item of phase 2 being PostgreSQL organizations with every feature of SQL Server ones and the last item of phase 3 the workflow studio (3.7); SDK independence is in progress: S.2 and S.3 are done, so an organization created with `--sdk-free` uses the xrmverse SDK, never loads the Microsoft SDK and is extended with webhooks, and S.4 follows; the migration from Dataverse is done (M1–M6) and accepted on a real Dataverse environment; the latest public binary release is [`v0.2.0`](https://github.com/pwbit/xrmverse/releases/tag/v0.2.0). The roadmap below describes the source tree, which can be ahead of those binaries.
 
 This page is the entry point: what xrmverse is, why it exists and where it is going. Everything else is in the [documentation](#documentation), one page per topic.
 
@@ -60,7 +60,7 @@ To try it, start with [Getting started](docs/manuals/administrator/getting-start
 
 xrmverse Core is a server you install **on your own servers**, on premises or in the cloud you choose. Within the [documented compatibility scope](docs/dataverse-comparison.md):
 - code built on the Web API (OData v4) connects with an OAuth token from Entra or the [local identity provider](docs/manuals/administrator/local-idp.md); the SOAP organization service is not served, so `ServiceClient`, `CrmServiceClient` and tools built on them do not connect (see [SOAP organization service](docs/manuals/administrator/microsoft-sdk.md#soap-organization-service));
-- existing **.NET plugins** run in the same pipeline (PreValidation, PreOperation, PostOperation), with their in-process organization service;
+- in an organization on the Microsoft SDK, existing **.NET plugins** run in the same pipeline (PreValidation, PreOperation, PostOperation), with their in-process organization service;
 - plug-ins are registered with `xrmd plugin register`, the Web API or MCP, and solutions move with `xrmd solution import/export`: the Plugin Registration Tool and `pac` do not connect;
 - **solutions** in the Dataverse format are imported, and kept in git as source.
 
@@ -69,6 +69,18 @@ Underneath are your database, your network and your rules.
 **Dataverse is a way in, not the centre.** You can start from scratch and build natively, or bring what you built on Dataverse: solutions, data and clients come in; exporting back to Dataverse is not a goal (see [Philosophy](docs/philosophy.md#dataverse-is-an-input)).
 
 The name comes from **xRM** ("anything Relationship Management"), the term the Dynamics community has long used for the platform behind the CRM, which lives on in `Microsoft.Xrm.Sdk` and in XrmToolBox. The server process and the CLI are called `xrmd`, "the Xrm daemon".
+
+### Two ways to extend
+
+Each organization uses one of two SDKs, chosen when it is created (see [Organizations on the xrmverse SDK](docs/manuals/administrator/microsoft-sdk.md#organizations-on-the-xrmverse-sdk)); the way you extend it follows from that:
+
+| | Organization on the Microsoft SDK (the default) | Organization on the xrmverse SDK (`--sdk-free`) |
+|---|---|---|
+| **.NET plug-ins and custom workflow activities** (in process, built on the Microsoft SDK, which you install with `xrmd sdk install`) | Registered and run as they come from Dataverse ([Plug-ins](docs/manuals/developer/plugins.md)) | Refused explicitly |
+| **Webhooks** (out of process, any language, the `RemoteExecutionContext` as JSON, no Microsoft SDK) | Yes ([Webhooks](docs/manuals/developer/webhooks.md)) | Yes, with the same requests |
+| **Workflows and custom APIs without a plug-in** | Yes | Yes |
+
+In-process plug-ins with no Microsoft DLL are planned (S.4 in the [roadmap](#roadmap)).
 
 ---
 
@@ -129,7 +141,7 @@ For a feature-by-feature view, see [xrmverse compared with Dataverse](docs/datav
 | **5 — SaaS offering** | A hosted, resellable offering on PostgreSQL organizations with native plug-ins only (no Microsoft DLL): tenant isolation, provisioning and quotas, per-organization backup, metering and billing, service terms; after phase 4, S.2 and S.4 | ⏳ |
 | **6 — Integrations** (last) | SharePoint document integration (6.1) and analytics export (6.2), formerly items 4.2 and 4.3; after phase 5 | ⏳ |
 | **Migration from Dataverse** (cross-cutting) | One-off move of an application and its data with the same GUIDs: `xrmd migrate export`, encrypted package, server-side import with verification, `xrmd migrate run`, `activate` and MCP tools, accepted on a real Dataverse trial (M1–M6); table mapping, dry run and archive tables for tables xrmverse lacks (GAP-27); see [Migrating from Dataverse](docs/manuals/administrator/migration.md) | ✅ M1–M6 (accepted on a Dataverse trial), GAP-27 |
-| **SDK independence** (cross-cutting) | S.1 bring your own Microsoft SDK (`xrmd sdk install`, no Microsoft DLL in any artifact, see [Installing the Microsoft SDK](docs/manuals/administrator/microsoft-sdk.md)); S.2 then the SDK only at the edges, so that the Web API, web admin, MCP and CLI run with no Microsoft DLL; extensions without the SDK through webhooks and service endpoints; S.4 a native plug-in SDK of our own (`Xrmd.Plugins`, Apache 2.0) for in-process plug-ins with no Microsoft DLL, after S.2 | 🔄 S.1 ✅, S.2 ✅, webhooks ✅ |
+| **SDK independence** (cross-cutting) | S.1 bring your own Microsoft SDK (`xrmd sdk install`, no Microsoft DLL in any artifact, see [Installing the Microsoft SDK](docs/manuals/administrator/microsoft-sdk.md)); S.2 then the SDK only at the edges, so that the Web API, web admin, MCP and CLI run with no Microsoft DLL; S.3 extensions without the SDK through webhooks (service endpoints of contract 8); S.4 a native plug-in SDK of our own (`Xrmd.Plugins`, Apache 2.0) for in-process plug-ins with no Microsoft DLL, after S.2 | 🔄 S.1 ✅, S.2 ✅, S.3 ✅ |
 | **Cloud flow connector** (X.12) | xrmverse's own custom connector so cloud flows can read and write organization data: row actions and custom APIs with tables and columns picked from the organization (X.12a), and the trigger *When a row is created, updated or deleted* (X.12b); see [Cloud flow connector](docs/manuals/developer/flow-connector.md) | ✅ |
 | **Session cookie on navigations from other sites** (X.14) | The web session cookie is `SameSite=Lax`, so a sign-in redirect or a link from another site to a web resource is signed in, as in Dataverse; cross-site writes, frames and scripts still carry no cookie; see [Security](docs/manuals/administrator/security.md#web-session-cookie) | ✅ |
 | **Solution source control** (X.13) | `xrmd solution unpack`, `pack`, `diff` and `sync`: a solution kept in git as unpacked XML files in the layout Dataverse's own tools write, compared with an organization (exit 9 on differences, for pipelines) and pulled back from it; see [Solutions](docs/manuals/developer/solutions.md#keeping-a-solution-in-source-control) | ✅ |

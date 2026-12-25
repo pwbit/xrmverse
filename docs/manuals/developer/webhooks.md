@@ -9,7 +9,8 @@ A webhook lets xrmverse call your own HTTP service when something happens in an 
 (for example Create of `account`), xrmverse posts the execution context, as JSON, to your receiver.
 
 Webhooks are the simplest way to extend xrmverse without writing a .NET Framework plug-in: the receiver can be written in any
-language, needs no Microsoft SDK and no plug-in assembly. For in-process extensions see [Plug-ins](plugins.md).
+language, needs no Microsoft SDK and no plug-in assembly. They are how an organization on the xrmverse SDK, which refuses
+Microsoft SDK plug-ins, runs code of your own on its events. For in-process extensions see [Plug-ins](plugins.md).
 
 ### Compared with Dataverse
 
@@ -17,7 +18,7 @@ language, needs no Microsoft SDK and no plug-in assembly. For in-process extensi
 |---|---|---|
 | Endpoint contracts | Webhook (contract 8) only | **Narrower**: Azure Service Bus queue and topic and Event Hub contracts are refused (#84) |
 | Authentication types | Webhook Key, Http Header, Http Query String | Same three types |
-| Request body | `RemoteExecutionContext` as JSON | Same shape (serialized from the SDK types) |
+| Request body | `RemoteExecutionContext` as JSON, the same in both kinds of organization | Same shape |
 | Steps (stage, mode, filters, images) | Same rules as plug-in steps | Same |
 | Solutions | Endpoints and their steps are registered per organization | **Narrower**: they cannot be part of a solution (#85) |
 | Stored secret | Stored **unencrypted** in the organization database, never returned by any API | **Differs**: protect the database and its backups (#86) |
@@ -28,8 +29,8 @@ Everything outside these rules fails with an explicit error; nothing is silently
 
 ### Before you start
 
-- The Microsoft SDK must be installed on the server, as for plug-ins: the request body is produced from the SDK types
-  (see [Installing the Microsoft SDK](../administrator/microsoft-sdk.md)).
+- No Microsoft SDK is needed. Webhooks work in an organization on the Microsoft SDK and in one on the xrmverse SDK alike, with
+  the same requests (see [Organizations on the xrmverse SDK](../administrator/microsoft-sdk.md#organizations-on-the-xrmverse-sdk)).
 - The receiver must be reachable from the xrmverse server over `http` or `https` on port 80 or 443 (see
   [Configuration](#configuration) to allow other ports).
 - You need the privileges to create `serviceendpoint` and `sdkmessageprocessingstep` rows.
@@ -130,8 +131,9 @@ The table is `serviceendpoint`, object type code 4618 (see [Tables in every orga
 
 ## The request your receiver gets
 
-xrmverse sends `POST {url}` with the `RemoteExecutionContext` as the body (`Content-Type: application/json; charset=utf-8`). The
-body is produced by `DataContractJsonSerializer` over the SDK types, so its shape is the one the SDK defines.
+xrmverse sends `POST {url}` with the `RemoteExecutionContext` as the body (`Content-Type: application/json; charset=utf-8`). In an
+organization on the Microsoft SDK the body is written by `DataContractJsonSerializer` over the SDK types; in an organization on the
+xrmverse SDK it is written by xrmverse's own writer, which writes the same JSON.
 
 ### Headers
 
@@ -235,5 +237,6 @@ They are ASP.NET configuration keys: as environment variables, write them as `Se
 
 - [Plug-ins](plugins.md): steps, stages, modes and images
 - [Installing the Microsoft SDK](../administrator/microsoft-sdk.md)
+- [Organizations on the xrmverse SDK](../administrator/microsoft-sdk.md#organizations-on-the-xrmverse-sdk)
 - [CLI xrmd](../administrator/cli.md)
 - [Known issues and limitations](../../known-issues.md)

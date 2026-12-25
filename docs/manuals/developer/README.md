@@ -34,7 +34,7 @@ flowchart LR
 |---|---|---|
 | Solution format | `solution.zip` and the unpacked XML layout | The same, as the base; extensions of our own use the `xrmverse_` prefix |
 | Making forms, views and apps | The designers | The web admin designers, or an app definition built offline (`xrmd solution build`) |
-| Plug-ins | .NET plug-ins on the Microsoft SDK | The same in organizations that use the Microsoft SDK; webhooks and service endpoints in every organization |
+| Plug-ins | .NET plug-ins on the Microsoft SDK | The same in organizations that use the Microsoft SDK; webhooks (service endpoints of contract 8) in every organization |
 | Tools | `pac`, the Plugin Registration Tool, XrmToolBox | The cross-platform `xrmd` CLI and the built-in MCP server |
 | Direction | | Dataverse content comes in; exporting back to Dataverse is not a goal ([Philosophy](../../philosophy.md#dataverse-is-an-input)) |
 

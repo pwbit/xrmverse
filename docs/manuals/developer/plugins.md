@@ -8,6 +8,9 @@ A plug-in is .NET code that runs inside the server when a message (Create, Updat
 existing Dataverse plug-ins (signed .NET Framework assemblies implementing `IPlugin`) unchanged: they get the same execution
 context, the same stages and the same services.
 
+Plug-ins built on the Microsoft SDK run in organizations that use the Microsoft SDK. An organization on the xrmverse SDK refuses
+them; use [webhooks](webhooks.md) and workflows there.
+
 ### Compared with Dataverse
 
 | Area | xrmverse | Compared with Dataverse |

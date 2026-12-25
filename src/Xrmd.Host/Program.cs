@@ -57,7 +57,7 @@ public partial class Program
         }
         catch (Exception ex) when (SdkBootstrap.Mode == SdkMode.None && SdkFreeResolver.RefusedAssembly(ex) is not null)
         {
-            return SdkFreeResolver.NotYetMessage(SdkFreeResolver.Refusals.FirstOrDefault()?.RequestedBy);
+            return SdkFreeResolver.SdkRequestedMessage(SdkFreeResolver.Refusals.FirstOrDefault()?.RequestedBy);
         }
         catch (Xrmd.Admin.SdkModeMismatchException ex)
         {
