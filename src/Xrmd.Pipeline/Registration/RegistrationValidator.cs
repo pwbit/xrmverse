@@ -10,6 +10,7 @@ using Xrmd.Metadata;
 using Xrmd.Model.Messages;
 using Xrmd.Model.Records;
 using Xrmd.Pipeline.CustomApis;
+using Xrmd.Pipeline.Native;
 using Xrmd.Pipeline.Sandbox;
 using Xrmd.Security;
 
@@ -40,9 +41,10 @@ namespace Xrmd.Pipeline.Registration;
 /// every read that replaced a <c>GetAttributeValue</c> goes through <see cref="SdkTypeNames.SdkValue{T}"/>, so a wrong-typed value
 /// keeps the <see cref="InvalidCastException"/> text with the SDK type names. The SDK twin of <c>ValidateAsync</c>, for the solution
 /// import, is in <c>Xrmd.Sdk.Adapters/Pipeline/Sdk/StageChecks.Sdk.cs</c> (in the SDK adapters since S.2i3c4, Decision 2).
-/// In an organization on the xrmverse SDK (plan S.2a; S.2m1, Decision 8) a Create or Update of a <c>pluginassembly</c> and a Create
-/// of a <c>plugintype</c> are refused (400 <c>FeatureNotAvailable</c>) before any other check: such an organization cannot load a
-/// plug-in built on the Microsoft SDK.
+/// In an organization on the xrmverse SDK (plan S.2a; S.2m1, Decision 8) a Create of a <c>pluginassembly</c>, an Update that sends
+/// its content, and a Create of a <c>plugintype</c> are refused (400 <c>FeatureNotAvailable</c>) unless the assembly is a native
+/// plug-in assembly (built on <c>Xrmd.Plugins</c>; S.4a, Decision 8): such an organization cannot load a
+/// plug-in built on the Microsoft SDK. A native assembly and its types follow <see cref="NativePluginRules"/> in both kinds.
 /// The plug-in type check of an organization on the Microsoft SDK goes through <see cref="IPluginAssemblyInspector"/> (S.2g1, Decision 2).
 /// </summary>
 public sealed partial class RegistrationValidator(IMetadataStore store, CustomApiRegistry customApis, IPluginAssemblyInspector inspector, SdkModeInfo? sdkMode = null)
@@ -72,12 +74,17 @@ public sealed partial class RegistrationValidator(IMetadataStore store, CustomAp
         ArgumentNullException.ThrowIfNull(target);
         ArgumentNullException.ThrowIfNull(s);
         var name = entity.ToLowerInvariant();
-        if (sdkMode?.IsSdkFree == true && (name == "pluginassembly" || name == "plugintype" && existing is null))
-            throw new XrmdFaultException(ErrorCodes.FeatureNotAvailable, SdkFreeMessages.PluginAssembly, 400);
+        var content = name == "pluginassembly" ? AssemblyContent.Of(target) : null;
+        // (S.4a, Decision 8) In an organization on the xrmverse SDK a Create of a pluginassembly, or an Update that sends its
+        // content, is refused unless that content is a native plug-in assembly (an assembly whose type tables cannot be read is
+        // refused as not a valid plug-in assembly); the plugintype Create refusal is in ValidateTypeAsync.
+        if (sdkMode?.IsSdkFree == true && name == "pluginassembly" && (existing is null || target.Attributes.ContainsKey("content"))
+            && !(content is { Info.IsNative: true } || content is { Identity: not null, Info: null }))
+            throw SdkFreeRefusal();
         switch (name)
         {
             case "pluginassembly":
-                var filled = ValidateAssembly(target, existing is null);
+                var filled = ValidateAssembly(target, content, existing is null);
                 await DemandUniqueAssemblyNameAsync(target, existing, s, ct);
                 return filled;
             case "plugintype":
@@ -121,11 +128,15 @@ public sealed partial class RegistrationValidator(IMetadataStore store, CustomAp
         && (name.Equals("Associate", StringComparison.OrdinalIgnoreCase) || name.Equals("Disassociate", StringComparison.OrdinalIgnoreCase));
 
     /// <summary>The assembly's content check; on Create, the missing identity columns filled. True when it filled one.</summary>
-    private static bool ValidateAssembly(Record target, bool create)
+    private static bool ValidateAssembly(Record target, AssemblyContent? content, bool create)
     {
-        if (!target.Attributes.TryGetValue("content", out var value) || value is null) return false;
-        var name = ReadAssemblyName(value as string)
-                   ?? throw XrmdFaultException.InvalidArgument("The assembly content is not a valid plug-in assembly.");
+        if (content is null) return false;
+        // (S.4a, Decision 7) An assembly whose type tables the kind reader cannot read is not a valid plug-in assembly either.
+        if (content is not { Identity: { } name, Info: { } info })
+            throw XrmdFaultException.InvalidArgument("The assembly content is not a valid plug-in assembly.");
+        // (S.4a, Decision 8) A native assembly is checked against the native rules, in both kinds of organization.
+        if (info.IsNative && NativePluginRules.AssemblyProblem(info, NativePluginRules.HostVersion) is { } problem)
+            throw XrmdFaultException.InvalidArgument(problem);
         if (!create) return false;
 
         var filled = FillIfMissing(target, "name", name.Name);
@@ -187,20 +198,30 @@ public sealed partial class RegistrationValidator(IMetadataStore store, CustomAp
         return true;
     }
 
-    /// <summary>The identity of the assembly in base64 <paramref name="content"/>; null when it is not a .NET assembly.</summary>
-    private static System.Reflection.AssemblyName? ReadAssemblyName(string? content)
+    /// <summary>
+    /// The identity and what the kind reader reads of the base64 <c>content</c> a target sends, decoded and parsed once; both null
+    /// when the content is not a .NET assembly, <see cref="Info"/> alone null when its type tables cannot be read.
+    /// </summary>
+    private sealed record AssemblyContent(System.Reflection.AssemblyName? Identity, NativeAssemblyInfo? Info)
     {
-        if (string.IsNullOrWhiteSpace(content)) return null;
-        try
+        /// <summary>The content the target sends; null when it sends none (or null).</summary>
+        public static AssemblyContent? Of(Record target)
         {
-            using var pe = new PEReader(new MemoryStream(Convert.FromBase64String(content), writable: false));
-            if (!pe.HasMetadata) return null;
-            var reader = pe.GetMetadataReader();
-            return reader.IsAssembly ? reader.GetAssemblyDefinition().GetAssemblyName() : null;
-        }
-        catch (Exception ex) when (ex is FormatException or BadImageFormatException or InvalidOperationException)
-        {
-            return null;
+            if (!target.Attributes.TryGetValue("content", out var value) || value is null) return null;
+            if (Decode(value as string) is not { } bytes) return new AssemblyContent(null, null);
+            try
+            {
+                using var pe = new PEReader(new MemoryStream(bytes, writable: false));
+                if (!pe.HasMetadata) return new AssemblyContent(null, null);
+                var reader = pe.GetMetadataReader();
+                return reader.IsAssembly
+                    ? new AssemblyContent(reader.GetAssemblyDefinition().GetAssemblyName(), NativeAssemblyReader.Read(reader))
+                    : new AssemblyContent(null, null);
+            }
+            catch (Exception ex) when (ex is BadImageFormatException or InvalidOperationException)
+            {
+                return new AssemblyContent(null, null);
+            }
         }
     }
 
@@ -212,7 +233,12 @@ public sealed partial class RegistrationValidator(IMetadataStore store, CustomAp
             return false;
 
         var typeName = Value(target, existing, "typename") as string;
-        if (RefId(Value(target, existing, "pluginassemblyid")) is not { } assemblyId || string.IsNullOrWhiteSpace(typeName)) return false;
+        // (S.4a, Decision 8) In an organization on the xrmverse SDK a type is created only in a native assembly: a Create that names
+        // no assembly, an assembly that does not exist, one without content or one that is not native is refused.
+        var sdkFreeCreate = sdkMode?.IsSdkFree == true && existing is null;
+        if (RefId(Value(target, existing, "pluginassemblyid")) is not { } assemblyId)
+            return sdkFreeCreate ? throw SdkFreeRefusal() : false;
+        if (!sdkFreeCreate && string.IsNullOrWhiteSpace(typeName)) return false;
 
         string? assemblyName = null;
         string? content = null;
@@ -228,6 +254,11 @@ public sealed partial class RegistrationValidator(IMetadataStore store, CustomAp
         }
 
         var bytes = Decode(content);
+        var native = bytes is null ? null : NativeAssemblyReader.Read(bytes) is { IsNative: true } info ? info : null;
+        if (native is null && sdkFreeCreate) throw SdkFreeRefusal();
+        if (string.IsNullOrWhiteSpace(typeName)) return false;
+        if (native is not null) return ValidateNativeType(target, existing, native, typeName);
+
         // Plan 2.14, W17: a custom workflow activity is recognised from the metadata only (it is not loaded for the check), and
         // marked as one, as Dataverse does whether or not the caller sent the flag.
         if (bytes is not null && inspector.IsWorkflowActivityType(bytes, typeName)) return SetFlag(target, "isworkflowactivity", true);
@@ -241,6 +272,21 @@ public sealed partial class RegistrationValidator(IMetadataStore store, CustomAp
         // A type that was an activity and now names a plug-in is a plug-in.
         return existing?.SdkValue<bool?>("isworkflowactivity") is true && SetFlag(target, "isworkflowactivity", false);
     }
+
+    /// <summary>
+    /// The checks of a type of a native plug-in assembly (S.4a, Decision 8): never a custom workflow activity, a native plug-in
+    /// type of the assembly. A created type is written with <c>isworkflowactivity</c> false, and a stored type that held true is
+    /// cleared; true when it set the flag on the target.
+    /// </summary>
+    private static bool ValidateNativeType(Record target, Record? existing, NativeAssemblyInfo native, string typeName)
+    {
+        if (target.SdkValue<bool?>("isworkflowactivity") is true) throw XrmdFaultException.InvalidArgument(NativePluginRules.NoWorkflowActivity);
+        if (NativePluginRules.TypeProblem(native, typeName) is { } problem) throw XrmdFaultException.InvalidArgument(problem);
+        return (existing is null || existing.SdkValue<bool?>("isworkflowactivity") is true) && SetFlag(target, "isworkflowactivity", false);
+    }
+
+    /// <summary>The refusal of a plug-in assembly built on the Microsoft SDK in an organization on the xrmverse SDK.</summary>
+    private static XrmdFaultException SdkFreeRefusal() => new(ErrorCodes.FeatureNotAvailable, SdkFreeMessages.PluginAssembly, 400);
 
     /// <summary>Sets a yes/no column of the target; true when it did not already hold that value.</summary>
     private static bool SetFlag(Record target, string attribute, bool value)

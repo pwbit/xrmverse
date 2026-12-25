@@ -35,6 +35,7 @@
     <Compile Include="..\Xrmd.Migration.Tests\Source\SolutionZip.cs" Link="Shared\SolutionZip.cs" />
     <Compile Include="..\Shared\PrivateFixtures.cs" Link="Shared\PrivateFixtures.cs" />
     <Compile Include="..\Shared\SourceLayoutFixtures.cs" Link="Shared\SourceLayoutFixtures.cs" />
+    <Compile Include="..\Xrmd.Pipeline.Tests\Native\CraftedAssembly.cs" Link="Shared\CraftedAssembly.cs" />
   </ItemGroup>
 
   <ItemGroup>

@@ -79,7 +79,7 @@ public class SdkModeTests
         const string link = "https://xrmverse.com/docs/microsoft-sdk#organizations-on-the-xrmverse-sdk";
         SdkFreeMessages.PluginAssembly.Should().Be(
             "Plug-in assemblies built on the Microsoft SDK cannot be registered in an organization that uses the xrmverse SDK; " +
-            "use webhooks or service endpoints instead. See " + link);
+            "use native plug-ins (Xrmd.Plugins), webhooks or service endpoints instead. See " + link);
         SdkFreeMessages.MigrationFormat(2).Should().Be(
             "A migration package of format 2 cannot be imported into an organization that uses the xrmverse SDK: " +
             "export the environment again with this xrmd, which writes format 3. See " + link);

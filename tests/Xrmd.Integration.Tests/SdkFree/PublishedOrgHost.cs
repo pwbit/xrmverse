@@ -11,10 +11,12 @@ internal static class PublishedOrgHost
 {
     /// <summary>
     /// The start info of the published host with the SDK folder <paramref name="sdk"/>, <c>Sdk:Mode</c> <paramref name="mode"/>, the
-    /// base URL <paramref name="url"/> and the database <paramref name="database"/> of the fixture's server: development auth, the
-    /// fixture's organization and administrator as seed, the async worker off and webhooks allowed on any port.
+    /// base URL <paramref name="url"/>, the database <paramref name="database"/> of the fixture's server and the file storage folder
+    /// <paramref name="filesFolder"/>, which the caller creates and deletes: development auth, the fixture's organization and
+    /// administrator as seed, the async worker off and webhooks allowed on any port.
     /// </summary>
-    public static async Task<ProcessStartInfo> StartInfoAsync(XrmdFixture fx, string sdk, string mode, string url, string database)
+    public static async Task<ProcessStartInfo> StartInfoAsync(XrmdFixture fx, string sdk, string mode, string url, string database,
+        string filesFolder)
     {
         var psi = await PublishedApps.HostStartInfoAsync(sdk);
         psi.Environment.Remove("XRMD_SDK_MODE");
@@ -30,7 +32,7 @@ internal static class PublishedOrgHost
         psi.Environment["Seed__AdminName"] = XrmdFixture.AdminName;
         psi.Environment["Pipeline__AsyncWorkerEnabled"] = "false";
         psi.Environment["Pipeline__WebhookAllowAnyPort"] = "true";
-        psi.Environment["Files__FileSystem__Root"] = PublishedApps.NewFolder("files");
+        psi.Environment["Files__FileSystem__Root"] = filesFolder;
         return psi;
     }
 }

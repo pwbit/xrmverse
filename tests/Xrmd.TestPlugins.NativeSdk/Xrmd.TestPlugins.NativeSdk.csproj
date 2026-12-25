@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    A native test plug-in assembly that also references the Microsoft SDK (S.4a, Decision 7): the server refuses to register it in
+    both kinds of organization. Neither Xrmd.Plugins nor the SDK assemblies are copied next to it (Private="false",
+    ExcludeAssets="runtime"); the SDK comes from the package the other test projects use. Copied next to
+    the tests by tests/TestPlugins.props as Xrmd.TestPlugins.NativeSdk.dll.
+  -->
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>false</IsTestProject>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <FileVersion>1.0.0.0</FileVersion>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Xrmd.Plugins\Xrmd.Plugins.csproj" Private="false" />
+    <PackageReference Include="Microsoft.PowerPlatform.Dataverse.Client" Version="1.2.27" ExcludeAssets="runtime" />
+    <!-- Transitive packages of the Microsoft SDK, pinned to patched versions as in src/Xrmd.Abstractions (spec §10, ruling P8). -->
+    <!-- pinned: fixes GHSA-23rf-6693-g89p, GHSA-37gx-xxp4-5rgx, GHSA-6588-8gv4-xfgh, GHSA-7hqp-7c5m-4vq6, GHSA-8q5v-6pqq-x66h, GHSA-c399-9853-6jmj, GHSA-cvvh-rhrc-wg4q, GHSA-g8r8-53c2-pm3f, GHSA-mmjf-rqrv-855v, GHSA-r955-8q5j-3h83, GHSA-vrv5-2jg9-4mmr, GHSA-w3x6-4m5h-cxqf -->
+    <PackageReference Include="System.Security.Cryptography.Xml" Version="10.0.15" ExcludeAssets="runtime" />
+    <!-- pinned: fixes GHSA-846f-f764-76mx, GHSA-2fmv-rv2c-59x7 -->
+    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.15" ExcludeAssets="runtime" />
+  </ItemGroup>
+
+</Project>

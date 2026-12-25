@@ -9,7 +9,7 @@ existing Dataverse plug-ins (signed .NET Framework assemblies implementing `IPlu
 context, the same stages and the same services.
 
 Plug-ins built on the Microsoft SDK run in organizations that use the Microsoft SDK. An organization on the xrmverse SDK refuses
-them; use [webhooks](webhooks.md) and workflows there.
+them; use [native plug-ins](#native-plug-ins), [webhooks](webhooks.md) and workflows there.
 
 ### Compared with Dataverse
 
@@ -25,6 +25,7 @@ them; use [webhooks](webhooks.md) and workflows there.
 | Custom actions over the Web API | Not served (SDK only: a plug-in's organization service) | **Narrower** (custom APIs are served) |
 | Steps on elastic `*Multiple` messages | Refused | **Narrower** |
 | Incoming email deliveries | Run as the delivery user at depth 1, with the reserved shared variable `xrmverse_MailboxDeliveryId`; stage 10 inside the import's transaction | **Extra** variable; **Differs** for stage 10 (see [Incoming email deliveries](#incoming-email-deliveries)) |
+| Native plug-ins | In process, built on `Xrmd.Plugins` with no Microsoft SDK, in both kinds of organization | **Extra**: no Dataverse counterpart; they do not run on Dataverse |
 
 ### Tasks at a glance
 
@@ -35,6 +36,7 @@ them; use [webhooks](webhooks.md) and workflows there.
 | Read traces | `plugintracelog`, MCP `get_plugin_traces` | [Trace](#trace) |
 | Follow asynchronous steps | `asyncoperation` | [Async queue](#async-queue) |
 | Write steps for bulk messages | `CreateMultiple`, `UpdateMultiple` | [Steps on `CreateMultiple` and `UpdateMultiple`](#steps-on-createmultiple-and-updatemultiple) |
+| Write a plug-in without the Microsoft SDK | `Xrmd.Plugins`, `xrmd plugin register` | [Native plug-ins](#native-plug-ins) |
 
 ## Registration
 
@@ -293,6 +295,178 @@ standard tables. A step on either that names a standard table is refused, so reg
 - A bulk message called from plug-in code is refused.
 
 The rules, rulings and unverified points are in [Bulk operations](bulk-operations.md).
+
+## Native plug-ins
+
+A native plug-in is .NET code built on `Xrmd.Plugins`, xrmverse's own plug-in API (Apache 2.0), with no Microsoft SDK. It is
+registered with the same rows, CLI, Web API and MCP as a plug-in built on the Microsoft SDK, and it runs the same way: on
+stages 10, 20 and 40 (synchronous and asynchronous) and as the main operation of a [custom API](custom-apis.md), with the same
+images, trace, depth limit, timeout, transaction and error mapping. It runs in both kinds of organization (see
+[Where they run](#where-they-run)).
+
+### Write one
+
+A class library for `net10.0` that references `Xrmd.Plugins.dll`; a plug-in is a public class with a public parameterless
+constructor that implements `IXrmPlugin`. This one, on a pre-operation step of `Create` of `account`, fills the account number
+from the step's configuration:
+
+```csharp
+using Xrmd.Plugins;
+
+namespace Acme.Plugins;
+
+public sealed class SetAccountNumber : IXrmPlugin
+{
+    public Task ExecuteAsync(PluginContext context, CancellationToken cancellationToken)
+    {
+        if (context.Target is { } account && account.Get<string>("accountnumber") is null)
+        {
+            account["accountnumber"] = context.Configuration ?? "unassigned";
+            context.Log.Write($"Account number set to {account["accountnumber"]}.");
+        }
+        return Task.CompletedTask;
+    }
+}
+```
+
+```xml
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="Xrmd.Plugins" HintPath="lib/Xrmd.Plugins.dll" Private="false" />
+  </ItemGroup>
+</Project>
+```
+
+Until the package is published on NuGet, reference the `Xrmd.Plugins.dll` that ships in the server's folder (`/app` in the
+server image).
+
+A native plug-in is one assembly. The assemblies it references are resolved from the server: `Xrmd.Plugins` and the .NET
+libraries are the supported surface. An assembly the server does not have makes the plug-in fail to load (the doctor's
+plug-in assembly check names it); do not reference other assemblies of the server, which can change in any release.
+
+### Register it
+
+```bash
+xrmd plugin register bin/Release/net10.0/Acme.Plugins.dll
+xrmd plugin step add --type Acme.Plugins.SetAccountNumber --message Create --entity account --stage 20 --config AC-0001
+```
+
+Through the Web API or MCP the rows are those of [Registration](#registration): a `pluginassembly` with the DLL's `content`, a
+`plugintype` with the class's full name as `typename`, and a `sdkmessageprocessingstep` whose `configuration` the plug-in reads
+as `PluginContext.Configuration`. `xrmd plugin register` lists the plug-in types of the assembly from its metadata, without
+loading it.
+
+An assembly that references `Xrmd.Plugins` is native; it cannot also reference the Microsoft SDK. It must be built against the
+same major version of `Xrmd.Plugins` as the server's (1.x today). Each rule is checked at registration, with HTTP 400
+`0x80040203`:
+
+| Registration | Answer |
+|---|---|
+| A native assembly that references the Microsoft SDK | `The assembly '<name>' references Xrmd.Plugins and the Microsoft SDK (<names>): a plug-in assembly is built on one of them only.` |
+| A native assembly built against another major version | `The assembly '<name>' is built against Xrmd.Plugins <version>; this server accepts plug-ins built against Xrmd.Plugins 1.x.` |
+| A `plugintype` whose class has no public parameterless constructor | `Plug-in type '<type>' in assembly '<name>' has no public parameterless constructor: a native plug-in reads its configuration from PluginContext.Configuration.` |
+| A `plugintype` that is not a plug-in class of the assembly | `Plug-in type '<type>' was not found in assembly '<name>' or does not implement Xrmd.Plugins.IXrmPlugin.` |
+| A `plugintype` with `isworkflowactivity` true | `A native plug-in assembly has no custom workflow activities.` |
+
+### The context
+
+`ExecuteAsync` gets a `PluginContext` for one execution. Changes to `Target`, `Input`, `Output` and `Shared` are read back when
+it returns (and before each call of `Records`); the images are copies.
+
+| Member | Content |
+|---|---|
+| `Message` | The message being run: `Create`, `Update`, a custom API's name… |
+| `Stage` | `PreValidation` (10), `PreOperation` (20), `MainOperation` (30, a custom API's plug-in) or `PostOperation` (40) |
+| `IsAsynchronous` | True on an asynchronous step, which runs after the operation has committed |
+| `TableName`, `RecordId` | The table and the record the message runs on, or null |
+| `Target`, `TargetRef` | `Input["Target"]` when it is a `Record` (the same object) or a `RecordRef` (on a delete, for example) |
+| `PreImages`, `PostImages` | The registered images by alias |
+| `Input`, `Output` | The message's input and output parameters |
+| `Shared` | Values shared with the other steps of the same operation |
+| `Caller` | `UserId`, `InitiatingUserId`, `BusinessUnitId`, `OrganizationId`, `OrganizationName` |
+| `Depth` | 1 for a client's request, one more for each call made from a step |
+| `CorrelationId` | The id shared by a request and every operation it causes |
+| `Configuration` | The step's `configuration` |
+| `SecureConfiguration` | Always null (see [Known issues](../../known-issues.md#pipeline-workflows-and-integrations)) |
+| `Records` | An `IRecordService` that runs messages as the calling user, in the operation's transaction |
+| `RecordsAsSystem` | The same, as SYSTEM |
+| `Log` | The step's trace: each `Write` is a line of `plugintracelog.messageblock` (see [Trace](#trace)) |
+
+`IRecordService` has `CreateAsync`, `RetrieveAsync` (null columns: all), `UpdateAsync`, `DeleteAsync`, `AssociateAsync`,
+`DisassociateAsync`, `QueryAsync` (FetchXML) and `ExecuteAsync` (any message by name, with a `ParameterBag`). Each call runs
+the steps of its message one level deeper, as a call from an SDK plug-in's organization service does.
+
+### Values
+
+A native plug-in reads and writes these values:
+
+| `Xrmd.Plugins` value | Column type or Web API value |
+|---|---|
+| `string` | Text, multiline text |
+| `bool` | Yes/no |
+| `int`, `long` | Whole number, big integer |
+| `double`, `decimal` | Floating point number, decimal number |
+| `Guid` | Unique identifier |
+| `DateTime` | Date and time |
+| `byte[]` | Binary values |
+| `Money` | Currency |
+| `Choice`, `ChoiceList` | Choice, choices (multi-select) |
+| `RecordRef`, `RecordRefList` | Lookup (`_<column>_value`, `@odata.bind`), a list of references (the related records of an associate) |
+| `Record`, `RecordList` | A record (an entity in the Web API), a collection of records (`value` of a query) |
+| `AliasedValue` | A value of a linked table in a FetchXML result |
+
+Other values are not visible to a native plug-in and are kept as they are. `Record.Get<T>(column)` returns the default of `T`
+for an absent or null column and the value when it is a `T`; between `int`, `long`, `double` and `decimal` it converts the
+number; any other type throws `InvalidCastException`. A value of another type that the plug-in puts in `Target`, `Input`,
+`Output` or `Shared` fails the step with HTTP 400 `0x80040265`
+`The value of '<key>' has type <type>, which a native plug-in cannot pass; use one of the types of Xrmd.Plugins.`, and a
+record or list that holds itself with `The value of '<key>' contains itself, which a native plug-in cannot pass.`
+
+### Errors and limits
+
+- `PluginException` → rollback and HTTP 400 with its message and its error code, by default `0x80040265`.
+- A refused call of `Records` or `RecordsAsSystem` throws `RecordServiceException` with the code and the message of the
+  refusal; not caught, it fails the step with HTTP 400 and that code. Caught inside the transaction, the transaction is still
+  doomed, as for an SDK plug-in: the request fails with HTTP 500 `0x80040224` "There is no active transaction. …" (see
+  [Sandbox and limits](#sandbox-and-limits)). Outside the transaction (stage 10 of a first-level request, an asynchronous
+  step) a caught refusal has no consequence.
+- Any other exception → rollback and HTTP 500 `0x80040224`
+  `Unexpected exception from plug-in (ExecuteAsync): <type>: <exception type>: <message>`.
+- A plug-in that cannot be loaded or created (its constructor throws, the class is no longer in a new `content`) → HTTP 500 `0x80040224` `The plug-in type '<type>' could not be loaded: …`, for example
+  `Plug-in type '<type>' was not found in assembly '<name>' or does not implement Xrmd.Plugins.IXrmPlugin.` or
+  `The assembly content is not a native plug-in assembly.`
+- The timeout (`Pipeline:PluginTimeoutSeconds`, default 120) cancels the `CancellationToken`; when it passes, the step fails
+  with HTTP 500 `0x80040224` "The plug-in execution failed because the operation has timed-out at the Sandbox Host." and the
+  transaction rolls back, also if the plug-in ignores the token. A call of `Records` after the execution has ended fails with
+  `RecordServiceException` `0x80040224`. The constructor runs before the timeout starts: keep it short and do the work in
+  `ExecuteAsync`.
+- `IRecordService` runs one call at a time: calls started together (`Task.WhenAll`) wait for each other, because they share
+  the operation's connection and transaction.
+- The `cancellationToken` of an `IRecordService` call cancels that call alone and throws `OperationCanceledException`. Cancelled
+  before it runs, or while it waits for its turn, the call has no consequence. Cancelled while it runs, it counts as a failed
+  call: inside the transaction the request fails with HTTP 500 `0x80040224` "There is no active transaction. …", as for a
+  caught refusal.
+- A plug-in whose `ExecuteAsync` returns `null` instead of a task fails the step with HTTP 500 `0x80040224`
+  `Unexpected exception from plug-in (ExecuteAsync): <type>: System.InvalidOperationException: ExecuteAsync returned null instead of a task; …`.
+- `Records` runs as the calling user (as SYSTEM when the message runs internally), `RecordsAsSystem` as SYSTEM.
+- Depth 8 at most (`0x80044182`), a new instance per execution, one collectible load context per assembly (replaced when its
+  version changes) and no security sandbox, as for SDK plug-ins.
+
+### Where they run
+
+| Organization | Native plug-ins |
+|---|---|
+| On the Microsoft SDK | Beside SDK plug-ins, on the same steps |
+| On the xrmverse SDK | The in-process path; no Microsoft assembly is loaded |
+
+### On Dataverse
+
+A native plug-in does not run on Dataverse. Use webhooks when the same code must also serve Dataverse.
 
 ## See also
 

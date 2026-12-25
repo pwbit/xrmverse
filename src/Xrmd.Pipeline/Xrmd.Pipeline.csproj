@@ -5,6 +5,8 @@
     <ProjectReference Include="..\Xrmd.Metadata\Xrmd.Metadata.csproj" />
     <ProjectReference Include="..\Xrmd.Audit\Xrmd.Audit.csproj" />
     <ProjectReference Include="..\Xrmd.Security\Xrmd.Security.csproj" />
+    <!-- The API of native plug-ins (S.4a, Decision 7): the kind reader names its interface, the host runs its plug-ins. -->
+    <ProjectReference Include="..\Xrmd.Plugins\Xrmd.Plugins.csproj" />
   </ItemGroup>
 
   <ItemGroup>

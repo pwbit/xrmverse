@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Native test plug-ins (S.4a, Decision 7): built against Xrmd.Plugins only, no Microsoft SDK. Xrmd.Plugins is not copied next to
+    them (Private="false"): the server binds the reference to its own copy. Copied next to the tests by tests/TestPlugins.props.
+  -->
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>false</IsTestProject>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <FileVersion>1.0.0.0</FileVersion>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Xrmd.Plugins\Xrmd.Plugins.csproj" Private="false" />
+  </ItemGroup>
+
+</Project>

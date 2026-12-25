@@ -6,9 +6,10 @@
     Tests keep the Microsoft SDK at runtime (Plan 12, B3). It is compile-only in src/ and installed by customers with
     'xrmd sdk install'; here it is a direct test dependency that is never shipped. The TestPlugins projects
     (net462, Microsoft.CrmSdk.CoreAssemblies) and the test workflow activities (net462, Microsoft.CrmSdk.Workflow) do not
-    need it, and neither does Xrmd.Model.Tests: Xrmd.Model must build and test without the SDK (S.2b1).
+    need it, and neither does Xrmd.Model.Tests: Xrmd.Model must build and test without the SDK (S.2b1). Nor does
+    Xrmd.Plugins.Tests: the native plug-in API builds and tests without the SDK (S.4a, Decision 6).
   -->
-  <ItemGroup Condition="!$(MSBuildProjectName.StartsWith('Xrmd.TestPlugins')) And '$(MSBuildProjectName)' != 'Xrmd.TestWorkflowActivities' And '$(MSBuildProjectName)' != 'Xrmd.Model.Tests'">
+  <ItemGroup Condition="!$(MSBuildProjectName.StartsWith('Xrmd.TestPlugins')) And '$(MSBuildProjectName)' != 'Xrmd.TestWorkflowActivities' And '$(MSBuildProjectName)' != 'Xrmd.Model.Tests' And '$(MSBuildProjectName)' != 'Xrmd.Plugins.Tests'">
     <PackageReference Include="Microsoft.PowerPlatform.Dataverse.Client" Version="1.2.27" />
   </ItemGroup>
 

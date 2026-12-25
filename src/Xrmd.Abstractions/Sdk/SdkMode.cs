@@ -82,7 +82,7 @@ public static class SdkFreeMessages
 
     /// <summary>Registering a plug-in assembly is refused.</summary>
     public const string PluginAssembly =
-        "Plug-in assemblies built on the Microsoft SDK cannot be registered in an organization that uses the xrmverse SDK; use webhooks or service endpoints instead. See " + DocsLink;
+        "Plug-in assemblies built on the Microsoft SDK cannot be registered in an organization that uses the xrmverse SDK; use native plug-ins (Xrmd.Plugins), webhooks or service endpoints instead. See " + DocsLink;
 
     /// <summary>The most names <see cref="MigrationContent"/> lists; the others are counted (S.2h2b2, Decision 7).</summary>
     public const int MigrationContentMaxNames = 20;

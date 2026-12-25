@@ -348,7 +348,7 @@
 < 400 BadRequest
 < OData-Version: 4.0
 < Content-Type: application/json; odata.metadata=minimal
-< {"error":{"code":"0x80090900","message":"Plug-in assemblies built on the Microsoft SDK cannot be registered in an organization that uses the xrmverse SDK; use webhooks or service endpoints instead. See https://xrmverse.com/docs/microsoft-sdk#organizations-on-the-xrmverse-sdk"}}
+< {"error":{"code":"0x80090900","message":"Plug-in assemblies built on the Microsoft SDK cannot be registered in an organization that uses the xrmverse SDK; use native plug-ins (Xrmd.Plugins), webhooks or service endpoints instead. See https://xrmverse.com/docs/microsoft-sdk#organizations-on-the-xrmverse-sdk"}}
 --- Create pluginassembly Xrmd.TestPlugins, no name
 > (as s2g1 registration reader)
 > POST /api/data/v9.2/pluginassemblies
@@ -366,7 +366,7 @@
 < 400 BadRequest
 < OData-Version: 4.0
 < Content-Type: application/json; odata.metadata=minimal
-< {"error":{"code":"0x80090900","message":"Plug-in assemblies built on the Microsoft SDK cannot be registered in an organization that uses the xrmverse SDK; use webhooks or service endpoints instead. See https://xrmverse.com/docs/microsoft-sdk#organizations-on-the-xrmverse-sdk"}}
+< {"error":{"code":"0x80090900","message":"Plug-in assemblies built on the Microsoft SDK cannot be registered in an organization that uses the xrmverse SDK; use native plug-ins (Xrmd.Plugins), webhooks or service endpoints instead. See https://xrmverse.com/docs/microsoft-sdk#organizations-on-the-xrmverse-sdk"}}
 --- Create pluginassembly, an unreadable content
 > (as s2g1 registration reader)
 > POST /api/data/v9.2/pluginassemblies
@@ -384,7 +384,7 @@
 < 400 BadRequest
 < OData-Version: 4.0
 < Content-Type: application/json; odata.metadata=minimal
-< {"error":{"code":"0x80090900","message":"Plug-in assemblies built on the Microsoft SDK cannot be registered in an organization that uses the xrmverse SDK; use webhooks or service endpoints instead. See https://xrmverse.com/docs/microsoft-sdk#organizations-on-the-xrmverse-sdk"}}
+< {"error":{"code":"0x80090900","message":"Plug-in assemblies built on the Microsoft SDK cannot be registered in an organization that uses the xrmverse SDK; use native plug-ins (Xrmd.Plugins), webhooks or service endpoints instead. See https://xrmverse.com/docs/microsoft-sdk#organizations-on-the-xrmverse-sdk"}}
 --- Create pluginassembly Xrmd.TestWorkflowActivities
 > (as s2g1 registration reader)
 > POST /api/data/v9.2/pluginassemblies
@@ -402,7 +402,7 @@
 < 400 BadRequest
 < OData-Version: 4.0
 < Content-Type: application/json; odata.metadata=minimal
-< {"error":{"code":"0x80090900","message":"Plug-in assemblies built on the Microsoft SDK cannot be registered in an organization that uses the xrmverse SDK; use webhooks or service endpoints instead. See https://xrmverse.com/docs/microsoft-sdk#organizations-on-the-xrmverse-sdk"}}
+< {"error":{"code":"0x80090900","message":"Plug-in assemblies built on the Microsoft SDK cannot be registered in an organization that uses the xrmverse SDK; use native plug-ins (Xrmd.Plugins), webhooks or service endpoints instead. See https://xrmverse.com/docs/microsoft-sdk#organizations-on-the-xrmverse-sdk"}}
 --- Create pluginassembly Xrmd.TestPlugins.EarlyBound
 > (as s2g1 registration reader)
 > POST /api/data/v9.2/pluginassemblies
@@ -420,7 +420,7 @@
 < 400 BadRequest
 < OData-Version: 4.0
 < Content-Type: application/json; odata.metadata=minimal
-< {"error":{"code":"0x80090900","message":"Plug-in assemblies built on the Microsoft SDK cannot be registered in an organization that uses the xrmverse SDK; use webhooks or service endpoints instead. See https://xrmverse.com/docs/microsoft-sdk#organizations-on-the-xrmverse-sdk"}}
+< {"error":{"code":"0x80090900","message":"Plug-in assemblies built on the Microsoft SDK cannot be registered in an organization that uses the xrmverse SDK; use native plug-ins (Xrmd.Plugins), webhooks or service endpoints instead. See https://xrmverse.com/docs/microsoft-sdk#organizations-on-the-xrmverse-sdk"}}
 --- Create plugintype, a plug-in
 > (as s2g1 registration reader)
 > POST /api/data/v9.2/plugintypes
@@ -438,7 +438,7 @@
 < 400 BadRequest
 < OData-Version: 4.0
 < Content-Type: application/json; odata.metadata=minimal
-< {"error":{"code":"0x80090900","message":"Plug-in assemblies built on the Microsoft SDK cannot be registered in an organization that uses the xrmverse SDK; use webhooks or service endpoints instead. See https://xrmverse.com/docs/microsoft-sdk#organizations-on-the-xrmverse-sdk"}}
+< {"error":{"code":"0x80090900","message":"Plug-in assemblies built on the Microsoft SDK cannot be registered in an organization that uses the xrmverse SDK; use native plug-ins (Xrmd.Plugins), webhooks or service endpoints instead. See https://xrmverse.com/docs/microsoft-sdk#organizations-on-the-xrmverse-sdk"}}
 --- Create plugintype, a class that is no plug-in
 > (as s2g1 registration reader)
 > POST /api/data/v9.2/plugintypes
@@ -456,7 +456,7 @@
 < 400 BadRequest
 < OData-Version: 4.0
 < Content-Type: application/json; odata.metadata=minimal
-< {"error":{"code":"0x80090900","message":"Plug-in assemblies built on the Microsoft SDK cannot be registered in an organization that uses the xrmverse SDK; use webhooks or service endpoints instead. See https://xrmverse.com/docs/microsoft-sdk#organizations-on-the-xrmverse-sdk"}}
+< {"error":{"code":"0x80090900","message":"Plug-in assemblies built on the Microsoft SDK cannot be registered in an organization that uses the xrmverse SDK; use native plug-ins (Xrmd.Plugins), webhooks or service endpoints instead. See https://xrmverse.com/docs/microsoft-sdk#organizations-on-the-xrmverse-sdk"}}
 --- Create plugintype, a missing type
 > (as s2g1 registration reader)
 > POST /api/data/v9.2/plugintypes
@@ -474,7 +474,7 @@
 < 400 BadRequest
 < OData-Version: 4.0
 < Content-Type: application/json; odata.metadata=minimal
-< {"error":{"code":"0x80090900","message":"Plug-in assemblies built on the Microsoft SDK cannot be registered in an organization that uses the xrmverse SDK; use webhooks or service endpoints instead. See https://xrmverse.com/docs/microsoft-sdk#organizations-on-the-xrmverse-sdk"}}
+< {"error":{"code":"0x80090900","message":"Plug-in assemblies built on the Microsoft SDK cannot be registered in an organization that uses the xrmverse SDK; use native plug-ins (Xrmd.Plugins), webhooks or service endpoints instead. See https://xrmverse.com/docs/microsoft-sdk#organizations-on-the-xrmverse-sdk"}}
 --- Create plugintype, a custom workflow activity
 > (as s2g1 registration reader)
 > POST /api/data/v9.2/plugintypes
@@ -492,7 +492,7 @@
 < 400 BadRequest
 < OData-Version: 4.0
 < Content-Type: application/json; odata.metadata=minimal
-< {"error":{"code":"0x80090900","message":"Plug-in assemblies built on the Microsoft SDK cannot be registered in an organization that uses the xrmverse SDK; use webhooks or service endpoints instead. See https://xrmverse.com/docs/microsoft-sdk#organizations-on-the-xrmverse-sdk"}}
+< {"error":{"code":"0x80090900","message":"Plug-in assemblies built on the Microsoft SDK cannot be registered in an organization that uses the xrmverse SDK; use native plug-ins (Xrmd.Plugins), webhooks or service endpoints instead. See https://xrmverse.com/docs/microsoft-sdk#organizations-on-the-xrmverse-sdk"}}
 --- Create plugintype, a custom workflow activity with isworkflowactivity
 > (as s2g1 registration reader)
 > POST /api/data/v9.2/plugintypes
@@ -510,7 +510,7 @@
 < 400 BadRequest
 < OData-Version: 4.0
 < Content-Type: application/json; odata.metadata=minimal
-< {"error":{"code":"0x80090900","message":"Plug-in assemblies built on the Microsoft SDK cannot be registered in an organization that uses the xrmverse SDK; use webhooks or service endpoints instead. See https://xrmverse.com/docs/microsoft-sdk#organizations-on-the-xrmverse-sdk"}}
+< {"error":{"code":"0x80090900","message":"Plug-in assemblies built on the Microsoft SDK cannot be registered in an organization that uses the xrmverse SDK; use native plug-ins (Xrmd.Plugins), webhooks or service endpoints instead. See https://xrmverse.com/docs/microsoft-sdk#organizations-on-the-xrmverse-sdk"}}
 --- Create plugintype, a plug-in with isworkflowactivity
 > (as s2g1 registration reader)
 > POST /api/data/v9.2/plugintypes
@@ -528,7 +528,7 @@
 < 400 BadRequest
 < OData-Version: 4.0
 < Content-Type: application/json; odata.metadata=minimal
-< {"error":{"code":"0x80090900","message":"Plug-in assemblies built on the Microsoft SDK cannot be registered in an organization that uses the xrmverse SDK; use webhooks or service endpoints instead. See https://xrmverse.com/docs/microsoft-sdk#organizations-on-the-xrmverse-sdk"}}
+< {"error":{"code":"0x80090900","message":"Plug-in assemblies built on the Microsoft SDK cannot be registered in an organization that uses the xrmverse SDK; use native plug-ins (Xrmd.Plugins), webhooks or service endpoints instead. See https://xrmverse.com/docs/microsoft-sdk#organizations-on-the-xrmverse-sdk"}}
 --- Create plugintype, an early-bound plug-in
 > (as s2g1 registration reader)
 > POST /api/data/v9.2/plugintypes

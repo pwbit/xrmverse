@@ -22,6 +22,7 @@ public sealed class SdkFreeProbeTests(XrmdFixture fx, ITestOutputHelper output) 
 
     private readonly List<RunningProcess> _hosts = [];
     private readonly List<string> _databases = [];
+    private readonly List<string> _folders = [];
 
     public Task InitializeAsync() => Task.CompletedTask;
 
@@ -34,6 +35,7 @@ public sealed class SdkFreeProbeTests(XrmdFixture fx, ITestOutputHelper output) 
             try { await TestProvider.DropDatabaseAsync(fx.ConnectionString, database); }
             catch (Exception ex) { Echo($"Could not drop the database {database}: {ex.Message}"); }
         }
+        foreach (var folder in _folders) PublishedApps.DeleteFolder(folder);
     }
 
     [Fact]
@@ -144,7 +146,10 @@ public sealed class SdkFreeProbeTests(XrmdFixture fx, ITestOutputHelper output) 
         var url = $"http://127.0.0.1:{SdkFreeTour.FreePort()}/";
         var work = PublishedApps.NewFolder("sdk-probe");
 
-        var psi = await PublishedOrgHost.StartInfoAsync(fx, sdk, mode, url, database);
+        var files = PublishedApps.NewFolder("files");
+        _folders.Add(files);
+
+        var psi = await PublishedOrgHost.StartInfoAsync(fx, sdk, mode, url, database, files);
 
         var host = new RunningProcess(psi, Echo);
         _hosts.Add(host);

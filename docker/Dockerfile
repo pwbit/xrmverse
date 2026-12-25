@@ -20,6 +20,7 @@ COPY src/Xrmd.Metadata/*.csproj src/Xrmd.Metadata/
 COPY src/Xrmd.Audit/*.csproj src/Xrmd.Audit/
 COPY src/Xrmd.Query/*.csproj src/Xrmd.Query/
 COPY src/Xrmd.Security/*.csproj src/Xrmd.Security/
+COPY src/Xrmd.Plugins/*.csproj src/Xrmd.Plugins/
 COPY src/Xrmd.Pipeline/*.csproj src/Xrmd.Pipeline/
 COPY src/Xrmd.Core/*.csproj src/Xrmd.Core/
 COPY src/Xrmd.Solution/*.csproj src/Xrmd.Solution/

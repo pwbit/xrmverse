@@ -2,8 +2,10 @@
   <!--
     Import from a test project to make the net462 test plug-in assemblies available as Xrmd.TestPlugins.dll,
     Xrmd.TestPlugins.EarlyBound.dll and Xrmd.TestWorkflowActivities.dll in its output directory without referencing them as
-    normal (net10) dependencies. The restore of Xrmd.TestWorkflowActivities also puts the Microsoft.CrmSdk.Workflow package in
-    the NuGet cache, where the SDK installer tests take it from. Needs $(MSBuildThisFileDirectory) = tests/.
+    normal (net10) dependencies, and the native test plug-ins (net10.0, built on Xrmd.Plugins; S.4a, Decision 7) as
+    Xrmd.TestPlugins.Native.dll and Xrmd.TestPlugins.NativeSdk.dll (which also references the Microsoft SDK). The restore of
+    Xrmd.TestWorkflowActivities also puts the Microsoft.CrmSdk.Workflow package in the NuGet cache, where the SDK installer
+    tests take it from. Needs $(MSBuildThisFileDirectory) = tests/.
   -->
   <ItemGroup>
     <ProjectReference Include="$(MSBuildThisFileDirectory)Xrmd.TestPlugins\Xrmd.TestPlugins.csproj"
@@ -12,11 +14,19 @@
                       ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" />
     <ProjectReference Include="$(MSBuildThisFileDirectory)Xrmd.TestWorkflowActivities\Xrmd.TestWorkflowActivities.csproj"
                       ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)Xrmd.TestPlugins.Native\Xrmd.TestPlugins.Native.csproj"
+                      ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)Xrmd.TestPlugins.NativeSdk\Xrmd.TestPlugins.NativeSdk.csproj"
+                      ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" />
     <None Include="$(MSBuildThisFileDirectory)Xrmd.TestPlugins\bin\$(Configuration)\net462\Xrmd.TestPlugins.dll"
           Link="Xrmd.TestPlugins.dll" CopyToOutputDirectory="PreserveNewest" Visible="false" />
     <None Include="$(MSBuildThisFileDirectory)Xrmd.TestPlugins.EarlyBound\bin\$(Configuration)\net462\Xrmd.TestPlugins.EarlyBound.dll"
           Link="Xrmd.TestPlugins.EarlyBound.dll" CopyToOutputDirectory="PreserveNewest" Visible="false" />
     <None Include="$(MSBuildThisFileDirectory)Xrmd.TestWorkflowActivities\bin\$(Configuration)\net462\Xrmd.TestWorkflowActivities.dll"
           Link="Xrmd.TestWorkflowActivities.dll" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+    <None Include="$(MSBuildThisFileDirectory)Xrmd.TestPlugins.Native\bin\$(Configuration)\net10.0\Xrmd.TestPlugins.Native.dll"
+          Link="Xrmd.TestPlugins.Native.dll" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+    <None Include="$(MSBuildThisFileDirectory)Xrmd.TestPlugins.NativeSdk\bin\$(Configuration)\net10.0\Xrmd.TestPlugins.NativeSdk.dll"
+          Link="Xrmd.TestPlugins.NativeSdk.dll" CopyToOutputDirectory="PreserveNewest" Visible="false" />
   </ItemGroup>
 </Project>

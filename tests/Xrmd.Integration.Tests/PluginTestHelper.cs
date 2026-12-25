@@ -30,6 +30,20 @@ public static class PluginTestHelper
     public static byte[] TestWorkflowActivityBytes { get; } =
         File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Xrmd.TestWorkflowActivities.dll"));
 
+    /// <summary>
+    /// The bytes of the native <c>Xrmd.TestPlugins.Native.dll</c> (net10.0, built on <c>Xrmd.Plugins</c> only; S.4a, Decision 7)
+    /// copied next to the test assembly.
+    /// </summary>
+    public static byte[] NativePluginBytes { get; } =
+        File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Xrmd.TestPlugins.Native.dll"));
+
+    /// <summary>
+    /// The bytes of <c>Xrmd.TestPlugins.NativeSdk.dll</c>: a native plug-in assembly that also references the Microsoft SDK
+    /// (S.4a, Decision 7), copied next to the test assembly.
+    /// </summary>
+    public static byte[] NativeSdkPluginBytes { get; } =
+        File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Xrmd.TestPlugins.NativeSdk.dll"));
+
     /// <summary>Creates a pluginassembly named <paramref name="name"/> with the base64 of <paramref name="content"/>.</summary>
     public static Task<Guid> RegisterAssemblyAsync(OrganizationService s, byte[] content, string name = "Xrmd.TestPlugins") =>
         s.CreateAsync(new Entity("pluginassembly")

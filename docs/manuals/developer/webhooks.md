@@ -133,7 +133,7 @@ The table is `serviceendpoint`, object type code 4618 (see [Tables in every orga
 
 xrmverse sends `POST {url}` with the `RemoteExecutionContext` as the body (`Content-Type: application/json; charset=utf-8`). In an
 organization on the Microsoft SDK the body is written by `DataContractJsonSerializer` over the SDK types; in an organization on the
-xrmverse SDK it is written by xrmverse's own writer, which writes the same JSON.
+xrmverse SDK it is written by xrmverse's own writer, which writes the same properties, in the same order.
 
 ### Headers
 

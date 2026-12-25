@@ -389,12 +389,14 @@ Xrmd.Pipeline.Connector.IRowChangeHook | Scoped | type Xrmd.WebApi.Connector.Flo
 Xrmd.Pipeline.CustomApis.CustomApiAuthoring | Scoped | type Xrmd.Pipeline.CustomApis.CustomApiAuthoring
 Xrmd.Pipeline.CustomApis.CustomApiRegistry | Singleton | type Xrmd.Pipeline.CustomApis.CustomApiRegistry
 Xrmd.Pipeline.IPipelineCore | Scoped | factory
+Xrmd.Pipeline.Native.NativePluginLoader | Singleton | type Xrmd.Pipeline.Native.NativePluginLoader
+Xrmd.Pipeline.Native.NativePluginStepHost | Scoped | type Xrmd.Pipeline.Native.NativePluginStepHost
 Xrmd.Pipeline.PipelineExecutor | Scoped | type Xrmd.Pipeline.PipelineExecutor
 Xrmd.Pipeline.Registration.IPluginAssemblyInspector | Singleton | factory
 Xrmd.Pipeline.Registration.RegistrationValidator | Singleton | type Xrmd.Pipeline.Registration.RegistrationValidator
 Xrmd.Pipeline.Registration.StepRegistry | Singleton | type Xrmd.Pipeline.Registration.StepRegistry
 Xrmd.Pipeline.Sandbox.IChainEdge | Singleton | type Xrmd.Pipeline.SdkChainEdge
-Xrmd.Pipeline.Sandbox.IPluginStepHost | Scoped | type Xrmd.Pipeline.Sandbox.SdkPluginStepHost
+Xrmd.Pipeline.Sandbox.IPluginStepHost | Scoped | factory
 Xrmd.Pipeline.Sandbox.PluginAssemblyLoader | Singleton | type Xrmd.Pipeline.Sandbox.PluginAssemblyLoader
 Xrmd.Pipeline.Sandbox.PluginRunner | Singleton | factory
 Xrmd.Pipeline.Tracing.PluginTraceWriter | Singleton | type Xrmd.Pipeline.Tracing.PluginTraceWriter
@@ -431,7 +433,7 @@ Xrmd.Workflows.Engine.ICustomActivityHost | Scoped | type Xrmd.Workflows.Custom.
 Xrmd.Workflows.WorkflowActivation | Scoped | type Xrmd.Workflows.WorkflowActivation
 Xrmd.Workflows.WorkflowRegistry | Singleton | type Xrmd.Workflows.WorkflowRegistry
 Xrmd.Workflows.WorkflowStore | Scoped | type Xrmd.Workflows.WorkflowStore
-count 432
+count 434
 ## PostgreSql
 Microsoft.AspNetCore.Authentication.AuthenticationMetrics | Singleton | type Microsoft.AspNetCore.Authentication.AuthenticationMetrics
 Microsoft.AspNetCore.Authentication.IAuthenticationConfigurationProvider | Singleton | type Microsoft.AspNetCore.Authentication.DefaultAuthenticationConfigurationProvider
@@ -822,12 +824,14 @@ Xrmd.Pipeline.Connector.IRowChangeHook | Scoped | type Xrmd.WebApi.Connector.Flo
 Xrmd.Pipeline.CustomApis.CustomApiAuthoring | Scoped | type Xrmd.Pipeline.CustomApis.CustomApiAuthoring
 Xrmd.Pipeline.CustomApis.CustomApiRegistry | Singleton | type Xrmd.Pipeline.CustomApis.CustomApiRegistry
 Xrmd.Pipeline.IPipelineCore | Scoped | factory
+Xrmd.Pipeline.Native.NativePluginLoader | Singleton | type Xrmd.Pipeline.Native.NativePluginLoader
+Xrmd.Pipeline.Native.NativePluginStepHost | Scoped | type Xrmd.Pipeline.Native.NativePluginStepHost
 Xrmd.Pipeline.PipelineExecutor | Scoped | type Xrmd.Pipeline.PipelineExecutor
 Xrmd.Pipeline.Registration.IPluginAssemblyInspector | Singleton | factory
 Xrmd.Pipeline.Registration.RegistrationValidator | Singleton | type Xrmd.Pipeline.Registration.RegistrationValidator
 Xrmd.Pipeline.Registration.StepRegistry | Singleton | type Xrmd.Pipeline.Registration.StepRegistry
 Xrmd.Pipeline.Sandbox.IChainEdge | Singleton | type Xrmd.Pipeline.SdkChainEdge
-Xrmd.Pipeline.Sandbox.IPluginStepHost | Scoped | type Xrmd.Pipeline.Sandbox.SdkPluginStepHost
+Xrmd.Pipeline.Sandbox.IPluginStepHost | Scoped | factory
 Xrmd.Pipeline.Sandbox.PluginAssemblyLoader | Singleton | type Xrmd.Pipeline.Sandbox.PluginAssemblyLoader
 Xrmd.Pipeline.Sandbox.PluginRunner | Singleton | factory
 Xrmd.Pipeline.Tracing.PluginTraceWriter | Singleton | type Xrmd.Pipeline.Tracing.PluginTraceWriter
@@ -864,4 +868,4 @@ Xrmd.Workflows.Engine.ICustomActivityHost | Scoped | type Xrmd.Workflows.Custom.
 Xrmd.Workflows.WorkflowActivation | Scoped | type Xrmd.Workflows.WorkflowActivation
 Xrmd.Workflows.WorkflowRegistry | Singleton | type Xrmd.Workflows.WorkflowRegistry
 Xrmd.Workflows.WorkflowStore | Scoped | type Xrmd.Workflows.WorkflowStore
-count 431
+count 433

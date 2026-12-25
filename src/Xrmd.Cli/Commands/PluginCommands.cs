@@ -48,7 +48,7 @@ public static class PluginCommands
             if (!info.Exists) throw new CliException(ExitCodes.Usage, $"File '{info.FullName}' not found.");
             var inspected = AssemblyInspector.Inspect(info.FullName);
             if (inspected.PluginTypes.Count == 0)
-                throw new CliException(ExitCodes.Usage, $"'{info.Name}' contains no public, non-abstract class that implements Microsoft.Xrm.Sdk.IPlugin.");
+                throw new CliException(ExitCodes.Usage, $"'{info.Name}' contains no public, non-abstract class that implements Microsoft.Xrm.Sdk.IPlugin or Xrmd.Plugins.IXrmPlugin.");
 
             var headers = SolutionHeaders(parse.GetValue(solution));
             var client = ctx.CreateClient();
@@ -232,7 +232,7 @@ public static class PluginCommands
         var filtering = new Option<string?>("--filtering") { Description = "Comma-separated filtering attributes (Update only)." };
         var rank = new Option<int>("--rank") { Description = "Execution order within the stage.", DefaultValueFactory = _ => 1 };
         var name = new Option<string?>("--name") { Description = "Step name; default: '<type or webhook>: <message> of <entity>'." };
-        var config = new Option<string?>("--config") { Description = "Unsecure configuration passed to the plug-in constructor." };
+        var config = new Option<string?>("--config") { Description = "Unsecure configuration: passed to an SDK plug-in's constructor, read by a native plug-in from PluginContext.Configuration." };
         var solution = new Option<string?>("--solution") { Description = "Unique name of the solution that receives the step (MSCRM.SolutionUniqueName header)." };
         var command = new Command("add", "Register a processing step for a plug-in type or a webhook.") { type, webhook, message, entity, stage, mode, filtering, rank, name, config, solution };
         command.SetAction(async (parse, ct) =>

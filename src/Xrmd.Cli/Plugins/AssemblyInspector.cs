@@ -10,17 +10,34 @@ namespace Xrmd.Cli.Plugins;
 /// <param name="Version">Assembly version.</param>
 /// <param name="Culture"><c>neutral</c> or the culture name.</param>
 /// <param name="PublicKeyToken">Lower-case hex public key token; empty for an unsigned assembly.</param>
-/// <param name="PluginTypes">Full names of the public, concrete classes that implement <c>Microsoft.Xrm.Sdk.IPlugin</c>.</param>
-public sealed record InspectedAssembly(string Name, Version Version, string Culture, string PublicKeyToken, IReadOnlyList<string> PluginTypes);
+/// <param name="PluginTypes">
+/// Full names of the public, concrete classes that implement <c>Microsoft.Xrm.Sdk.IPlugin</c>; of a native assembly, those that
+/// implement <c>Xrmd.Plugins.IXrmPlugin</c> and have a public parameterless constructor (S.4a, Decision 12).
+/// </param>
+/// <param name="IsNative">Whether the assembly references <c>Xrmd.Plugins</c>: a native plug-in assembly (S.4a, Decision 12).</param>
+public sealed record InspectedAssembly(string Name, Version Version, string Culture, string PublicKeyToken, IReadOnlyList<string> PluginTypes,
+    bool IsNative = false);
 
 /// <summary>
 /// Reads the identity and the <c>IPlugin</c> types of an assembly with a <see cref="MetadataLoadContext"/>: nothing of it is
 /// loaded into the default context and none of its code runs. References are resolved from the assembly's directory and the
 /// runtime directory; <c>IPlugin</c> is recognised by its full name, so the exact version of the SDK assembly does not matter.
+/// A native plug-in assembly (one that references <c>Xrmd.Plugins</c>; S.4a, Decision 12) is read from its metadata alone, with
+/// the server's rule: the classes that implement <c>Xrmd.Plugins.IXrmPlugin</c>, directly or through base classes of the same
+/// assembly, and have a public parameterless constructor.
 /// </summary>
 public static class AssemblyInspector
 {
     private const string PluginInterface = "Microsoft.Xrm.Sdk.IPlugin";
+    private const string PluginsAssembly = "Xrmd.Plugins";
+    private const string NativeInterfaceNamespace = "Xrmd.Plugins";
+    private const string NativeInterfaceName = "IXrmPlugin";
+
+    /// <summary>
+    /// The most types one walk of the metadata visits: through enclosing types, or through base classes (and, for the Microsoft
+    /// SDK kind, interfaces) defined in the assembly. A longer walk, or a cyclic one, makes the file unreadable, as on the server.
+    /// </summary>
+    internal const int MaxTypeDepth = 64;
 
     public static InspectedAssembly Inspect(string path) => Inspect(path, withSdk: true);
 
@@ -50,7 +67,7 @@ public static class AssemblyInspector
 #pragma warning disable IL3000 // Location is empty in single-file apps; that is what is tested here.
         var runtimeDir = Path.GetDirectoryName(typeof(object).Assembly.Location);
 #pragma warning restore IL3000
-        if (string.IsNullOrEmpty(runtimeDir)) return InspectByMetadata(full);
+        if (string.IsNullOrEmpty(runtimeDir) || IsNativeFile(full)) return InspectByMetadata(full);
 
         var paths = new List<string>(Directory.GetFiles(Path.GetDirectoryName(full)!, "*.dll"));
         paths.AddRange(Directory.GetFiles(runtimeDir, "*.dll"));
@@ -98,6 +115,7 @@ public static class AssemblyInspector
             var definition = reader.GetAssemblyDefinition();
             var name = definition.GetAssemblyName();
             var token = name.GetPublicKeyToken();
+            var plugins = PluginsReference(reader);
             var types = new List<string>();
             foreach (var handle in reader.TypeDefinitions)
             {
@@ -105,13 +123,16 @@ public static class AssemblyInspector
                 var attributes = type.Attributes;
                 if ((attributes & TypeAttributes.Interface) != 0 || (attributes & TypeAttributes.Abstract) != 0) continue;
                 if (type.GetGenericParameters().Count > 0 || !IsVisible(reader, type)) continue;
-                if (Implements(reader, handle, new HashSet<TypeDefinitionHandle>())) types.Add(FullName(reader, type));
+                var plugin = plugins is { } scope
+                    ? ImplementsNative(reader, handle, scope) && HasPublicParameterlessConstructor(reader, type)
+                    : Implements(reader, handle, new HashSet<TypeDefinitionHandle>(), 1);
+                if (plugin) types.Add(FullName(reader, type));
             }
 
             types.Sort(StringComparer.Ordinal);
             return new InspectedAssembly(name.Name ?? Path.GetFileNameWithoutExtension(full), name.Version ?? new Version(0, 0, 0, 0),
                 string.IsNullOrEmpty(name.CultureName) ? "neutral" : name.CultureName,
-                token is { Length: > 0 } ? Convert.ToHexString(token).ToLowerInvariant() : "", types);
+                token is { Length: > 0 } ? Convert.ToHexString(token).ToLowerInvariant() : "", types, plugins is not null);
         }
         catch (Exception ex) when (ex is BadImageFormatException or InvalidOperationException or ArgumentException)
         {
@@ -119,14 +140,92 @@ public static class AssemblyInspector
         }
     }
 
-    private static bool IsVisible(MetadataReader reader, TypeDefinition type)
+    /// <summary>Whether the file is a .NET assembly that references <c>Xrmd.Plugins</c>; false for any other file.</summary>
+    private static bool IsNativeFile(string path)
     {
+        try
+        {
+            using var pe = new PEReader(File.OpenRead(path));
+            if (!pe.HasMetadata) return false;
+            var reader = pe.GetMetadataReader();
+            return reader.IsAssembly && PluginsReference(reader) is not null;
+        }
+        catch (Exception ex) when (ex is BadImageFormatException or InvalidOperationException or ArgumentException)
+        {
+            return false; // reported by the caller with the load error
+        }
+    }
+
+    /// <summary>The reference to <c>Xrmd.Plugins</c> (simple name, ignoring case); null when there is none.</summary>
+    private static AssemblyReferenceHandle? PluginsReference(MetadataReader reader)
+    {
+        foreach (var handle in reader.AssemblyReferences)
+            if (string.Equals(reader.GetString(reader.GetAssemblyReference(handle).Name), PluginsAssembly, StringComparison.OrdinalIgnoreCase))
+                return handle;
+        return null;
+    }
+
+    /// <summary>
+    /// Whether the type, or a base class defined in this assembly, implements <c>Xrmd.Plugins.IXrmPlugin</c> of the
+    /// <c>Xrmd.Plugins</c> reference <paramref name="scope"/>; a base class of another assembly ends the walk. The walk is
+    /// iterative; one over <see cref="MaxTypeDepth"/> types, or one that comes back to a type it passed, throws.
+    /// </summary>
+    private static bool ImplementsNative(MetadataReader reader, TypeDefinitionHandle handle, AssemblyReferenceHandle scope)
+    {
+        var path = new HashSet<TypeDefinitionHandle>();
+        var current = handle;
         while (true)
         {
+            if (!path.Add(current) || path.Count > MaxTypeDepth) throw UnreadableTypes();
+            var definition = reader.GetTypeDefinition(current);
+            foreach (var implementation in definition.GetInterfaceImplementations())
+            {
+                var @interface = reader.GetInterfaceImplementation(implementation).Interface;
+                if (@interface.Kind != HandleKind.TypeReference) continue;
+                var reference = reader.GetTypeReference((TypeReferenceHandle)@interface);
+                if (reference.ResolutionScope.Kind == HandleKind.AssemblyReference
+                    && (AssemblyReferenceHandle)reference.ResolutionScope == scope
+                    && reader.StringComparer.Equals(reference.Namespace, NativeInterfaceNamespace)
+                    && reader.StringComparer.Equals(reference.Name, NativeInterfaceName))
+                    return true;
+            }
+
+            if (definition.BaseType.Kind != HandleKind.TypeDefinition) return false;
+            current = (TypeDefinitionHandle)definition.BaseType;
+        }
+    }
+
+    /// <summary>The refusal of a walk longer than <see cref="MaxTypeDepth"/> or that comes back to a type it passed.</summary>
+    private static BadImageFormatException UnreadableTypes() => new("The type tables of the assembly cannot be read.");
+
+    private static bool HasPublicParameterlessConstructor(MetadataReader reader, TypeDefinition type)
+    {
+        foreach (var handle in type.GetMethods())
+        {
+            var method = reader.GetMethodDefinition(handle);
+            var attributes = method.Attributes;
+            if ((attributes & MethodAttributes.Static) != 0 || (attributes & MethodAttributes.MemberAccessMask) != MethodAttributes.Public) continue;
+            if (!reader.StringComparer.Equals(method.Name, ".ctor")) continue;
+            var signature = reader.GetBlobReader(method.Signature);
+            if (signature.ReadSignatureHeader().IsGeneric) signature.ReadCompressedInteger();
+            if (signature.ReadCompressedInteger() == 0) return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>Whether the type and every type that encloses it are public; throws on a nesting over <see cref="MaxTypeDepth"/> types.</summary>
+    private static bool IsVisible(MetadataReader reader, TypeDefinition type)
+    {
+        for (var depth = 1; ; depth++)
+        {
+            if (depth > MaxTypeDepth) throw UnreadableTypes();
             var visibility = type.Attributes & TypeAttributes.VisibilityMask;
             if (visibility == TypeAttributes.Public) return true;
             if (visibility != TypeAttributes.NestedPublic) return false;
-            type = reader.GetTypeDefinition(type.GetDeclaringType());
+            var declaring = type.GetDeclaringType();
+            if (declaring.IsNil) return false;
+            type = reader.GetTypeDefinition(declaring);
         }
     }
 
@@ -188,11 +287,16 @@ public static class AssemblyInspector
         foreach (var handle in reader.TypeDefinitions)
             definitions[FullName(reader, reader.GetTypeDefinition(handle))] = handle;
 
-        return definitions.TryGetValue(type.FullName!, out var start) && Implements(reader, start, new HashSet<TypeDefinitionHandle>());
+        return definitions.TryGetValue(type.FullName!, out var start) && Implements(reader, start, new HashSet<TypeDefinitionHandle>(), 1);
     }
 
-    private static bool Implements(MetadataReader reader, TypeDefinitionHandle handle, HashSet<TypeDefinitionHandle> seen)
+    /// <summary>
+    /// Whether the type implements <c>Microsoft.Xrm.Sdk.IPlugin</c> (see <see cref="ImplementsPluginByMetadata"/>);
+    /// <paramref name="depth"/> counts the types of the walk, which throws past <see cref="MaxTypeDepth"/>.
+    /// </summary>
+    private static bool Implements(MetadataReader reader, TypeDefinitionHandle handle, HashSet<TypeDefinitionHandle> seen, int depth)
     {
+        if (depth > MaxTypeDepth) throw UnreadableTypes();
         if (!seen.Add(handle)) return false;
         var definition = reader.GetTypeDefinition(handle);
         foreach (var implementation in definition.GetInterfaceImplementations())
@@ -204,19 +308,29 @@ public static class AssemblyInspector
                     var reference = reader.GetTypeReference((TypeReferenceHandle)@interface);
                     if (reader.GetString(reference.Namespace) + "." + reader.GetString(reference.Name) == PluginInterface) return true;
                     break;
-                case HandleKind.TypeDefinition when Implements(reader, (TypeDefinitionHandle)@interface, seen):
+                case HandleKind.TypeDefinition when Implements(reader, (TypeDefinitionHandle)@interface, seen, depth + 1):
                     return true;
             }
         }
 
-        return definition.BaseType.Kind == HandleKind.TypeDefinition && Implements(reader, (TypeDefinitionHandle)definition.BaseType, seen);
+        return definition.BaseType.Kind == HandleKind.TypeDefinition && Implements(reader, (TypeDefinitionHandle)definition.BaseType, seen, depth + 1);
     }
 
+    /// <summary>The full name, nested types <c>Outer+Inner</c>; throws on a nesting over <see cref="MaxTypeDepth"/> types.</summary>
     private static string FullName(MetadataReader reader, TypeDefinition definition)
     {
-        var name = reader.GetString(definition.Name);
-        var declaring = definition.GetDeclaringType();
-        if (!declaring.IsNil) return FullName(reader, reader.GetTypeDefinition(declaring)) + "+" + name;
+        var names = new List<string>();
+        while (true)
+        {
+            if (names.Count == MaxTypeDepth) throw UnreadableTypes();
+            names.Add(reader.GetString(definition.Name));
+            var declaring = definition.GetDeclaringType();
+            if (declaring.IsNil) break;
+            definition = reader.GetTypeDefinition(declaring);
+        }
+
+        names.Reverse();
+        var name = string.Join("+", names);
         return reader.GetString(definition.Namespace) is { Length: > 0 } ns ? ns + "." + name : name;
     }
 }

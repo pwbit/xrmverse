@@ -7082,6 +7082,78 @@ code, stored byte or loaded assembly changes.
 
 S.3 is done.
 
+### Native plug-ins (S.4a)
+
+S.4a lets a team build an in-process plug-in against `Xrmd.Plugins` (xrmverse's own API, Apache 2.0, no Microsoft DLL), register
+it with the same rows, CLI, Web API and MCP as an SDK plug-in, and run it on stages 10, 20, 30 (a custom API's main operation) and
+40, synchronous and asynchronous, in both kinds of organization. SDK plug-ins, their loader, host, answers and texts do not change,
+except the refusal sentence of an organization on the xrmverse SDK and two CLI texts.
+
+- **The seams** (S.4a, Decisions 1 and 9). Every plug-in run goes through `IPluginStepHost.RunAsync` (synchronous steps, the
+  asynchronous worker and a custom API's main operation), and every assembly check through `IPluginAssemblyInspector`; each kind
+  of organization registers one of each. `NativePluginServices.AddServices`, called in `XrmdHost` right after the kind's own
+  services, replaces them with `PluginStepRouter` and `NativeAwareInspector` over the replaced registration: a native assembly goes
+  to the native side, anything else to the SDK adapters or to the xrmverse SDK refusals, unchanged. The router reads an assembly's
+  kind once per assembly version (`NativePluginLoader.InfoAsync`, cached); a content read that fails goes to the kind's host.
+- **The split** (S.4a, Decision 2). S.4 is three pull requests: S.4a (the package, registration, the host, the record service,
+  every stage sync and async, custom APIs, the CLI), S.4b (mixed chains, shared variables across kinds, solutions that carry native
+  assemblies, typed queries) and S.4c (the test kit, the NuGet publication, the web admin, the README). The asynchronous stage 40
+  and the custom API main operation run through the same seam as stage 20, so they are tested here rather than refused.
+- **The reconciliations** (S.4a, Decisions 3, 4 and 5). Dataverse is an input: no export refusal, no `--allow-xrmverse-only` and
+  no xrmverse-only property in `solution.xml`; a solution with a native assembly exports like any other. The kind is per assembly:
+  an assembly is native when it references `Xrmd.Plugins`, and a native assembly that also references a Microsoft SDK assembly is
+  refused at registration in both kinds, so no native assembly needs a Microsoft DLL wherever it runs. Registration of both kinds
+  goes through `xrmd plugin register`, the Web API or MCP (the SOAP organization service is gone).
+- **The package** (S.4a, Decision 6). `src/Xrmd.Plugins` (`net10.0`, no project or package reference, `1.0.0-preview.1`, assembly
+  version `1.0.0.0`, XML docs, the guardrails notice packed) holds interfaces and plain types only: `IXrmPlugin`, `PipelineStage`,
+  `PluginContext`, `CallerInfo`, `ParameterBag`, `Record`, `RecordRef`, the value types, `IRecordService`, `IPluginLog`,
+  `PluginException` and `RecordServiceException`. `Record.Get<T>` converts between `int`, `long`, `double` and `decimal` and throws
+  `InvalidCastException` otherwise. The published host carries `Xrmd.Plugins.dll` and its `.pdb`, not its XML doc.
+- **The reader and the rules** (S.4a, Decisions 7 and 8). `NativeAssemblyReader.Read` reads the metadata tables only (nothing
+  loaded): the `Xrmd.Plugins` reference and its version, the Microsoft SDK references, the plug-in types and the types without a
+  public parameterless constructor. Its walks through enclosing types and in-assembly base classes are iterative, visit at most 64
+  types and refuse a cycle; such an assembly reads as no assembly, "not a valid plug-in assembly" at registration.
+  `NativePluginRules` holds the registration texts (SDK references, another major version, no constructor, type not found, no
+  workflow activities). In an organization on the xrmverse SDK a `pluginassembly` Create, or an Update that sends `content`, is
+  refused with the plug-in assembly refusal unless the content is native; a `plugintype` of a non-native, missing or empty assembly
+  keeps that refusal. A native `plugintype` is stored with `isworkflowactivity` false.
+- **The host** (S.4a, Decision 10). `NativePluginLoader` keeps one collectible load context per assembly (its id), replaced when
+  the assembly's version changes (the old context is unloaded); `Xrmd.Plugins` resolves to the server's copy, the Microsoft SDK names never load, and a content that cannot
+  load fails the same way on every run. `NativePluginStepHost` creates a new instance per run, lends a `PluginContext`
+  (`NativeContextView`), runs it with the step timeout on its token, reads the view back and maps failures (`NativeErrorMap`:
+  `PluginException` 400 with its code, `RecordServiceException` 400 keeping its code, anything else 500 `0x80040224`, the timeout as
+  the SDK host's). `NativeValues` converts the API values; a model value with no API value is hidden from the view and kept, a
+  foreign or self-containing value set by the plug-in fails with a named key. The Target is written back in place.
+- **The record service** (S.4a, Decision 11). `NativeRecordService` runs each call through `PipelineExecutor.ExecuteModelAsync` one
+  level deeper (non-pipeline messages through the core), as the calling user (SYSTEM for an internal run) or as SYSTEM, reading
+  the view into the model before the call and refreshing it after. A failed call dooms the transaction, as for an SDK plug-in, and
+  surfaces as `RecordServiceException` with the fault's code. `NativeCallGate` runs one call at a time and, once the run has ended,
+  refuses every call without touching the connection.
+- **The CLI and the refusal text** (S.4a, Decisions 12 and 13). `AssemblyInspector` lists the `IXrmPlugin` types of a native
+  assembly from its metadata (its walks bounded as the server's), `InspectedAssembly.IsNative` says so, the empty-assembly text
+  names both interfaces and `--config` says how each kind reads it. `SdkFreeMessages.PluginAssembly` gains "use native plug-ins
+  (Xrmd.Plugins), webhooks or service endpoints instead"; the golden fixtures that pin the sentence changed with it.
+- **The carries** (S.4a, Decision 15). The webhook manual's "same JSON" became "the same properties, in the same order"; a
+  `SdkFreeExtensionTests` assertion that could not fail was replaced by a read of the job's state; `PublishedOrgHost` deletes its
+  files folder; a job message assertion fails with context; the shard timings were refreshed from PR #554's run.
+- **The tests.** The test plug-ins are `tests/Xrmd.TestPlugins.Native` and `tests/Xrmd.TestPlugins.NativeSdk` (a native assembly
+  that also references the Microsoft SDK). `Xrmd.Plugins.Tests` pins the API; `tests/Xrmd.Pipeline.Tests/Native` the reader
+  (with `CraftedAssembly`, metadata a compiler never emits), the rules, the inspector, the loader, the view, the values, the error
+  map and the call gate; `NativeRegistrationTests` the registration in both kinds; `NativePluginMicrosoftSdkTests` and
+  `NativePluginXrmverseSdkTests` the same scenarios in each kind (stages, errors, context, load failures, the record service in the
+  transaction, depth, parallel calls, a caught failed call, asynchronous steps, a custom API); `SdkFreeExtensionTests` three facts
+  on the published host (the CLI registers a native plug-in that runs in process, an asynchronous step on the worker, the
+  documented fault), with no Microsoft assembly loaded.
+- **Both kinds of organization** (S.4a, Decision 16). Microsoft SDK: native plug-ins run beside SDK plug-ins on the same steps;
+  one fact runs both on one message, and the full mixing suite is S.4b. A native custom API's change to its input is not yet seen
+  at stage 40 there (#556). xrmverse SDK: native plug-ins are the in-process path and no Microsoft assembly is loaded; SDK
+  plug-ins and custom workflow activities are refused as before. Nothing here exists to keep anything importable into Dataverse.
+- **The cost and the perf gate** (S.4a). Two in-process classes (one on a database of its own), the registration class and three
+  facts on the published host already started by `SdkFreeExtensionTests`. The budget is the CI integration shards: sum at most
+  204:03 and slowest shard at most 38:31 (PR #554's run, plus 10%).
+
+S.4b (mixing, shared variables, solutions, typed queries) and S.4c (test kit, NuGet, web admin, README) follow.
+
 ## Tests on PostgreSQL
 
 The integration tests run on SQL Server by default. `XRMD_TEST_PROVIDER` chooses the engine of the run:

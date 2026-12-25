@@ -132,13 +132,16 @@ public sealed class HostRegistrationTwinTests
         "Microsoft.Xrm.Sdk.IOrganizationService",
     };
 
-    /// <summary>The lines of the services of an organization on the xrmverse SDK (S.2i3c2, Decision 2).</summary>
+    /// <summary>
+    /// The lines of the services of an organization on the xrmverse SDK (S.2i3c2, Decision 2); the inspector is the native-aware one
+    /// over the refusing inspector and the step host the router over the refusing host, both factories (S.4a, Decision 9).
+    /// </summary>
     private static readonly string[] ModelServiceLines =
     [
-        "Xrmd.Pipeline.Registration.IPluginAssemblyInspector | Singleton | type Xrmd.Pipeline.Registration.SdkFreePluginAssemblyInspector",
+        "Xrmd.Pipeline.Registration.IPluginAssemblyInspector | Singleton | factory",
         "Xrmd.Pipeline.Webhooks.IWebhookSender | Singleton | factory",
         "Xrmd.Workflows.Engine.ICustomActivityHost | Scoped | type Xrmd.Workflows.Engine.SdkFreeCustomActivityHost",
-        "Xrmd.Pipeline.Sandbox.IPluginStepHost | Scoped | type Xrmd.Pipeline.Sandbox.SdkFreePluginStepHost",
+        "Xrmd.Pipeline.Sandbox.IPluginStepHost | Scoped | factory",
         "Xrmd.Pipeline.Sandbox.IChainEdge | Singleton | type Xrmd.Pipeline.Sandbox.ModelChainEdge",
     ];
 

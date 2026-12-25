@@ -219,6 +219,8 @@ public static class XrmdHost
         // adapters are never loaded; the Microsoft SDK adapters, loaded by path from the host's folder (S.2i3c1, Decision 5).
         if (sdkMode == Xrmd.Abstractions.Sdk.SdkMode.None) SdkFreeServices.AddServices(services);
         else SdkAdaptersLoader.Load(AppContext.BaseDirectory).AddServices(services);
+        // Native plug-ins in both kinds, over the kind's services (S.4a, Decision 9).
+        NativePluginServices.AddServices(services);
         services.AddSingleton<RegistrationValidator>();
         // The write-only authvalue of the webhook endpoints (plan 3.2): taken at stage 20, read for the delivery.
         services.AddSingleton<Xrmd.Pipeline.Webhooks.WebhookSecrets>();

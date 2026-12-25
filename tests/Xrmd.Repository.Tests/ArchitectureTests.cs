@@ -55,6 +55,21 @@ public sealed class ArchitectureTests
     }
 
     [Fact]
+    public void Plugins_project_has_no_references()
+    {
+        var plugins = "src/Xrmd.Plugins/Xrmd.Plugins.csproj";
+        var files = LoadBuildFiles();
+
+        // The inherited SNI runtime reference of Directory.Build.props is not in the csproj and is PrivateAssets="all", so it
+        // stays out of the package.
+        files.Should().Contain(f => f.Path == plugins, "the native plug-in API project exists (S.4a, Decision 6)");
+        files.Single(f => f.Path == plugins).Packages.Should().BeEmpty("Xrmd.Plugins has no package reference (S.4a, Decision 6)");
+        XDocument.Parse(File.ReadAllText(Path.Combine(RepoRoot, plugins))).Descendants()
+            .Where(e => e.Name.LocalName is "ProjectReference" or "PackageReference" or "Reference")
+            .Should().BeEmpty("Xrmd.Plugins has no project, package or file reference (S.4a, Decision 6)");
+    }
+
+    [Fact]
     public void Only_the_host_references_the_adapters_and_not_their_assembly()
     {
         const string adapters = "src/Xrmd.Sdk.Adapters/Xrmd.Sdk.Adapters.csproj";

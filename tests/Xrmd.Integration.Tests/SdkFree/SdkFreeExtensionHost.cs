@@ -51,7 +51,7 @@ public sealed class SdkFreeExtensionHost : IAsyncLifetime
         var work = Folder("sdk-extension");
         var url = $"http://127.0.0.1:{SdkFreeTour.FreePort()}/";
 
-        var psi = await PublishedOrgHost.StartInfoAsync(fx, sdk, "none", url, _database);
+        var psi = await PublishedOrgHost.StartInfoAsync(fx, sdk, "none", url, _database, Folder("files"));
         // The asynchronous facts need the worker, a short poll and one quick retry (S.3, Decision 2).
         psi.Environment["Pipeline__AsyncWorkerEnabled"] = "true";
         psi.Environment["Pipeline__AsyncPollInterval"] = "00:00:00.250";

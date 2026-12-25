@@ -19,6 +19,7 @@ using Xrmd.Model.Records;
 using Xrmd.Model.Security;
 using Xrmd.Pipeline;
 using Xrmd.Pipeline.CustomApis;
+using Xrmd.Pipeline.Native;
 using Xrmd.Pipeline.Registration;
 using Xrmd.Pipeline.Sandbox;
 using Xrmd.Security;
@@ -35,12 +36,15 @@ public sealed class SolutionRemovalTwinTests(XrmdFixture fx, Xunit.Abstractions.
     [Fact]
     public async Task Inspector_follows_the_sdk_mode()
     {
-        // (S.2g1, Decision 2) The Microsoft SDK organization checks through the loader singleton, the xrmverse SDK one refuses.
-        fx.App.Services.GetRequiredService<IPluginAssemblyInspector>().Should().BeSameAs(fx.App.Services.GetRequiredService<PluginAssemblyLoader>());
+        // (S.2g1, Decision 2) The Microsoft SDK organization checks through the loader singleton, the xrmverse SDK one refuses; in
+        // both, behind the native-aware inspector, which answers for native assemblies only (S.4a, Decision 9).
+        fx.App.Services.GetRequiredService<IPluginAssemblyInspector>().Should().BeOfType<NativeAwareInspector>()
+            .Which.SdkSide.Should().BeSameAs(fx.App.Services.GetRequiredService<PluginAssemblyLoader>());
 
         await using var own = fx.WithOwnDatabase(b => b.UseSetting("Sdk:Mode", "none"));
         using var client = own.CreateClient();
-        own.Services.GetRequiredService<IPluginAssemblyInspector>().Should().BeOfType<SdkFreePluginAssemblyInspector>();
+        own.Services.GetRequiredService<IPluginAssemblyInspector>().Should().BeOfType<NativeAwareInspector>()
+            .Which.SdkSide.Should().BeOfType<SdkFreePluginAssemblyInspector>();
     }
 
     // ==== the index and the helpers (S.2g1, Decision 4) ============================================================================

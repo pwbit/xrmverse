@@ -102,7 +102,9 @@ public sealed class SdkFreeExtensionTests(XrmdFixture fx, SdkFreeExtensionHost h
             var (status, text, _) = await ctx.SendAsync(HttpMethod.Patch, Api + $"accounts({account})", new JsonObject { ["name"] = renamed }.ToJsonString());
 
             status.Should().Be(HttpStatusCode.NoContent, text);
-            receiver.Requests.Should().BeEmpty("the delivery is held until the update has answered");
+            var queued = await RowsAsync(ctx, $"asyncoperations?$filter=_owningextensionid_value eq {step}&$select=statecode");
+            queued.Should().ContainSingle("the update queued one job").Which!["statecode"]!.GetValue<int>()
+                .Should().NotBe(3, "the delivery runs after the update has answered");
             answered.SetResult();
             var job = await FinishedJobAsync(ctx, step.Value);
             ((int)job["statecode"]!).Should().Be(3, job.ToJsonString());
@@ -173,7 +175,8 @@ public sealed class SdkFreeExtensionTests(XrmdFixture fx, SdkFreeExtensionHost h
 
             ((int)job["statecode"]!).Should().Be(3, job.ToJsonString());
             ((int)job["statuscode"]!).Should().Be(31, job.ToJsonString());
-            job["message"]!.GetValue<string>().Should().Contain("returned 500 Internal Server Error");
+            (job["message"]?.GetValue<string>()).Should().NotBeNull(job.ToJsonString())
+                .And.Contain("returned 500 Internal Server Error", job.ToJsonString());
             receiver.Requests.Should().NotBeEmpty("the job posted to the receiver");
             (await RowsAsync(ctx, $"accounts?$select=accountid&$filter=accountid eq {account}")).Should().ContainSingle("the account was committed");
         }
@@ -270,9 +273,128 @@ public sealed class SdkFreeExtensionTests(XrmdFixture fx, SdkFreeExtensionHost h
         AssertHostClean(ctx);
     }
 
+    [Fact]
+    public async Task Cli_registers_a_native_plugin_that_runs_in_process()
+    {
+        var ctx = await hosts.StartedAsync(fx, output);
+        var run = Suffix(ctx);
+        try
+        {
+            var register = await RegisterNativeAsync(ctx);
+            register.Output.Should().Contain(NativeNs + "StampDescription", register.Output + register.Error);
+            var add = await ctx.RunCliAsync("plugin", "step", "add", "--type", NativeNs + "StampDescription", "--message", "Create",
+                "--entity", "account", "--stage", "20", "--config", "cli");
+            add.Code.Should().Be(0, add.Output + add.Error);
+
+            var account = await ctx.CreateAsync("accounts", new JsonObject { ["name"] = "Native cli " + run });
+
+            (await ctx.ExpectAsync(HttpStatusCode.OK, HttpMethod.Get, Api + $"accounts({account})?$select=accountnumber"))!["accountnumber"]!
+                .GetValue<string>().Should().Be("native cli");
+        }
+        finally
+        {
+            await DeleteNativeAsync(ctx);
+        }
+        AssertHostClean(ctx);
+    }
+
+    [Fact]
+    public async Task Native_async_step_runs_on_the_worker()
+    {
+        var ctx = await hosts.StartedAsync(fx, output);
+        var run = Suffix(ctx);
+        try
+        {
+            await RegisterNativeAsync(ctx);
+            var add = await ctx.RunCliAsync("plugin", "step", "add", "--type", NativeNs + "UpdatesAfterCommit", "--message", "Create",
+                "--entity", "account", "--stage", "40", "--mode", "async");
+            add.Code.Should().Be(0, add.Output + add.Error);
+            var step = (await RowsAsync(ctx, $"sdkmessageprocessingsteps?$select=sdkmessageprocessingstepid&$filter=_plugintypeid_value eq {await NativeTypeAsync(ctx, "UpdatesAfterCommit")}"))
+                .Should().ContainSingle().Which!["sdkmessageprocessingstepid"]!.GetValue<Guid>();
+
+            var account = await ctx.CreateAsync("accounts", new JsonObject { ["name"] = "Native async " + run });
+
+            var job = await FinishedJobAsync(ctx, step);
+            ((int)job["statecode"]!).Should().Be(3, job.ToJsonString());
+            ((int)job["statuscode"]!).Should().Be(30, job.ToJsonString());
+            (await ctx.ExpectAsync(HttpStatusCode.OK, HttpMethod.Get, Api + $"accounts({account})?$select=accountnumber"))!["accountnumber"]!
+                .GetValue<string>().Should().Be("async native");
+        }
+        finally
+        {
+            await DeleteNativeAsync(ctx);
+        }
+        AssertHostClean(ctx);
+    }
+
+    [Fact]
+    public async Task Native_plugin_exception_is_the_documented_fault()
+    {
+        var ctx = await hosts.StartedAsync(fx, output);
+        var run = Suffix(ctx);
+        try
+        {
+            await RegisterNativeAsync(ctx);
+            var add = await ctx.RunCliAsync("plugin", "step", "add", "--type", NativeNs + "Refuses", "--message", "Create",
+                "--entity", "account", "--stage", "20", "--config", run);
+            add.Code.Should().Be(0, add.Output + add.Error);
+            var name = "Native refused " + run;
+
+            var (status, text, _) = await ctx.SendAsync(HttpMethod.Post, Api + "accounts", new JsonObject { ["name"] = name }.ToJsonString());
+
+            status.Should().Be(HttpStatusCode.BadRequest, text);
+            var error = JsonNode.Parse(text)!["error"]!;
+            error["code"]!.GetValue<string>().Should().Be("0x80040265");
+            error["message"]!.GetValue<string>().Should().Be("refused: " + run);
+            (await RowsAsync(ctx, $"accounts?$select=accountid&$filter=name eq '{name}'")).Should().BeEmpty("the create was rolled back");
+        }
+        finally
+        {
+            await DeleteNativeAsync(ctx);
+        }
+        AssertHostClean(ctx);
+    }
+
     // ---- helpers ----------------------------------------------------------------------------------------------------------
 
     private static string Suffix(TourContext ctx) => ctx.Run + Guid.NewGuid().ToString("N")[..6];
+
+    private const string NativeNs = "Xrmd.TestPlugins.Native.";
+    private const string NativeAssembly = "Xrmd.TestPlugins.Native";
+
+    /// <summary>Logs the CLI in and registers <c>Xrmd.TestPlugins.Native.dll</c> of the test folder with <c>xrmd plugin register</c>.</summary>
+    private static async Task<(int Code, string Output, string Error)> RegisterNativeAsync(TourContext ctx)
+    {
+        var login = await ctx.RunCliAsync("auth", "login", "--url", ctx.BaseUrl, "--mode", "dev", "--object-id", ctx.AdminObjectId.ToString());
+        login.Code.Should().Be(0, login.Output + login.Error);
+        var register = await ctx.RunCliAsync("plugin", "register", Path.Combine(AppContext.BaseDirectory, NativeAssembly + ".dll"),
+            "--output", "json");
+        register.Code.Should().Be(0, register.Output + register.Error);
+        return (register.Code, register.Output, register.Error);
+    }
+
+    /// <summary>The id of the registered native type <paramref name="type"/> (its name without the namespace).</summary>
+    private static async Task<Guid> NativeTypeAsync(TourContext ctx, string type) =>
+        (await RowsAsync(ctx, $"plugintypes?$select=plugintypeid&$filter=typename eq '{NativeNs + type}'"))
+        .Should().ContainSingle().Which!["plugintypeid"]!.GetValue<Guid>();
+
+    /// <summary>Deletes the steps, the types and the assembly <c>Xrmd.TestPlugins.Native</c> (when registered).</summary>
+    private static async Task DeleteNativeAsync(TourContext ctx)
+    {
+        foreach (var assembly in await RowsAsync(ctx, $"pluginassemblies?$select=pluginassemblyid&$filter=name eq '{NativeAssembly}'"))
+        {
+            var assemblyId = assembly!["pluginassemblyid"]!.GetValue<Guid>();
+            foreach (var type in await RowsAsync(ctx, $"plugintypes?$select=plugintypeid&$filter=_pluginassemblyid_value eq {assemblyId}"))
+            {
+                var typeId = type!["plugintypeid"]!.GetValue<Guid>();
+                foreach (var step in await RowsAsync(ctx, $"sdkmessageprocessingsteps?$select=sdkmessageprocessingstepid&$filter=_plugintypeid_value eq {typeId}"))
+                    await ctx.ExpectAsync(HttpStatusCode.NoContent, HttpMethod.Delete,
+                        Api + $"sdkmessageprocessingsteps({step!["sdkmessageprocessingstepid"]!.GetValue<Guid>()})");
+                await ctx.ExpectAsync(HttpStatusCode.NoContent, HttpMethod.Delete, Api + $"plugintypes({typeId})");
+            }
+            await ctx.ExpectAsync(HttpStatusCode.NoContent, HttpMethod.Delete, Api + $"pluginassemblies({assemblyId})");
+        }
+    }
 
     private Receiver NewReceiver()
     {

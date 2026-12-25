@@ -24,6 +24,8 @@ Xrmd.Model.dll
 Xrmd.Model.pdb
 Xrmd.Pipeline.dll
 Xrmd.Pipeline.pdb
+Xrmd.Plugins.dll
+Xrmd.Plugins.pdb
 Xrmd.Query.dll
 Xrmd.Query.pdb
 Xrmd.Schema.dll
