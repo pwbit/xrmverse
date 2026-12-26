@@ -1948,9 +1948,11 @@ public static partial class ServerCommands
         return string.Join('\n', lines);
     }
 
-    private static string GeneratePassword()
+    internal static string GeneratePassword()
     {
-        // At least one of each class (SQL Server complexity), the rest from all classes, then shuffled.
+        // At least one of each class (SQL Server complexity), the rest from all classes, then shuffled. Issue #559: the
+        // password never starts with '=', because the connection string holds "Password=${SA_PASSWORD}" and a leading
+        // '=' turns "Password==" into an escaped '=' inside the keyword ("Keyword not supported").
         var chars = new List<char>
         {
             RandomNumberGenerator.GetString(Upper, 1)[0],
@@ -1961,6 +1963,11 @@ public static partial class ServerCommands
         chars.AddRange(RandomNumberGenerator.GetString(Upper + Lower + Digits + Symbols, PasswordLength - chars.Count));
         var array = chars.ToArray();
         RandomNumberGenerator.Shuffle(array.AsSpan());
+        if (array[0] == '=')
+        {
+            var swap = Array.FindIndex(array, c => c != '='); // the upper, lower and digit characters guarantee one
+            (array[0], array[swap]) = (array[swap], array[0]);
+        }
         return new string(array);
     }
 }
