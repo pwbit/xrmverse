@@ -119,9 +119,11 @@ public static class NativeContextView
             var current = model[key];
             if (view.TryGetValue(key, out var value))
             {
-                // A Target replaced by a new record is written into the model Target, in place, and linked to it, so that a refresh
-                // after a call writes into the record the plug-in holds.
-                if (input && key == TargetKey && value is ApiRecord record && links.Linked(record) is null && current is ModelRecord target)
+                // A Target replaced by another record (a new one, or one the plug-in made and a call linked to another model record)
+                // is written into the model Target, in place, and linked to it, so that a refresh after a call writes into the record
+                // the plug-in holds; the model Target is never replaced by another model object (S.4b, Decision 3g).
+                if (input && key == TargetKey && value is ApiRecord record && current is ModelRecord target
+                    && !ReferenceEquals(links.Linked(record), target))
                 {
                     NativeValues.WriteRecord(record, target, links);
                     links.Link(record, target);

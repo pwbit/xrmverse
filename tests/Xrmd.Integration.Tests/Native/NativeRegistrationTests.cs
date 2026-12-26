@@ -133,6 +133,16 @@ public sealed class NativeRegistrationTests(XrmdFixture fx, NativeSdkFreeApp sdk
 
     [Theory]
     [MemberData(nameof(Kinds))]
+    public async Task Native_assembly_with_a_cyclic_generic_base_chain_is_refused(string kind)
+    {
+        var client = await ClientAsync(kind);
+        var content = Xrmd.Pipeline.Tests.Native.CraftedAssembly.CyclicChain(Xrmd.Pipeline.Tests.Native.CraftedAssembly.BaseForm.GenericInstance);
+
+        await ShouldBeAnAssemblyRefusalAsync(client, content, "Crafted", "The assembly content is not a valid plug-in assembly.");
+    }
+
+    [Theory]
+    [MemberData(nameof(Kinds))]
     public async Task Doctor_checks_a_native_assembly(string kind)
     {
         var client = await ClientAsync(kind);
@@ -143,6 +153,118 @@ public sealed class NativeRegistrationTests(XrmdFixture fx, NativeSdkFreeApp sdk
         res.StatusCode.Should().Be(HttpStatusCode.OK, text);
         var check = JsonNode.Parse(text)!["checks"]!.AsArray().Single(c => c!["name"]!.GetValue<string>() == "pluginAssembly:" + AssemblyName)!;
         check["status"]!.GetValue<string>().Should().Be("ok", check.ToJsonString());
+    }
+
+    [Theory]
+    [MemberData(nameof(Kinds))]
+    public async Task Doctor_names_a_missing_dependency_of_a_native_assembly(string kind)
+    {
+        var client = await ClientAsync(kind);
+        var crafted = new Xrmd.Pipeline.Tests.Native.CraftedAssembly();
+        crafted.AddClass("Plugin", implements: true, constructor: true);
+        crafted.AddReference("Xrmd.TestMissingDependency");
+        var assemblyId = Guid.NewGuid();
+        var res = await SendAsync(client, HttpMethod.Post, "pluginassemblies", Assembly(assemblyId, crafted.ToBytes()));
+        res.StatusCode.Should().Be(HttpStatusCode.NoContent, await res.Content.ReadAsStringAsync());
+        var type = await SendAsync(client, HttpMethod.Post, "plugintypes", Type(Guid.NewGuid(), assemblyId, "Crafted.Plugin"));
+        type.StatusCode.Should().Be(HttpStatusCode.NoContent, await type.Content.ReadAsStringAsync());
+
+        var doctor = await SendAsync(client, HttpMethod.Get, "/admin/doctor");
+        var text = await doctor.Content.ReadAsStringAsync();
+        doctor.StatusCode.Should().Be(HttpStatusCode.OK, text);
+        var check = JsonNode.Parse(text)!["checks"]!.AsArray().Single(c => c!["name"]!.GetValue<string>() == "pluginAssembly:Crafted")!;
+        check["status"]!.GetValue<string>().Should().Be("error", check.ToJsonString());
+        check["detail"]!.GetValue<string>().Should().Be("Xrmd.TestMissingDependency", check.ToJsonString());
+    }
+
+    [Fact]
+    public async Task Crafted_sdk_assembly_with_a_cyclic_base_chain_is_refused()
+    {
+        var client = await ClientAsync(Standard);
+        var crafted = new Xrmd.Pipeline.Tests.Native.CraftedAssembly(sdk: true);
+        var first = crafted.NextRow;
+        crafted.AddClass("First", baseRow: first + 1, implements: true, constructor: true);
+        crafted.AddClass("Second", baseRow: first, implements: true, constructor: true);
+
+        await ShouldBeAnAssemblyRefusalAsync(client, crafted.ToBytes(), "Crafted",
+            "The assembly content is not a valid plug-in assembly.");
+        var whoAmI = await SendAsync(client, HttpMethod.Get, "WhoAmI");
+        whoAmI.StatusCode.Should().Be(HttpStatusCode.OK, await whoAmI.Content.ReadAsStringAsync());
+    }
+
+    [Fact]
+    public async Task Crafted_sdk_assembly_with_a_cyclic_generic_base_chain_is_refused()
+    {
+        var client = await ClientAsync(Standard);
+        var content = Xrmd.Pipeline.Tests.Native.CraftedAssembly.CyclicChain(Xrmd.Pipeline.Tests.Native.CraftedAssembly.BaseForm.GenericInstance,
+            sdk: true);
+
+        await ShouldBeAnAssemblyRefusalAsync(client, content, "Crafted", "The assembly content is not a valid plug-in assembly.");
+        var whoAmI = await SendAsync(client, HttpMethod.Get, "WhoAmI");
+        whoAmI.StatusCode.Should().Be(HttpStatusCode.OK, await whoAmI.Content.ReadAsStringAsync());
+    }
+
+    /// <summary>Each kind of organization with each way metadata can write a base class that compilers do not emit.</summary>
+    public static TheoryData<string, string> KindsAndOtherBaseForms()
+    {
+        var data = new TheoryData<string, string>();
+        foreach (var kind in new[] { Standard, None })
+            foreach (var form in Xrmd.Pipeline.Tests.Native.CraftedAssembly.RefusedForms)
+                data.Add(kind, form.ToString());
+        return data;
+    }
+
+    [Theory]
+    [MemberData(nameof(KindsAndOtherBaseForms))]
+    public async Task Native_assembly_with_a_base_class_in_a_form_compilers_do_not_emit_is_refused(string kind, string formName)
+    {
+        var client = await ClientAsync(kind);
+        var form = Enum.Parse<Xrmd.Pipeline.Tests.Native.CraftedAssembly.BaseForm>(formName);
+        var content = Xrmd.Pipeline.Tests.Native.CraftedAssembly.LeafChain(2, form);
+
+        await ShouldBeAnAssemblyRefusalAsync(client, content, "Crafted", "The assembly content is not a valid plug-in assembly.");
+    }
+
+    [Theory]
+    [MemberData(nameof(OtherBaseForms))]
+    public async Task Crafted_sdk_assembly_with_a_base_class_in_a_form_compilers_do_not_emit_is_refused(string formName)
+    {
+        var client = await ClientAsync(Standard);
+        var form = Enum.Parse<Xrmd.Pipeline.Tests.Native.CraftedAssembly.BaseForm>(formName);
+        var content = Xrmd.Pipeline.Tests.Native.CraftedAssembly.LeafChain(2, form, sdk: true);
+
+        await ShouldBeAnAssemblyRefusalAsync(client, content, "Crafted", "The assembly content is not a valid plug-in assembly.");
+    }
+
+    public static TheoryData<string> OtherBaseForms() =>
+        [.. Xrmd.Pipeline.Tests.Native.CraftedAssembly.RefusedForms.Select(f => f.ToString())];
+
+    [Theory]
+    [MemberData(nameof(Kinds))]
+    public async Task Assembly_with_an_unreadable_culture_is_refused(string kind)
+    {
+        var client = await ClientAsync(kind);
+        var content = Xrmd.Pipeline.Tests.Native.CraftedAssembly.WithUnreadableCulture(PluginTestHelper.NativePluginBytes);
+
+        var res = await SendAsync(client, HttpMethod.Post, "pluginassemblies", Assembly(Guid.NewGuid(), content));
+        var notAnAssembly = await SendAsync(client, HttpMethod.Post, "pluginassemblies", Assembly(Guid.NewGuid(), [1, 2, 3]));
+
+        // The answer of content that is not an assembly, in each kind of organization.
+        var text = await res.Content.ReadAsStringAsync();
+        var expected = await notAnAssembly.Content.ReadAsStringAsync();
+        res.StatusCode.Should().Be(HttpStatusCode.BadRequest, text);
+        notAnAssembly.StatusCode.Should().Be(HttpStatusCode.BadRequest, expected);
+        var error = JsonNode.Parse(text)!["error"]!;
+        var expectedError = JsonNode.Parse(expected)!["error"]!;
+        error["code"]!.GetValue<string>().Should().Be(expectedError["code"]!.GetValue<string>());
+        error["message"]!.GetValue<string>().Should().Be(expectedError["message"]!.GetValue<string>());
+        if (kind == Standard)
+        {
+            error["code"]!.GetValue<string>().Should().Be(InvalidArgumentHex);
+            error["message"]!.GetValue<string>().Should().Be("The assembly content is not a valid plug-in assembly.");
+        }
+
+        (await ListAsync(client, $"pluginassemblies?$select=name&$filter=name eq '{AssemblyName}'")).Should().BeEmpty();
     }
 
     [Fact]

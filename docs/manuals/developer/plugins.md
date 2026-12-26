@@ -359,7 +359,8 @@ xrmd plugin step add --type Acme.Plugins.SetAccountNumber --message Create --ent
 Through the Web API or MCP the rows are those of [Registration](#registration): a `pluginassembly` with the DLL's `content`, a
 `plugintype` with the class's full name as `typename`, and a `sdkmessageprocessingstep` whose `configuration` the plug-in reads
 as `PluginContext.Configuration`. `xrmd plugin register` lists the plug-in types of the assembly from its metadata, without
-loading it.
+loading it. A solution that carries a native plug-in assembly, its types and its steps imports and exports like any other, in
+both kinds of organization (see [Solutions](solutions.md)).
 
 An assembly that references `Xrmd.Plugins` is native; it cannot also reference the Microsoft SDK. It must be built against the
 same major version of `Xrmd.Plugins` as the server's (1.x today). Each rule is checked at registration, with HTTP 400
@@ -398,7 +399,8 @@ it returns (and before each call of `Records`); the images are copies.
 | `Log` | The step's trace: each `Write` is a line of `plugintracelog.messageblock` (see [Trace](#trace)) |
 
 `IRecordService` has `CreateAsync`, `RetrieveAsync` (null columns: all), `UpdateAsync`, `DeleteAsync`, `AssociateAsync`,
-`DisassociateAsync`, `QueryAsync` (FetchXML) and `ExecuteAsync` (any message by name, with a `ParameterBag`). Each call runs
+`DisassociateAsync`, `QueryAsync` (FetchXML, or a typed [query](#queries)) and `ExecuteAsync` (any message by name, with a
+`ParameterBag`). Each call runs
 the steps of its message one level deeper, as a call from an SDK plug-in's organization service does.
 
 ### Values
@@ -427,9 +429,75 @@ number; any other type throws `InvalidCastException`. A value of another type th
 `The value of '<key>' has type <type>, which a native plug-in cannot pass; use one of the types of Xrmd.Plugins.`, and a
 record or list that holds itself with `The value of '<key>' contains itself, which a native plug-in cannot pass.`
 
+### Shared variables
+
+In an organization that uses the Microsoft SDK, every value `Xrmd.Plugins` has a type for crosses between native plug-ins and
+plug-ins built on the Microsoft SDK of one chain, both ways, at every stage, synchronous and asynchronous; the last writer of a key
+wins, with the type its kind gives the value. A value an SDK plug-in sets that has no such type (an array, a class of its own) is
+visible to SDK plug-ins only and is kept unchanged across native steps; a native plug-in cannot set one (see [Values](#values)).
+
+| Set by | Seen by the other kind |
+|---|---|
+| `string`, `int`, `long`, `bool`, `double`, `decimal`, `Guid`, `DateTime` | The same type and value |
+| `Money` (native) or `Money` (SDK) | `Money` (SDK) or `Money` (native) |
+| `Choice` (native) or `OptionSetValue` (SDK) | `OptionSetValue` (SDK) or `Choice` (native) |
+| `RecordRef` (native) or `EntityReference` (SDK), with its name | `EntityReference` (SDK) or `RecordRef` (native), with its name |
+| `Record` (native) or `Entity` (SDK) | `Entity` (SDK) or `Record` (native) |
+| `ChoiceList` (native) or `OptionSetValueCollection` (SDK) | `OptionSetValueCollection` (SDK) or `ChoiceList` (native) |
+| `RecordRefList` (native) or `EntityReferenceCollection` (SDK) | `EntityReferenceCollection` (SDK) or `RecordRefList` (native) |
+| An SDK value with no `Xrmd.Plugins` type, such as an `int[]` | Not seen; kept unchanged for the SDK plug-ins that follow |
+
+A native plug-in sees the shared variables of its own execution; it has no parent context.
+
+### Queries
+
+`Records.QueryAsync` takes a FetchXML string or a typed `Query`: a table, its columns (null: every column), a filter, sorts,
+joins, `Distinct`, `Top` and paging (`PageSize`, `Page`, `PagingCookie`, the cookie of the previous `RecordList`).
+
+```csharp
+var query = new Query("contact") { Columns = ["fullname"], Top = 10 }
+    .Where("lastname", Comparison.BeginsWith, "Ad")
+    .Where("statecode", Comparison.Equal, 0)
+    .OrderBy("lastname");
+var account = new Join("account", "parentcustomerid", "accountid") { Alias = "a" };
+account.Columns.Add("name");
+account.Filter.Where("address1_city", Comparison.Equal, "Lyon");
+query.Joins.Add(account);
+foreach (var contact in await context.Records.QueryAsync(query, cancellationToken))
+    context.Log.Write($"{contact["fullname"]}: {((AliasedValue)contact["a.name"]!).Value}");
+```
+
+- `Comparison`: `Equal`, `NotEqual`, `GreaterThan`, `GreaterOrEqual`, `LessThan`, `LessOrEqual`, `Like`, `NotLike`, `BeginsWith`,
+  `EndsWith`, `In`, `NotIn`, `Between`, `Null`, `NotNull`.
+- A `Filter` matches all its conditions and nested filters (`FilterMode.All`, the default) or any of them (`FilterMode.Any`).
+- A `Join` goes from a column of the table it joins from (`FromColumn`) to a column of its table (`ToColumn`), inner or outer
+  (`JoinMode.Outer`), with its own columns (none by default), filter and joins. A joined column comes back as an `AliasedValue`
+  under `<alias>.<column>`; the alias defaults to the joined table's name.
+- Condition values: text, numbers, yes/no, `Guid`, `DateTime`, `Choice`, `Money`, `RecordRef`.
+
+A query that cannot run is refused before it runs, with `RecordServiceException` `0x80040203`:
+
+| Query | Message |
+|---|---|
+| A condition value of another type | `The condition on '<column>' has a value of type <type>, which a query cannot compare.` |
+| One `Filter` or `Join` object in more than one place | `A filter appears more than once in the query.` (or `A join …`): build a new object for each place |
+| A `Filter` or `Join` that holds itself | `A filter of the query contains itself.` (or `A join …`) |
+| Filters nested more than 32 levels, joins more than 10 | `Filters are nested more than 32 levels deep.`, `Link-entities are nested more than 10 levels deep.` |
+| A null condition, filter, sort, join, column or list of values | A message that names the part, for example `A filter of the query holds a null condition.` |
+| A `Comparison` outside the list | `The comparison <number> is not a comparison of a query.` |
+
+These refusals come before the call reaches the server: caught, they leave the transaction usable.
+
+The server answers the rest as it answers the same query in FetchXML, with the same codes and messages: for example
+`Between` with one value is `0x80040203` `Operator Between on attribute '<column>' requires exactly two values, got 1.`, and an
+unknown column is refused. Such a refused query is a failed call of `Records` and dooms the transaction, as
+[Errors and limits](#errors-and-limits) says.
+
 ### Errors and limits
 
 - `PluginException` → rollback and HTTP 400 with its message and its error code, by default `0x80040265`.
+- A value a native plug-in cannot pass fails a call of `Records` with `RecordServiceException` `0x80040216` (the plug-in can
+  catch it), and fails the step with HTTP 400 `0x80040265` when the plug-in leaves it in `Target`, `Input`, `Output` or `Shared`.
 - A refused call of `Records` or `RecordsAsSystem` throws `RecordServiceException` with the code and the message of the
   refusal; not caught, it fails the step with HTTP 400 and that code. Caught inside the transaction, the transaction is still
   doomed, as for an SDK plug-in: the request fails with HTTP 500 `0x80040224` "There is no active transaction. …" (see
@@ -461,8 +529,13 @@ record or list that holds itself with `The value of '<key>' contains itself, whi
 
 | Organization | Native plug-ins |
 |---|---|
-| On the Microsoft SDK | Beside SDK plug-ins, on the same steps |
+| On the Microsoft SDK | Beside SDK plug-ins, on the same steps, in rank order; a change, a shared variable, a nested write or a failure of one kind is seen by the other |
 | On the xrmverse SDK | The in-process path; no Microsoft assembly is loaded |
+
+In a chain that mixes the kinds, a native step's change to `Target` reaches the caller's record in place, as an SDK step's does
+(an SDK plug-in that creates a record reads the change in its own entity afterwards), and a native custom API main operation's
+change to its input is seen at stage 40, also after a nested call. Shared variables cross as [Shared variables](#shared-variables)
+says.
 
 ### On Dataverse
 

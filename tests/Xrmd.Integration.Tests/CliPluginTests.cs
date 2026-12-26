@@ -232,6 +232,97 @@ public sealed class CliPluginTests(XrmdFixture fx) : IAsyncLifetime
         Out().GetArrayLength().Should().Be(0);
     }
 
+    /// <summary>The <c>plugintype</c> rows of the organization: type name and <c>isworkflowactivity</c>, by type name.</summary>
+    private async Task<IReadOnlyList<(string TypeName, bool Activity)>> PluginTypeRowsAsync()
+    {
+        var rows = new List<(string, bool)>();
+        await using var conn = await TestProvider.OpenAsync(fx.ConnectionString);
+        await using var cmd = TestSql.Command(conn, "SELECT typename, isworkflowactivity FROM data.plugintype");
+        await using var reader = await cmd.ExecuteReaderAsync();
+        while (await reader.ReadAsync())
+            rows.Add((reader.GetString(0), !reader.IsDBNull(1) && Convert.ToBoolean(reader.GetValue(1))));
+        return [.. rows.OrderBy(r => r.Item1, StringComparer.Ordinal)];
+    }
+
+    /// <summary>Copies <paramref name="content"/> as <paramref name="fileName"/> to a new folder that holds nothing else.</summary>
+    private static string Alone(byte[] content, string fileName)
+    {
+        var folder = Directory.CreateTempSubdirectory("xrmd-cli-alone-").FullName;
+        var path = Path.Combine(folder, fileName);
+        File.WriteAllBytes(path, content);
+        return path;
+    }
+
+    /// <summary>
+    /// An assembly of custom workflow activities, alone in its folder (its base class <c>System.Activities.CodeActivity</c> is
+    /// neither beside it nor in the runtime), registers: the CLI lists the types the server accepts, and the server marks each one
+    /// as a workflow activity.
+    /// </summary>
+    [Fact]
+    public async Task Register_an_assembly_of_custom_workflow_activities()
+    {
+        string[] activities =
+        [
+            "Xrmd.TestWorkflowActivities.CreateTaskActivity", "Xrmd.TestWorkflowActivities.DerivedActivity",
+            "Xrmd.TestWorkflowActivities.DescribeContextActivity", "Xrmd.TestWorkflowActivities.EchoTypesActivity",
+            "Xrmd.TestWorkflowActivities.SleepActivity", "Xrmd.TestWorkflowActivities.ThrowActivity",
+        ];
+        var path = Alone(PluginTestHelper.TestWorkflowActivityBytes, "Xrmd.TestWorkflowActivities.dll");
+        try
+        {
+            (await RunAsync("plugin", "register", path, "--output", "json")).Should().Be(0, _err.ToString());
+
+            Out().GetProperty("assembly").GetString().Should().Be("Xrmd.TestWorkflowActivities");
+            Out().GetProperty("types").EnumerateArray().Select(t => t.GetString()).Should().Equal(activities);
+            (await PluginTypeRowsAsync()).Should().Equal(activities.Select(a => (a, true)));
+        }
+        finally { Directory.Delete(Path.GetDirectoryName(path)!, recursive: true); }
+    }
+
+    /// <summary>
+    /// An assembly with a plug-in class and a custom workflow activity, alone in its folder, registers both: the server keeps the
+    /// plug-in a plug-in and marks the activity as one.
+    /// </summary>
+    [Fact]
+    public async Task Register_an_assembly_of_plugins_and_custom_activities()
+    {
+        var crafted = new Xrmd.Pipeline.Tests.Native.CraftedAssembly(sdk: true);
+        crafted.AddClass("Plugin", implements: true, constructor: true);
+        crafted.DeriveFromReference(crafted.AddClass("Activity", constructor: true), "System.Activities", "System.Activities", "CodeActivity");
+        var path = Alone(crafted.ToBytes(), "Crafted.dll");
+        try
+        {
+            (await RunAsync("plugin", "register", path, "--output", "json")).Should().Be(0, _err.ToString());
+
+            Out().GetProperty("types").EnumerateArray().Select(t => t.GetString()).Should().Equal("Crafted.Activity", "Crafted.Plugin");
+            (await PluginTypeRowsAsync()).Should().Equal(("Crafted.Activity", true), ("Crafted.Plugin", false));
+        }
+        finally { Directory.Delete(Path.GetDirectoryName(path)!, recursive: true); }
+    }
+
+    /// <summary>
+    /// A plug-in class and a custom workflow activity that reach <c>IPlugin</c> and <c>CodeActivity</c> only through generic base
+    /// classes of the assembly (one, or a chain of three), alone in their folder, are listed by the command and accepted by the
+    /// server, each with its kind. With <c>CodeActivity</c> named in an assembly the server cannot find either, the server answers
+    /// from its metadata check, and the command lists the same types.
+    /// </summary>
+    [Theory]
+    [InlineData(1, "System.Activities")]
+    [InlineData(3, "System.Activities")]
+    [InlineData(3, "Xrmd.TestMissingDependency")]
+    public async Task Register_plugins_and_custom_activities_with_generic_base_classes(int levels, string activitiesAssembly)
+    {
+        var path = Alone(Xrmd.Pipeline.Tests.Native.CraftedAssembly.GenericBaseChains(levels, activitiesAssembly: activitiesAssembly), "Crafted.dll");
+        try
+        {
+            (await RunAsync("plugin", "register", path, "--output", "json")).Should().Be(0, _err.ToString());
+
+            Out().GetProperty("types").EnumerateArray().Select(t => t.GetString()).Should().Equal("Crafted.GenericActivity", "Crafted.GenericPlugin");
+            (await PluginTypeRowsAsync()).Should().Equal(("Crafted.GenericActivity", true), ("Crafted.GenericPlugin", false));
+        }
+        finally { Directory.Delete(Path.GetDirectoryName(path)!, recursive: true); }
+    }
+
     private sealed class NoProcess : IProcessRunner
     {
         public Task<ProcessResult> RunAsync(ProcessSpec spec, CancellationToken cancellationToken = default) => throw new InvalidOperationException("No process may run.");

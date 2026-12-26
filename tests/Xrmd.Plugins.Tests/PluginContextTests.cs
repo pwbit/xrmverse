@@ -14,6 +14,7 @@ public sealed class PluginContextTests
         public Task AssociateAsync(RecordRef record, string relationship, IEnumerable<RecordRef> related, CancellationToken cancellationToken = default) => throw new NotSupportedException();
         public Task DisassociateAsync(RecordRef record, string relationship, IEnumerable<RecordRef> related, CancellationToken cancellationToken = default) => throw new NotSupportedException();
         public Task<RecordList> QueryAsync(string fetchXml, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+        public Task<RecordList> QueryAsync(Query query, CancellationToken cancellationToken = default) => throw new NotSupportedException();
         public Task<ParameterBag> ExecuteAsync(string message, ParameterBag input, CancellationToken cancellationToken = default) => throw new NotSupportedException();
     }
 

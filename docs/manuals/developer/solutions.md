@@ -487,7 +487,8 @@ loop that runs the asynchronous plug-in jobs: while an import is running, queued
 
 The components are the `solutioncomponent` rows of the solution; metadata come from the cache, rows from the
 database, preserved XML is re-emitted in its place. The `customizations.xml` of a just-imported solution, normalized,
-matches the original; the plug-in assembly comes out byte for byte identical. An entity with behavior 0 is written with all
+matches the original; the plug-in assembly comes out byte for byte identical. A solution that carries native plug-in
+assemblies (`Xrmd.Plugins`) imports and exports in both kinds of organization. An entity with behavior 0 is written with all
 its attributes, custom relationships and its views and forms; with behavior 1 and 2 with primary key, primary name and
 the attributes the solution contains: **behavior 1 and 2 export identically** (xrmverse does not keep separate
 table metadata). System relationships are not written (xrmverse derives them from lookups with their own names); global

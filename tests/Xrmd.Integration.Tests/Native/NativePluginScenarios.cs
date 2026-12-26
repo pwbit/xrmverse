@@ -15,7 +15,9 @@ using Xrmd.Pipeline;
 using Xrmd.Pipeline.Async;
 using Xrmd.Pipeline.Native;
 using Xrmd.Pipeline.Sandbox;
+using Xrmd.Security;
 using Xrmd.TestSupport;
+using Xunit.Abstractions;
 
 namespace Xrmd.Integration.Tests.Native;
 
@@ -25,7 +27,7 @@ namespace Xrmd.Integration.Tests.Native;
 /// organization runs every fact (<see cref="NativePluginMicrosoftSdkTests"/>, <see cref="NativePluginXrmverseSdkTests"/>). Every test
 /// starts and ends with no registration and the organization's trace setting all (2), restored at the end.
 /// </summary>
-public abstract class NativePluginScenarios(XrmdFixture fx) : IAsyncLifetime
+public abstract class NativePluginScenarios(XrmdFixture fx, ITestOutputHelper output) : IAsyncLifetime
 {
     protected const string Ns = "Xrmd.TestPlugins.Native.";
     private const string Api = "api/data/v9.2/";
@@ -34,6 +36,9 @@ public abstract class NativePluginScenarios(XrmdFixture fx) : IAsyncLifetime
     private int? _traceSetting;
 
     protected XrmdFixture Fx { get; } = fx;
+
+    /// <summary>The output of the running test.</summary>
+    protected ITestOutputHelper Output { get; } = output;
 
     /// <summary>The host of the organization the facts run in.</summary>
     protected abstract Task<WebApplicationFactory<Program>> AppAsync();
@@ -355,6 +360,30 @@ public abstract class NativePluginScenarios(XrmdFixture fx) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Records_runs_as_the_step_user_and_RecordsAsSystem_as_system()
+    {
+        // A user with no security role. The step runs as that user; RecordsAsSystem runs as SYSTEM. Stage 10 runs before the
+        // operation's transaction, so a failed call the plug-in catches does not fail the request.
+        var app = await AppAsync();
+        var connectionString = app.Services.GetRequiredService<IConfiguration>().GetConnectionString("Org")!;
+        var user = await SecurityTestHelper.CreateUserAsync(connectionString, app.Services.GetRequiredService<SecurityCache>(),
+            await SecurityTestHelper.RootBusinessUnitAsync(connectionString));
+        var run = "both-" + Guid.NewGuid().ToString("N")[..8];
+        var step = await StepAsync("CreatesContactBoth", "Create", "account", 10, config: run);
+        await ExpectAsync(HttpStatusCode.NoContent, HttpMethod.Patch, $"sdkmessageprocessingsteps({step})",
+            new JsonObject { ["impersonatinguserid@odata.bind"] = $"/systemusers({user})" });
+
+        await CreateAccountAsync("Both " + run);
+
+        var traces = await TracesAsync(step);
+        traces.Should().ContainSingle();
+        // The code is the one the organization service of an SDK plug-in answers for the same call.
+        traces[0].Message!.Split('\n').Should().Equal("user:refused 0x80040220", "system:created");
+        (await ContactsNamedAsync("user " + run)).Should().BeEmpty();
+        (await ContactsNamedAsync("system " + run)).Should().ContainSingle();
+    }
+
+    [Fact]
     public async Task Async_step_runs_after_commit()
     {
         var step = await StepAsync("UpdatesAfterCommit", "Create", "account", 40, mode: 1);
@@ -380,6 +409,9 @@ public abstract class NativePluginScenarios(XrmdFixture fx) : IAsyncLifetime
                 ["customizationoptionvalueprefix"] = 10181,
             })
             : null;
+        // The rows to delete after the fact, the last created first; the publisher last.
+        var created = new List<string>();
+        var passed = false;
         try
         {
             var type = await TypeAsync("EchoApi");
@@ -388,27 +420,257 @@ public abstract class NativePluginScenarios(XrmdFixture fx) : IAsyncLifetime
                 ["uniquename"] = "xm_nativeecho", ["name"] = "xm_nativeecho", ["displayname"] = "xm_nativeecho", ["bindingtype"] = 0,
                 ["isfunction"] = false, ["allowedcustomprocessingsteptype"] = 0, ["plugintypeid@odata.bind"] = $"/plugintypes({type})",
             });
-            await CreateAsync("customapirequestparameters", new JsonObject
+            created.Add($"customapis({api})");
+            var text = await CreateAsync("customapirequestparameters", new JsonObject
             {
                 ["uniquename"] = "Text", ["name"] = "Text", ["displayname"] = "Text", ["type"] = 10, ["isoptional"] = false,
                 ["CustomAPIId@odata.bind"] = $"/customapis({api})",
             });
-            await CreateAsync("customapiresponseproperties", new JsonObject
+            created.Add($"customapirequestparameters({text})");
+            var echo = await CreateAsync("customapiresponseproperties", new JsonObject
             {
                 ["uniquename"] = "Echo", ["name"] = "Echo", ["displayname"] = "Echo", ["type"] = 10,
                 ["CustomAPIId@odata.bind"] = $"/customapis({api})",
             });
+            created.Add($"customapiresponseproperties({echo})");
 
             var (status, body, _) = await SendAsync(HttpMethod.Post, "xm_nativeecho", new JsonObject { ["Text"] = "hi" });
 
             status.Should().Be(HttpStatusCode.OK, body);
             JsonNode.Parse(body)!["Echo"]!.GetValue<string>().Should().Be("hi");
-            await ExpectAsync(HttpStatusCode.NoContent, HttpMethod.Delete, $"customapis({api})", null);
+            passed = true;
         }
         finally
         {
-            if (publisher is { } id) await ExpectAsync(HttpStatusCode.NoContent, HttpMethod.Delete, $"publishers({id})", null);
+            created.Reverse();
+            if (publisher is { } id) created.Add($"publishers({id})");
+            await DeleteAllAsync(created, passed);
         }
+    }
+
+    [Fact]
+    public async Task Native_main_operation_input_change_reaches_stage_40()
+    {
+        var traces = await InputApiAsync("hi", nested: false);
+
+        traces.Should().ContainSingle().Which.Message!.Split('\n').Should().Contain("input:Text=changed:hi");
+    }
+
+    [Fact]
+    public async Task Native_main_operation_input_change_survives_a_nested_call()
+    {
+        var text = "nested " + Guid.NewGuid().ToString("N")[..8];
+
+        var traces = await InputApiAsync(text, nested: true);
+
+        traces.Should().ContainSingle().Which.Message!.Split('\n').Should().Contain("input:Text=changed:" + text);
+        var contacts = await ContactsNamedAsync(text, "jobtitle");
+        contacts.Should().ContainSingle();
+        contacts[0]!["jobtitle"]!.GetValue<string>().Should().Be("native nested");
+    }
+
+    [Fact]
+    public async Task Typed_query_returns_filtered_sorted_rows_with_joined_columns()
+    {
+        var prefix = await QueryRowsAsync();
+        var step = await StepAsync("QueriesTyped", "Create", "account", 40, config: prefix);
+
+        await CreateAccountAsync("Query run " + prefix);
+
+        var traces = await TracesAsync(step);
+        traces.Should().ContainSingle();
+        traces[0].Message!.Split('\n').Should().Equal($"{prefix} 3|Q {prefix}", $"{prefix} 2|Q {prefix}");
+    }
+
+    [Fact]
+    public async Task Typed_query_pages_with_a_cookie()
+    {
+        var prefix = await QueryRowsAsync();
+        var step = await StepAsync("QueriesTyped", "Create", "account", 40, config: "page|" + prefix);
+
+        await CreateAccountAsync("Query pages " + prefix);
+
+        var traces = await TracesAsync(step);
+        traces.Should().ContainSingle();
+        traces[0].Message!.Split('\n').Should().Equal("p1:2:True", "p2:1:False");
+    }
+
+    [Fact]
+    public async Task Typed_query_refuses_what_it_cannot_compare()
+    {
+        var step = await StepAsync("QueriesTyped", "Create", "account", 40, config: "bad");
+        var name = "Query bad " + Guid.NewGuid().ToString("N");
+
+        var id = await CreateAccountAsync(name);
+
+        var traces = await TracesAsync(step);
+        traces.Should().ContainSingle();
+        traces[0].Message.Should().Be(
+            "bad:0x80040203:The condition on 'lastname' has a value of type Xrmd.Plugins.Record, which a query cannot compare.");
+        (await ColumnsAsync(id, "name"))["name"]!.GetValue<string>().Should().Be(name, "the request succeeds: a refused value dooms nothing");
+    }
+
+    [Fact]
+    public async Task Typed_query_with_a_wrong_value_count_is_the_core_answer()
+    {
+        var step = await StepAsync("QueriesTyped", "Create", "account", 40, config: "between");
+        var name = "Query between " + Guid.NewGuid().ToString("N");
+
+        var (status, body, _) = await SendAsync(HttpMethod.Post, "accounts", new JsonObject { ["name"] = name });
+
+        // The code and text are the ones the core gives the same query through the organization service of an SDK plug-in. The
+        // query ran and failed, so the request fails as after any failed call the plug-in catches.
+        status.Should().Be(HttpStatusCode.InternalServerError, body);
+        JsonNode.Parse(body)!["error"]!["message"]!.GetValue<string>().Should().Be(PipelineExecutor.NoActiveTransactionMessage);
+        (await AccountsNamedAsync(name)).Should().BeEmpty();
+        var traces = await TracesAsync(step);
+        traces.Should().ContainSingle();
+        traces[0].Message.Should().Be(
+            "between:0x80040203:Operator Between on attribute 'lastname' requires exactly two values, got 1.");
+    }
+
+    [Fact]
+    public async Task Typed_query_with_a_null_value_is_the_core_answer()
+    {
+        var step = await StepAsync("QueriesTyped", "Create", "account", 40, config: "null");
+        var name = "Query null " + Guid.NewGuid().ToString("N");
+
+        var (status, body, _) = await SendAsync(HttpMethod.Post, "accounts", new JsonObject { ["name"] = name });
+
+        // The core refuses the null value explicitly; the query ran and failed, so the request fails as after any failed call the
+        // plug-in catches.
+        status.Should().Be(HttpStatusCode.InternalServerError, body);
+        JsonNode.Parse(body)!["error"]!["message"]!.GetValue<string>().Should().Be(PipelineExecutor.NoActiveTransactionMessage);
+        (await AccountsNamedAsync(name)).Should().BeEmpty();
+        var traces = await TracesAsync(step);
+        traces.Should().ContainSingle();
+        traces[0].Message.Should().Be("null:0x80040203:Invalid value 'null' for attribute 'lastname' of type String.");
+    }
+
+    [Fact]
+    public async Task Typed_query_join_with_no_columns_returns_none_of_the_joined_table()
+    {
+        var prefix = await QueryRowsAsync();
+        var step = await StepAsync("QueriesTyped", "Create", "account", 40, config: "nocolumns|" + prefix);
+
+        await CreateAccountAsync("Query no columns " + prefix);
+
+        var traces = await TracesAsync(step);
+        traces.Should().ContainSingle();
+        traces[0].Message!.Split('\n').Should().Equal($"{prefix} 3|joined columns:0", $"{prefix} 2|joined columns:0", "no account|rows:0");
+    }
+
+    /// <summary>
+    /// Creates an account <c>Q &lt;prefix&gt;</c> and three contacts under it, last names <c>&lt;prefix&gt; 1</c> to <c>3</c>; the
+    /// prefix, new for each call.
+    /// </summary>
+    private async Task<string> QueryRowsAsync()
+    {
+        var prefix = "Typed" + Guid.NewGuid().ToString("N")[..8];
+        var account = await CreateAccountAsync("Q " + prefix);
+        foreach (var n in new[] { 2, 1, 3 })
+            await CreateAsync("contacts", new JsonObject
+            {
+                ["lastname"] = $"{prefix} {n}", ["parentcustomerid_account@odata.bind"] = $"/accounts({account})",
+            });
+        return prefix;
+    }
+
+    /// <summary>
+    /// Creates the custom API <c>xm_nativeinput</c> (request <c>Text</c>, response <c>Echo</c>) whose main operation is
+    /// <c>ChangesApiInput</c>, a stage-40 step of <c>LogsContext</c> (configuration <c>input</c>) on its message and, with
+    /// <paramref name="nested"/>, a stage-20 step of <c>StampDescription</c> on contact; posts <paramref name="text"/>, expects 200
+    /// with <c>Echo</c> <c>changed:</c> and the text; the traces of the stage-40 step. Everything it creates is deleted after.
+    /// </summary>
+    private async Task<IReadOnlyList<(string TypeName, string? Message, string? Exception)>> InputApiAsync(string text, bool nested)
+    {
+        var publishers = (await GetAsync("publishers?$select=publisherid&$filter=customizationprefix eq 'xm'"))["value"]!.AsArray();
+        Guid? publisher = publishers.Count == 0
+            ? await CreateAsync("publishers", new JsonObject
+            {
+                ["uniquename"] = "xmnativeplugins", ["friendlyname"] = "xmnativeplugins", ["customizationprefix"] = "xm",
+                ["customizationoptionvalueprefix"] = 10181,
+            })
+            : null;
+        var created = new List<string>();
+        var passed = false;
+        try
+        {
+            var type = await TypeAsync("ChangesApiInput");
+            var api = await CreateAsync("customapis", new JsonObject
+            {
+                ["uniquename"] = "xm_nativeinput", ["name"] = "xm_nativeinput", ["displayname"] = "xm_nativeinput", ["bindingtype"] = 0,
+                ["isfunction"] = false, ["allowedcustomprocessingsteptype"] = 2, ["plugintypeid@odata.bind"] = $"/plugintypes({type})",
+            });
+            created.Add($"customapis({api})");
+            var request = await CreateAsync("customapirequestparameters", new JsonObject
+            {
+                ["uniquename"] = "Text", ["name"] = "Text", ["displayname"] = "Text", ["type"] = 10, ["isoptional"] = false,
+                ["CustomAPIId@odata.bind"] = $"/customapis({api})",
+            });
+            created.Add($"customapirequestparameters({request})");
+            var response = await CreateAsync("customapiresponseproperties", new JsonObject
+            {
+                ["uniquename"] = "Echo", ["name"] = "Echo", ["displayname"] = "Echo", ["type"] = 10,
+                ["CustomAPIId@odata.bind"] = $"/customapis({api})",
+            });
+            created.Add($"customapiresponseproperties({response})");
+            var step = await UnboundStepAsync("LogsContext", "xm_nativeinput", 40, "input");
+            created.Add($"sdkmessageprocessingsteps({step})");
+            if (nested) await StepAsync("StampDescription", "Create", "contact", 20, config: "nested");
+
+            var (status, body, _) = await SendAsync(HttpMethod.Post, "xm_nativeinput", new JsonObject { ["Text"] = text });
+
+            status.Should().Be(HttpStatusCode.OK, body);
+            JsonNode.Parse(body)!["Echo"]!.GetValue<string>().Should().Be("changed:" + text);
+            var traces = await TracesAsync(step);
+            passed = true;
+            return traces;
+        }
+        finally
+        {
+            created.Reverse();
+            if (publisher is { } id) created.Add($"publishers({id})");
+            await DeleteAllAsync(created, passed);
+        }
+    }
+
+    /// <summary>Registers a step of the native type <paramref name="type"/> on a message that is bound to no table.</summary>
+    private async Task<Guid> UnboundStepAsync(string type, string message, int stage, string? config)
+    {
+        var typeId = await TypeAsync(type);
+        var step = new JsonObject
+        {
+            ["name"] = $"{message}:{stage}", ["stage"] = stage, ["mode"] = 0, ["rank"] = 1,
+            ["sdkmessageid@odata.bind"] = $"/sdkmessages({SdkMessageCatalog.MessageId(message)})",
+            ["plugintypeid@odata.bind"] = $"/plugintypes({typeId})",
+            ["eventhandler_plugintype@odata.bind"] = $"/plugintypes({typeId})",
+        };
+        if (config is not null) step["configuration"] = config;
+        return await CreateAsync("sdkmessageprocessingsteps", step);
+    }
+
+    /// <summary>
+    /// Deletes <paramref name="paths"/> in order. When the fact <paramref name="passed"/>, the first failed delete fails it (after the
+    /// others were tried); otherwise a failed delete is written to the test output, so the fact's own failure is the one reported.
+    /// </summary>
+    private async Task DeleteAllAsync(IEnumerable<string> paths, bool passed)
+    {
+        Exception? first = null;
+        foreach (var path in paths)
+        {
+            try
+            {
+                await ExpectAsync(HttpStatusCode.NoContent, HttpMethod.Delete, path, null);
+            }
+            catch (Exception ex)
+            {
+                if (passed) first ??= ex;
+                else Output.WriteLine($"The cleanup could not delete {path}: {ex.Message}");
+            }
+        }
+
+        if (first is not null) throw first;
     }
 
     /// <summary>The assembly <c>Xrmd.TestPlugins.Native</c>, registered on first use in a test.</summary>
@@ -584,7 +846,7 @@ public abstract class NativePluginScenarios(XrmdFixture fx) : IAsyncLifetime
 
 /// <summary>The native plug-in scenarios in the organization on the Microsoft SDK of the fixture (S.4a, Decision 16).</summary>
 [Collection("xrmd")]
-public sealed class NativePluginMicrosoftSdkTests(XrmdFixture fx) : NativePluginScenarios(fx)
+public sealed partial class NativePluginMicrosoftSdkTests(XrmdFixture fx, ITestOutputHelper output) : NativePluginScenarios(fx, output)
 {
     protected override Task<WebApplicationFactory<Program>> AppAsync() => Task.FromResult(Fx.App);
 
@@ -612,7 +874,8 @@ public sealed class NativePluginMicrosoftSdkTests(XrmdFixture fx) : NativePlugin
 
 /// <summary>The native plug-in scenarios in an organization on the xrmverse SDK of its own (S.4a, Decision 16).</summary>
 [Collection("xrmd")]
-public sealed class NativePluginXrmverseSdkTests(XrmdFixture fx, NativeSdkFreeApp app) : NativePluginScenarios(fx), IClassFixture<NativeSdkFreeApp>
+public sealed class NativePluginXrmverseSdkTests(XrmdFixture fx, NativeSdkFreeApp app, ITestOutputHelper output)
+    : NativePluginScenarios(fx, output), IClassFixture<NativeSdkFreeApp>
 {
     protected override Task<WebApplicationFactory<Program>> AppAsync() => app.AppAsync(Fx);
 

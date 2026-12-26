@@ -341,6 +341,34 @@ public sealed class NativeContextViewTests
         target["name"].Should().Be("after the call");
     }
 
+    [Fact]
+    public void Own_record_linked_elsewhere_then_set_as_Target_is_written_in_place()
+    {
+        var context = Context();
+        var target = (ModelRecord)context.InputParameters["Target"]!;
+        var hidden = new ColumnSelection();
+        target["hidden"] = hidden;
+        target.RowVersion = "77";
+        var view = Lend(context, new NativePluginLog());
+        var mine = new ApiRecord("account", RecordId) { ["name"] = "mine" };
+        view.Output["made"] = mine;
+
+        // A call: the record the plug-in made is linked to the model record of Output.
+        NativeContextView.Return(view, context);
+        NativeContextView.Refresh(view, context);
+        view.Input["Target"] = mine;
+        mine["description"] = "set";
+        NativeContextView.Return(view, context);
+
+        context.InputParameters["Target"].Should().BeSameAs(target);
+        target.Attributes.Keys.Should().BeEquivalentTo("hidden", "name", "description");
+        target["name"].Should().Be("mine");
+        target["description"].Should().Be("set");
+        target["hidden"].Should().BeSameAs(hidden);
+        target.RowVersion.Should().Be("77");
+        context.OutputParameters["made"].Should().BeSameAs(target, "the plug-in holds one record in both bags");
+    }
+
     private static ApiBag Bag(PluginContext view, string bag) => bag switch
     {
         "Input" => view.Input,

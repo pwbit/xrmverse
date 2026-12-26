@@ -445,6 +445,8 @@ that changes them.
 A plug-in type whose class derives from `System.Activities.CodeActivity` (checked by full name, without loading the
 assembly) is a workflow activity: registration sets `isworkflowactivity` true, and an import marks the types that have a
 `WorkflowActivityGroupName`. A type sent with `isworkflowactivity` true that is not a `CodeActivity` is 400.
+`xrmd plugin register` registers the activities of an assembly with its plug-in types, reading them from its metadata when
+`System.Activities` is not beside it.
 
 Running one needs `Microsoft.Xrm.Sdk.Workflow.dll`, which xrmverse does not ship. `xrmd sdk install` downloads it with the
 other SDK packages after the one license acceptance (`--from-workflow <file.nupkg>` offline); see

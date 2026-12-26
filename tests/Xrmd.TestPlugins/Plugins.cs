@@ -344,6 +344,90 @@ namespace Xrmd.TestPlugins
         }
     }
 
+    /// <summary>
+    /// Reads or writes shared variables of every kind of value. <c>"set"</c> puts one value of each kind under <c>s.{kind}</c> and
+    /// an <c>int[]</c> under <c>s.sdkonly</c>; <c>"read|{prefix}|{entity}"</c> creates a record of the entity named
+    /// <c>Message|Stage|Depth|PrimaryEntityId</c> whose <c>pb_data</c> holds one line per key that starts with the prefix, keys
+    /// sorted ordinally, <c>{key}={type name}:{value}</c> (<see cref="Describe"/>), joined with <c>;</c>, and <c>&lt;none&gt;</c>
+    /// when there is none; <c>"createandread|{column}"</c> creates a contact whose last name is the Target's <c>name</c>, then
+    /// sets the primary record's <c>accountnumber</c> to the <c>{column}</c> the contact entity it created holds once
+    /// <c>Create</c> has returned (<c>&lt;none&gt;</c> when it holds none).
+    /// </summary>
+    public class SharedValuesPlugin : IPlugin
+    {
+        /// <summary>The id the reference values carry.</summary>
+        public static readonly Guid ReferenceId = new Guid("00000000-0000-0000-0000-0000000000a1");
+
+        private readonly string[] _parts;
+
+        public SharedValuesPlugin(string unsecure, string secure) { _parts = unsecure.Split('|'); }
+
+        public void Execute(IServiceProvider serviceProvider)
+        {
+            var context = (IPluginExecutionContext)serviceProvider.GetService(typeof(IPluginExecutionContext));
+            var factory = (IOrganizationServiceFactory)serviceProvider.GetService(typeof(IOrganizationServiceFactory));
+            var shared = context.SharedVariables;
+            switch (_parts[0])
+            {
+                case "set":
+                    shared["s.string"] = "a";
+                    shared["s.int"] = 7;
+                    shared["s.long"] = 8L;
+                    shared["s.bool"] = true;
+                    shared["s.double"] = 1.5;
+                    shared["s.decimal"] = 2.5m;
+                    shared["s.guid"] = ReferenceId;
+                    shared["s.datetime"] = new DateTime(2026, 1, 2, 3, 4, 5, DateTimeKind.Utc);
+                    shared["s.money"] = new Money(9.5m);
+                    shared["s.choice"] = new OptionSetValue(3);
+                    shared["s.ref"] = new EntityReference("account", ReferenceId) { Name = "r" };
+                    shared["s.record"] = new Entity("contact") { ["lastname"] = "x" };
+                    shared["s.choices"] = new OptionSetValueCollection { new OptionSetValue(1), new OptionSetValue(2) };
+                    shared["s.refs"] = new EntityReferenceCollection { new EntityReference("account", ReferenceId) { Name = "r" } };
+                    shared["s.sdkonly"] = new[] { 1, 2 };
+                    break;
+                case "read":
+                    var keys = shared.Keys.Where(k => k.StartsWith(_parts[1], StringComparison.Ordinal)).OrderBy(k => k, StringComparer.Ordinal).ToList();
+                    var lines = keys.Count == 0 ? new List<string> { "<none>" } : keys.Select(k => k + "=" + Describe(shared[k])).ToList();
+                    var record = new Entity(_parts[2]);
+                    record["pb_name"] = string.Format(CultureInfo.InvariantCulture, "{0}|{1}|{2}|{3}",
+                        context.MessageName, context.Stage, context.Depth, context.PrimaryEntityId);
+                    record["pb_data"] = string.Join(";", lines);
+                    factory.CreateOrganizationService(context.UserId).Create(record);
+                    break;
+                case "createandread":
+                    var service = factory.CreateOrganizationService(context.UserId);
+                    var target = (Entity)context.InputParameters["Target"];
+                    var contact = new Entity("contact") { ["lastname"] = target.GetAttributeValue<string>("name") };
+                    service.Create(contact);
+                    var read = contact.Contains(_parts[1]) ? Convert.ToString(contact[_parts[1]], CultureInfo.InvariantCulture) : "<none>";
+                    service.Update(new Entity(context.PrimaryEntityName, context.PrimaryEntityId) { ["accountnumber"] = read });
+                    break;
+                default:
+                    throw new InvalidPluginExecutionException("Unknown mode " + _parts[0]);
+            }
+        }
+
+        /// <summary>
+        /// <c>{type name}:{value}</c>: the value in the invariant culture, a date in the round-trip format, a reference as
+        /// <c>table/id/name</c>, an entity as its table, a collection as its items joined with commas.
+        /// </summary>
+        public static string Describe(object value) => value == null ? "null" : value.GetType().Name + ":" + Text(value);
+
+        private static string Text(object value)
+        {
+            if (value is DateTime date) return date.ToString("o", CultureInfo.InvariantCulture);
+            if (value is Money money) return money.Value.ToString(CultureInfo.InvariantCulture);
+            if (value is OptionSetValue option) return option.Value.ToString(CultureInfo.InvariantCulture);
+            if (value is EntityReference reference) return reference.LogicalName + "/" + reference.Id + "/" + reference.Name;
+            if (value is Entity entity) return entity.LogicalName;
+            if (value is OptionSetValueCollection options) return string.Join(",", options.Select(o => Text(o)));
+            if (value is EntityReferenceCollection references) return string.Join(",", references.Select(r => Text(r)));
+            if (value is int[] numbers) return string.Join(",", numbers.Select(n => n.ToString(CultureInfo.InvariantCulture)));
+            return Convert.ToString(value, CultureInfo.InvariantCulture);
+        }
+    }
+
     /// <summary>Post-operation Update that updates the same record again (infinite recursion).</summary>
     public class UpdateSelfPlugin : IPlugin
     {

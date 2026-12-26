@@ -68,6 +68,7 @@ public sealed class NativePluginStepHost(NativePluginLoader loader, StepRegistry
                 return Outcome(log, failure, start, watch);
             }
 
+            ReadHeld(executor, mirror, context);
             view = NativeContextView.Lend(context, step, services.Records, services.System, log);
             (failure, completed) = await RunPluginAsync(instance, view, step.TypeName, plugin, ct);
         }
@@ -85,6 +86,7 @@ public sealed class NativePluginStepHost(NativePluginLoader loader, StepRegistry
             try
             {
                 NativeContextView.Return(view, context);
+                WriteTwins(executor, mirror, context);
             }
             catch (Exception ex) when (failure is null)
             {
@@ -174,18 +176,41 @@ public sealed class NativePluginStepHost(NativePluginLoader loader, StepRegistry
 
         void Before()
         {
-            if (view() is { } running) NativeContextView.Return(running, context);
+            if (view() is not { } running) return;
+            NativeContextView.Return(running, context);
+            WriteTwins(executor, mirror, context);
         }
 
         void After()
         {
-            if (view() is { } running) NativeContextView.Refresh(running, context);
+            if (view() is not { } running) return;
+            ReadHeld(executor, mirror, context);
+            NativeContextView.Refresh(running, context);
         }
 
         return new NativeRunServices(
             new NativeRecordService(executor, core, context, mirror, session, user, gate, Before, After),
             new NativeRecordService(executor, core, context, mirror, session, SystemAsync, gate, Before, After),
             gate.RevokeAsync);
+    }
+
+    /// <summary>
+    /// A level of the chain whose request the core holds (a custom API's main operation, stage 30) is read into the model before the
+    /// view is lent or refreshed, as the SDK lend does (S.4b, Decision 4); nothing on an edge without twins.
+    /// </summary>
+    private static void ReadHeld(PipelineExecutor executor, IChainMirror mirror, StepContext context) =>
+        executor.Edge.SyncHeld(mirror, context);
+
+    /// <summary>
+    /// What the plug-in wrote in the model's parameters reaches their twins in the chain (the caller's SDK parameters, its Target in
+    /// place, and the request the core holds), once the view is read back, as after a real-time workflow (S.4b, Decision 4); nothing
+    /// on an edge without twins.
+    /// </summary>
+    private static void WriteTwins(PipelineExecutor executor, IChainMirror mirror, StepContext context)
+    {
+        var edge = executor.Edge;
+        foreach (var bag in new[] { context.InputParameters, context.OutputParameters, context.SharedVariables })
+            if (edge.HasTwin(mirror, bag)) edge.WriteOut(mirror, bag);
     }
 
     private static PluginStepOutcome Outcome(NativePluginLog log, PluginExecutionException? failure, DateTime start, Stopwatch watch)
@@ -230,6 +255,8 @@ internal sealed class UnavailableRecordService : IRecordService
         CancellationToken cancellationToken = default) => Refused();
 
     public Task<RecordList> QueryAsync(string fetchXml, CancellationToken cancellationToken = default) => Refused<RecordList>();
+
+    public Task<RecordList> QueryAsync(Xrmd.Plugins.Query query, CancellationToken cancellationToken = default) => Refused<RecordList>();
 
     public Task<Xrmd.Plugins.ParameterBag> ExecuteAsync(string message, Xrmd.Plugins.ParameterBag input,
         CancellationToken cancellationToken = default) => Refused<Xrmd.Plugins.ParameterBag>();

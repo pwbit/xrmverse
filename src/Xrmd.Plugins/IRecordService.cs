@@ -57,6 +57,15 @@ public interface IRecordService
     /// <returns>One page of the records the query returns.</returns>
     Task<RecordList> QueryAsync(string fetchXml, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// Runs a typed query; a joined column comes back as an <see cref="AliasedValue"/> under <c>&lt;alias&gt;.&lt;column&gt;</c> (the
+    /// alias defaults to the joined table's name).
+    /// </summary>
+    /// <param name="query">The query.</param>
+    /// <param name="cancellationToken">Cancels the call.</param>
+    /// <returns>One page of the records the query returns.</returns>
+    Task<RecordList> QueryAsync(Query query, CancellationToken cancellationToken = default);
+
     /// <summary>Runs any other message by name, a custom API included.</summary>
     /// <param name="message">The name of the message.</param>
     /// <param name="input">The input parameters.</param>

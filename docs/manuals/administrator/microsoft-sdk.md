@@ -110,8 +110,9 @@ and exits with code 3, before any start-up database work: no database is created
 the SDK folder for organizations on the Microsoft SDK. `xrmd sdk install`
 installs the SDK for the organizations on the Microsoft SDK, and `xrmd sdk status` reports it, or reports it missing.
 
-`plugin register` reads the plug-in's `IPlugin` types with the SDK folder's `Microsoft.Xrm.Sdk`, or from metadata alone
-when there is none.
+`plugin register` reads the plug-in's `IPlugin` types and custom workflow activities with the SDK folder's `Microsoft.Xrm.Sdk`,
+or from metadata alone when an assembly it needs is not found (no SDK installed, or the `System.Activities` of a custom workflow
+activity).
 
 ## Checking it
 
@@ -328,11 +329,12 @@ What an organization on the xrmverse SDK refuses, always with the error code `0x
 | Creating a `pluginassembly` that is not a native plug-in assembly, or updating one with such `content`; creating a `plugintype` of such an assembly (Web API, CLI), which covers custom workflow activities | HTTP 400: `Plug-in assemblies built on the Microsoft SDK cannot be registered in an organization that uses the xrmverse SDK; use native plug-ins (Xrmd.Plugins), webhooks or service endpoints instead. See https://xrmverse.com/docs/microsoft-sdk#organizations-on-the-xrmverse-sdk` |
 | Starting a migration run (`POST /admin/migrate/runs`, `xrmd migrate import` and `xrmd migrate run`, the MCP tool that starts a migration), real or dry run, on a package of format 1 or 2 | HTTP 400: `A migration package of format <version> cannot be imported into an organization that uses the xrmverse SDK: export the environment again with this xrmd, which writes format 3. See https://xrmverse.com/docs/microsoft-sdk#organizations-on-the-xrmverse-sdk` (the MCP tool answers with a tool error carrying the same message, not an HTTP status). Nothing is queued and no run is recorded |
 | A migration run, or a diff solution (`POST /admin/migrate/packages/{id}/diff-solution`, `xrmd migrate diff-solution`), that would bring Microsoft SDK plug-in assemblies or custom workflow activities | HTTP 400: `The migration would bring Microsoft SDK plug-in assemblies or custom workflow activities, which an organization that uses the xrmverse SDK does not run: <names>. See https://xrmverse.com/docs/microsoft-sdk#organizations-on-the-xrmverse-sdk` (the MCP tool answers with a tool error carrying the same message, not an HTTP status). `<names>` lists each one as `plug-in assembly '<name>'`, `plug-in package '<name>'`, `plug-in type '<type name>'` or `custom workflow activity '<type name>'`, at most 20, then `and <n> more` |
-| Importing a solution that carries plug-in assemblies | `ImportSolution` and `StageAndUpgrade`: HTTP 400 with the plug-in assembly text above. The queued forms `ImportSolutionAsync` and `StageAndUpgradeAsync` answer 200 with their `AsyncOperationId` and `ImportJobKey`, and the refusal is reported on the job: the system job (`asyncoperation`) ends failed with the same code and text, and no plug-in assembly is registered |
+| Importing a solution that carries plug-in assemblies built on the Microsoft SDK | `ImportSolution` and `StageAndUpgrade`: HTTP 400 with the plug-in assembly text above. The queued forms `ImportSolutionAsync` and `StageAndUpgradeAsync` answer 200 with their `AsyncOperationId` and `ImportJobKey`, and the refusal is reported on the job: the system job (`asyncoperation`) ends failed with the same code and text, and no plug-in assembly is registered |
 
 The check on solutions is on content, not origin: a solution exported by an organization on the Microsoft SDK can be
-imported into an organization on the xrmverse SDK, as long as it has no plug-in assemblies. "Only apps born on xrmverse" is
-the support statement; it is not enforced. Exporting a solution works as in any organization.
+imported into an organization on the xrmverse SDK, as long as it has no plug-in assemblies built on the Microsoft SDK. "Only
+apps born on xrmverse" is the support statement; it is not enforced. Exporting a solution works as in any organization. A
+solution that carries native plug-in assemblies (`Xrmd.Plugins`) imports and exports in both kinds of organization.
 
 Reporting, for each organization: in an organization on the xrmverse SDK, `GET /admin/health` has `sdkMode` `none` and a
 null `sdkVersion`, `xrmd server doctor` shows the `sdk` and `sdk-workflow` checks as ok with

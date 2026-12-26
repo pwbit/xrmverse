@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Child process of SdkInspectorAnswersTests and NativeQueryMapTests: runs the SDK-side plug-in type checks on a crafted assembly,
+    or maps typed queries whose filters or joins contain themselves, in a process of its own, so that a test of a crafted shape
+    reports any answer without stopping the test host.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Xrmd.Pipeline\Xrmd.Pipeline.csproj" />
+    <ProjectReference Include="..\..\src\Xrmd.Sdk.Adapters\Xrmd.Sdk.Adapters.csproj" />
+  </ItemGroup>
+
+</Project>

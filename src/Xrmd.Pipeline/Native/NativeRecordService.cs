@@ -84,6 +84,19 @@ internal sealed class NativeRecordService(PipelineExecutor executor, IPipelineCo
     }
 
     /// <inheritdoc />
+    public async Task<RecordList> QueryAsync(Xrmd.Plugins.Query query, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(query);
+        // A value a query cannot compare is refused here, before the call (S.4b, Decision 10).
+        var model = NativeQueryMap.ToModel(query);
+        var response = await RunAsync(cancellationToken, () => new Request
+        {
+            Name = "RetrieveMultiple", Parameters = { ["Query"] = model },
+        });
+        return Answer<RecordList>(response, "EntityCollection");
+    }
+
+    /// <inheritdoc />
     public async Task<ApiBag> ExecuteAsync(string message, ApiBag input, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(message);

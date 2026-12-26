@@ -1,7 +1,6 @@
-using System.Reflection;
 using System.Reflection.Metadata;
 using System.Reflection.PortableExecutable;
-using System.Runtime.Loader;
+using Xrmd.Abstractions.Sdk;
 using Xrmd.Pipeline.Registration;
 
 namespace Xrmd.Pipeline.Native;
@@ -25,8 +24,9 @@ public sealed class NativeAwareInspector(IPluginAssemblyInspector sdkSide) : IPl
 
     /// <inheritdoc />
     /// <remarks>
-    /// For a native assembly: the references other than <c>Xrmd.Plugins</c> that the default load context cannot resolve by name
-    /// (the server binds <c>Xrmd.Plugins</c> to its own copy). The names are read from the metadata; the assembly is not loaded.
+    /// For a native assembly: the references other than <c>Xrmd.Plugins</c> that the host does not have (the server binds
+    /// <c>Xrmd.Plugins</c> to its own copy; a name of the Microsoft SDK is always missing). The names are read from the metadata;
+    /// neither the assembly nor its references are loaded.
     /// </remarks>
     public IReadOnlyList<string> MissingReferences(byte[] content) =>
         Native(content) is null ? SdkSide.MissingReferences(content) : NativeMissingReferences(content);
@@ -37,32 +37,58 @@ public sealed class NativeAwareInspector(IPluginAssemblyInspector sdkSide) : IPl
         return NativeAssemblyReader.Read(content) is { IsNative: true } info ? info : null;
     }
 
+    /// <summary>
+    /// The references of a native assembly, other than <c>Xrmd.Plugins</c>, that the host does not have, in metadata order (S.4b,
+    /// Decision 3a). Nothing is loaded: a name is present when it is one of the host's trusted platform assemblies or a file
+    /// <c>&lt;name&gt;.dll</c> beside the host; a name of the Microsoft SDK is always missing. Each name is decoded and looked
+    /// up once, whatever the number of rows that share it, within the budget of <see cref="AssemblyTypeWalk.TypeNames"/>.
+    /// </summary>
+    /// <exception cref="BadImageFormatException">The names take more than the budget.</exception>
     private static List<string> NativeMissingReferences(byte[] content)
     {
-        var names = new List<string>();
-        using (var pe = new PEReader(new MemoryStream(content, writable: false)))
-        {
-            var reader = pe.GetMetadataReader();
-            foreach (var handle in reader.AssemblyReferences)
-            {
-                var name = reader.GetString(reader.GetAssemblyReference(handle).Name);
-                if (!string.Equals(name, NativeAssemblyReader.PluginsAssemblyName, StringComparison.OrdinalIgnoreCase)) names.Add(name);
-            }
-        }
+        using var pe = new PEReader(new MemoryStream(content, writable: false));
+        var reader = pe.GetMetadataReader();
+        return NativeMissingReferences(reader, new AssemblyTypeWalk.TypeNames(reader));
+    }
 
+    /// <summary><see cref="NativeMissingReferences(byte[])"/> with the names read through <paramref name="names"/>.</summary>
+    internal static List<string> NativeMissingReferences(MetadataReader reader, AssemblyTypeWalk.TypeNames names)
+    {
+        var rows = new List<int>();
+        foreach (var handle in reader.AssemblyReferences) rows.Add(names.Number(reader.GetAssemblyReference(handle).Name));
+
+        var platform = PlatformAssemblies();
+        var answers = new Dictionary<int, bool>();
         var missing = new List<string>();
-        foreach (var name in names)
+        foreach (var number in rows)
         {
-            try
+            if (!answers.TryGetValue(number, out var isMissing))
             {
-                AssemblyLoadContext.Default.LoadFromAssemblyName(new AssemblyName(name));
+                var name = names.Text(number);
+                isMissing = !string.Equals(name, NativeAssemblyReader.PluginsAssemblyName, StringComparison.OrdinalIgnoreCase)
+                            && (SdkModes.AssemblyNames.Contains(name, StringComparer.OrdinalIgnoreCase)
+                                || !(platform.Contains(name) || BesideTheHost(name)));
+                answers[number] = isMissing;
             }
-            catch (Exception ex) when (ex is FileNotFoundException or FileLoadException or BadImageFormatException or ArgumentException)
-            {
-                missing.Add(name);
-            }
+
+            if (isMissing) missing.Add(names.Text(number));
         }
 
         return missing;
     }
+
+    /// <summary>The simple names of the host's trusted platform assemblies (their file names without <c>.dll</c>).</summary>
+    private static HashSet<string> PlatformAssemblies()
+    {
+        var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        if (AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES") is string list)
+            foreach (var path in list.Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries))
+                if (path.EndsWith(".dll", StringComparison.OrdinalIgnoreCase)) names.Add(Path.GetFileNameWithoutExtension(path));
+        return names;
+    }
+
+    /// <summary>Whether a file <c>&lt;name&gt;.dll</c> is in the host's folder; false for a name that is not a plain file name.</summary>
+    private static bool BesideTheHost(string name) =>
+        name.Length > 0 && name.IndexOfAny(Path.GetInvalidFileNameChars()) < 0 && name is not "." and not ".."
+        && File.Exists(Path.Combine(AppContext.BaseDirectory, name + ".dll"));
 }

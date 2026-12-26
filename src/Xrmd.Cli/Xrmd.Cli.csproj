@@ -13,6 +13,15 @@
     <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>
 
+  <!-- S.4b, Decision 9: the inspector bounds its reads with the server's type walk, compiled here as an internal class. -->
+  <PropertyGroup>
+    <DefineConstants>$(DefineConstants);XRMD_CLI</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\Xrmd.Pipeline\Registration\AssemblyTypeWalk.cs" Link="Plugins\AssemblyTypeWalk.cs" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\Xrmd.Schema\Xrmd.Schema.csproj" />
     <ProjectReference Include="..\Xrmd.Migration\Xrmd.Migration.csproj" />

@@ -46,7 +46,7 @@ public class SandboxTests
     [InlineData("Xrmd.TestPlugins.SetAttributePlugin", true)]
     [InlineData("Xrmd.TestPlugins.NotAPlugin", false)]
     [InlineData("Xrmd.TestPlugins.Missing", false)]
-    public void IsPluginType_checks_the_type_in_the_shared_copy(string typeName, bool expected)
+    public void IsPluginType_checks_the_type_in_the_content(string typeName, bool expected)
     {
         new PluginAssemblyLoader().IsPluginType(TestPluginAssembly.Bytes, typeName).Should().Be(expected);
         new PluginAssemblyLoader().IsPluginType([1, 2, 3], typeName).Should().BeFalse();
@@ -186,17 +186,21 @@ public class SandboxTests
     }
 
     [Fact]
-    public void Early_bound_registration_check_and_execution_share_one_copy()
+    public void Early_bound_registration_check_loads_no_copy()
     {
         const string typeName = "Xrmd.TestPlugins.EarlyBound.EarlyBoundLogPlugin";
         var loader = new PluginAssemblyLoader();
+        // Content no earlier test loaded: a check that loaded it would add a copy.
+        var content = TestPluginAssembly.Rebuilt(TestPluginAssembly.EarlyBoundBytes);
+        var before = CopiesOf("Xrmd.TestPlugins.EarlyBound");
 
-        loader.IsPluginType(TestPluginAssembly.EarlyBoundBytes, typeName).Should().BeTrue();
-        var afterCheck = CopiesOf("Xrmd.TestPlugins.EarlyBound");
+        loader.IsPluginType(content, typeName).Should().BeTrue();
+
+        CopiesOf("Xrmd.TestPlugins.EarlyBound").Should().Be(before, "the check reads the metadata only");
         loader.ResolvePluginType(Guid.NewGuid(), 1, () => TestPluginAssembly.EarlyBoundBytes, typeName);
+        var afterFirst = CopiesOf("Xrmd.TestPlugins.EarlyBound");
         loader.ResolvePluginType(Guid.NewGuid(), 2, () => TestPluginAssembly.EarlyBoundBytes, typeName);
-
-        CopiesOf("Xrmd.TestPlugins.EarlyBound").Should().Be(afterCheck, "the executions run the copy the check loaded");
+        CopiesOf("Xrmd.TestPlugins.EarlyBound").Should().Be(afterFirst, "the two executions share one copy");
     }
 
     [Fact]
@@ -270,9 +274,9 @@ public class SandboxTests
     }
 
     [Fact]
-    public void A_copy_loaded_only_by_the_registration_check_is_released_after_it()
+    public void The_registration_check_of_a_content_no_registration_runs_loads_no_copy()
     {
-        // Issue #70, item 2: nothing runs a copy the check loaded for a content no registration runs.
+        // Issue #70, item 2: nothing runs a copy of a content no registration runs.
         var loader = new PluginAssemblyLoader();
         var live = loader.Load(Guid.NewGuid(), 1, Content); // held: a registration runs it
         var build = TestPluginAssembly.Rebuilt(TestPluginAssembly.Bytes);
@@ -281,7 +285,7 @@ public class SandboxTests
 
         loader.IsPluginType(build, "Xrmd.TestPlugins.SetAttributePlugin").Should().BeTrue();
 
-        Collected(() => CopiesOf("Xrmd.TestPlugins") <= before).Should().BeTrue("the check's copy is unloaded once it is done");
+        CopiesOf("Xrmd.TestPlugins").Should().Be(before, "the check reads the metadata only");
         GC.KeepAlive(live);
     }
 
@@ -301,21 +305,22 @@ public class SandboxTests
     }
 
     [Fact]
-    public void The_registration_check_of_a_new_early_bound_build_leaves_the_live_copy_and_the_execution_reuses_its_copy()
+    public void The_registration_check_of_a_new_early_bound_build_leaves_the_live_copy_and_loads_no_copy()
     {
         const string typeName = "Xrmd.TestPlugins.EarlyBound.EarlyBoundLogPlugin";
         var loader = new PluginAssemblyLoader();
         var id = Guid.NewGuid();
         var live = loader.ResolvePluginType(id, 1, () => TestPluginAssembly.EarlyBoundBytes, typeName);
         var build = TestPluginAssembly.Rebuilt(TestPluginAssembly.EarlyBoundBytes);
+        var before = CopiesOf("Xrmd.TestPlugins.EarlyBound");
 
         loader.IsPluginType(build, typeName).Should().BeTrue();
 
+        CopiesOf("Xrmd.TestPlugins.EarlyBound").Should().Be(before, "the check reads the metadata only");
         loader.TryResolvePluginType(id, 1, null, typeName).Should().BeSameAs(live);
-        var afterCheck = CopiesOf("Xrmd.TestPlugins.EarlyBound");
         var next = loader.ResolvePluginType(id, 2, () => build, typeName);
         next.Should().NotBeSameAs(live);
-        CopiesOf("Xrmd.TestPlugins.EarlyBound").Should().Be(afterCheck, "the execution runs the copy the check loaded");
+        CopiesOf("Xrmd.TestPlugins.EarlyBound").Should().Be(before + 1, "the execution loads the new build itself");
     }
 
     [MethodImpl(MethodImplOptions.NoInlining)]

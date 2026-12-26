@@ -1,6 +1,7 @@
 using System.Reflection;
 using FluentAssertions;
 using Xrmd.Pipeline.Native;
+using Xrmd.Pipeline.Registration;
 
 namespace Xrmd.Pipeline.Tests.Native;
 
@@ -25,7 +26,8 @@ public sealed class NativeAssemblyReaderTests
         {
             "StampDescription", "Refuses", "Crashes", "LogsContext", "CreatesContact", "CreatesInParallel", "TouchesItself",
             "WaitsPastTheTimeout", "UpdatesAfterCommit", "EchoApi", "WhoAmI", "ThrowsInConstructor", "PassesAForeignValue", "Derived",
-            "SwallowsAFailedCall", "ReturnsNoTask", "CancelsItsOwnCall", "WaitsOnItsToken",
+            "SwallowsAFailedCall", "ReturnsNoTask", "CancelsItsOwnCall", "WaitsOnItsToken", "CreatesContactBoth", "CopiesColumn", "SharedValues", "ChangesApiInput",
+            "QueriesTyped",
         }.Select(t => Ns + t));
         info.TypesWithoutConstructor.Should().Equal(Ns + "NoConstructor");
     }
@@ -114,35 +116,133 @@ public sealed class NativeAssemblyReaderTests
     [Fact]
     public async Task A_base_chain_over_the_limit_reads_null()
     {
-        (await ReadPromptlyAsync(BaseChain(NativeAssemblyReader.MaxTypeDepth + 1))).Should().BeNull();
+        (await ReadPromptlyAsync(BaseChain(AssemblyTypeWalk.MaxTypes + 1))).Should().BeNull();
         (await ReadPromptlyAsync(BaseChain(150_000))).Should().BeNull();
     }
 
     [Fact]
     public async Task A_base_chain_at_the_limit_is_read()
     {
-        var info = await ReadPromptlyAsync(BaseChain(NativeAssemblyReader.MaxTypeDepth));
+        var info = await ReadPromptlyAsync(BaseChain(AssemblyTypeWalk.MaxTypes));
 
         info.Should().NotBeNull();
         info!.PluginTypes.Should().BeEmpty();
-        info.TypesWithoutConstructor.Should().HaveCount(NativeAssemblyReader.MaxTypeDepth - 1)
-            .And.StartWith("Crafted.Level1").And.EndWith("Crafted.Level" + (NativeAssemblyReader.MaxTypeDepth - 1));
+        info.TypesWithoutConstructor.Should().HaveCount(AssemblyTypeWalk.MaxTypes - 1)
+            .And.StartWith("Crafted.Level1").And.EndWith("Crafted.Level" + (AssemblyTypeWalk.MaxTypes - 1));
+    }
+
+    [Theory]
+    [MemberData(nameof(AssemblyTypeWalkTests.BaseForms), MemberType = typeof(AssemblyTypeWalkTests))]
+    public async Task A_cyclic_base_chain_reads_null_in_each_base_form(string formName)
+    {
+        var form = Enum.Parse<CraftedAssembly.BaseForm>(formName);
+        (await ReadPromptlyAsync(CraftedAssembly.CyclicChain(form))).Should().BeNull();
+    }
+
+    [Theory]
+    [MemberData(nameof(AssemblyTypeWalkTests.BaseForms), MemberType = typeof(AssemblyTypeWalkTests))]
+    public async Task A_base_chain_over_the_limit_reads_null_in_each_base_form(string formName)
+    {
+        var form = Enum.Parse<CraftedAssembly.BaseForm>(formName);
+        (await ReadPromptlyAsync(CraftedAssembly.LeafChain(AssemblyTypeWalk.MaxTypes + 1, form))).Should().BeNull();
+        (await ReadPromptlyAsync(CraftedAssembly.LeafChain(100_000, form))).Should().BeNull();
+    }
+
+    [Theory]
+    [MemberData(nameof(AssemblyTypeWalkTests.BaseForms), MemberType = typeof(AssemblyTypeWalkTests))]
+    public async Task A_base_chain_at_the_limit_is_read_in_each_base_form(string formName)
+    {
+        var form = Enum.Parse<CraftedAssembly.BaseForm>(formName);
+        var info = await ReadPromptlyAsync(CraftedAssembly.LeafChain(AssemblyTypeWalk.MaxTypes, form));
+
+        info.Should().NotBeNull();
+        info!.PluginTypes.Should().Equal("Crafted.Plugin");
+    }
+
+    [Theory]
+    [MemberData(nameof(AssemblyTypeWalkTests.OtherBaseForms), MemberType = typeof(AssemblyTypeWalkTests))]
+    public async Task A_base_class_in_a_form_compilers_do_not_emit_reads_null(string formName)
+    {
+        var form = Enum.Parse<CraftedAssembly.BaseForm>(formName);
+        (await ReadPromptlyAsync(CraftedAssembly.LeafChain(2, form))).Should().BeNull();
+        (await ReadPromptlyAsync(CraftedAssembly.CyclicChain(form))).Should().BeNull();
+        (await ReadPromptlyAsync(CraftedAssembly.LeafChain(10_000, form))).Should().BeNull();
     }
 
     [Fact]
     public async Task Nesting_over_the_limit_reads_null()
     {
-        (await ReadPromptlyAsync(Nesting(NativeAssemblyReader.MaxTypeDepth + 1))).Should().BeNull();
+        (await ReadPromptlyAsync(Nesting(AssemblyTypeWalk.MaxTypes + 1))).Should().BeNull();
     }
 
     [Fact]
     public async Task Nesting_at_the_limit_is_read()
     {
-        var info = await ReadPromptlyAsync(Nesting(NativeAssemblyReader.MaxTypeDepth));
+        var info = await ReadPromptlyAsync(Nesting(AssemblyTypeWalk.MaxTypes));
 
         info.Should().NotBeNull();
         info!.TypesWithoutConstructor.Should().ContainSingle()
-            .Which.Should().Be("Crafted.Level0" + string.Concat(Enumerable.Range(1, NativeAssemblyReader.MaxTypeDepth - 1).Select(i => "+Level" + i)));
+            .Which.Should().Be("Crafted.Level0" + string.Concat(Enumerable.Range(1, AssemblyTypeWalk.MaxTypes - 1).Select(i => "+Level" + i)));
+    }
+
+    // Names shared by many rows: each name in the string heap is decoded once, and the names the reader builds are bounded by
+    // the size of the metadata.
+
+    /// <summary>
+    /// About 1 MB of metadata: 20 000 plug-in classes that share one name of 150 000 characters, nested in one class or at the
+    /// top level. The assembly is read, with each of them, and the shared name is decoded once.
+    /// </summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Plugin_types_sharing_one_long_name_are_read_promptly(bool nested)
+    {
+        var content = CraftedAssembly.PluginTypesSharingOneLongName(20_000, 150_000, nested);
+        content.Length.Should().BeGreaterThan(500_000);
+        var expected = "Crafted." + (nested ? "Outer+" : "") + new string('n', 150_000);
+
+        var (info, allocated) = await ReadMeasuredAsync(content);
+
+        info.Should().NotBeNull();
+        info!.PluginTypes.Should().HaveCount(20_000);
+        info.PluginTypes[0].Should().Be(expected);
+        info.PluginTypes.Should().OnlyContain(t => t.Length == expected.Length);
+        allocated.Should().BeLessThan(AssemblyTypeWalkTests.MaxAllocated);
+    }
+
+    /// <summary>
+    /// About 1 MB of metadata: 20 000 plug-in classes in one namespace of 150 000 characters. Their full names would take far
+    /// more than the metadata: the assembly reads null, promptly.
+    /// </summary>
+    [Fact]
+    public async Task Plugin_types_in_one_long_namespace_read_null_promptly()
+    {
+        var content = CraftedAssembly.PluginTypesInOneLongNamespace(20_000, 150_000);
+        content.Length.Should().BeGreaterThan(500_000);
+
+        var (info, allocated) = await ReadMeasuredAsync(content);
+
+        info.Should().BeNull();
+        allocated.Should().BeLessThan(AssemblyTypeWalkTests.MaxAllocated);
+    }
+
+    /// <summary>
+    /// About 1 MB of metadata: 30 000 assembly references that share one name of 400 000 characters, and one plug-in class. The
+    /// assembly is read and the shared name is decoded once.
+    /// </summary>
+    [Fact]
+    public async Task References_sharing_one_long_name_are_read_promptly()
+    {
+        var content = CraftedAssembly.ReferencesSharingOneLongName(30_000, 400_000);
+        content.Length.Should().BeGreaterThan(500_000);
+
+        var (info, allocated) = await ReadMeasuredAsync(content);
+
+        info.Should().NotBeNull();
+        info!.IsNative.Should().BeTrue();
+        info.MicrosoftSdkReferences.Should().BeEmpty();
+        info.PluginTypes.Should().Equal("Crafted.Plugin");
+        allocated.Should().BeLessThan(AssemblyTypeWalkTests.MaxAllocated);
     }
 
     /// <summary>An abstract public class that implements the plug-in interface and <paramref name="length"/> - 1 public classes each derived from the one before.</summary>
@@ -168,6 +268,15 @@ public sealed class NativeAssemblyReaderTests
 
         return crafted.ToBytes();
     }
+
+    /// <summary><see cref="NativeAssemblyReader.Read(byte[])"/> within <see cref="AssemblyTypeWalkTests.Promptly"/>, with the bytes it allocates.</summary>
+    private static async Task<(NativeAssemblyInfo? Info, long Allocated)> ReadMeasuredAsync(byte[] content) =>
+        await Task.Run(() =>
+        {
+            var before = GC.GetAllocatedBytesForCurrentThread();
+            var info = NativeAssemblyReader.Read(content);
+            return (info, GC.GetAllocatedBytesForCurrentThread() - before);
+        }).WaitAsync(AssemblyTypeWalkTests.Promptly);
 
     private static async Task<NativeAssemblyInfo?> ReadPromptlyAsync(byte[] content) =>
         await Task.Run(() => NativeAssemblyReader.Read(content)).WaitAsync(TimeSpan.FromSeconds(10));

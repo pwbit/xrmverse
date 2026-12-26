@@ -28,6 +28,8 @@
       pipeline that the pipeline tests read (S.2i3c4, Decision 3).
     -->
     <InternalsVisibleTo Include="Xrmd.Pipeline.Tests" />
+    <!-- The check probe, a child process of the pipeline tests, maps typed queries of shapes without an end (NativeQueryMap). -->
+    <InternalsVisibleTo Include="Xrmd.Pipeline.CheckProbe" />
     <!-- For the worker's test seam around the delete of a succeeded job. -->
     <InternalsVisibleTo Include="Xrmd.Integration.Tests" />
     <!--

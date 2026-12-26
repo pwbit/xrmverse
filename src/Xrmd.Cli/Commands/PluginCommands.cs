@@ -48,7 +48,7 @@ public static class PluginCommands
             if (!info.Exists) throw new CliException(ExitCodes.Usage, $"File '{info.FullName}' not found.");
             var inspected = AssemblyInspector.Inspect(info.FullName);
             if (inspected.PluginTypes.Count == 0)
-                throw new CliException(ExitCodes.Usage, $"'{info.Name}' contains no public, non-abstract class that implements Microsoft.Xrm.Sdk.IPlugin or Xrmd.Plugins.IXrmPlugin.");
+                throw new CliException(ExitCodes.Usage, $"'{info.Name}' contains no public, non-abstract class that implements Microsoft.Xrm.Sdk.IPlugin or Xrmd.Plugins.IXrmPlugin, or derives from System.Activities.CodeActivity.");
 
             var headers = SolutionHeaders(parse.GetValue(solution));
             var client = ctx.CreateClient();

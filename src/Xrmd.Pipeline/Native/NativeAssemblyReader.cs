@@ -2,6 +2,7 @@ using System.Reflection;
 using System.Reflection.Metadata;
 using System.Reflection.PortableExecutable;
 using Xrmd.Abstractions.Sdk;
+using Xrmd.Pipeline.Registration;
 
 namespace Xrmd.Pipeline.Native;
 
@@ -25,18 +26,16 @@ public sealed record NativeAssemblyInfo(
 
 /// <summary>
 /// Tells a native plug-in assembly (built on <c>Xrmd.Plugins</c>) from any other one and lists its plug-in types (S.4a, Decision 7).
-/// Reads the metadata tables only: nothing is loaded and none of the assembly's code runs.
+/// Reads the metadata tables only: nothing is loaded and none of the assembly's code runs. Its walks from one type, through its
+/// enclosing types or through its base classes defined in the assembly, pass at most <see cref="AssemblyTypeWalk.MaxTypes"/> types;
+/// an assembly with a longer walk, or a cyclic one, from any of its types (<see cref="AssemblyTypeWalk.IsBounded"/>), is read as
+/// no assembly. Names are read through <see cref="AssemblyTypeWalk.TypeNames"/> (S.4b, Decision 9): each name once, within a
+/// budget proportional to the size of the metadata; an assembly whose names take more than the budget is read as no assembly.
 /// </summary>
 public static class NativeAssemblyReader
 {
     /// <summary>The simple name of the native plug-in API's assembly.</summary>
     public const string PluginsAssemblyName = "Xrmd.Plugins";
-
-    /// <summary>
-    /// The most types the reader walks from one type: through its enclosing types, or through its base classes defined in the
-    /// assembly. An assembly with a longer walk, or a cyclic one, is read as no assembly.
-    /// </summary>
-    internal const int MaxTypeDepth = 64;
 
     private const string PluginInterfaceNamespace = "Xrmd.Plugins";
     private const string PluginInterfaceName = "IXrmPlugin";
@@ -62,13 +61,15 @@ public static class NativeAssemblyReader
 
     /// <summary>
     /// <see cref="Read(byte[])"/> over the metadata of an image already open; null when it is not an assembly or its type tables
-    /// cannot be read.
+    /// cannot be read, including when one of its type walks is not bounded (<see cref="AssemblyTypeWalk.IsBounded"/>; S.4b,
+    /// Decision 9: the walk bounds every type and every form of a base class defined in the assembly) and when its names take
+    /// more than the budget of <see cref="AssemblyTypeWalk.TypeNames"/>.
     /// </summary>
     internal static NativeAssemblyInfo? Read(MetadataReader reader)
     {
         try
         {
-            return reader.IsAssembly ? ReadAssembly(reader) : null;
+            return reader.IsAssembly && AssemblyTypeWalk.IsBounded(reader) ? ReadAssembly(reader) : null;
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
@@ -76,15 +77,19 @@ public static class NativeAssemblyReader
         }
     }
 
-    private static NativeAssemblyInfo ReadAssembly(MetadataReader reader)
+    private static NativeAssemblyInfo ReadAssembly(MetadataReader reader) => ReadAssembly(reader, new AssemblyTypeWalk.TypeNames(reader));
+
+    /// <summary>The kind and the plug-in types of an assembly whose type walks are bounded, with the names read through <paramref name="names"/>.</summary>
+    internal static NativeAssemblyInfo ReadAssembly(MetadataReader reader, AssemblyTypeWalk.TypeNames names)
     {
+        // (S.4b, Decision 9) Each name is decoded once and every name read or built is charged to one budget.
         AssemblyReferenceHandle? plugins = null;
         Version? pluginsVersion = null;
         var sdk = new List<string>();
         foreach (var handle in reader.AssemblyReferences)
         {
             var reference = reader.GetAssemblyReference(handle);
-            var name = reader.GetString(reference.Name);
+            var name = names.Name(reference.Name);
             if (plugins is null && string.Equals(name, PluginsAssemblyName, StringComparison.OrdinalIgnoreCase))
             {
                 plugins = handle;
@@ -108,23 +113,24 @@ public static class NativeAssemblyReader
                 if ((attributes & TypeAttributes.Interface) != 0 || (attributes & TypeAttributes.Abstract) != 0) continue;
                 if (type.GetGenericParameters().Count > 0 || !IsVisible(reader, type)) continue;
                 if (!Implements(reader, handle, scope, implements)) continue;
-                (HasPublicParameterlessConstructor(reader, type) ? types : withoutConstructor).Add(FullName(reader, type));
+                (HasPublicParameterlessConstructor(reader, type) ? types : withoutConstructor).Add(names.FullName(handle));
             }
         }
 
         var definition = reader.GetAssemblyDefinition();
-        return new NativeAssemblyInfo(reader.GetString(definition.Name), plugins is not null, pluginsVersion, sdk, types,
+        return new NativeAssemblyInfo(names.Name(definition.Name), plugins is not null, pluginsVersion, sdk, types,
             withoutConstructor);
     }
 
-    /// <summary>The refusal of a walk longer than <see cref="MaxTypeDepth"/> or that comes back to a type it passed.</summary>
+    /// <summary>The refusal of a walk longer than <see cref="AssemblyTypeWalk.MaxTypes"/> or that comes back to a type it passed.</summary>
     private static BadImageFormatException UnreadableTypes() => new("The type tables of the assembly cannot be read.");
 
     /// <summary>
     /// Whether the type, or a base class defined in this assembly, implements <c>Xrmd.Plugins.IXrmPlugin</c> of the
     /// <c>Xrmd.Plugins</c> reference. A base class of another assembly ends the walk. The walk is iterative and its results are
-    /// kept in <paramref name="known"/> (with the number of types each one walked), so the assembly is read in linear time; a
-    /// walk over <see cref="MaxTypeDepth"/> types, or a cyclic one, throws.
+    /// kept in <paramref name="known"/> (with the number of types each one walked), so each type is walked once, and each
+    /// interface is compared with the plug-in interface's short names without decoding its own; a walk over
+    /// <see cref="AssemblyTypeWalk.MaxTypes"/> types, or a cyclic one, throws.
     /// </summary>
     private static bool Implements(MetadataReader reader, TypeDefinitionHandle handle, AssemblyReferenceHandle scope,
         Dictionary<TypeDefinitionHandle, (bool Implements, int Depth)> known)
@@ -135,7 +141,7 @@ public static class NativeAssemblyReader
         while (true)
         {
             if (known.TryGetValue(current, out end)) break;
-            if (path.Contains(current) || path.Count == MaxTypeDepth) throw UnreadableTypes();
+            if (path.Contains(current) || path.Count == AssemblyTypeWalk.MaxTypes) throw UnreadableTypes();
             path.Add(current);
             var definition = reader.GetTypeDefinition(current);
             if (ImplementsDirectly(reader, definition, scope))
@@ -153,7 +159,7 @@ public static class NativeAssemblyReader
             current = (TypeDefinitionHandle)definition.BaseType;
         }
 
-        if (path.Count + end.Depth > MaxTypeDepth) throw UnreadableTypes();
+        if (path.Count + end.Depth > AssemblyTypeWalk.MaxTypes) throw UnreadableTypes();
         for (var i = 0; i < path.Count; i++) known[path[i]] = (end.Implements, path.Count - i + end.Depth);
         return end.Implements;
     }
@@ -192,12 +198,12 @@ public static class NativeAssemblyReader
         return false;
     }
 
-    /// <summary>Whether the type and every type that encloses it are public; throws on a nesting over <see cref="MaxTypeDepth"/> types.</summary>
+    /// <summary>Whether the type and every type that encloses it are public; throws on a nesting over <see cref="AssemblyTypeWalk.MaxTypes"/> types.</summary>
     private static bool IsVisible(MetadataReader reader, TypeDefinition type)
     {
         for (var depth = 1; ; depth++)
         {
-            if (depth > MaxTypeDepth) throw UnreadableTypes();
+            if (depth > AssemblyTypeWalk.MaxTypes) throw UnreadableTypes();
             var visibility = type.Attributes & TypeAttributes.VisibilityMask;
             if (visibility == TypeAttributes.Public) return true;
             if (visibility != TypeAttributes.NestedPublic) return false;
@@ -205,23 +211,5 @@ public static class NativeAssemblyReader
             if (declaring.IsNil) return false;
             type = reader.GetTypeDefinition(declaring);
         }
-    }
-
-    /// <summary>The full name, nested types <c>Outer+Inner</c>; throws on a nesting over <see cref="MaxTypeDepth"/> types.</summary>
-    private static string FullName(MetadataReader reader, TypeDefinition definition)
-    {
-        var names = new List<string>();
-        while (true)
-        {
-            if (names.Count == MaxTypeDepth) throw UnreadableTypes();
-            names.Add(reader.GetString(definition.Name));
-            var declaring = definition.GetDeclaringType();
-            if (declaring.IsNil) break;
-            definition = reader.GetTypeDefinition(declaring);
-        }
-
-        names.Reverse();
-        var name = string.Join("+", names);
-        return reader.GetString(definition.Namespace) is { Length: > 0 } ns ? ns + "." + name : name;
     }
 }

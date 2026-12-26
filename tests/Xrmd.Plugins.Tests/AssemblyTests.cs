@@ -34,7 +34,7 @@ public sealed class AssemblyTests
         {
             "IXrmPlugin", "PipelineStage", "PluginContext", "CallerInfo", "ParameterBag", "Record", "RecordRef", "Money", "Choice",
             "ChoiceList", "RecordRefList", "RecordList", "AliasedValue", "IRecordService", "IPluginLog", "PluginException",
-            "RecordServiceException",
+            "RecordServiceException", "Query", "FilterMode", "Filter", "Condition", "Comparison", "Sort", "JoinMode", "Join",
         });
     }
 

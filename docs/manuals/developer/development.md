@@ -7154,6 +7154,69 @@ except the refusal sentence of an organization on the xrmverse SDK and two CLI t
 
 S.4b (mixing, shared variables, solutions, typed queries) and S.4c (test kit, NuGet, web admin, README) follow.
 
+### Mixed chains, solutions and typed queries (S.4b)
+
+S.4b makes a chain that mixes plug-ins built on the Microsoft SDK and native plug-ins behave as one chain whatever the order of the
+kinds, lets a solution that carries a native assembly move between both kinds of organization, and gives native plug-ins a typed
+query beside FetchXML. SDK plug-ins, their loader's execution path, host, answers and texts do not change, except the registration
+check of crafted content and the copy that check no longer loads.
+
+- **The scope** (S.4b, Decision 1). Measured on the code: where a native custom API main operation's change to its input was lost
+  in an organization on the Microsoft SDK (#556), how real-time workflows already cross the SDK twins, how shared variables are
+  lent, the solution importer and exporter, the query surface of `Xrmd.Plugins` and the SDK-side registration check.
+- **The carries** (S.4b, Decisions 2 and 3). `NativeAwareInspector` decides a native assembly's missing references without loading
+  anything; the doctor names a missing dependency of a native assembly (`CraftedAssembly.AddReference`); a fact impersonates a user
+  with no security role, `Records` running as the step's user and `RecordsAsSystem` as SYSTEM; the native custom API fact deletes
+  what it creates in a `finally`; `NativeCallGate.HasEnded` also reads the run's own token; a plug-in record linked to a model
+  record and set as `Target` is written into the model Target in place. The plug-ins manual names the two codes of a value a
+  native plug-in cannot pass. The shard timings were refreshed from PR #555's run.
+- **The crossings** (S.4b, Decision 4). `NativePluginStepHost` crosses the SDK twins as real-time workflows do: before it lends
+  the view, and after each call of `Records`, a level the core holds is read into the model (`SyncHeld`); after the view is read
+  back, and before each call of `Records`, the input, output and shared variable bags are written out to their twins
+  (`HasTwin` / `WriteOut`). A native main operation's change to its input reaches stage 40 (#556), and a native stage-10 or 20
+  change reaches an SDK caller's own entity in place. On the model edge of an organization on the xrmverse SDK both are no-ops.
+- **Shared variables** (S.4b, Decision 5). Every value `Xrmd.Plugins` has a type for crosses between the kinds, both ways, at every
+  stage; a value of the Microsoft SDK without such a type stays with SDK plug-ins and is kept across native steps; the last writer
+  of a key wins with its kind's type. No code changed: the facts pin the rule the read-back already implements.
+- **The mixing suite** (S.4b, Decision 6). `MixedChainTests`, a part of `NativePluginMicrosoftSdkTests`, runs each scenario over
+  the kinds of its two steps (`sdk`→`native`, `native`→`sdk`, and the same kind twice as the reference): a stage-20 change, a
+  failure that rolls back the other step, a nested write, the caller's record, shared values both ways, an SDK-only value, the
+  last writer of a key.
+- **Solutions** (S.4b, Decision 7). `NativeSolutionTests` builds a solution with a native assembly and a step through the Web API,
+  exports it and imports it into an organization of each kind (own databases, `NativeSolutionApps`), uninstalls a managed copy,
+  refuses a solution that also carries an SDK assembly in an organization on the xrmverse SDK, and runs re-imported content
+  without a restart. No product code changed; the Microsoft SDK manual and the solutions manual say a native assembly moves in
+  both kinds.
+- **The test plug-ins** (S.4b, Decision 8). `CopiesColumn`, `SharedValues`, `ChangesApiInput` and `CreatesContactBoth` in
+  `Xrmd.TestPlugins.Native`, `SharedValuesPlugin` in `Xrmd.TestPlugins`, one value of each kind per shared variable key.
+- **The registration check** (S.4b, Decision 9). `AssemblyTypeWalk` (`MaxTypes` 64) bounds every walk through enclosing types and
+  base classes defined in the assembly, accepts the forms of a base class compilers emit, reads each name once and charges what it
+  reads to a budget of twice the metadata size. `PluginAssemblyLoader.IsPluginType` and `IsWorkflowActivityType` read metadata
+  only (a `MetadataLoadContext`, with the content's own metadata when a reference does not resolve): nothing is loaded for
+  execution and no copy is created. A plug-in assembly of either kind whose walk is not bounded is "not a valid plug-in assembly"
+  (400 `0x80040203`); `SdkInspectorAnswersTests` pins today's answer for every type of the test assemblies. The native reader and
+  `xrmd plugin register` read through the same walk and budget. In `xrmd plugin register`, a type of a second module is named
+  from its own module, and an assembly whose base class is in an assembly that is not found (the `System.Activities` of a
+  custom workflow activity) is read from its metadata alone, as the server's check and the single-file builds read it; it lists
+  the custom workflow activities with the plug-in types, and a missing module, or a missing dependency of an assembly of
+  several modules, is a usage error.
+- **The typed query** (S.4b, Decision 10). `Query`, `Filter`, `Condition`, `Comparison`, `Sort` and `Join` in `Xrmd.Plugins`
+  (`1.0.0-preview.2`, assembly version `1.0.0.0`), `IRecordService.QueryAsync(Query)`; `NativeQueryMap` maps it to the model's
+  `RecordQuery`, refusing a value it cannot compare, a null part, a filter or join used twice or inside itself and nesting deeper
+  than the core reads, before the call; the core answers the rest as for FetchXML.
+- **The docs** (S.4b, Decision 11). The plug-ins manual gains shared variables, queries and the mixed row of where native plug-ins
+  run; known issues drop #556 and the solutions row, widen the deep-or-cyclic row to both kinds, and add rows for the shared
+  variables of the Microsoft SDK and for typed queries.
+- **Both kinds of organization** (S.4b, Decision 12). Microsoft SDK: SDK plug-ins and their answers are unchanged but the
+  registration check of crafted content. xrmverse SDK: unchanged, but the native host's crossings are no-ops there and the typed
+  query is available; SDK plug-ins and custom workflow activities stay refused. Nothing here exists to keep anything importable
+  into Dataverse.
+- **The cost and the perf gate** (S.4b). The mixing facts on the shared app, `NativeSolutionTests` with two own databases, the
+  typed query and carry facts on the existing classes. The budget is the CI integration shards: sum at most 210:31 and slowest
+  shard at most 37:51 (PR #555's run, plus 10%).
+
+S.4c (test kit, NuGet, web admin, README) follows.
+
 ## Tests on PostgreSQL
 
 The integration tests run on SQL Server by default. `XRMD_TEST_PROVIDER` chooses the engine of the run:

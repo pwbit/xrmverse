@@ -34,6 +34,8 @@
     <ProjectReference Include="..\..\src\Xrmd.Sdk.Adapters\Xrmd.Sdk.Adapters.csproj" ExcludeAssets="runtime" />
     <!-- Built only: LoadContextRaceTests runs it as a child process from its own output directory. -->
     <ProjectReference Include="..\Xrmd.Pipeline.RaceProbe\Xrmd.Pipeline.RaceProbe.csproj" ReferenceOutputAssembly="false" />
+    <!-- Built only: SdkInspectorAnswersTests runs it as a child process from its own output directory. -->
+    <ProjectReference Include="..\Xrmd.Pipeline.CheckProbe\Xrmd.Pipeline.CheckProbe.csproj" ReferenceOutputAssembly="false" />
   </ItemGroup>
 
   <Import Project="..\TestPlugins.props" />

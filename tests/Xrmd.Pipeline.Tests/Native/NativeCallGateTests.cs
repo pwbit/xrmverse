@@ -54,6 +54,21 @@ public sealed class NativeCallGateTests
     }
 
     [Fact]
+    public async Task HasEnded_is_true_as_soon_as_the_plugin_token_is_cancelled()
+    {
+        using var token = new CancellationTokenSource();
+        var gate = new NativeCallGate(token.Token);
+        bool? seen = null;
+        // Registered after the gate was built: the token runs this callback before the gate's own.
+        using var registration = token.Token.Register(() => seen = gate.HasEnded);
+
+        await token.CancelAsync();
+
+        seen.Should().BeTrue();
+        gate.HasEnded.Should().BeTrue();
+    }
+
+    [Fact]
     public async Task A_call_after_the_run_ended_is_refused_without_running()
     {
         using var token = new CancellationTokenSource();

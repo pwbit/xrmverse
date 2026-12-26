@@ -9,12 +9,13 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Xrm.Sdk;
 using Xrmd.Core.Errors;
 using Xrmd.Pipeline.Async;
+using Xrmd.Pipeline.Registration;
 
 namespace Xrmd.Pipeline.Sandbox;
 
 /// <summary>
 /// Loads plug-in assemblies into collectible <see cref="AssemblyLoadContext"/>s: one copy per assembly content in the whole
-/// process for the executions, which the registration check uses but never releases (see <see cref="IsPluginType"/>).
+/// process for the executions; the registration check reads the metadata only and loads none (see <see cref="IsPluginType"/>).
 /// </summary>
 /// <remarks>
 /// <para>The copies are process-wide (static), whatever the number of loader instances, and keyed by content: a new
@@ -113,6 +114,15 @@ public sealed class PluginAssemblyLoader : Xrmd.Pipeline.Registration.IPluginAss
 
     /// <summary>What <see cref="Inspect"/> reads from a content, outside the lock.</summary>
     private sealed record Content(byte[] Bytes, string Hash, string Identity, bool Pinned);
+
+    /// <summary>The number of live copies in the process (for the tests).</summary>
+    internal static int LiveCopyCount
+    {
+        get
+        {
+            lock (Gate) return Copies.Count;
+        }
+    }
 
     /// <summary>True when <paramref name="assemblyId"/> is loaded at exactly <paramref name="version"/> (no content needed).</summary>
     public bool IsLoaded(Guid assemblyId, long version)
@@ -433,88 +443,121 @@ public sealed class PluginAssemblyLoader : Xrmd.Pipeline.Registration.IPluginAss
     }
 
     /// <summary>
-    /// True when <paramref name="content"/> loads as an assembly that has a type <paramref name="typeName"/> implementing
-    /// <see cref="IPlugin"/>. No code of the assembly runs (no instance is created, no static constructor is triggered).
-    /// False also when it cannot be loaded or its types need a dependency that cannot be resolved.
+    /// True when <paramref name="content"/> is an assembly that has a type <paramref name="typeName"/> implementing
+    /// <see cref="IPlugin"/>. Read through a <see cref="MetadataLoadContext"/> (references bound by simple name as for
+    /// <see cref="IsWorkflowActivityType(byte[], string)"/>; S.4b, Decision 9): the assembly is never loaded for execution and
+    /// none of its code runs. When a reference the answer needs cannot be found there, the type and its base classes defined in
+    /// the assembly are read in its metadata for an interface reference to <c>Microsoft.Xrm.Sdk.IPlugin</c>. False when the
+    /// content is not an assembly, or when a walk through the enclosing types or the base classes of one of its types goes past
+    /// <see cref="AssemblyTypeWalk.MaxTypes"/> types or comes back to a type it passed.
     /// </summary>
     /// <remarks>
-    /// The registration check runs inside the registration's transaction, which may still roll back, so it never releases or
-    /// replaces the copy that executions run (issue #70): the live copy of that content when there is one; else, for an
-    /// ordinary assembly, a throwaway copy unloaded right after the check; else (early-bound, which the SDK keeps alive for
-    /// the life of the process anyway) a copy added beside the live ones of its identity, which the next execution of that
-    /// content takes over instead of loading a third copy.
+    /// The registration check runs inside the registration's transaction, which may still roll back: it loads no copy and so
+    /// never releases or replaces the copy that executions run (issue #70).
     /// </remarks>
     public bool IsPluginType(byte[] content, string typeName)
     {
         ArgumentNullException.ThrowIfNull(content);
         ArgumentNullException.ThrowIfNull(typeName);
-        if (Inspect(content) is not { } read) return false;
-        if (Shared(read) is { } shared) return HasPluginType(shared, typeName);
+        if (BoundedAssemblyCore(content) is not { } core) return false;
 
-        var context = new PluginLoadContext($"plugin-check-{read.Identity.Split(',')[0]}-{read.Hash[..12]}");
         try
         {
-            Assembly assembly;
-            try
-            {
-                using var stream = new MemoryStream(read.Bytes, writable: false);
-                assembly = context.LoadFromStream(stream);
-            }
-            catch (Exception ex) when (ex is BadImageFormatException or FileLoadException or ArgumentException)
-            {
-                return false;
-            }
-
-            return HasPluginType(assembly, typeName);
+            using var context = new MetadataLoadContext(new SimpleNameResolver(ReferencePaths()), core);
+            var type = context.LoadFromByteArray(content).GetType(typeName, throwOnError: false);
+            if (type is null) return false;
+            var plugin = context.LoadFromAssemblyName(SdkAssemblyName).GetType(typeof(IPlugin).FullName!, throwOnError: false);
+            return plugin is not null && plugin.IsAssignableFrom(type);
         }
-        finally
+        catch (Exception ex) when (ex is FileNotFoundException or FileLoadException or TypeLoadException)
         {
-            context.Unload();
+            return ImplementsPluginByMetadata(content, typeName);
+        }
+        catch (Exception ex) when (ex is BadImageFormatException or InvalidOperationException or ArgumentException or NotSupportedException)
+        {
+            // A form the metadata reader does not support answers like any content that is not a plug-in assembly.
+            return false;
         }
     }
 
     /// <summary>
-    /// The copy of <paramref name="content"/> the check may use: the live one; for an early-bound content, also a released one
-    /// still alive (revived) or a new one added to the live copies without releasing any. Null for an ordinary content that
-    /// has no live copy, and for an early-bound one that cannot be loaded.
+    /// The core assembly <paramref name="content"/> references when it is an assembly whose type walks are bounded
+    /// (<see cref="AssemblyTypeWalk.IsBounded"/>); null otherwise.
     /// </summary>
-    [MethodImpl(MethodImplOptions.NoInlining)]
-    private static Assembly? Shared(Content content)
-    {
-        lock (Gate)
-        {
-            if (Copies.TryGetValue(content.Hash, out var live)) return live.Assembly;
-            if (!content.Pinned) return null;
-            if (TryReviveLocked(content.Hash)) return Copies[content.Hash].Assembly;
-            var context = new PluginLoadContext($"plugin-{content.Identity.Split(',')[0]}-{content.Hash[..12]}");
-            try
-            {
-                using var stream = new MemoryStream(content.Bytes, writable: false);
-                var copy = new Copy(content.Hash, content.Identity, content.Pinned, context, context.LoadFromStream(stream));
-                Copies[content.Hash] = copy;
-                return copy.Assembly;
-            }
-            catch (Exception ex) when (ex is BadImageFormatException or FileLoadException or ArgumentException)
-            {
-                context.Unload();
-                return null;
-            }
-        }
-    }
-
-    private static bool HasPluginType(Assembly assembly, string typeName)
+    private static string? BoundedAssemblyCore(byte[] content)
     {
         try
         {
-            var type = assembly.GetType(typeName, throwOnError: false);
-            return type is not null && typeof(IPlugin).IsAssignableFrom(type);
+            using var pe = new PEReader(new MemoryStream(content, writable: false));
+            if (!pe.HasMetadata) return null;
+            var reader = pe.GetMetadataReader();
+            return reader.IsAssembly && AssemblyTypeWalk.IsBounded(reader) ? CoreAssemblyName(reader) : null;
         }
-        catch (Exception ex) when (ex is BadImageFormatException or FileLoadException or FileNotFoundException
-                                       or ArgumentException or TypeLoadException)
+        catch (Exception ex) when (ex is BadImageFormatException or InvalidOperationException or ArgumentException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// The fallback of <see cref="IsPluginType"/>: whether the type <paramref name="typeName"/> (nested types <c>Outer+Inner</c>)
+    /// or one of its base classes defined in the assembly lists an interface reference to <c>Microsoft.Xrm.Sdk.IPlugin</c> of a
+    /// <c>Microsoft.Xrm.Sdk</c> reference. The walk follows the base classes <see cref="AssemblyTypeWalk.BaseClasses"/> finds in
+    /// the assembly (a base class in another assembly ends it) and passes at most <see cref="AssemblyTypeWalk.MaxTypes"/> types.
+    /// </summary>
+    private static bool ImplementsPluginByMetadata(byte[] content, string typeName)
+    {
+        try
+        {
+            using var pe = new PEReader(new MemoryStream(content, writable: false));
+            var reader = pe.GetMetadataReader();
+            if (!AssemblyTypeWalk.IsBounded(reader)) return false;
+            // (S.4b, Decision 9) Each name is decoded once and each full name built once, within a budget.
+            var names = new AssemblyTypeWalk.TypeNames(reader);
+            TypeDefinitionHandle? start = null;
+            foreach (var handle in reader.TypeDefinitions)
+            {
+                if (!names.HasFullName(handle, typeName)) continue;
+                start = handle;
+                break;
+            }
+
+            var baseClass = AssemblyTypeWalk.BaseClasses(reader);
+            var current = start;
+            for (var passed = 0; current is { } handle && passed < AssemblyTypeWalk.MaxTypes; passed++)
+            {
+                if (ListsPluginInterface(reader, reader.GetTypeDefinition(handle))) return true;
+                current = baseClass(handle);
+            }
+
+            return false;
+        }
+        catch (Exception ex) when (ex is BadImageFormatException or InvalidOperationException or ArgumentException)
         {
             return false;
         }
     }
+
+    private static bool ListsPluginInterface(MetadataReader reader, TypeDefinition definition)
+    {
+        foreach (var implementation in definition.GetInterfaceImplementations())
+        {
+            var @interface = reader.GetInterfaceImplementation(implementation).Interface;
+            if (@interface.Kind != HandleKind.TypeReference) continue;
+            var reference = reader.GetTypeReference((TypeReferenceHandle)@interface);
+            if (reference.ResolutionScope.Kind != HandleKind.AssemblyReference) continue;
+            var scope = reader.GetAssemblyReference((AssemblyReferenceHandle)reference.ResolutionScope);
+            if (reader.StringComparer.Equals(scope.Name, SdkAssemblyName)
+                && reader.StringComparer.Equals(reference.Namespace, "Microsoft.Xrm.Sdk")
+                && reader.StringComparer.Equals(reference.Name, "IPlugin"))
+                return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>The simple name of the Microsoft SDK assembly that defines <see cref="IPlugin"/>.</summary>
+    private const string SdkAssemblyName = "Microsoft.Xrm.Sdk";
 
     /// <summary>The base type of a custom workflow activity (plan 2.14, W17), matched by full name.</summary>
     public const string CodeActivityTypeName = Xrmd.Pipeline.Registration.IPluginAssemblyInspector.CodeActivityTypeName;
@@ -528,7 +571,9 @@ public sealed class PluginAssemblyLoader : Xrmd.Pipeline.Registration.IPluginAss
     /// <see cref="CodeActivityTypeName"/> (plan 2.14, W17): a custom workflow activity. Read through a
     /// <see cref="MetadataLoadContext"/> (references bound by simple name from the runtime, the application folder and the SDK
     /// folder), so the assembly is never loaded and none of its code runs; when a base type's assembly cannot be found there,
-    /// the base types defined in the assembly itself are followed in its metadata. False when the content is not an assembly.
+    /// the base types defined in the assembly itself are followed in its metadata. False when the content is not an assembly, when
+    /// one of its type walks is not bounded (<see cref="AssemblyTypeWalk.IsBounded"/>), and past
+    /// <see cref="AssemblyTypeWalk.MaxTypes"/> base types.
     /// </summary>
     public static bool IsWorkflowActivityType(byte[] content, string typeName)
     {
@@ -539,6 +584,8 @@ public sealed class PluginAssemblyLoader : Xrmd.Pipeline.Registration.IPluginAss
         {
             using var pe = new PEReader(new MemoryStream(content, writable: false));
             if (!pe.HasMetadata || !pe.GetMetadataReader().IsAssembly) return false;
+            // (S.4b, Decision 9) An assembly whose type walks go past AssemblyTypeWalk.MaxTypes, or come back, is no activity.
+            if (!AssemblyTypeWalk.IsBounded(pe.GetMetadataReader())) return false;
             core = CoreAssemblyName(pe.GetMetadataReader());
         }
         catch (Exception ex) when (ex is BadImageFormatException or InvalidOperationException or ArgumentException)
@@ -551,7 +598,8 @@ public sealed class PluginAssemblyLoader : Xrmd.Pipeline.Registration.IPluginAss
             using var context = new MetadataLoadContext(new SimpleNameResolver(ReferencePaths()), core);
             var type = context.LoadFromByteArray(content).GetType(typeName, throwOnError: false);
             if (type is null || !type.IsClass || type.IsAbstract) return false;
-            for (var t = type.BaseType; t is not null; t = t.BaseType)
+            var steps = 0;
+            for (var t = type.BaseType; t is not null && steps < AssemblyTypeWalk.MaxTypes; t = t.BaseType, steps++)
                 if (t.FullName == CodeActivityTypeName) return true;
             return false;
         }
@@ -559,18 +607,25 @@ public sealed class PluginAssemblyLoader : Xrmd.Pipeline.Registration.IPluginAss
         {
             return DerivesFromCodeActivityByMetadata(content, typeName);
         }
-        catch (Exception ex) when (ex is BadImageFormatException or InvalidOperationException or ArgumentException)
+        catch (Exception ex) when (ex is BadImageFormatException or InvalidOperationException or ArgumentException or NotSupportedException)
         {
             return false;
         }
     }
 
-    /// <summary>The core assembly the content references (<c>mscorlib</c> for .NET Framework builds).</summary>
-    private static string CoreAssemblyName(MetadataReader reader)
+    /// <summary>
+    /// The core assembly the content references (<c>mscorlib</c> for .NET Framework builds). (S.4b, Decision 9) Each reference
+    /// name is decoded once, within the budget of <see cref="AssemblyTypeWalk.TypeNames"/>.
+    /// </summary>
+    /// <exception cref="BadImageFormatException">The names take more than the budget.</exception>
+    private static string CoreAssemblyName(MetadataReader reader) => CoreAssemblyName(reader, new AssemblyTypeWalk.TypeNames(reader));
+
+    /// <summary><see cref="CoreAssemblyName(MetadataReader)"/> with the names read through <paramref name="names"/>.</summary>
+    internal static string CoreAssemblyName(MetadataReader reader, AssemblyTypeWalk.TypeNames names)
     {
         foreach (var handle in reader.AssemblyReferences)
         {
-            var name = reader.GetString(reader.GetAssemblyReference(handle).Name);
+            var name = names.Name(reader.GetAssemblyReference(handle).Name);
             if (name is "mscorlib" or "System.Runtime" or "netstandard" or "System.Private.CoreLib") return name;
         }
 
@@ -624,8 +679,10 @@ public sealed class PluginAssemblyLoader : Xrmd.Pipeline.Registration.IPluginAss
     }
 
     /// <summary>
-    /// The fallback of <see cref="IsWorkflowActivityType"/>: follows the base types defined in the assembly itself until one is a
-    /// reference to <see cref="CodeActivityTypeName"/>. A base class in another assembly cannot be followed without it.
+    /// The fallback of <see cref="IsWorkflowActivityType"/>: follows the base classes <see cref="AssemblyTypeWalk.BaseClasses"/>
+    /// finds in the assembly itself (generic instantiations included) until one derives from a reference to
+    /// <see cref="CodeActivityTypeName"/>, passing at most <see cref="AssemblyTypeWalk.MaxTypes"/> types. A base class in another
+    /// assembly cannot be followed without it.
     /// </summary>
     private static bool DerivesFromCodeActivityByMetadata(byte[] content, string typeName)
     {
@@ -633,32 +690,34 @@ public sealed class PluginAssemblyLoader : Xrmd.Pipeline.Registration.IPluginAss
         {
             using var pe = new PEReader(new MemoryStream(content, writable: false));
             var reader = pe.GetMetadataReader();
+            // (S.4b, Decision 9) Each name is decoded once and each full name built once, within a budget.
+            var names = new AssemblyTypeWalk.TypeNames(reader);
             TypeDefinitionHandle? start = null;
             foreach (var handle in reader.TypeDefinitions)
             {
-                var definition = reader.GetTypeDefinition(handle);
-                if (definition.GetDeclaringType().IsNil && FullName(reader, definition.Namespace, definition.Name) == typeName)
+                if (reader.GetTypeDefinition(handle).GetDeclaringType().IsNil && names.HasFullName(handle, typeName))
                     start = handle;
             }
 
             if (start is not { } current) return false;
             var first = reader.GetTypeDefinition(current);
             if ((first.Attributes & (System.Reflection.TypeAttributes.Abstract | System.Reflection.TypeAttributes.Interface)) != 0) return false;
-            var seen = new HashSet<TypeDefinitionHandle>();
-            while (seen.Add(current))
+            // The base classes of the assembly, generic instantiations included, as ImplementsPluginByMetadata follows them; the
+            // base class of the last one must be a reference to CodeActivity (an instantiation of another assembly's generic class,
+            // CodeActivity<T> for one, is not).
+            var baseClass = AssemblyTypeWalk.BaseClasses(reader);
+            for (var passed = 1; passed <= AssemblyTypeWalk.MaxTypes; passed++)
             {
-                var baseType = reader.GetTypeDefinition(current).BaseType;
-                switch (baseType.Kind)
+                if (baseClass(current) is { } next)
                 {
-                    case HandleKind.TypeReference:
-                        var reference = reader.GetTypeReference((TypeReferenceHandle)baseType);
-                        return FullName(reader, reference.Namespace, reference.Name) == CodeActivityTypeName;
-                    case HandleKind.TypeDefinition:
-                        current = (TypeDefinitionHandle)baseType;
-                        break;
-                    default:
-                        return false;
+                    current = next;
+                    continue;
                 }
+
+                var baseType = reader.GetTypeDefinition(current).BaseType;
+                if (baseType.Kind != HandleKind.TypeReference) return false;
+                var reference = reader.GetTypeReference((TypeReferenceHandle)baseType);
+                return FullName(reader, reference.Namespace, reference.Name) == CodeActivityTypeName;
             }
 
             return false;
@@ -681,40 +740,77 @@ public sealed class PluginAssemblyLoader : Xrmd.Pipeline.Registration.IPluginAss
     /// read from the metadata: the assembly itself is not loaded (no copy of it is left in the process) and none of its code
     /// runs.
     /// </summary>
-    /// <exception cref="BadImageFormatException">The content is not a managed assembly.</exception>
+    /// <remarks>
+    /// (S.4b, Decision 9) References that are the same (name, culture, version, key and flags) are read and looked up once,
+    /// whatever the number of rows that repeat them, and their names are read within the budget of
+    /// <see cref="AssemblyTypeWalk.TypeNames"/>; the list still has one entry per missing row, in metadata order.
+    /// </remarks>
+    /// <exception cref="BadImageFormatException">The content is not a managed assembly, or its names take more than the budget.</exception>
     public static IReadOnlyList<string> MissingReferences(byte[] content)
     {
         ArgumentNullException.ThrowIfNull(content);
-        var references = new List<AssemblyName>();
+        List<AssemblyName> references;
+        List<int> rows;
         using (var pe = new PEReader(new MemoryStream(content, writable: false)))
         {
             if (!pe.HasMetadata) throw new BadImageFormatException("The content has no .NET metadata.");
-            var reader = pe.GetMetadataReader();
-            foreach (var handle in reader.AssemblyReferences) references.Add(reader.GetAssemblyReference(handle).GetAssemblyName());
+            (references, rows) = DistinctReferences(pe.GetMetadataReader(), null);
         }
 
         var context = new PluginLoadContext("plugin-doctor-" + Guid.NewGuid().ToString("N"));
         try
         {
-            var missing = new List<string>();
-            foreach (var reference in references)
+            var missing = new string?[references.Count];
+            for (var i = 0; i < references.Count; i++)
             {
                 try
                 {
-                    context.LoadFromAssemblyName(reference);
+                    context.LoadFromAssemblyName(references[i]);
                 }
                 catch (Exception ex) when (ex is FileNotFoundException or FileLoadException or BadImageFormatException)
                 {
-                    missing.Add(reference.Name ?? reference.FullName);
+                    missing[i] = references[i].Name ?? references[i].FullName;
                 }
             }
 
-            return missing;
+            return rows.Where(row => missing[row] is not null).Select(row => missing[row]!).ToList();
         }
         finally
         {
             context.Unload();
         }
+    }
+
+    /// <summary>
+    /// The distinct assembly references of <paramref name="reader"/>, in the order of their first row, and, per row, the index of
+    /// its reference; each one's name, culture and key are charged to <paramref name="names"/> (a budget of its own when null)
+    /// before it is read.
+    /// </summary>
+    internal static (List<AssemblyName> References, List<int> Rows) DistinctReferences(MetadataReader reader, AssemblyTypeWalk.TypeNames? names)
+    {
+        names ??= new AssemblyTypeWalk.TypeNames(reader);
+        var references = new List<AssemblyName>();
+        var rows = new List<int>();
+        var indexes = new Dictionary<(StringHandle, StringHandle, BlobHandle, Version, AssemblyFlags), int>();
+        foreach (var handle in reader.AssemblyReferences)
+        {
+            var reference = reader.GetAssemblyReference(handle);
+            var key = (reference.Name, reference.Culture, reference.PublicKeyOrToken, reference.Version, reference.Flags);
+            if (!indexes.TryGetValue(key, out var index))
+            {
+                // GetAssemblyName decodes the name and the culture and copies the key again: charged as much.
+                var length = names.Name(reference.Name).Length + (reference.Culture.IsNil ? 0 : names.Name(reference.Culture).Length)
+                    + (reference.PublicKeyOrToken.IsNil ? 0 : reader.GetBlobReader(reference.PublicKeyOrToken).Length);
+                names.Spend(length + 1L);
+                index = references.Count;
+                references.Add(reference.GetAssemblyName());
+                indexes[key] = index;
+            }
+
+            rows.Add(index);
+        }
+
+        return (references, rows);
     }
 
     private static XrmdFaultException MissingDependency(string name) =>

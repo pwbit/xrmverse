@@ -131,8 +131,10 @@ public sealed partial class RegistrationValidator(IMetadataStore store, CustomAp
     private static bool ValidateAssembly(Record target, AssemblyContent? content, bool create)
     {
         if (content is null) return false;
-        // (S.4a, Decision 7) An assembly whose type tables the kind reader cannot read is not a valid plug-in assembly either.
-        if (content is not { Identity: { } name, Info: { } info })
+        // (S.4a, Decision 7) An assembly whose type tables the kind reader cannot read is not a valid plug-in assembly either;
+        // (S.4b, Decision 9) nor is one that is not native and whose type walks go past AssemblyTypeWalk.MaxTypes or come back
+        // to a type they passed.
+        if (content is not { Identity: { } name, Info: { } info } || (!info.IsNative && !content.Bounded))
             throw XrmdFaultException.InvalidArgument("The assembly content is not a valid plug-in assembly.");
         // (S.4a, Decision 8) A native assembly is checked against the native rules, in both kinds of organization.
         if (info.IsNative && NativePluginRules.AssemblyProblem(info, NativePluginRules.HostVersion) is { } problem)
@@ -200,9 +202,10 @@ public sealed partial class RegistrationValidator(IMetadataStore store, CustomAp
 
     /// <summary>
     /// The identity and what the kind reader reads of the base64 <c>content</c> a target sends, decoded and parsed once; both null
-    /// when the content is not a .NET assembly, <see cref="Info"/> alone null when its type tables cannot be read.
+    /// when the content is not a .NET assembly (or its identity cannot be read), <see cref="Info"/> alone null when its type
+    /// tables cannot be read. <see cref="Bounded"/>: its type walks stay within <see cref="AssemblyTypeWalk.MaxTypes"/>.
     /// </summary>
-    private sealed record AssemblyContent(System.Reflection.AssemblyName? Identity, NativeAssemblyInfo? Info)
+    private sealed record AssemblyContent(System.Reflection.AssemblyName? Identity, NativeAssemblyInfo? Info, bool Bounded = false)
     {
         /// <summary>The content the target sends; null when it sends none (or null).</summary>
         public static AssemblyContent? Of(Record target)
@@ -215,10 +218,12 @@ public sealed partial class RegistrationValidator(IMetadataStore store, CustomAp
                 if (!pe.HasMetadata) return new AssemblyContent(null, null);
                 var reader = pe.GetMetadataReader();
                 return reader.IsAssembly
-                    ? new AssemblyContent(reader.GetAssemblyDefinition().GetAssemblyName(), NativeAssemblyReader.Read(reader))
+                    ? new AssemblyContent(reader.GetAssemblyDefinition().GetAssemblyName(), NativeAssemblyReader.Read(reader),
+                        AssemblyTypeWalk.IsBounded(reader))
                     : new AssemblyContent(null, null);
             }
-            catch (Exception ex) when (ex is BadImageFormatException or InvalidOperationException)
+            // (S.4b, Decision 9) ArgumentException: an identity AssemblyName refuses, such as a culture name it does not accept.
+            catch (Exception ex) when (ex is BadImageFormatException or InvalidOperationException or ArgumentException)
             {
                 return new AssemblyContent(null, null);
             }

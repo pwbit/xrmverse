@@ -36,8 +36,12 @@ internal sealed class NativeCallGate(CancellationToken pluginToken)
         return await _gate.WaitAsync(timeout).ConfigureAwait(false);
     }
 
-    /// <summary>True once the run has ended (<paramref name="pluginToken"/> cancelled or <see cref="RevokeAsync"/> called).</summary>
-    public bool HasEnded => _closed.IsCancellationRequested;
+    /// <summary>
+    /// True once the run has ended (<paramref name="pluginToken"/> cancelled or <see cref="RevokeAsync"/> called). The plug-in token's
+    /// own flag is read too (S.4b, Decision 3f): it is set before any of its callbacks runs, while <c>_closed</c> is cancelled by one of
+    /// them, possibly after a callback that already reads this.
+    /// </summary>
+    public bool HasEnded => pluginToken.IsCancellationRequested || _closed.IsCancellationRequested;
 
     /// <summary>
     /// Runs <paramref name="operation"/> as described on the class, with a token cancelled by the end of the run or by
