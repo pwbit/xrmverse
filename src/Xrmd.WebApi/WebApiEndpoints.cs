@@ -13,6 +13,7 @@ public static class WebApiEndpoints
     {
         parent.MapMetadataEndpoints();
         parent.MapFunctionEndpoints();
+        parent.MapPluginAssemblyKindFunction(); // S.4c
         parent.MapActionEndpoints();
         parent.MapRefEndpoints();
         parent.MapRolePrivilegeEndpoints();

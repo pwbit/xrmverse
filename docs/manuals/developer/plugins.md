@@ -37,6 +37,7 @@ them; use [native plug-ins](#native-plug-ins), [webhooks](webhooks.md) and workf
 | Follow asynchronous steps | `asyncoperation` | [Async queue](#async-queue) |
 | Write steps for bulk messages | `CreateMultiple`, `UpdateMultiple` | [Steps on `CreateMultiple` and `UpdateMultiple`](#steps-on-createmultiple-and-updatemultiple) |
 | Write a plug-in without the Microsoft SDK | `Xrmd.Plugins`, `xrmd plugin register` | [Native plug-ins](#native-plug-ins) |
+| Unit-test a native plug-in without a server | `Xrmd.Plugins.Testing` | [Test one](#test-one) |
 
 ## Registration
 
@@ -306,7 +307,7 @@ images, trace, depth limit, timeout, transaction and error mapping. It runs in b
 
 ### Write one
 
-A class library for `net10.0` that references `Xrmd.Plugins.dll`; a plug-in is a public class with a public parameterless
+A class library for `net10.0` that references the `Xrmd.Plugins` package; a plug-in is a public class with a public parameterless
 constructor that implements `IXrmPlugin`. This one, on a pre-operation step of `Create` of `account`, fills the account number
 from the step's configuration:
 
@@ -337,13 +338,14 @@ public sealed class SetAccountNumber : IXrmPlugin
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
-    <Reference Include="Xrmd.Plugins" HintPath="lib/Xrmd.Plugins.dll" Private="false" />
+    <PackageReference Include="Xrmd.Plugins" Version="1.0.0" />
   </ItemGroup>
 </Project>
 ```
 
-Until the package is published on NuGet, reference the `Xrmd.Plugins.dll` that ships in the server's folder (`/app` in the
-server image).
+Until `Xrmd.Plugins` and `Xrmd.Plugins.Testing` are on nuget.org, pack them from the source (`dotnet pack
+src/Xrmd.Plugins -o packages` and `dotnet pack src/Xrmd.Plugins.Testing -o packages`) and add the folder as a package
+source (`dotnet nuget add source ./packages --name xrmverse-local`).
 
 A native plug-in is one assembly. The assemblies it references are resolved from the server: `Xrmd.Plugins` and the .NET
 libraries are the supported surface. An assembly the server does not have makes the plug-in fail to load (the doctor's
@@ -373,6 +375,94 @@ same major version of `Xrmd.Plugins` as the server's (1.x today). Each rule is c
 | A `plugintype` whose class has no public parameterless constructor | `Plug-in type '<type>' in assembly '<name>' has no public parameterless constructor: a native plug-in reads its configuration from PluginContext.Configuration.` |
 | A `plugintype` that is not a plug-in class of the assembly | `Plug-in type '<type>' was not found in assembly '<name>' or does not implement Xrmd.Plugins.IXrmPlugin.` |
 | A `plugintype` with `isworkflowactivity` true | `A native plug-in assembly has no custom workflow activities.` |
+
+The web admin's Plug-ins page shows each assembly's kind; a client reads it with `GET
+pluginassemblies(<id>)/Microsoft.Dynamics.CRM.xrmverse_RetrievePluginAssemblyKind()`, which answers `Kind` `Native`,
+`MicrosoftSdk` or `Unknown` (content that is not a .NET assembly). The function is xrmverse's own; Dataverse has none.
+
+```http
+GET /api/data/v9.2/pluginassemblies(<id>)/Microsoft.Dynamics.CRM.xrmverse_RetrievePluginAssemblyKind()
+```
+
+```json
+{
+  "@odata.context": "https://org.example.com/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.xrmverse_RetrievePluginAssemblyKindResponse",
+  "Kind": "Native"
+}
+```
+
+The assembly's row is read as the caller, so a missing row answers as a Retrieve does (404 `0x80040217`), and a path whose
+segment is not `pluginassemblies(<id>)` answers 400 `0x80040203`. The kind is read from the assembly's metadata: nothing is
+loaded to answer it.
+
+### Test one
+
+`Xrmd.Plugins.Testing` runs a native plug-in in a unit test, with no server: it builds the `PluginContext`, keeps records in
+memory, collects the log and runs the plug-in as the server does (a new instance, the step timeout, the values the server
+accepts). This xUnit test runs the plug-in of [Write one](#write-one):
+
+```csharp
+using Acme.Plugins;
+using Xrmd.Plugins;
+using Xrmd.Plugins.Testing;
+using Xunit;
+using Record = Xrmd.Plugins.Record; // Xunit has a Record type too
+
+namespace Acme.Plugins.Tests;
+
+public sealed class SetAccountNumberTests
+{
+    [Fact]
+    public async Task Fills_the_account_number_from_the_configuration()
+    {
+        var builder = new PluginContextBuilder("Create", PipelineStage.PreOperation)
+            .Target(new Record("account") { ["name"] = "Alder Works" })
+            .Configuration("AC-0001");
+        var context = builder.Build();
+
+        await PluginRunner.RunAsync<SetAccountNumber>(context);
+
+        Assert.Equal("AC-0001", context.Target!["accountnumber"]);
+        Assert.Equal("Account number set to AC-0001.", Assert.Single(builder.Log.Lines));
+    }
+}
+```
+
+The test project references the plug-in project, `Xrmd.Plugins.Testing` (which brings `Xrmd.Plugins`) and xUnit:
+
+```xml
+<ItemGroup>
+  <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.11.0" />
+  <PackageReference Include="xunit" Version="2.9.3" />
+  <PackageReference Include="xunit.runner.visualstudio" Version="4.0.1" />
+  <PackageReference Include="Xrmd.Plugins.Testing" Version="1.0.0" />
+  <ProjectReference Include="../Acme.Plugins/Acme.Plugins.csproj" />
+</ItemGroup>
+```
+
+What the kit gives, in the namespace `Xrmd.Plugins.Testing`:
+
+| Type | What it does |
+|---|---|
+| `PluginContextBuilder` | Builds a `PluginContext` for a message and a stage: `Target` or `TargetRef`, `Table`, images (`PreImage`, `PostImage`), the `Input`, `Output` and `Shared` bags, `Asynchronous`, `Caller` (`DefaultCaller` otherwise), `Depth` (1), `Configuration`, and the record services (`Records` for both unless `RecordsAsCaller` or `RecordsAsSystem` sets another). `SecureConfiguration` is always null, as on the server. `Build()` may be called again. |
+| `InMemoryRecordService` | An `IRecordService` over rows in memory: `Seed`, `Get` and `Rows` (copies), `Calls` (every call, a refused one too), `Associations`, `Refusal` (answers a call with a `RecordServiceException`), `QueryHandler`, `FetchXmlHandler` and `Handle(message, …)` for what it does not run itself. It answers with the server's codes and texts (a duplicate, a missing record, a refused value, a malformed query) and runs typed queries (filters, the fifteen comparisons, sorts, `Distinct`, `Top`, pages). |
+| `TestPluginLog` | The `IPluginLog` of the context; `Lines` holds what the plug-in wrote. |
+| `PluginRunner` | `RunAsync(plugin, context)` and `RunAsync<TPlugin>(context)` (a new instance) with the server's default timeout (`DefaultTimeout`, 120 seconds) and failure texts; after a run that succeeded it checks the values the plug-in left in the context. After a timeout the plug-in may keep running and changing the context. |
+| `PluginValues` | `Check(context)` and `Check(key, value)`: the values the server accepts, refused with the server's texts. |
+
+What it does not run:
+
+- Joins, FetchXML and messages without a handler: each throws `NotSupportedException`; answer them with `QueryHandler`,
+  `FetchXmlHandler` or `Handle`.
+- No pipeline steps (a call of `Records` runs no other plug-in), no security, no transaction (nothing is rolled back when a call
+  or the plug-in fails) and no system columns: a Retrieve or a query returns the primary key (a distinct query only when it
+  names it) and the columns that hold a value.
+- No schema: the kit does not know the tables and columns, so the server's refusals that need them (an unknown table or column,
+  a value that does not fit its column) do not happen in it. It names the primary key `<table>id`, the key
+  of a table of your own; the server names a table's own key (an activity's is `activityid`).
+- Text compares ignoring case.
+- Sorts and range comparisons on `Guid` values, the primary key included, use the .NET `Guid` order, which differs from
+  SQL Server's.
 
 ### The context
 

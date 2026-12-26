@@ -36,6 +36,12 @@ public sealed class WorkflowsTests
         }
         var pages = (YamlMappingNode)Job(Load("pages.yml"), "deploy")["permissions"];
         pages.Children.Select(c => $"{c.Key}: {c.Value}").Should().Equal("pages: write", "id-token: write");
+        // The plug-in packages workflow stays in the private repository too (eng/public-export/manifest.txt).
+        if (files.Contains("plugin-packages.yml"))
+        {
+            var packages = (YamlMappingNode)Job(Load("plugin-packages.yml"), "publish")["permissions"];
+            packages.Children.Select(c => $"{c.Key}: {c.Value}").Should().Equal("contents: read", "id-token: write");
+        }
     }
 
     [Fact]
@@ -69,6 +75,19 @@ public sealed class WorkflowsTests
             "release.yml: job 'build' has 'contents: write'");
         PermissionViolations("ci.yml", Map("jobs: {}")).Should().Equal(
             "ci.yml: top-level permissions must be exactly 'contents: read'");
+        var publish = Map("""
+            permissions:
+              contents: read
+            jobs:
+              publish:
+                runs-on: ubuntu-latest
+                permissions:
+                  contents: write
+                  id-token: write
+            """);
+        PermissionViolations("plugin-packages.yml", publish).Should().Equal("plugin-packages.yml: job 'publish' has 'contents: write'");
+        PermissionViolations("ci.yml", publish).Should().Equal(
+            "ci.yml: job 'publish' has 'contents: write'", "ci.yml: job 'publish' has 'id-token: write'");
     }
 
     [Fact]
@@ -302,6 +321,7 @@ public sealed class WorkflowsTests
             var imageJob = file == "release.yml" && name.ToString() == "image";
             var marketplaceJob = file == "marketplace-image.yml" && name.ToString() == "build";
             var pagesJob = file == "pages.yml" && name.ToString() == "deploy";
+            var pluginPackagesJob = file == "plugin-packages.yml" && name.ToString() == "publish";
             if (permissions is not YamlMappingNode permissionMap)
             {
                 yield return $"{file}: job '{name}' has '{permissions}'";
@@ -321,6 +341,9 @@ public sealed class WorkflowsTests
                               || (marketplaceJob && scope.ToString() is "id-token" or "contents" && value == "write")
                               // The website deploy job publishes to GitHub Pages: exactly pages and id-token (OIDC), nothing else.
                               || (pagesJob && scope.ToString() is "pages" or "id-token" && value == "write"
+                                  && permissionMap.Children.Count == 2)
+                              // The plug-in packages' push signs in to nuget.org by OIDC (trusted publishing): id-token only.
+                              || (pluginPackagesJob && scope.ToString() == "id-token" && value == "write"
                                   && permissionMap.Children.Count == 2);
                 if (!allowed)
                 {

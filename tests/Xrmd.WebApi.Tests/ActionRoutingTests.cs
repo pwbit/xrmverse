@@ -230,7 +230,7 @@ public class ActionRoutingTests
              "UnpublishDuplicateRule", "RetrieveDuplicates", "BulkDetectDuplicates",
              "RetrieveSharedPrincipalsAndAccess", "GrantAccess", "ModifyAccess", "RevokeAccess", "CalculateRollupField",
              "InsertOptionValue", "UpdateOptionValue", "GetTrackingTokenEmail", "RetrieveEnvironmentVariableSecretValue",
-             "xrmverse_RetrieveActivityRollup"]);
+             "xrmverse_RetrieveActivityRollup", "xrmverse_RetrievePluginAssemblyKind"]);
         foreach (var name in ActionController.OperationNames)
             LogicalNameValidator.ReservedEntitySetNames.Contains(name.ToLowerInvariant()).Should().BeTrue($"'{name}' is reserved, ignoring case");
     }

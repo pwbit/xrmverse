@@ -51,6 +51,8 @@ public static partial class LogicalNameValidator
         "CalculateRollupField",
         // X.19a: the activity rollup read.
         "xrmverse_RetrieveActivityRollup",
+        // S.4c: the plug-in assembly kind read.
+        "xrmverse_RetrievePluginAssemblyKind",
         // Choice colours: the option value actions.
         "InsertOptionValue", "UpdateOptionValue",
         // Plan 2.11 (A18): the refused activity and note messages, which the Web API answers as unbound operations.

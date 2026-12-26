@@ -35,6 +35,12 @@ internal sealed class CraftedAssembly
     /// <summary>Interfaces listed as a type specification <c>CMOD_OPT System.Object CLASS &lt;interface&gt;</c>, by row of the class.</summary>
     private readonly List<(int Row, int Interface)> modifiedInterfaces = [];
 
+    /// <summary>Interfaces listed by their type definition or a type reference, by row of the type, after the plug-in interface.</summary>
+    private readonly List<(int Row, EntityHandle Interface)> listedInterfaces = [];
+
+    /// <summary>The assembly reference of the plug-in interface (<c>Microsoft.Xrm.Sdk</c> or <c>Xrmd.Plugins</c>).</summary>
+    private readonly AssemblyReferenceHandle pluginAssembly;
+
     /// <summary>The row of the first type a test adds: row 1 is <c>&lt;Module&gt;</c>.</summary>
     private const int FirstRow = 2;
 
@@ -61,11 +67,13 @@ internal sealed class CraftedAssembly
             var sdkReference = metadata.AddAssemblyReference(metadata.GetOrAddString("Microsoft.Xrm.Sdk"), new Version(9, 0, 0, 0), default,
                 metadata.GetOrAddBlob(Convert.FromHexString("31bf3856ad364e35")), 0, default);
             pluginInterface = metadata.AddTypeReference(sdkReference, metadata.GetOrAddString("Microsoft.Xrm.Sdk"), metadata.GetOrAddString("IPlugin"));
+            pluginAssembly = sdkReference;
         }
         else
         {
             var plugins = metadata.AddAssemblyReference(metadata.GetOrAddString("Xrmd.Plugins"), new Version(1, 0, 0, 0), default, default, 0, default);
             pluginInterface = metadata.AddTypeReference(plugins, metadata.GetOrAddString("Xrmd.Plugins"), metadata.GetOrAddString("IXrmPlugin"));
+            pluginAssembly = plugins;
         }
     }
 
@@ -153,11 +161,29 @@ internal sealed class CraftedAssembly
     public void AddReference(string name) =>
         metadata.AddAssemblyReference(metadata.GetOrAddString(name), new Version(1, 0, 0, 0), default, default, 0, default);
 
-    /// <summary>Adds a public interface, with no base type and no member; returns its row.</summary>
-    public int AddInterface(string name)
+    /// <summary>
+    /// Adds a public interface, with no base type and no member; returns its row. <paramref name="implements"/> lists the plug-in
+    /// interface among its interfaces, as an interface that extends it compiles.
+    /// </summary>
+    public int AddInterface(string name, bool implements = false)
     {
-        types.Add((TypeAttributes.Public | TypeAttributes.Interface | TypeAttributes.Abstract, name, null, false, false, false, BaseForm.Definition));
+        types.Add((TypeAttributes.Public | TypeAttributes.Interface | TypeAttributes.Abstract, name, null, implements, false, false, BaseForm.Definition));
         return FirstRow + types.Count - 1;
+    }
+
+    /// <summary>Lists the interface of <paramref name="interfaceRow"/>, by its type definition, among the interfaces of the type of <paramref name="row"/>.</summary>
+    public void Implement(int row, int interfaceRow) => listedInterfaces.Add((row, MetadataTokens.TypeDefinitionHandle(interfaceRow)));
+
+    /// <summary>
+    /// Lists the interface <c>&lt;ns&gt;.&lt;name&gt;</c> among the interfaces of the type of <paramref name="row"/>, as a type
+    /// reference scoped to a new reference to the assembly <paramref name="assemblyName"/> (version 1.0.0.0), or to the reference
+    /// of the plug-in interface when it is null.
+    /// </summary>
+    public void ImplementReference(int row, string? assemblyName, string ns, string name)
+    {
+        var scope = assemblyName is null ? pluginAssembly
+            : metadata.AddAssemblyReference(metadata.GetOrAddString(assemblyName), new Version(1, 0, 0, 0), default, default, 0, default);
+        listedInterfaces.Add((row, metadata.AddTypeReference(scope, metadata.GetOrAddString(ns), metadata.GetOrAddString(name))));
     }
 
     /// <summary>
@@ -212,6 +238,8 @@ internal sealed class CraftedAssembly
 
         for (var i = 0; i < types.Count; i++)
             if (types[i].Implements) metadata.AddInterfaceImplementation(rows[i], pluginInterface);
+        foreach (var (row, @interface) in listedInterfaces)
+            metadata.AddInterfaceImplementation(MetadataTokens.TypeDefinitionHandle(row), @interface);
         foreach (var (row, @interface) in modifiedInterfaces)
         {
             var signature = new BlobBuilder();

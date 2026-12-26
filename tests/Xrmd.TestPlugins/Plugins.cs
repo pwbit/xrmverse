@@ -2145,4 +2145,18 @@ namespace Xrmd.TestPlugins
             context.InputParameters[_key] = _value;
         }
     }
+
+    /// <summary>
+    /// The main operation of a custom API with the request parameter <c>Text</c> and the response property <c>Echo</c>: sets
+    /// <c>InputParameters["Text"]</c> to <c>"changed:" + Text</c> and <c>OutputParameters["Echo"]</c> to the changed text.
+    /// </summary>
+    public class ChangeApiInputPlugin : IPlugin
+    {
+        public void Execute(IServiceProvider serviceProvider)
+        {
+            var context = (IPluginExecutionContext)serviceProvider.GetService(typeof(IPluginExecutionContext));
+            context.InputParameters["Text"] = "changed:" + (string)context.InputParameters["Text"];
+            context.OutputParameters["Echo"] = context.InputParameters["Text"];
+        }
+    }
 }

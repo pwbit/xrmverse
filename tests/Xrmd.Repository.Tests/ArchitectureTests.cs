@@ -70,6 +70,37 @@ public sealed class ArchitectureTests
     }
 
     [Fact]
+    public void Plugins_testing_references_only_the_plugins_project()
+    {
+        const string kit = "src/Xrmd.Plugins.Testing/Xrmd.Plugins.Testing.csproj";
+        var files = LoadBuildFiles();
+
+        files.Should().Contain(f => f.Path == kit, "the test kit project exists (S.4c, Decision 4)");
+        files.Single(f => f.Path == kit).Packages.Should().BeEmpty("Xrmd.Plugins.Testing has no package reference (S.4c, Decision 4)");
+        var references = XDocument.Parse(File.ReadAllText(Path.Combine(RepoRoot, kit))).Descendants()
+            .Where(e => e.Name.LocalName is "ProjectReference" or "PackageReference" or "Reference")
+            .ToList();
+        references.Should().ContainSingle("Xrmd.Plugins.Testing has one reference (S.4c, Decision 4)")
+            .Which.Name.LocalName.Should().Be("ProjectReference");
+        ((string?)references[0].Attribute("Include") ?? "").Replace('\\', '/').Should()
+            .EndWith("/Xrmd.Plugins.csproj", "the one reference is Xrmd.Plugins (S.4c, Decision 4)");
+    }
+
+    [Fact]
+    public void No_product_project_references_the_test_kit()
+    {
+        var referencing = LoadBuildFiles()
+            .Where(f => f.Path.StartsWith("src/", StringComparison.Ordinal) && f.Path.EndsWith(".csproj", StringComparison.OrdinalIgnoreCase))
+            .Where(f => XDocument.Load(Path.Combine(RepoRoot, f.Path)).Descendants()
+                .Any(e => e.Name.LocalName == "ProjectReference"
+                    && ((string?)e.Attribute("Include") ?? "").Replace('\\', '/').EndsWith("/Xrmd.Plugins.Testing.csproj", StringComparison.Ordinal)))
+            .Select(f => f.Path)
+            .ToList();
+
+        referencing.Should().BeEmpty("only tests reference the test kit (S.4c, Decision 4)");
+    }
+
+    [Fact]
     public void Only_the_host_references_the_adapters_and_not_their_assembly()
     {
         const string adapters = "src/Xrmd.Sdk.Adapters/Xrmd.Sdk.Adapters.csproj";

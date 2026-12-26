@@ -86,6 +86,7 @@ public sealed class SdkInspectorAnswersTests
         "Xrmd.TestPlugins.NullElementPlugin",
         "Xrmd.TestPlugins.SetInputPlugin",
         "Xrmd.TestPlugins.SharedValuesPlugin",
+        "Xrmd.TestPlugins.ChangeApiInputPlugin",
         "Xrmd.TestPlugins.EarlyBound.EarlyBoundLogPlugin",
     ];
 
@@ -118,6 +119,60 @@ public sealed class SdkInspectorAnswersTests
         }
 
         asked.Should().Contain(PluginTypes).And.Contain(WorkflowActivityTypes);
+    }
+
+    /// <summary>
+    /// The metadata reads behind both checks (used when a reference the answer needs cannot be found) answer as reflection for
+    /// every type of the test assemblies, nested ones named <c>Outer+Inner</c>: the same sets as
+    /// <see cref="Answers_for_the_test_assemblies_are_todays"/>.
+    /// </summary>
+    [Fact]
+    public void Nested_types_answer_alike_when_a_reference_does_not_resolve()
+    {
+        foreach (var assembly in Assemblies)
+        {
+            var bytes = BytesOf(assembly);
+            foreach (var name in TypeNamesOf(bytes).Concat(["Missing", ""]))
+            {
+                PluginAssemblyLoader.ImplementsPluginByMetadata(bytes, name).Should()
+                    .Be(PluginTypes.Contains(name), $"the metadata read of IsPluginType of '{name}' in {assembly}");
+                PluginAssemblyLoader.DerivesFromCodeActivityByMetadata(bytes, name).Should()
+                    .Be(WorkflowActivityTypes.Contains(name), $"the metadata read of IsWorkflowActivityType of '{name}' in {assembly}");
+            }
+        }
+
+        // A public custom activity nested in a public class, and plug-ins whose names reflection escapes: the checks and their
+        // metadata reads answer alike for every name, escaped or not.
+        var crafted = new CraftedAssembly(sdk: true);
+        var outer = crafted.AddClass("Outer");
+        var activity = crafted.AddClass("Activity", TypeAttributes.NestedPublic, constructor: true);
+        crafted.DeriveFromReference(activity, "System.Activities", "System.Activities", "CodeActivity");
+        crafted.Nest(activity, outer);
+        var inner = crafted.AddClass("In+ner", TypeAttributes.NestedPublic, implements: true, constructor: true);
+        crafted.Nest(inner, outer);
+        crafted.AddClass("a+b", implements: true, constructor: true);
+        var content = crafted.ToBytes();
+        var loader = new PluginAssemblyLoader();
+
+        PluginAssemblyLoader.IsWorkflowActivityType(content, "Crafted.Outer+Activity").Should().BeTrue("the nested activity");
+        PluginAssemblyLoader.DerivesFromCodeActivityByMetadata(content, "Crafted.Outer+Activity").Should().BeTrue("the nested activity");
+        PluginAssemblyLoader.ImplementsPluginByMetadata(content, "Crafted.Outer+Activity").Should().BeFalse("the nested activity");
+        loader.IsPluginType(content, @"Crafted.Outer+In\+ner").Should().BeTrue("the nested plug-in, named as reflection writes it");
+        // Each name's answers are written out: in this project System.Activities does not resolve, so the activity check itself
+        // answers from the metadata read and cannot be its oracle.
+        foreach (var (name, isPlugin, isActivity) in new[]
+                 {
+                     ("Crafted.Outer", false, false), ("Crafted.Outer+Activity", false, true), (@"Crafted.Outer+In\+ner", true, false),
+                     ("Crafted.Outer+In+ner", false, false), (@"Crafted.a\+b", true, false), ("Crafted.a+b", false, false),
+                     ("Crafted.Activity", false, false),
+                 })
+        {
+            loader.IsPluginType(content, name).Should().Be(isPlugin, $"IsPluginType of '{name}'");
+            PluginAssemblyLoader.ImplementsPluginByMetadata(content, name).Should().Be(isPlugin, $"the metadata read of IsPluginType of '{name}'");
+            PluginAssemblyLoader.IsWorkflowActivityType(content, name).Should().Be(isActivity, $"IsWorkflowActivityType of '{name}'");
+            PluginAssemblyLoader.DerivesFromCodeActivityByMetadata(content, name).Should()
+                .Be(isActivity, $"the metadata read of IsWorkflowActivityType of '{name}'");
+        }
     }
 
     public static TheoryData<string, string> CraftedShapes() => new()
@@ -343,11 +398,12 @@ public sealed class SdkInspectorAnswersTests
     /// <summary>
     /// About 1 MB of metadata: 20 000 classes that share one name of 250 000 characters, nested in one class or at the top
     /// level, and <c>Derived</c>, derived from that name through a reference that no reference path holds, so the check answers
-    /// from the metadata. The shared name is decoded once. (The activity check looks up top-level classes only.)
+    /// from the metadata. The shared name is decoded once.
     /// </summary>
     [Theory]
     [InlineData(true, "plugin")]
     [InlineData(false, "plugin")]
+    [InlineData(true, "activity")]
     [InlineData(false, "activity")]
     public async Task Classes_sharing_one_long_name_are_checked_promptly(bool nested, string check)
     {

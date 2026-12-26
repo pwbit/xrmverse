@@ -342,6 +342,28 @@ public sealed class AssemblyTypeWalkTests
     }
 
     [Fact]
+    public void A_type_is_found_by_its_reflection_name_only()
+    {
+        var crafted = new CraftedAssembly(sdk: true);
+        var plain = crafted.AddClass("Plain");
+        var special = crafted.AddClass("a+b");
+        var outer = crafted.AddClass("Outer");
+        var inner = crafted.AddClass("In+ner", TypeAttributes.NestedPublic);
+        crafted.Nest(inner, outer);
+        using var pe = new PEReader(new MemoryStream(crafted.ToBytes(), writable: false));
+        var names = new AssemblyTypeWalk.TypeNames(pe.GetMetadataReader());
+        bool Has(int row, string name) => names.HasReflectionFullName(MetadataTokens.TypeDefinitionHandle(row), name);
+
+        Has(plain, "Crafted.Plain").Should().BeTrue();
+        Has(special, @"Crafted.a\+b").Should().BeTrue();
+        Has(special, "Crafted.a+b").Should().BeFalse("reflection reads a nested type b of a");
+        Has(inner, @"Crafted.Outer+In\+ner").Should().BeTrue();
+        Has(inner, "Crafted.Outer+In+ner").Should().BeFalse();
+        Has(outer, "Crafted.Outer").Should().BeTrue();
+        Has(outer, @"Crafted.Outer\").Should().BeFalse();
+    }
+
+    [Fact]
     public void Reflection_full_names_escape_what_reflection_escapes()
     {
         var crafted = new CraftedAssembly(sdk: true);

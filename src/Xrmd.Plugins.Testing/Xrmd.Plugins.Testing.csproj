@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The test kit of native xrmverse plug-ins (S.4c, Decision 4): an in-memory context, record service, log and runner, our own
+       design, Apache 2.0, no Microsoft SDK. One ProjectReference, Xrmd.Plugins, and no package or file reference
+       (ArchitectureTests pins it); no product project references it. The assembly version carries the major only, as
+       Xrmd.Plugins'. -->
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <PackageId>Xrmd.Plugins.Testing</PackageId>
+    <Version>1.0.0</Version>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <Description>An in-memory context, record service and runner for unit tests of native xrmverse plug-ins, with no server. xrmverse is an independent project and is not affiliated with, endorsed by or sponsored by Microsoft. Microsoft, Dataverse, Dynamics 365 and Power Apps are trademarks of the Microsoft group of companies.</Description>
+    <PackageTags>xrmverse;plugins;testing</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageReleaseNotes>1.0.0: the first release: PluginContextBuilder, InMemoryRecordService, TestPluginLog, PluginRunner and PluginValues, to unit-test native plug-ins without a server.</PackageReleaseNotes>
+    <RepositoryUrl>https://github.com/pwbit/xrmverse</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Xrmd.Plugins\Xrmd.Plugins.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\..\NOTICE" Pack="true" PackagePath="\" />
+    <None Include="README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+</Project>

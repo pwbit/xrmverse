@@ -18,10 +18,25 @@ export const step = (extra: object = {}) => ({
   ...extra,
 });
 
-/** Serves one assembly with two types; only the first has a step. Returns the paths of each request kind, for assertions. */
-export function servePlugins() {
-  const seen = { assemblies: 0, types: [] as (string | null)[], steps: [] as (string | null)[] };
+/**
+ * Serves one assembly with two types; only the first has a step. The assembly's kind is `kind` (default `Native`), or the kind
+ * request answers `kindStatus` when set. Returns the paths of each request kind, for assertions.
+ */
+export function servePlugins(options: { kind?: string; kindStatus?: number } = {}) {
+  const seen = { assemblies: 0, types: [] as (string | null)[], steps: [] as (string | null)[], kinds: [] as string[] };
   server.use(
+    http.get(`${API}/*`, ({ request }) => {
+      const path = decodeURIComponent(new URL(request.url).pathname.slice('/api/data/v9.2/'.length));
+      if (!path.startsWith('pluginassemblies(') || !path.includes('/Microsoft.Dynamics.CRM.xrmverse_RetrievePluginAssemblyKind')) return;
+      seen.kinds.push(path);
+      if (options.kindStatus) {
+        return HttpResponse.json({ error: { code: '0x80040216', message: 'failed' } }, { status: options.kindStatus });
+      }
+      return HttpResponse.json({
+        '@odata.context': `${API}/$metadata#Microsoft.Dynamics.CRM.xrmverse_RetrievePluginAssemblyKindResponse`,
+        Kind: options.kind ?? 'Native',
+      });
+    }),
     http.get(`${API}/pluginassemblies`, () => {
       seen.assemblies++;
       return HttpResponse.json({ value: [{ pluginassemblyid: ASM, name: 'Acme.Plugins', version: '1.0.0.0' }] });

@@ -57,7 +57,7 @@ public sealed class AssemblyInspectorTests
         "StampDescription", "Refuses", "Crashes", "LogsContext", "CreatesContact", "CreatesInParallel", "TouchesItself",
         "WaitsPastTheTimeout", "UpdatesAfterCommit", "EchoApi", "WhoAmI", "ThrowsInConstructor", "PassesAForeignValue", "Derived",
         "SwallowsAFailedCall", "ReturnsNoTask", "CancelsItsOwnCall", "WaitsOnItsToken", "CreatesContactBoth", "CopiesColumn", "SharedValues", "ChangesApiInput",
-        "QueriesTyped",
+        "QueriesTyped", "AnswersRecordCalls",
     ];
 
     [Theory]
@@ -443,6 +443,72 @@ public sealed class AssemblyInspectorTests
         try
         {
             AssemblyInspector.Inspect(path, withSdk: true).PluginTypes.Should().Equal("Crafted.Plugin");
+        }
+        finally { File.Delete(path); }
+    }
+
+    /// <summary>
+    /// Read from the metadata, a class that implements an interface of its own assembly, which lists
+    /// <c>Microsoft.Xrm.Sdk.IPlugin</c>, is no plug-in type: the server reads the interfaces the class and its base classes list.
+    /// </summary>
+    [Fact]
+    public async Task Metadata_fallback_ignores_an_own_interface_that_lists_IPlugin()
+    {
+        var crafted = new CraftedAssembly(sdk: true);
+        var own = crafted.AddInterface("IOwnPlugin", implements: true);
+        crafted.Implement(crafted.AddClass("Plugin", constructor: true), own);
+
+        var info = await InspectWithoutSdkAsync(crafted.ToBytes());
+
+        info.PluginTypes.Should().BeEmpty();
+    }
+
+    /// <summary>
+    /// Read from the metadata, a class that lists an <c>IPlugin</c> of another namespace, <c>Microsoft.Xrm.Sdk.IPlugin</c> of an
+    /// assembly other than <c>Microsoft.Xrm.Sdk</c>, or a reference whose namespace and name only join into that full name, is no
+    /// plug-in type, as on the server.
+    /// </summary>
+    [Fact]
+    public async Task Metadata_fallback_ignores_an_IPlugin_of_another_namespace_or_assembly()
+    {
+        var crafted = new CraftedAssembly(sdk: true);
+        crafted.ImplementReference(crafted.AddClass("OtherNamespace", constructor: true), null, "Other", "IPlugin");
+        crafted.ImplementReference(crafted.AddClass("OtherAssembly", constructor: true), "Other", "Microsoft.Xrm.Sdk", "IPlugin");
+        crafted.ImplementReference(crafted.AddClass("SplitNames", constructor: true), null, "Microsoft.Xrm", "Sdk.IPlugin");
+
+        var info = await InspectWithoutSdkAsync(crafted.ToBytes());
+
+        info.PluginTypes.Should().BeEmpty();
+    }
+
+    /// <summary>Read from the metadata, the compiled test assemblies list the types reflection lists.</summary>
+    [Theory]
+    [InlineData("Xrmd.TestPlugins")]
+    [InlineData("Xrmd.TestPlugins.EarlyBound")]
+    [InlineData("Xrmd.TestWorkflowActivities")]
+    public void Metadata_fallback_lists_what_the_server_accepts(string assembly)
+    {
+        var path = Path.Combine(AppContext.BaseDirectory, assembly + ".dll");
+        var expected = AssemblyInspector.Inspect(path, withSdk: true).PluginTypes;
+
+        expected.Should().NotBeEmpty();
+        AssemblyInspector.Inspect(path, withSdk: false).PluginTypes.Should().Equal(expected);
+        AssemblyInspector.InspectByMetadata(path).PluginTypes.Should().Equal(expected);
+    }
+
+    /// <summary>
+    /// Inspects <paramref name="content"/> from a file without the SDK assembly (the metadata answers) and from its metadata alone,
+    /// which reads the same.
+    /// </summary>
+    private static async Task<InspectedAssembly> InspectWithoutSdkAsync(byte[] content)
+    {
+        var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N") + ".dll");
+        await File.WriteAllBytesAsync(path, content);
+        try
+        {
+            var info = AssemblyInspector.Inspect(path, withSdk: false);
+            AssemblyInspector.InspectByMetadata(path).Should().BeEquivalentTo(info);
+            return info;
         }
         finally { File.Delete(path); }
     }

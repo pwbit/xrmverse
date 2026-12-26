@@ -193,6 +193,7 @@ public sealed class ODataEdmModelBuilder(IMetadataStore store, CustomApiRegistry
         ActivityRollupAction.AddOperations(model, container); // X.19a; after ActionController's: it uses crmbaseentity
         QueueActions.AddOperations(model, container, types); // after ActionController's: it uses crmbaseentity
         FunctionController.AddFormOperations(model, container, types); // after ActionController's: it uses crmbaseentity
+        PluginAssemblyKindFunction.AddOperations(model, types); // S.4c
         CustomApiOperations.AddOperations(model, container, types, customApiDefinitions, warn); // last: it uses crmbaseentity
         // The activated XAML actions after the custom APIs: a custom API keeps its name (they cannot share one anyway).
         CustomApiOperations.AddOperations(model, container, types, xamlActions.Select(CustomApiEndpoints.AsCustomApi).ToList(), warn, "Action");

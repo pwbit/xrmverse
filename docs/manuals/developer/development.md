@@ -7217,6 +7217,71 @@ check of crafted content and the copy that check no longer loads.
 
 S.4c (test kit, NuGet, web admin, README) follows.
 
+### Test kit, packages and the plug-in kind (S.4c)
+
+S.4c lets a plug-in author unit-test a native plug-in without a server (`Xrmd.Plugins.Testing`), makes `Xrmd.Plugins` and the test
+kit 1.0.0 packages with a workflow that packs, checks and, on request, pushes them to nuget.org, and shows each plug-in assembly's
+kind on the web admin. SDK plug-ins, native plug-ins, webhooks, their answers and texts do not change, except the registration
+check of a nested custom workflow activity read from metadata.
+
+- **The scope** (S.4c, Decision 1). Measured on the code: the package's project file, the workflows that pack or push packages,
+  what an author needs to test a plug-in today (`PluginContext` and the server's value texts), where the web admin lists the
+  assemblies and where the server knows an assembly's kind.
+- **The carries** (S.4c, Decisions 2 and 3). The known-issues row on assemblies of several modules names custom workflow
+  activities too. The server's metadata fallbacks find a nested type by its reflection name (`Outer+Inner`, through
+  `AssemblyTypeWalk.TypeNames`), so a nested public activity is an activity there, as it is for `MetadataLoadContext`. The CLI's
+  `IPlugin` metadata check counts only a `Microsoft.Xrm.Sdk.IPlugin` of the assembly `Microsoft.Xrm.Sdk`, listed by the type or a
+  base class of the assembly, as the server does. `NativePluginScenarios.WithCustomApiAsync` makes and deletes the custom API of a
+  fact; `MixedChainTests` pins an SDK main operation's change to its input reaching a native stage 40. The shard timings were
+  refreshed from PR #557's run.
+- **The test kit** (S.4c, Decision 4). `src/Xrmd.Plugins.Testing` references `Xrmd.Plugins` only: `PluginContextBuilder`,
+  `InMemoryRecordService` (one call at a time, deep copies, the server's codes and texts for a duplicate, a missing record, an
+  update without an id, a duplicate link, a refused value and a malformed query; typed queries without joins, the primary key
+  `<table>id` returned and filterable; `QueryHandler`, `FetchXmlHandler` and `Handle` for the rest), `TestPluginLog`, `RecordCall`,
+  `PluginRunner` (a new instance, the step host's timeout and texts) and `PluginValues` (the values `NativeValues` accepts).
+  `TestKitParityTests` compares its value and query checks and runner texts with the server's classes, and
+  `NativeRecordAnswersTests` runs one native plug-in on the server and with the kit over the same rows and compares the lines it
+  writes (null columns left out, the primary key returned, a distinct query, missing records on Associate and Disassociate, the
+  direction of a link of a table with itself), on SQL Server and PostgreSQL. No `src` project references the kit.
+- **The kind function** (S.4c, Decision 5). `PluginAssemblyKinds.KindAsync` answers `Native`, `MicrosoftSdk` or `Unknown` from the
+  loader's per-version cache (`NativePluginLoader.ReadInfoAsync`: the metadata only, nothing loaded); a content that cannot be
+  read is `Unknown`. `PluginAssemblyKindFunction` maps `GET pluginassemblies({id})/Microsoft.Dynamics.CRM.xrmverse_RetrievePluginAssemblyKind()`
+  (with or without the parentheses): it retrieves the row and its `versionnumber` as the caller through the organization service's
+  model door, so a missing row answers as that Retrieve does, and answers `{ "Kind": … }`; another segment answers 400
+  `0x80040203`. `$metadata` declares the bound function and its response type; the name is a reserved entity set name. It is an
+  extension of our own, with the `xrmverse_` prefix; no dispatch table, golden or door entry changed.
+- **The web admin** (S.4c, Decision 6). Each assembly node of the Plug-ins page reads its kind once and shows a Fluent `Badge`
+  after the version: "Native (Xrmd.Plugins)", "Microsoft SDK" or "Kind unknown" (a failed read, or a value the page does not
+  know). The CLI hint names both kinds.
+- **Version 1.0.0** (S.4c, Decision 7). Both packages are 1.0.0; the assembly version of `Xrmd.Plugins` stays `1.0.0.0`, the major
+  the server compares, so plug-ins built against either preview keep running. The server ships `Xrmd.Plugins.dll` 1.0.0.
+- **Package metadata** (S.4c, Decision 8). Each package carries a `README.md` (what it is, a sample, the link, the notice), the
+  notice in its description, `NOTICE`, the license expression, the project and repository URLs and its release notes; those of
+  `Xrmd.Plugins` say that a class of your own that implements `IRecordService` must add `QueryAsync(Query, CancellationToken)`.
+- **The packages workflow** (S.4c, Decision 9). The `plug-in packages` workflow lives in the repository the packages are published
+  from and is not part of the public one. It runs a dry run on every pull request that touches the packages: the two test
+  projects, `dotnet pack` of both, then `eng/check-plugin-packages.sh` (exactly two packages at their project files' versions; id,
+  version, license, notice, readme, project and repository URLs; `NOTICE`, `README.md`, the DLL and its XML doc; no file named
+  `Microsoft.*`; dependencies none and exactly `Xrmd.Plugins`; a smoke test restored from the packed folder only, which runs a
+  plug-in with `PluginRunner`). A manual run from `main` with `publish` set also pushes both packages to nuget.org, `Xrmd.Plugins`
+  first, skipping a version already there. It needs one of two credentials, and the sign-in and push steps of the publish job are
+  their only readers: the repository secret `NUGET_API_KEY` (a nuget.org API key scoped to push `Xrmd.Plugins*`), or nuget.org
+  trusted publishing (the repository variable `NUGET_USER`, the nuget.org account that owns a trusted publishing policy for this
+  workflow; the job signs in with its OIDC token and gets a short-lived key). With neither, the job fails with a named error and
+  pushes nothing. Until the first push, the developer manual says how to pack the packages from the source.
+- **The docs** (S.4c, Decision 10). The plug-ins manual references the package, says how to get it until it is on nuget.org,
+  gains "Test one" (an xUnit sample, compiled and run against the packages, the kit's types and what it does not run) and the kind
+  function; the web admin manual says the Plug-ins page shows the kind; known issues replace the package and test kit row with
+  a row for the packages on nuget.org and one for the test kit's limits.
+- **Both kinds of organization** (S.4c, Decision 12). Microsoft SDK: SDK plug-ins and custom workflow activities unchanged but
+  the nested activity read from metadata. xrmverse SDK: unchanged but the kind function (native assemblies answer `Native`; SDK
+  assemblies cannot be registered there). Both ship `Xrmd.Plugins.dll` 1.0.0. Nothing here exists to keep anything importable
+  into Dataverse.
+- **The cost and the perf gate** (S.4c). The kind facts, `NativeRecordAnswersTests` (one self-referential table per run) and one
+  mixed fact on the shared apps. The budget is the CI integration shards: sum at most 210:31 and slowest shard at most 37:51.
+
+S.4 is done.
+
 ## Tests on PostgreSQL
 
 The integration tests run on SQL Server by default. `XRMD_TEST_PROVIDER` chooses the engine of the run:

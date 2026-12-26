@@ -459,3 +459,60 @@ public sealed class QueriesTyped : IXrmPlugin
         }
     }
 }
+
+/// <summary>
+/// Runs the record calls its configuration lists, separated by <c>;</c> (<c>retrieve|table|id|column,column</c>,
+/// <c>query|table|id|column,column</c> (the rows whose primary key is the id), <c>distinct|table|id|column,column</c> (the same
+/// query, distinct), <c>associate|relationship|table|id|related table|related id</c>
+/// and <c>disassociate|…</c> the same), and logs one line per call: the call, <c> => </c> and its answer, the columns returned
+/// (<c>name=value</c>, ordered by name; the rows of a query separated by <c> / </c>), <c>ok</c>, or the code and text of the refusal,
+/// which ends the run.
+/// </summary>
+public sealed class AnswersRecordCalls : IXrmPlugin
+{
+    public async Task ExecuteAsync(PluginContext context, CancellationToken cancellationToken)
+    {
+        foreach (var call in context.Configuration!.Split(';'))
+        {
+            var parts = call.Split('|');
+            string answer;
+            try
+            {
+                answer = await AnswerAsync(context.Records, parts, cancellationToken);
+            }
+            catch (RecordServiceException ex)
+            {
+                context.Log.Write(call + " => 0x" + ex.ErrorCode.ToString("x8", System.Globalization.CultureInfo.InvariantCulture) + " " + ex.Message);
+                return;
+            }
+
+            context.Log.Write(call + " => " + answer);
+        }
+    }
+
+    private static async Task<string> AnswerAsync(IRecordService records, string[] parts, CancellationToken cancellationToken)
+    {
+        switch (parts[0])
+        {
+            case "retrieve":
+                var row = await records.RetrieveAsync(parts[1], Guid.Parse(parts[2]), parts[3].Split(','), cancellationToken);
+                return Columns(row);
+            case "query" or "distinct":
+                var query = new Query(parts[1]) { Columns = [.. parts[3].Split(',')], Distinct = parts[0] == "distinct" }
+                    .Where(parts[1] + "id", Comparison.Equal, Guid.Parse(parts[2]));
+                return string.Join(" / ", (await records.QueryAsync(query, cancellationToken)).Select(Columns));
+            case "associate":
+                await records.AssociateAsync(new RecordRef(parts[2], Guid.Parse(parts[3])), parts[1],
+                    [new RecordRef(parts[4], Guid.Parse(parts[5]))], cancellationToken);
+                return "ok";
+            case "disassociate":
+                await records.DisassociateAsync(new RecordRef(parts[2], Guid.Parse(parts[3])), parts[1],
+                    [new RecordRef(parts[4], Guid.Parse(parts[5]))], cancellationToken);
+                return "ok";
+            default:
+                throw new PluginException("unknown call: " + parts[0]);
+        }
+    }
+
+    private static string Columns(Record row) => string.Join(",", row.Columns.Order(StringComparer.Ordinal).Select(c => c + "=" + row[c]));
+}

@@ -389,6 +389,25 @@ static class AssemblyTypeWalk
             return reflectionTexts[number] = text.ToString();
         }
 
+        /// <summary>
+        /// Whether the full name of a type definition as reflection writes it (<see cref="ReflectionFullName"/>) is
+        /// <paramref name="reflectionName"/>, as <c>MetadataLoadContext</c> finds a type by name (S.4c, Decision 3b). A name with no
+        /// backslash is compared through <see cref="HasFullName"/> first, so only a full name of its length is built; escaping only
+        /// adds characters, so a full name longer than the name is never built.
+        /// </summary>
+        /// <exception cref="BadImageFormatException">
+        /// The walk through its enclosing types passes more than <see cref="MaxTypes"/> types, or the budget is spent.
+        /// </exception>
+        internal bool HasReflectionFullName(TypeDefinitionHandle handle, string reflectionName)
+        {
+            ArgumentNullException.ThrowIfNull(reflectionName);
+            if (reflectionName.Contains('\\'))
+                return fullNames[FullNumber(handle)].Length <= reflectionName.Length
+                       && string.Equals(ReflectionFullName(handle), reflectionName, StringComparison.Ordinal);
+            // Nothing is escaped in the name: it is the full name, of a type none of whose names reflection escapes.
+            return HasFullName(handle, reflectionName) && string.Equals(ReflectionFullName(handle), reflectionName, StringComparison.Ordinal);
+        }
+
         /// <summary>The name of <paramref name="number"/> with a backslash before each character reflection escapes; scanned once.</summary>
         private string Escaped(int number)
         {

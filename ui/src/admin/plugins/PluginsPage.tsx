@@ -155,8 +155,34 @@ function Steps({ typeId }: { typeId: string }) {
   );
 }
 
+/** The kinds the Web API answers for a plug-in assembly (S.4c, Decision 6), and the colour of each badge. */
+const KIND_COLORS = { Native: 'brand', MicrosoftSdk: 'informative', Unknown: 'subtle' } as const;
+type AssemblyKind = keyof typeof KIND_COLORS;
+
+/** The kind of the assembly, read once when its node mounts; null while it is read; a failed read is unknown. */
+function useAssemblyKind(assemblyId: string): AssemblyKind | null {
+  const { api } = useAuth();
+  const [kind, setKind] = useState<AssemblyKind | null>(null);
+  useEffect(() => {
+    if (!api) return;
+    let live = true;
+    api
+      .get<{ Kind?: string }>(`pluginassemblies(${assemblyId})/Microsoft.Dynamics.CRM.xrmverse_RetrievePluginAssemblyKind()`)
+      .then((answer) => answer.Kind ?? 'Unknown')
+      .catch(() => 'Unknown')
+      .then((answer) => {
+        if (live) setKind(Object.hasOwn(KIND_COLORS, answer) ? (answer as AssemblyKind) : 'Unknown');
+      });
+    return () => {
+      live = false;
+    };
+  }, [api, assemblyId]);
+  return kind;
+}
+
 function AssemblyNode({ assembly }: { assembly: Assembly }) {
   const [open, setOpen] = useState(false);
+  const kind = useAssemblyKind(assembly.pluginassemblyid);
   return (
     <li>
       <Button
@@ -168,6 +194,14 @@ function AssemblyNode({ assembly }: { assembly: Assembly }) {
         {assembly.name}
       </Button>{' '}
       <span>{t('plugins.assembly.version', { version: assembly.version ?? '' })}</span>
+      {kind && (
+        <>
+          {' '}
+          <Badge appearance="tint" color={KIND_COLORS[kind]}>
+            {t(`plugins.assembly.kind.${kind}`)}
+          </Badge>
+        </>
+      )}
       {open && <Types assemblyId={assembly.pluginassemblyid} />}
     </li>
   );

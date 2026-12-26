@@ -391,6 +391,7 @@ Xrmd.Pipeline.CustomApis.CustomApiRegistry | Singleton | type Xrmd.Pipeline.Cust
 Xrmd.Pipeline.IPipelineCore | Scoped | factory
 Xrmd.Pipeline.Native.NativePluginLoader | Singleton | type Xrmd.Pipeline.Native.NativePluginLoader
 Xrmd.Pipeline.Native.NativePluginStepHost | Scoped | type Xrmd.Pipeline.Native.NativePluginStepHost
+Xrmd.Pipeline.Native.PluginAssemblyKinds | Singleton | type Xrmd.Pipeline.Native.PluginAssemblyKinds
 Xrmd.Pipeline.PipelineExecutor | Scoped | type Xrmd.Pipeline.PipelineExecutor
 Xrmd.Pipeline.Registration.IPluginAssemblyInspector | Singleton | factory
 Xrmd.Pipeline.Registration.RegistrationValidator | Singleton | type Xrmd.Pipeline.Registration.RegistrationValidator
@@ -433,7 +434,7 @@ Xrmd.Workflows.Engine.ICustomActivityHost | Scoped | type Xrmd.Workflows.Custom.
 Xrmd.Workflows.WorkflowActivation | Scoped | type Xrmd.Workflows.WorkflowActivation
 Xrmd.Workflows.WorkflowRegistry | Singleton | type Xrmd.Workflows.WorkflowRegistry
 Xrmd.Workflows.WorkflowStore | Scoped | type Xrmd.Workflows.WorkflowStore
-count 434
+count 435
 ## PostgreSql
 Microsoft.AspNetCore.Authentication.AuthenticationMetrics | Singleton | type Microsoft.AspNetCore.Authentication.AuthenticationMetrics
 Microsoft.AspNetCore.Authentication.IAuthenticationConfigurationProvider | Singleton | type Microsoft.AspNetCore.Authentication.DefaultAuthenticationConfigurationProvider
@@ -826,6 +827,7 @@ Xrmd.Pipeline.CustomApis.CustomApiRegistry | Singleton | type Xrmd.Pipeline.Cust
 Xrmd.Pipeline.IPipelineCore | Scoped | factory
 Xrmd.Pipeline.Native.NativePluginLoader | Singleton | type Xrmd.Pipeline.Native.NativePluginLoader
 Xrmd.Pipeline.Native.NativePluginStepHost | Scoped | type Xrmd.Pipeline.Native.NativePluginStepHost
+Xrmd.Pipeline.Native.PluginAssemblyKinds | Singleton | type Xrmd.Pipeline.Native.PluginAssemblyKinds
 Xrmd.Pipeline.PipelineExecutor | Scoped | type Xrmd.Pipeline.PipelineExecutor
 Xrmd.Pipeline.Registration.IPluginAssemblyInspector | Singleton | factory
 Xrmd.Pipeline.Registration.RegistrationValidator | Singleton | type Xrmd.Pipeline.Registration.RegistrationValidator
@@ -868,4 +870,4 @@ Xrmd.Workflows.Engine.ICustomActivityHost | Scoped | type Xrmd.Workflows.Custom.
 Xrmd.Workflows.WorkflowActivation | Scoped | type Xrmd.Workflows.WorkflowActivation
 Xrmd.Workflows.WorkflowRegistry | Singleton | type Xrmd.Workflows.WorkflowRegistry
 Xrmd.Workflows.WorkflowStore | Scoped | type Xrmd.Workflows.WorkflowStore
-count 433
+count 434

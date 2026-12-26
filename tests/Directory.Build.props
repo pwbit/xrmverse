@@ -7,9 +7,10 @@
     'xrmd sdk install'; here it is a direct test dependency that is never shipped. The TestPlugins projects
     (net462, Microsoft.CrmSdk.CoreAssemblies) and the test workflow activities (net462, Microsoft.CrmSdk.Workflow) do not
     need it, and neither does Xrmd.Model.Tests: Xrmd.Model must build and test without the SDK (S.2b1). Nor does
-    Xrmd.Plugins.Tests: the native plug-in API builds and tests without the SDK (S.4a, Decision 6).
+    Xrmd.Plugins.Tests: the native plug-in API builds and tests without the SDK (S.4a, Decision 6). Nor does
+    Xrmd.Plugins.Testing.Tests: the test kit builds and tests without it too (S.4c, Decision 4).
   -->
-  <ItemGroup Condition="!$(MSBuildProjectName.StartsWith('Xrmd.TestPlugins')) And '$(MSBuildProjectName)' != 'Xrmd.TestWorkflowActivities' And '$(MSBuildProjectName)' != 'Xrmd.Model.Tests' And '$(MSBuildProjectName)' != 'Xrmd.Plugins.Tests'">
+  <ItemGroup Condition="!$(MSBuildProjectName.StartsWith('Xrmd.TestPlugins')) And '$(MSBuildProjectName)' != 'Xrmd.TestWorkflowActivities' And '$(MSBuildProjectName)' != 'Xrmd.Model.Tests' And '$(MSBuildProjectName)' != 'Xrmd.Plugins.Tests' And '$(MSBuildProjectName)' != 'Xrmd.Plugins.Testing.Tests'">
     <PackageReference Include="Microsoft.PowerPlatform.Dataverse.Client" Version="1.2.27" />
   </ItemGroup>
 

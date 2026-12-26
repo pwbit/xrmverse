@@ -500,12 +500,12 @@ public sealed class PluginAssemblyLoader : Xrmd.Pipeline.Registration.IPluginAss
     }
 
     /// <summary>
-    /// The fallback of <see cref="IsPluginType"/>: whether the type <paramref name="typeName"/> (nested types <c>Outer+Inner</c>)
-    /// or one of its base classes defined in the assembly lists an interface reference to <c>Microsoft.Xrm.Sdk.IPlugin</c> of a
+    /// The fallback of <see cref="IsPluginType"/>: whether the type <paramref name="typeName"/> (named as reflection writes it,
+    /// nested types <c>Outer+Inner</c>) or one of its base classes defined in the assembly lists an interface reference to <c>Microsoft.Xrm.Sdk.IPlugin</c> of a
     /// <c>Microsoft.Xrm.Sdk</c> reference. The walk follows the base classes <see cref="AssemblyTypeWalk.BaseClasses"/> finds in
     /// the assembly (a base class in another assembly ends it) and passes at most <see cref="AssemblyTypeWalk.MaxTypes"/> types.
     /// </summary>
-    private static bool ImplementsPluginByMetadata(byte[] content, string typeName)
+    internal static bool ImplementsPluginByMetadata(byte[] content, string typeName)
     {
         try
         {
@@ -515,9 +515,10 @@ public sealed class PluginAssemblyLoader : Xrmd.Pipeline.Registration.IPluginAss
             // (S.4b, Decision 9) Each name is decoded once and each full name built once, within a budget.
             var names = new AssemblyTypeWalk.TypeNames(reader);
             TypeDefinitionHandle? start = null;
+            // (S.4c, Decision 3b) Found by the name reflection gives it, a nested type as Outer+Inner, as MetadataLoadContext finds it.
             foreach (var handle in reader.TypeDefinitions)
             {
-                if (!names.HasFullName(handle, typeName)) continue;
+                if (!names.HasReflectionFullName(handle, typeName)) continue;
                 start = handle;
                 break;
             }
@@ -679,12 +680,13 @@ public sealed class PluginAssemblyLoader : Xrmd.Pipeline.Registration.IPluginAss
     }
 
     /// <summary>
-    /// The fallback of <see cref="IsWorkflowActivityType"/>: follows the base classes <see cref="AssemblyTypeWalk.BaseClasses"/>
-    /// finds in the assembly itself (generic instantiations included) until one derives from a reference to
+    /// The fallback of <see cref="IsWorkflowActivityType"/>: from the type <paramref name="typeName"/> (named as reflection writes
+    /// it, nested types <c>Outer+Inner</c>), follows the base classes <see cref="AssemblyTypeWalk.BaseClasses"/> finds in the
+    /// assembly itself (generic instantiations included) until one derives from a reference to
     /// <see cref="CodeActivityTypeName"/>, passing at most <see cref="AssemblyTypeWalk.MaxTypes"/> types. A base class in another
     /// assembly cannot be followed without it.
     /// </summary>
-    private static bool DerivesFromCodeActivityByMetadata(byte[] content, string typeName)
+    internal static bool DerivesFromCodeActivityByMetadata(byte[] content, string typeName)
     {
         try
         {
@@ -693,9 +695,10 @@ public sealed class PluginAssemblyLoader : Xrmd.Pipeline.Registration.IPluginAss
             // (S.4b, Decision 9) Each name is decoded once and each full name built once, within a budget.
             var names = new AssemblyTypeWalk.TypeNames(reader);
             TypeDefinitionHandle? start = null;
+            // (S.4c, Decision 3b) Found by the name reflection gives it, a nested type as Outer+Inner, as MetadataLoadContext finds it.
             foreach (var handle in reader.TypeDefinitions)
             {
-                if (reader.GetTypeDefinition(handle).GetDeclaringType().IsNil && names.HasFullName(handle, typeName))
+                if (names.HasReflectionFullName(handle, typeName))
                     start = handle;
             }
 

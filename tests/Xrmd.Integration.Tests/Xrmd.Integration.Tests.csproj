@@ -36,6 +36,8 @@
     <ProjectReference Include="..\..\src\Xrmd.Cli\Xrmd.Cli.csproj" />
     <ProjectReference Include="..\..\src\Xrmd.Host\Xrmd.Host.csproj" />
     <ProjectReference Include="..\..\src\Xrmd.Pipeline\Xrmd.Pipeline.csproj" />
+    <!-- The test kit, compared with the server's answers (S.4c, Decision 4). -->
+    <ProjectReference Include="..\..\src\Xrmd.Plugins.Testing\Xrmd.Plugins.Testing.csproj" />
     <ProjectReference Include="..\..\src\Xrmd.Sdk.Adapters\Xrmd.Sdk.Adapters.csproj" />
   </ItemGroup>
 

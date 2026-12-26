@@ -21,6 +21,16 @@ public sealed partial class NativePluginMicrosoftSdkTests
 
     private Guid? _sdkAssembly;
 
+    [Fact]
+    public async Task Kind_function_answers_microsoft_sdk_for_an_sdk_assembly()
+    {
+        var assembly = await AssemblyAsync("Xrmd.TestPlugins", PluginTestHelper.TestPluginBytes);
+
+        var answer = await GetAsync($"pluginassemblies({assembly})/{KindFunction}()");
+
+        answer["Kind"]!.GetValue<string>().Should().Be("MicrosoftSdk");
+    }
+
     [Theory]
     [InlineData("sdk", "native")]
     [InlineData("native", "sdk")]
@@ -216,6 +226,23 @@ public sealed partial class NativePluginMicrosoftSdkTests
         }
     }
 
+    [Fact]
+    public async Task Sdk_main_operation_input_change_reaches_a_native_stage_40()
+    {
+        var type = await SdkTypeAsync("ChangeApiInputPlugin");
+        await WithCustomApiAsync("xm_sdkinput", type, async () =>
+        {
+            var step = await UnboundStepAsync("LogsContext", "xm_sdkinput", 40, "input");
+
+            var (status, body, _) = await SendAsync(HttpMethod.Post, "xm_sdkinput", new JsonObject { ["Text"] = "hi" });
+
+            status.Should().Be(HttpStatusCode.OK, body);
+            JsonNode.Parse(body)!["Echo"]!.GetValue<string>().Should().Be("changed:hi");
+            (await TracesAsync(step)).Should().ContainSingle().Which.Message!.Split('\n').Should().Contain("input:Text=changed:hi");
+            await ExpectAsync(HttpStatusCode.NoContent, HttpMethod.Delete, $"sdkmessageprocessingsteps({step})", null);
+        });
+    }
+
     /// <summary>
     /// Registers a step of the SDK type <paramref name="sdkType"/> or of the native type <paramref name="nativeType"/>, by
     /// <paramref name="kind"/> (<c>sdk</c> or <c>native</c>), each with its configuration.
@@ -232,6 +259,17 @@ public sealed partial class NativePluginMicrosoftSdkTests
     {
         _sdkAssembly ??= await AssemblyAsync("Xrmd.TestPlugins", PluginTestHelper.TestPluginBytes);
         return await StepOfAsync(_sdkAssembly.Value, SdkNs + type, message, table, stage, mode, rank, config);
+    }
+
+    /// <summary>Registers the SDK type <paramref name="type"/> of <c>Xrmd.TestPlugins</c> (its name without the namespace) and returns its id.</summary>
+    private async Task<Guid> SdkTypeAsync(string type)
+    {
+        _sdkAssembly ??= await AssemblyAsync("Xrmd.TestPlugins", PluginTestHelper.TestPluginBytes);
+        return await CreateAsync("plugintypes", new JsonObject
+        {
+            ["typename"] = SdkNs + type, ["name"] = SdkNs + type + " " + Guid.NewGuid().ToString("N")[..8],
+            ["pluginassemblyid@odata.bind"] = $"/pluginassemblies({_sdkAssembly})",
+        });
     }
 
     private Task EnsurePipeAsync() => TestEntities.EnsurePipeAsync(Fx.App.Services.GetRequiredService<IMetadataStore>());

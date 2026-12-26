@@ -27,7 +27,7 @@ public sealed class NativeAssemblyReaderTests
             "StampDescription", "Refuses", "Crashes", "LogsContext", "CreatesContact", "CreatesInParallel", "TouchesItself",
             "WaitsPastTheTimeout", "UpdatesAfterCommit", "EchoApi", "WhoAmI", "ThrowsInConstructor", "PassesAForeignValue", "Derived",
             "SwallowsAFailedCall", "ReturnsNoTask", "CancelsItsOwnCall", "WaitsOnItsToken", "CreatesContactBoth", "CopiesColumn", "SharedValues", "ChangesApiInput",
-            "QueriesTyped",
+            "QueriesTyped", "AnswersRecordCalls",
         }.Select(t => Ns + t));
         info.TypesWithoutConstructor.Should().Equal(Ns + "NoConstructor");
     }

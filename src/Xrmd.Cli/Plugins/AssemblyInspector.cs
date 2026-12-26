@@ -33,15 +33,17 @@ public sealed record InspectedAssembly(string Name, Version Version, string Cult
 public static class AssemblyInspector
 {
     private const string PluginInterface = "Microsoft.Xrm.Sdk.IPlugin";
+    private const string PluginInterfaceNamespace = "Microsoft.Xrm.Sdk";
+    private const string PluginInterfaceName = "IPlugin";
     private const string CodeActivity = "System.Activities.CodeActivity";
     private const string PluginsAssembly = "Xrmd.Plugins";
     private const string NativeInterfaceNamespace = "Xrmd.Plugins";
     private const string NativeInterfaceName = "IXrmPlugin";
 
     /// <summary>
-    /// The most types one walk of the metadata visits: through enclosing types, or through base classes (and, for the Microsoft
-    /// SDK kind, interfaces) defined in the assembly. A longer walk, or a cyclic one, makes the file unreadable, as on the server;
-    /// every file is first checked with the server's walk (<see cref="AssemblyTypeWalk.IsBounded"/>; S.4b, Decision 9).
+    /// The most types one walk of the metadata visits: through enclosing types, or through base classes defined in the assembly.
+    /// A longer walk, or a cyclic one, makes the file unreadable, as on the server; every file is first checked with the server's
+    /// walk (<see cref="AssemblyTypeWalk.IsBounded"/>; S.4b, Decision 9).
     /// </summary>
     internal const int MaxTypeDepth = AssemblyTypeWalk.MaxTypes;
 
@@ -438,11 +440,11 @@ public static class AssemblyInspector
     }
 
     /// <summary>
-    /// Reads the type definitions of the assembly directly: a type implements <c>IPlugin</c> when it, an interface it declares
-    /// (in this assembly), or a base class that is defined in this assembly declares an interface reference named
-    /// <c>Microsoft.Xrm.Sdk.IPlugin</c>. The base classes are the ones <see cref="AssemblyTypeWalk.BaseClasses"/> finds in the
-    /// assembly, generic instantiations included, as the server's metadata check follows them; a base class in another assembly
-    /// cannot be followed without resolving it.
+    /// Reads the type definitions of the assembly directly, with the server's rule (S.4c, Decision 3c): a type implements
+    /// <c>IPlugin</c> when it, or a base class that is defined in this assembly, lists an interface reference named
+    /// <c>Microsoft.Xrm.Sdk.IPlugin</c> whose scope is an assembly reference named <c>Microsoft.Xrm.Sdk</c>. The base classes are
+    /// the ones <see cref="AssemblyTypeWalk.BaseClasses"/> finds in the assembly, generic instantiations included, as the server's
+    /// metadata check follows them; a base class in another assembly cannot be followed without resolving it.
     /// </summary>
     /// <remarks>
     /// <paramref name="metadata"/> is the metadata of the file <paramref name="type"/> was loaded from, read once for all its
@@ -465,22 +467,28 @@ public static class AssemblyInspector
         foreach (var implementation in definition.GetInterfaceImplementations())
         {
             var @interface = reader.GetInterfaceImplementation(implementation).Interface;
-            switch (@interface.Kind)
-            {
-                case HandleKind.TypeReference:
-                    var reference = reader.GetTypeReference((TypeReferenceHandle)@interface);
-                    if (IsPluginInterface(names.Name(reference.Namespace), names.Name(reference.Name))) return true;
-                    break;
-                case HandleKind.TypeDefinition when Implements(reader, names, baseClass, (TypeDefinitionHandle)@interface, seen, depth + 1):
-                    return true;
-            }
+            if (@interface.Kind != HandleKind.TypeReference) continue;
+            var reference = reader.GetTypeReference((TypeReferenceHandle)@interface);
+            if (reference.ResolutionScope.Kind != HandleKind.AssemblyReference) continue;
+            var scope = reader.GetAssemblyReference((AssemblyReferenceHandle)reference.ResolutionScope);
+            if (string.Equals(names.Name(scope.Name), SdkAssembly, StringComparison.Ordinal)
+                && IsPluginInterface(names.Name(reference.Namespace), names.Name(reference.Name)))
+                return true;
         }
 
         return baseClass(handle) is { } next && Implements(reader, names, baseClass, next, seen, depth + 1);
     }
 
-    /// <summary>Whether <c>&lt;ns&gt;.&lt;name&gt;</c> is <c>Microsoft.Xrm.Sdk.IPlugin</c>, without joining the two names.</summary>
-    private static bool IsPluginInterface(string ns, string name) => IsFullName(ns, name, PluginInterface);
+    /// <summary>
+    /// Whether the namespace is <c>Microsoft.Xrm.Sdk</c> and the name <c>IPlugin</c>, each compared on its own as the server's
+    /// metadata check compares them: a namespace and a name that only join into that full name do not count.
+    /// </summary>
+    private static bool IsPluginInterface(string ns, string name) =>
+        string.Equals(ns, PluginInterfaceNamespace, StringComparison.Ordinal)
+        && string.Equals(name, PluginInterfaceName, StringComparison.Ordinal);
+
+    /// <summary>The simple name of the Microsoft SDK assembly that defines <c>IPlugin</c>, as the server's metadata check reads it.</summary>
+    private const string SdkAssembly = "Microsoft.Xrm.Sdk";
 
     /// <summary>Whether <c>&lt;ns&gt;.&lt;name&gt;</c> is <paramref name="full"/>, without joining the two names.</summary>
     private static bool IsFullName(string ns, string name, string full) =>

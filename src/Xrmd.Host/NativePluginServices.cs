@@ -12,7 +12,8 @@ namespace Xrmd.Host;
 internal static class NativePluginServices
 {
     /// <summary>
-    /// Adds the <see cref="NativePluginLoader"/> (singleton) and the <see cref="NativePluginStepHost"/> (scoped), and replaces the kind's
+    /// Adds the <see cref="NativePluginLoader"/> and the <see cref="PluginAssemblyKinds"/> over it (singletons, S.4c, Decision 5) and the
+    /// <see cref="NativePluginStepHost"/> (scoped), and replaces the kind's
     /// single <see cref="IPluginAssemblyInspector"/> by a <see cref="NativeAwareInspector"/> over it and its single
     /// <see cref="IPluginStepHost"/> by a <see cref="PluginStepRouter"/> over it, each with the replaced one's lifetime: native
     /// assemblies are inspected from their metadata and their steps run in process, every other one as before.
@@ -21,6 +22,7 @@ internal static class NativePluginServices
     {
         ArgumentNullException.ThrowIfNull(services);
         services.AddSingleton<NativePluginLoader>();
+        services.AddSingleton<PluginAssemblyKinds>();
         services.AddScoped<NativePluginStepHost>();
         Decorate<IPluginAssemblyInspector>(services, (_, inner) => new NativeAwareInspector(inner));
         Decorate<IPluginStepHost>(services, (sp, inner) => new PluginStepRouter(inner, sp.GetRequiredService<NativePluginStepHost>(),

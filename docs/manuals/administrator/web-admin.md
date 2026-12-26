@@ -20,7 +20,7 @@ from (`authMode`, `audience`, `authority`, `clientId`, `scope`, `apiVersion`); n
 | Writes | only through the Web API and the Admin API, so the pipeline, plug-ins and security apply | Same rules as any client |
 | Theme | Fluent UI v9 with the xrmverse brand, light and dark; follows the environment's presentation theme | Differs: own look |
 | Cascade solution delete | "Delete solution and its components", System Administrator only | Extra |
-| Plug-in registration | with the CLI; the page browses and enables or disables steps | Narrower: no registration from the browser |
+| Plug-in registration | with the CLI; the page browses and enables or disables steps, and it shows each assembly's kind: native (`Xrmd.Plugins`) or built on the Microsoft SDK | Narrower: no registration from the browser |
 
 ### Tasks at a glance
 
@@ -533,7 +533,8 @@ Anything the server cannot do faithfully is reported, never emulated:
   components, components held by another solution) is only known after the delete, because the server has no dry run.
   The result then lists deleted and kept components with the reason.
 - **Plug-in assemblies are registered with the CLI** (`xrmd plugin register <dll> [--solution <name>]`): the CLI
-  inspects the DLL on your machine. The Plug-ins page browses assemblies, types and steps, and enables or disables steps; it lists plug-in steps only, so a webhook and its steps are managed with `xrmd webhook`, the SDK or the Web API (see [Webhooks](../developer/webhooks.md)). Its **Custom APIs** tab lists the custom APIs read-only (binding, kind, private, plug-in type, parameters and properties); it does not create or change them: use `xrmd customapi create`, the SDK or the Web API, or import a solution (see [Custom APIs](../developer/custom-apis.md#authoring)).
+  inspects the DLL on your machine. The Plug-ins page browses assemblies, types and steps, and enables or disables steps; it shows each
+  assembly's kind: native (`Xrmd.Plugins`) or built on the Microsoft SDK (or "Kind unknown" when the kind cannot be read); it lists plug-in steps only, so a webhook and its steps are managed with `xrmd webhook`, the SDK or the Web API (see [Webhooks](../developer/webhooks.md)). Its **Custom APIs** tab lists the custom APIs read-only (binding, kind, private, plug-in type, parameters and properties); it does not create or change them: use `xrmd customapi create`, the SDK or the Web API, or import a solution (see [Custom APIs](../developer/custom-apis.md#authoring)).
 - **New schema names.** When you create a table or column the UI suggests `<default publisher prefix>_<PascalCase
   display name>` (for example `xv_ProjectTask`); you can edit it. The logical name is the lowercased schema name. If the
   default publisher has no prefix, no name is suggested.

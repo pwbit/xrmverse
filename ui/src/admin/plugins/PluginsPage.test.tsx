@@ -6,7 +6,7 @@ import { server } from '../../test/server';
 import { App } from '../../shell/App';
 import { en } from '../../shell/i18n/en';
 import { API, onPath, signInAsAdministrator } from '../security/testSupport';
-import { STEP1, TYPE1, TYPE2, servePlugins, step } from './pluginTestSupport';
+import { ASM, STEP1, TYPE1, TYPE2, servePlugins, step } from './pluginTestSupport';
 
 beforeEach(() => signInAsAdministrator());
 afterEach(() => {
@@ -26,6 +26,11 @@ describe('PluginsPage', () => {
     render(<App initialEntries={['/manage/plugins']} />);
     expect(await screen.findByText('Acme.Plugins')).toBeInTheDocument();
     expect(screen.getByText(en['plugins.cli.command'])).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        'New assemblies, native (Xrmd.Plugins) or built on the Microsoft SDK, are registered with the command-line tool, because it inspects the DLL on your machine:',
+      ),
+    ).toBeInTheDocument();
     // Nothing below the assembly is read until it is opened.
     expect(seen.types).toEqual([]);
     await user.click(screen.getByRole('button', { name: label('plugins.assembly.expand', { name: 'Acme.Plugins' }) }));
@@ -40,6 +45,36 @@ describe('PluginsPage', () => {
     await user.click(screen.getByRole('button', { name: label('plugins.type.expand', { name: 'Acme.Plugins.ContactPlugin' }) }));
     expect(await screen.findByText(en['plugins.steps.empty'])).toBeInTheDocument();
     expect(seen.steps).toContain(`_plugintypeid_value eq ${TYPE2}`);
+  });
+
+  it('shows the kind of each assembly', async () => {
+    const seen = servePlugins({ kind: 'Native' });
+    const { unmount } = render(<App initialEntries={['/manage/plugins']} />);
+    const native = await screen.findByText(en['plugins.assembly.kind.Native']);
+    expect(native.closest('li')).toHaveTextContent('Acme.Plugins');
+    expect(seen.kinds).toEqual([`pluginassemblies(${ASM})/Microsoft.Dynamics.CRM.xrmverse_RetrievePluginAssemblyKind()`]);
+    unmount();
+
+    servePlugins({ kind: 'MicrosoftSdk' });
+    render(<App initialEntries={['/manage/plugins']} />);
+    const sdk = await screen.findByText(en['plugins.assembly.kind.MicrosoftSdk']);
+    expect(sdk.closest('li')).toHaveTextContent('Acme.Plugins');
+  });
+
+  it('shows an unknown kind when the kind cannot be read', async () => {
+    servePlugins({ kindStatus: 500 });
+    const user = userEvent.setup();
+    render(<App initialEntries={['/manage/plugins']} />);
+    expect(await screen.findByText(en['plugins.assembly.kind.Unknown'])).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: label('plugins.assembly.expand', { name: 'Acme.Plugins' }) }));
+    expect(await screen.findByText('Acme.Plugins.AccountPlugin')).toBeInTheDocument();
+  });
+
+  it('shows an unknown kind when the answer is a kind the page does not know', async () => {
+    servePlugins({ kind: 'Other' });
+    render(<App initialEntries={['/manage/plugins']} />);
+    expect(await screen.findByText(en['plugins.assembly.kind.Unknown'])).toBeInTheDocument();
+    expect(screen.queryByText('Other')).not.toBeInTheDocument();
   });
 
   it('Step_disable_updates_state', async () => {

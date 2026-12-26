@@ -3,6 +3,7 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json.Nodes;
+using System.Xml.Linq;
 using FluentAssertions;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
@@ -31,6 +32,9 @@ public abstract class NativePluginScenarios(XrmdFixture fx, ITestOutputHelper ou
 {
     protected const string Ns = "Xrmd.TestPlugins.Native.";
     private const string Api = "api/data/v9.2/";
+
+    /// <summary>The bound function that answers the kind of a plug-in assembly (S.4c, Decision 5).</summary>
+    protected const string KindFunction = "Microsoft.Dynamics.CRM.xrmverse_RetrievePluginAssemblyKind";
 
     private Guid _organizationId;
     private int? _traceSetting;
@@ -400,52 +404,14 @@ public abstract class NativePluginScenarios(XrmdFixture fx, ITestOutputHelper ou
     [Fact]
     public async Task Custom_api_main_operation_is_native()
     {
-        // The name's prefix must be a publisher's: one with prefix xm is created when the organization has none, and deleted after.
-        var publishers = (await GetAsync("publishers?$select=publisherid&$filter=customizationprefix eq 'xm'"))["value"]!.AsArray();
-        Guid? publisher = publishers.Count == 0
-            ? await CreateAsync("publishers", new JsonObject
-            {
-                ["uniquename"] = "xmnativeplugins", ["friendlyname"] = "xmnativeplugins", ["customizationprefix"] = "xm",
-                ["customizationoptionvalueprefix"] = 10181,
-            })
-            : null;
-        // The rows to delete after the fact, the last created first; the publisher last.
-        var created = new List<string>();
-        var passed = false;
-        try
+        var type = await TypeAsync("EchoApi");
+        await WithCustomApiAsync("xm_nativeecho", type, async () =>
         {
-            var type = await TypeAsync("EchoApi");
-            var api = await CreateAsync("customapis", new JsonObject
-            {
-                ["uniquename"] = "xm_nativeecho", ["name"] = "xm_nativeecho", ["displayname"] = "xm_nativeecho", ["bindingtype"] = 0,
-                ["isfunction"] = false, ["allowedcustomprocessingsteptype"] = 0, ["plugintypeid@odata.bind"] = $"/plugintypes({type})",
-            });
-            created.Add($"customapis({api})");
-            var text = await CreateAsync("customapirequestparameters", new JsonObject
-            {
-                ["uniquename"] = "Text", ["name"] = "Text", ["displayname"] = "Text", ["type"] = 10, ["isoptional"] = false,
-                ["CustomAPIId@odata.bind"] = $"/customapis({api})",
-            });
-            created.Add($"customapirequestparameters({text})");
-            var echo = await CreateAsync("customapiresponseproperties", new JsonObject
-            {
-                ["uniquename"] = "Echo", ["name"] = "Echo", ["displayname"] = "Echo", ["type"] = 10,
-                ["CustomAPIId@odata.bind"] = $"/customapis({api})",
-            });
-            created.Add($"customapiresponseproperties({echo})");
-
             var (status, body, _) = await SendAsync(HttpMethod.Post, "xm_nativeecho", new JsonObject { ["Text"] = "hi" });
 
             status.Should().Be(HttpStatusCode.OK, body);
             JsonNode.Parse(body)!["Echo"]!.GetValue<string>().Should().Be("hi");
-            passed = true;
-        }
-        finally
-        {
-            created.Reverse();
-            if (publisher is { } id) created.Add($"publishers({id})");
-            await DeleteAllAsync(created, passed);
-        }
+        });
     }
 
     [Fact]
@@ -560,6 +526,71 @@ public abstract class NativePluginScenarios(XrmdFixture fx, ITestOutputHelper ou
         traces[0].Message!.Split('\n').Should().Equal($"{prefix} 3|joined columns:0", $"{prefix} 2|joined columns:0", "no account|rows:0");
     }
 
+    [Fact]
+    public async Task Kind_function_answers_native_for_a_native_assembly()
+    {
+        var assembly = await NativeAssemblyAsync();
+
+        var answer = await GetAsync($"pluginassemblies({assembly})/{KindFunction}()");
+
+        answer["Kind"]!.GetValue<string>().Should().Be("Native");
+        answer["@odata.context"]!.GetValue<string>().Should()
+            .Be($"{(await ClientAsync()).BaseAddress}{Api}$metadata#Microsoft.Dynamics.CRM.xrmverse_RetrievePluginAssemblyKindResponse");
+        (await GetAsync($"pluginassemblies({assembly})/{KindFunction}"))["Kind"]!.GetValue<string>().Should().Be("Native",
+            "the function may be written without its parentheses");
+    }
+
+    [Fact]
+    public async Task Kind_function_of_a_missing_assembly_answers_as_retrieve()
+    {
+        var missing = Guid.NewGuid();
+
+        var (status, body, _) = await SendAsync(HttpMethod.Get, $"pluginassemblies({missing})/{KindFunction}()", null);
+
+        status.Should().Be(HttpStatusCode.NotFound, body);
+        var error = JsonNode.Parse(body)!["error"]!;
+        error["code"]!.GetValue<string>().Should().Be("0x80040217");
+        error["message"]!.GetValue<string>().Should().Be($"pluginassembly With Id = {missing} Does Not Exist");
+    }
+
+    [Fact]
+    public async Task Kind_function_needs_a_plugin_assembly_segment()
+    {
+        var (status, body, _) = await SendAsync(HttpMethod.Get, $"accounts({Guid.NewGuid()})/{KindFunction}()", null);
+
+        status.Should().Be(HttpStatusCode.BadRequest, body);
+        var error = JsonNode.Parse(body)!["error"]!;
+        error["code"]!.GetValue<string>().Should().Be("0x80040203");
+        error["message"]!.GetValue<string>().Should()
+            .Be("The bound function xrmverse_RetrievePluginAssemblyKind requires a plug-in assembly: 'pluginassemblies(<id>)'.");
+    }
+
+    [Fact]
+    public async Task Metadata_declares_the_kind_function()
+    {
+        var client = await ClientAsync();
+        using var request = new HttpRequestMessage(HttpMethod.Get, Api + "$metadata");
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer",
+            DevTokenFactory.Create(Fx.AdminObjectId, client.BaseAddress!.ToString()));
+        using var response = await client.SendAsync(request);
+        var text = await response.Content.ReadAsStringAsync();
+        response.StatusCode.Should().Be(HttpStatusCode.OK, text);
+        XNamespace edm = "http://docs.oasis-open.org/odata/ns/edm";
+        var schema = XDocument.Parse(text).Descendants(edm + "Schema").Single(e => (string?)e.Attribute("Namespace") == "Microsoft.Dynamics.CRM");
+
+        var function = schema.Elements(edm + "Function")
+            .Should().ContainSingle(f => (string?)f.Attribute("Name") == "xrmverse_RetrievePluginAssemblyKind").Which;
+        ((string?)function.Attribute("IsBound")).Should().Be("true");
+        function.Elements(edm + "Parameter").Select(p => ((string?)p.Attribute("Name"), (string?)p.Attribute("Type")))
+            .Should().Equal(("entity", "Microsoft.Dynamics.CRM.pluginassembly"));
+        function.Element(edm + "ReturnType")!.Attribute("Type")!.Value
+            .Should().Be("Microsoft.Dynamics.CRM.xrmverse_RetrievePluginAssemblyKindResponse");
+        schema.Elements(edm + "ComplexType")
+            .Should().ContainSingle(t => (string?)t.Attribute("Name") == "xrmverse_RetrievePluginAssemblyKindResponse").Which
+            .Elements(edm + "Property").Select(p => ((string?)p.Attribute("Name"), (string?)p.Attribute("Type")))
+            .Should().Equal(("Kind", "Edm.String"));
+    }
+
     /// <summary>
     /// Creates an account <c>Q &lt;prefix&gt;</c> and three contacts under it, last names <c>&lt;prefix&gt; 1</c> to <c>3</c>; the
     /// prefix, new for each call.
@@ -584,6 +615,33 @@ public abstract class NativePluginScenarios(XrmdFixture fx, ITestOutputHelper ou
     /// </summary>
     private async Task<IReadOnlyList<(string TypeName, string? Message, string? Exception)>> InputApiAsync(string text, bool nested)
     {
+        var type = await TypeAsync("ChangesApiInput");
+        IReadOnlyList<(string TypeName, string? Message, string? Exception)> traces = [];
+        await WithCustomApiAsync("xm_nativeinput", type, async () =>
+        {
+            var step = await UnboundStepAsync("LogsContext", "xm_nativeinput", 40, "input");
+            if (nested) await StepAsync("StampDescription", "Create", "contact", 20, config: "nested");
+
+            var (status, body, _) = await SendAsync(HttpMethod.Post, "xm_nativeinput", new JsonObject { ["Text"] = text });
+
+            status.Should().Be(HttpStatusCode.OK, body);
+            JsonNode.Parse(body)!["Echo"]!.GetValue<string>().Should().Be("changed:" + text);
+            traces = await TracesAsync(step);
+            await ExpectAsync(HttpStatusCode.NoContent, HttpMethod.Delete, $"sdkmessageprocessingsteps({step})", null);
+        });
+        return traces;
+    }
+
+    /// <summary>
+    /// Creates the publisher of prefix <c>xm</c> when the organization has none, the custom API <paramref name="uniqueName"/>
+    /// (unbound, an action, any kind of step allowed) whose main operation is the plug-in type <paramref name="pluginTypeId"/>, its
+    /// request parameter <c>Text</c> and its response property <c>Echo</c> (both strings), and runs <paramref name="body"/>. What it
+    /// created is deleted after, the last created first; when the body failed, a failed delete is written to the test output and
+    /// the body's own failure is the one reported. A step the body registers on the custom API's message is deleted by the body:
+    /// the custom API cannot be deleted while it has one.
+    /// </summary>
+    protected async Task WithCustomApiAsync(string uniqueName, Guid pluginTypeId, Func<Task> body)
+    {
         var publishers = (await GetAsync("publishers?$select=publisherid&$filter=customizationprefix eq 'xm'"))["value"]!.AsArray();
         Guid? publisher = publishers.Count == 0
             ? await CreateAsync("publishers", new JsonObject
@@ -592,15 +650,15 @@ public abstract class NativePluginScenarios(XrmdFixture fx, ITestOutputHelper ou
                 ["customizationoptionvalueprefix"] = 10181,
             })
             : null;
+        // The rows to delete after the body, the last created first; the publisher last.
         var created = new List<string>();
         var passed = false;
         try
         {
-            var type = await TypeAsync("ChangesApiInput");
             var api = await CreateAsync("customapis", new JsonObject
             {
-                ["uniquename"] = "xm_nativeinput", ["name"] = "xm_nativeinput", ["displayname"] = "xm_nativeinput", ["bindingtype"] = 0,
-                ["isfunction"] = false, ["allowedcustomprocessingsteptype"] = 2, ["plugintypeid@odata.bind"] = $"/plugintypes({type})",
+                ["uniquename"] = uniqueName, ["name"] = uniqueName, ["displayname"] = uniqueName, ["bindingtype"] = 0,
+                ["isfunction"] = false, ["allowedcustomprocessingsteptype"] = 2, ["plugintypeid@odata.bind"] = $"/plugintypes({pluginTypeId})",
             });
             created.Add($"customapis({api})");
             var request = await CreateAsync("customapirequestparameters", new JsonObject
@@ -615,17 +673,9 @@ public abstract class NativePluginScenarios(XrmdFixture fx, ITestOutputHelper ou
                 ["CustomAPIId@odata.bind"] = $"/customapis({api})",
             });
             created.Add($"customapiresponseproperties({response})");
-            var step = await UnboundStepAsync("LogsContext", "xm_nativeinput", 40, "input");
-            created.Add($"sdkmessageprocessingsteps({step})");
-            if (nested) await StepAsync("StampDescription", "Create", "contact", 20, config: "nested");
 
-            var (status, body, _) = await SendAsync(HttpMethod.Post, "xm_nativeinput", new JsonObject { ["Text"] = text });
-
-            status.Should().Be(HttpStatusCode.OK, body);
-            JsonNode.Parse(body)!["Echo"]!.GetValue<string>().Should().Be("changed:" + text);
-            var traces = await TracesAsync(step);
+            await body();
             passed = true;
-            return traces;
         }
         finally
         {
@@ -636,7 +686,7 @@ public abstract class NativePluginScenarios(XrmdFixture fx, ITestOutputHelper ou
     }
 
     /// <summary>Registers a step of the native type <paramref name="type"/> on a message that is bound to no table.</summary>
-    private async Task<Guid> UnboundStepAsync(string type, string message, int stage, string? config)
+    protected async Task<Guid> UnboundStepAsync(string type, string message, int stage, string? config)
     {
         var typeId = await TypeAsync(type);
         var step = new JsonObject

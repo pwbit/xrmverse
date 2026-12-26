@@ -27,6 +27,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Xrmd.Pipeline\Xrmd.Pipeline.csproj" />
+    <!-- TestKitParityTests: the test kit answers as the server (S.4c, Decision 4). -->
+    <ProjectReference Include="..\..\src\Xrmd.Plugins.Testing\Xrmd.Plugins.Testing.csproj" />
     <!--
       Without the runtime of the packages that come through the adapters (CoreWF, Power Fx): WorkflowActivityResolveTests needs a
       folder with no System.Activities, as on a host without CoreWF (S.2i3c4, Decision 4).

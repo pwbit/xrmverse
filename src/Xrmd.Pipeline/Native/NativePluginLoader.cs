@@ -24,18 +24,33 @@ public sealed class NativePluginLoader
     /// <summary>
     /// What the metadata of assembly <paramref name="assemblyId"/> at <paramref name="version"/> says (null: the content is not a .NET
     /// assembly); <paramref name="content"/> is read only when this version was not read yet. A native assembly the rules accept is
-    /// also loaded then, so its content is read once. A load that fails does not fail this call: <see cref="ResolveAsync"/> tries the
-    /// load again and throws, on every run.
+    /// also loaded then, so its content is read once (when <see cref="ReadInfoAsync"/> read this version first, nothing is loaded here
+    /// and <see cref="ResolveAsync"/> loads it). A load that fails does not fail this call: <see cref="ResolveAsync"/> tries the load
+    /// again and throws, on every run.
     /// </summary>
-    public async Task<NativeAssemblyInfo?> InfoAsync(Guid assemblyId, long version, Func<CancellationToken, Task<byte[]>> content,
-        CancellationToken ct)
+    public Task<NativeAssemblyInfo?> InfoAsync(Guid assemblyId, long version, Func<CancellationToken, Task<byte[]>> content,
+        CancellationToken ct) =>
+        InfoAsync(assemblyId, version, content, load: true, ct);
+
+    /// <summary>
+    /// What the metadata of assembly <paramref name="assemblyId"/> at <paramref name="version"/> says (null: the content is not a .NET
+    /// assembly), from the same per-version cache as <see cref="InfoAsync"/>, but never loaded: only the metadata is read
+    /// (<see cref="NativeAssemblyReader"/>, within its budget). <paramref name="content"/> is read only when this version was not read
+    /// yet; a later <see cref="ResolveAsync"/> reads it again to load the assembly.
+    /// </summary>
+    public Task<NativeAssemblyInfo?> ReadInfoAsync(Guid assemblyId, long version, Func<CancellationToken, Task<byte[]>> content,
+        CancellationToken ct) =>
+        InfoAsync(assemblyId, version, content, load: false, ct);
+
+    private async Task<NativeAssemblyInfo?> InfoAsync(Guid assemblyId, long version, Func<CancellationToken, Task<byte[]>> content,
+        bool load, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(content);
         lock (_gate)
             if (_infos.TryGetValue((assemblyId, version), out var known)) return known;
         var bytes = await content(ct);
         var info = Remember(assemblyId, version, bytes);
-        if (Problem(info) is null)
+        if (load && Problem(info) is null)
         {
             try
             {
