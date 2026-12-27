@@ -3,7 +3,7 @@ import type { Control } from '../model/form';
 /*
  * Control classids of FormXml. Learn (power-apps/developer/model-driven-apps/clientapi/reference/
  * controls/getcontroltype and the form-designer pages) names the control types but does not list
- * the GUIDs, so these values are FROM MEMORY and confirmed against the OpenProject365 export, which
+ * the GUIDs, so these values are FROM MEMORY and confirmed against a real solution export, which
  * uses the subgrid and timeline classids. Quick view, web resource and IFrame are from memory only.
  * Each has a row in the manual checklist.
  */

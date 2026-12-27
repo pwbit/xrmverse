@@ -213,8 +213,8 @@ public class ValueMapperTests
         // custom tables are the source's own: the export writes the table's logical name instead.
         using var doc = JsonDocument.Parse(Row("\"objecttypecode\":10574,\"x\":7"));
         var record = ValueMapper.Map(Table(Col("objecttypecode", "Integer"), Col("x", "Integer")), doc.RootElement, (_, _) => null,
-            tableOfCode: code => code == 10574 ? "op365_project" : null);
-        record.Values["objecttypecode"].Should().Be(new StringValue("op365_project"));
+            tableOfCode: code => code == 10574 ? "demo_project" : null);
+        record.Values["objecttypecode"].Should().Be(new StringValue("demo_project"));
         record.Values["x"].Should().Be(new IntValue(7));
     }
 

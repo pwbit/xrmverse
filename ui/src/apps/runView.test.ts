@@ -84,8 +84,8 @@ describe('cellText', () => {
   it('prefers the formatted value, shows a lookup by its name and a link column by alias.attr', () => {
     const row = {
       name: 'Contoso',
-      op365_customertype: 1,
-      [`op365_customertype${FV}`]: 'Company',
+      demo_customertype: 1,
+      [`demo_customertype${FV}`]: 'Company',
       _primarycontactid_value: 'c1',
       [`_primarycontactid_value${FV}`]: 'Ada Lovelace',
       'pc.emailaddress1': 'ada@example.com',
@@ -94,12 +94,12 @@ describe('cellText', () => {
     };
     const col = (name: string) => ({ name, width: 100, attribute: name.split('.').pop()!, alias: name.includes('.') ? name.split('.')[0] : undefined, isHidden: false });
     expect(cellText(row, col('name'))).toBe('Contoso');
-    expect(cellText(row, col('op365_customertype'))).toBe('Company');
+    expect(cellText(row, col('demo_customertype'))).toBe('Company');
     expect(cellText(row, col('primarycontactid'))).toBe('Ada Lovelace');
     expect(cellText(row, col('pc.emailaddress1'))).toBe('ada@example.com');
     expect(cellText(row, col('pc.parentcustomerid'))).toBe('Fabrikam');
     // A column the Web API left out (field security masks it): empty.
-    expect(cellText(row, col('op365_vatnumber'))).toBe('');
+    expect(cellText(row, col('demo_vatnumber'))).toBe('');
     // A lookup without its formatted value never shows the GUID.
     expect(cellText({ _ownerid_value: 'o1' }, col('ownerid'))).toBe('');
     // Neither does a related table's lookup: by its lookuplogicalname annotation (Dataverse) or its GUID value (xrmverse).
@@ -139,7 +139,7 @@ describe('loadViews', () => {
     const views = await loadViews(api(), 'account');
     expect(views.system.map((v) => v.id)).toEqual(['s1', 's2']);
     expect(views.system[0]).toMatchObject({ entity: 'account', isDefault: true, columns: [], order: [{ attribute: 'name', descending: false }] });
-    expect(views.system[1].columns.map((c) => [c.name, c.width])).toContainEqual(['op365_vatnumber', 130]);
+    expect(views.system[1].columns.map((c) => [c.name, c.width])).toContainEqual(['demo_vatnumber', 130]);
     expect(views.quickFind?.id).toBe('qf');
     expect(views.personal).toMatchObject([{ id: 'u1', name: 'My accounts', queryType: 0, isDefault: false }]);
     const saved = seen.find((s) => s.path === 'savedqueries')!;
@@ -166,7 +166,7 @@ describe('loadTable', () => {
         : HttpResponse.json({
             value: [
               { LogicalName: 'name', DisplayName: { LocalizedLabels: [{ Label: 'Account Name', LanguageCode: 1033 }, { Label: 'Nome account', LanguageCode: 1040 }] } },
-              { LogicalName: 'op365_vatnumber', DisplayName: { LocalizedLabels: [{ Label: 'VAT Number', LanguageCode: 1033 }] } },
+              { LogicalName: 'demo_vatnumber', DisplayName: { LocalizedLabels: [{ Label: 'VAT Number', LanguageCode: 1033 }] } },
               { LogicalName: 'x', DisplayName: { LocalizedLabels: [], UserLocalizedLabel: { Label: 'Ex', LanguageCode: 1031 } } },
               { LogicalName: 'y', DisplayName: { LocalizedLabels: [] } },
             ],
@@ -178,7 +178,7 @@ describe('loadTable', () => {
       entitySetName: 'accounts',
       primaryId: 'accountid',
       schemaName: 'Account',
-      labels: { name: 'Nome account', op365_vatnumber: 'VAT Number', x: 'Ex' },
+      labels: { name: 'Nome account', demo_vatnumber: 'VAT Number', x: 'Ex' },
       types: {},
     });
     expect(seen.map((s) => s.path)).toContain("EntityDefinitions(LogicalName='account')/Attributes");

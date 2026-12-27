@@ -11,7 +11,7 @@ namespace Xrmd.Solution.Tests;
 /// rulings R3 and R4): each <c>CustomControl</c> is read with its manifest and the files of the manifest's folder, and written back
 /// byte for byte. The manifests and bundles are written here by hand.
 /// </summary>
-public class CustomControlReaderTests
+public partial class CustomControlReaderTests
 {
     private const string Name = "xv_Xv.Gauge";
     private const string Folder = "Controls/" + Name + "/";
@@ -65,14 +65,6 @@ public class CustomControlReaderTests
         var all = new Dictionary<string, byte[]>(files, StringComparer.OrdinalIgnoreCase);
         foreach (var (path, content) in extra) all[path] = content;
         return CustomizationsReader.Read(solution, customizations, all);
-    }
-
-    private static SolutionPackage ReadRealExport()
-    {
-        var zip = File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "fixtures", "solutions", "RealExports", "OpenProject365_1_0_1_1.zip"));
-        var (solution, customizations, files) = SolutionZip.Read(zip);
-        foreach (var format in customizations.Descendants("AutoNumberFormat").ToList()) format.Remove();
-        return CustomizationsReader.Read(solution, customizations, files);
     }
 
     [Fact]
@@ -189,20 +181,5 @@ public class CustomControlReaderTests
         ((string?)entry.Element("Name")).Should().Be(Name);
         ((string?)entry.Element("FileName")).Should().Be("/" + Folder + "ControlManifest.xml");
         foreach (var (path, content) in files) written.Should().ContainKey(path).WhoseValue.Should().Equal(content);
-    }
-
-    [OpenProject365Fact]
-    public void Real_export_reads_its_eight_controls()
-    {
-        var package = ReadRealExport();
-
-        package.CustomControls.Should().HaveCount(8);
-        package.CustomControls.Single(c => c.Name == "op365_OP365.ProgressField").CompatibleDataTypes.Should().Be("Decimal");
-        package.CustomControls.Single(c => c.Name == "op365_OP365.CostSummary").CompatibleDataTypes.Should().Be("Currency");
-        package.CustomControls.Single(c => c.Name == "op365_OP365.QuoteComparison").CompatibleDataTypes.Should().Be("Whole.None");
-        package.CustomControls.Single(c => c.Name == "op365_OP365.GanttChart").CompatibleDataTypes.Should().Be("dataset");
-        package.CustomControls.Single(c => c.Name == "op365_OP365.WbsTreeGrid").Version.Should().Be("1.0.4");
-        package.CustomControls.Should().OnlyContain(c => c.Files.ContainsKey("bundle.js") && c.Files.ContainsKey("ControlManifest.xml"));
-        package.KeptFiles!.Keys.Should().NotContain(k => k.StartsWith("Controls/", StringComparison.Ordinal));
     }
 }

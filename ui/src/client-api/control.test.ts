@@ -202,7 +202,7 @@ describe('lookup control', () => {
   }
 
   it('pre_search_custom_filter_narrows_lookup_search', async () => {
-    // The OpenProject365 WBS node script: only the nodes of the same project.
+    // The pattern of a real WBS node script: only the nodes of the same project.
     const { m, searches } = mountLookup();
     await screen.findByLabelText('xv_name label');
     const fc = m.fc();

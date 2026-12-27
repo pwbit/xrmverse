@@ -82,7 +82,7 @@ describe('ViewCommands', () => {
     const { body } = sent[0];
     expect(body).toMatchObject({ name: 'By VAT', returnedtypecode: 'account', querytype: 0, layoutxml: ACTIVE.layoutxml });
     const fetch = parse(body!.fetchxml);
-    expect([...fetch.getElementsByTagName('order')].map((o) => o.getAttribute('attribute'))).toEqual(['op365_vatnumber']);
+    expect([...fetch.getElementsByTagName('order')].map((o) => o.getAttribute('attribute'))).toEqual(['demo_vatnumber']);
     for (const paging of ['page', 'count', 'paging-cookie', 'returntotalrecordcount']) expect(fetch.hasAttribute(paging)).toBe(false);
     expect(fetch.querySelector('condition[attribute="statecode"]')).not.toBeNull();
     expect(fetch.querySelector('link-entity[alias="pc"]')).not.toBeNull();

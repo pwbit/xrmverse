@@ -22,13 +22,8 @@ pnpm -C ui dev        # http://localhost:5173
   `docker run` (the image of the .NET integration tests), builds the UI, the host and the fixture solution, and runs
   `Xrmd.Host` in development sign-in mode on a free port; the teardown stops both, also after a failure or Ctrl+C.
   Needs Docker, the .NET SDK, `zip` and a Chromium (`XRMD_E2E_CHROMIUM`, else `/opt/pw-browsers/chromium`, else
-  Playwright's own). The host's output is kept in `e2e/.host.log`.
-  `pnpm -C ui e2e model-driven.spec.ts` runs one file: that one imports the real export
-  `tests/fixtures/solutions/RealExports/OpenProject365_1_0_1_1.zip` through the Web API and drives the ProjectIQ app
-  (shell, views). `model-driven-forms.spec.ts` drives the Project form of the same app: create, edit, subgrid, assign,
-  share, read-only, delete and unsaved changes (it imports the export only when an earlier spec has not).
-  `model-driven-scripts.spec.ts` runs the export's own form scripts and HTML web resource unchanged: the Material Usage,
-  Account, WBS Node and Supplier Document forms, the decision page as a page and as a dialog, and the session cookie.
+  Playwright's own). The host's output is kept in `e2e/.host.log`. `pnpm -C ui e2e <name>.spec.ts` runs one file.
+
 
 ## Layout
 

@@ -41,7 +41,7 @@ describe('ViewSelector', () => {
     const { fetches } = openAccounts({ query: `&viewid=%7B${CUSTOMERS.id.toUpperCase()}%7D&viewType=1039` });
     expect(await selector('Customers with Projects')).toBeInTheDocument();
     await screen.findByRole('grid', { name: 'Customers with Projects' });
-    expect(fetches[0].querySelector('condition[attribute="op365_iscustomer"]')).not.toBeNull();
+    expect(fetches[0].querySelector('condition[attribute="demo_iscustomer"]')).not.toBeNull();
   });
 
   it('a personal viewid in the URL wins too', async () => {

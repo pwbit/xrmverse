@@ -29,34 +29,9 @@ namespace Xrmd.Integration.Tests;
 /// <c>RetrieveAppComponents</c> and <c>RetrieveUnpublished</c> answer over the SDK and the Web API.
 /// </summary>
 [Collection("real-export")]
-public sealed class FormComponentsTests(XrmdFixture fx)
+public sealed partial class FormComponentsTests(XrmdFixture fx)
 {
-    private const string Unique = "op365_OpenProject365";
     private const string Api = "/api/data/v9.2/";
-    private const string FirstForm = "f83260a8-d6cf-f111-a05b-7ced8d2d53e4";
-    private static readonly string FixturePath = Path.Combine(System.AppContext.BaseDirectory, "fixtures", "solutions", "RealExports", "OpenProject365_1_0_1_1.zip");
-
-    private async Task<List<object?[]>> RowsAsync(string sql)
-    {
-        await using var conn = await TestProvider.OpenAsync(fx.ConnectionString);
-        await using var cmd = TestSql.Command(conn, sql);
-        await using var rd = await cmd.ExecuteReaderAsync();
-        var rows = new List<object?[]>();
-        while (await rd.ReadAsync())
-        {
-            var values = new object?[rd.FieldCount];
-            rd.GetValues(values!);
-            rows.Add(values.Select(v => v is DBNull ? null : v).ToArray());
-        }
-        return rows;
-    }
-
-    private async Task ImportAsync(byte[]? file = null)
-    {
-        await fx.App.Services.GetRequiredService<SdkMessageCatalog>().EnsureAsync(default);
-        await ServiceFor(fx, fx.AdminObjectId).ExecuteAsync(new ImportSolutionRequest
-            { CustomizationFile = file ?? File.ReadAllBytes(FixturePath), ImportJobId = Guid.NewGuid() });
-    }
 
     /// <summary>
     /// An app module made over the SDK with two table components (written internally, as the import writes them): the
@@ -92,79 +67,11 @@ public sealed class FormComponentsTests(XrmdFixture fx)
         ["formxml"] = "<form><tabs /></form>", ["formactivationstate"] = new OptionSetValue(1),
     });
 
-    private static byte[] Edited(Func<string, string> edit)
-    {
-        using var input = new MemoryStream(File.ReadAllBytes(FixturePath));
-        using var output = new MemoryStream();
-        using (var zin = new ZipArchive(input, ZipArchiveMode.Read))
-        using (var zout = new ZipArchive(output, ZipArchiveMode.Create, leaveOpen: true))
-            foreach (var entry in zin.Entries)
-            {
-                var copy = zout.CreateEntry(entry.FullName);
-                using var source = entry.Open();
-                using var target = copy.Open();
-                if (entry.FullName != "customizations.xml") { source.CopyTo(target); continue; }
-                using var reader = new StreamReader(source, new UTF8Encoding(false));
-                target.Write(new UTF8Encoding(false).GetBytes(edit(reader.ReadToEnd())));
-            }
-        return output.ToArray();
-    }
-
     private async Task<HttpResponseMessage> GetAsync(string path, Guid objectId)
     {
         var req = new HttpRequestMessage(HttpMethod.Get, Api + path);
         req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", DevTokenFactory.Create(objectId, fx.BaseUrl));
         return await fx.Client.SendAsync(req);
-    }
-
-    /// <summary>The fixture with the form <see cref="FirstForm"/>'s <c>IsDefault</c> and <c>FormActivationState</c> elements replaced (empty text removes them).</summary>
-    private static byte[] WithFirstForm(string isDefault, string activationState) => Edited(xml =>
-    {
-        const string head = "<formid>{" + FirstForm + "}</formid>";
-        var start = xml.IndexOf(head, StringComparison.Ordinal);
-        var end = xml.IndexOf("</systemform>", start, StringComparison.Ordinal);
-        var form = xml[start..end];
-        var edited = form.Replace(head, head + isDefault);
-        edited = System.Text.RegularExpressions.Regex.Replace(edited, "<FormActivationState>[^<]*</FormActivationState>", activationState, System.Text.RegularExpressions.RegexOptions.None, TimeSpan.FromSeconds(5));
-        return xml[..start] + edited + xml[end..];
-    });
-
-    private async Task<(bool? IsDefault, int? State)> FormAsync(string id)
-    {
-        var row = (await RowsAsync($"SELECT isdefault, formactivationstate FROM data.systemform WHERE systemformid = '{id}'")).Should().ContainSingle().Subject;
-        return ((bool?)row[0], (int?)row[1]);
-    }
-
-    /// <summary>Forms of the export (by id), one of them <see cref="FirstForm"/>.</summary>
-    private static readonly string[] AppForms =
-        [FirstForm, "2c3360a8-d6cf-f111-a05b-7ced8d2d53e4", "07b6dea0-c4d0-4f22-bffa-4e5b97097bd4", "76681d1a-a4ec-4399-b93c-11267524c9ed"];
-
-    [OpenProject365Fact]
-    public async Task Import_reads_isdefault_and_activation_state()
-    {
-        await ImportAsync(WithFirstForm("<IsDefault>1</IsDefault>", "<FormActivationState>0</FormActivationState>"));
-
-        (await FormAsync(FirstForm)).Should().Be((true, 0));
-        foreach (var id in AppForms.Skip(1)) (await FormAsync(id)).Should().Be((false, 1), id);
-    }
-
-    [OpenProject365Fact]
-    public async Task Reimport_without_the_elements_ends_at_the_defaults()
-    {
-        await ImportAsync(WithFirstForm("<IsDefault>1</IsDefault>", "<FormActivationState>0</FormActivationState>"));
-        (await FormAsync(FirstForm)).Should().Be((true, 0));
-
-        await ImportAsync(WithFirstForm("", ""));
-
-        (await FormAsync(FirstForm)).Should().Be((false, 1));
-    }
-
-    [OpenProject365Fact]
-    public async Task Open_project_forms_keep_the_defaults()
-    {
-        await ImportAsync();
-
-        foreach (var id in AppForms) (await FormAsync(id)).Should().Be((false, 1), id);
     }
 
     private static string AppFilter(Guid app) => $"_appmoduleidunique_value eq {app}";

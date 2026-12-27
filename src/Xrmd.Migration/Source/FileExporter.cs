@@ -81,7 +81,7 @@ public sealed class FileExporter(DataverseClient client, PackageWriter writer) :
     }
 
     /// <summary>
-    /// A note body. The documentation says <c>documentbody/$value</c> answers base64 text; the OpenProject365 trial answered the file's
+    /// A note body. The documentation says <c>documentbody/$value</c> answers base64 text; a real trial environment answered the file's
     /// own bytes (M6). The body is read whole (a note is at most 128 MB) and kept as sent when its length is the note's <c>filesize</c>
     /// or it is not base64; otherwise it is decoded. A source that refuses <c>$value</c> is read as JSON (base64 text).
     /// </summary>

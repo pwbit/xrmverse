@@ -103,7 +103,7 @@ column appears: `CreateEntity`, `CreateAttribute`, a solution import, `xrmd appl
 - `account` and `contact` have the pair from the seed, although xrmverse seeds no money column on them.
 - On the Web API the lookup is `_transactioncurrencyid_value`, its navigation property is `transactioncurrencyid` on every
   table (`transactioncurrencyid@odata.bind`, `$expand=transactioncurrencyid`), as Dataverse answers for a custom table
-  (checked on `op365_project`, #183). Organizations made before this fix had `TransactionCurrencyId` on custom tables: the
+  (checked on a custom table of a trial environment, #183). Organizations made before this fix had `TransactionCurrencyId` on custom tables: the
   next start renames it.
 
 ## How `exchangerate` and `_base` are computed

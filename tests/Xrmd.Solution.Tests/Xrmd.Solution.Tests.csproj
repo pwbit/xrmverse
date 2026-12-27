@@ -33,6 +33,8 @@
   <ItemGroup>
     <Compile Include="..\Shared\SolutionFixtureZip.cs" Link="Shared\SolutionFixtureZip.cs" />
     <Compile Include="..\Shared\PrivateFixtures.cs" Link="Shared\PrivateFixtures.cs" />
+    <!-- Private (eng/public-export/manifest.txt): absent from the public copy, like the tests that use it. -->
+    <Compile Include="..\Shared\PrivateFixtures.*.cs" LinkBase="Shared" />
     <Compile Include="..\Shared\SourceLayoutFixtures.cs" Link="Shared\SourceLayoutFixtures.cs" />
     <Compile Include="..\Xrmd.Integration.Tests\ManagedTestSolution.cs" Link="Shared\ManagedTestSolution.cs" />
     <None Include="..\fixtures\solutions\**\*" LinkBase="fixtures\solutions" CopyToOutputDirectory="PreserveNewest" />

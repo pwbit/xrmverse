@@ -1496,7 +1496,7 @@ public sealed partial class SolutionExporter(IMetadataStore store, IDbConnection
                 ComponentType.CustomApi => null, // a real export lists no custom API under RootComponents (plan 15, C11)
                 // #167 (E4): Dataverse's own shape, by schema name.
                 ComponentType.EnvironmentVariableDefinition => variableNames[component.ObjectId],
-                // Plan 3.5 UI-1d (R4): by name, as the OpenProject365 export lists them.
+                // Plan 3.5 UI-1d (R4): by name, as real exports list them.
                 ComponentType.CustomControl => controlNames[component.ObjectId],
                 _ => component.ObjectId.ToString("D"),
             };

@@ -33,7 +33,7 @@ describe('ViewGrid', () => {
 
   it('formatted values and lookup names are shown', async () => {
     openAccounts({
-      answer: () => ({ value: [{ ...ROW, op365_vatnumber: 1234, [`op365_vatnumber${FV}`]: '1.234' }] }),
+      answer: () => ({ value: [{ ...ROW, demo_vatnumber: 1234, [`demo_vatnumber${FV}`]: '1.234' }] }),
     });
     await grid();
     await waitFor(() => expect(cellsOf(1)).toEqual(['Contoso', '1.234', 'Ada Lovelace', 'ada@example.com']));
@@ -65,7 +65,7 @@ describe('ViewGrid', () => {
 
   it('a masked field-security column shows an empty cell', async () => {
     // The Web API leaves out a secured column the caller cannot read.
-    const masked = Object.fromEntries(Object.entries(ROW).filter(([key]) => key !== 'op365_vatnumber'));
+    const masked = Object.fromEntries(Object.entries(ROW).filter(([key]) => key !== 'demo_vatnumber'));
     openAccounts({ answer: () => ({ value: [masked] }) });
     await screen.findByText('Contoso');
     expect(cellsOf(1)).toEqual(['Contoso', '', 'Ada Lovelace', 'ada@example.com']);
@@ -89,14 +89,14 @@ describe('ViewGrid', () => {
 
     await userEvent.click(within((await headers())[1]).getByRole('button'));
     await waitFor(() => expect(fetches).toHaveLength(3));
-    expect(orderOf(fetches[2])).toEqual(['op365_vatnumber asc']);
+    expect(orderOf(fetches[2])).toEqual(['demo_vatnumber asc']);
     expect(fetches[2].getAttribute('page')).toBe('1');
     expect(fetches[2].hasAttribute('paging-cookie')).toBe(false);
     await waitFor(async () => expect((await headers())[1]).toHaveAttribute('aria-sort', 'ascending'));
 
     await userEvent.click(within((await headers())[1]).getByRole('button'));
     await waitFor(() => expect(fetches).toHaveLength(4));
-    expect(orderOf(fetches[3])).toEqual(['op365_vatnumber desc']);
+    expect(orderOf(fetches[3])).toEqual(['demo_vatnumber desc']);
     expect(fetches[3].getAttribute('page')).toBe('1');
     await waitFor(async () => expect((await headers())[1]).toHaveAttribute('aria-sort', 'descending'));
   });

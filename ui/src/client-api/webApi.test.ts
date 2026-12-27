@@ -18,7 +18,7 @@ interface Seen {
 function setup(answer: (s: Seen) => Response | undefined = () => undefined) {
   const seen: Seen[] = [];
   let metadataReads = 0;
-  const sets: Record<string, [string, string]> = { account: ['accounts', 'accountid'], op365_project: ['op365_projects', 'op365_projectid'] };
+  const sets: Record<string, [string, string]> = { account: ['accounts', 'accountid'], demo_project: ['demo_projects', 'demo_projectid'] };
   server.use(
     http.all('*/api/data/v9.2/*', async ({ request }) => {
       const url = new URL(request.url);
@@ -104,10 +104,10 @@ describe('Xrm.WebApi', () => {
 
   it('entity_set_from_metadata_cached', async () => {
     const { webApi, metadataReads, seen } = setup(() => HttpResponse.json({}));
-    await fn(webApi, 'retrieveRecord')('op365_project', ID);
-    await fn(webApi, 'retrieveRecord')('op365_project', ID);
+    await fn(webApi, 'retrieveRecord')('demo_project', ID);
+    await fn(webApi, 'retrieveRecord')('demo_project', ID);
     await Promise.all([fn(webApi, 'retrieveMultipleRecords')('account'), fn(webApi, 'retrieveMultipleRecords')('account')]);
-    expect(seen.map((s) => s.path)).toEqual([`op365_projects(${ID})`, `op365_projects(${ID})`, 'accounts', 'accounts']);
+    expect(seen.map((s) => s.path)).toEqual([`demo_projects(${ID})`, `demo_projects(${ID})`, 'accounts', 'accounts']);
     expect(metadataReads()).toBe(2);
   });
 
@@ -122,19 +122,19 @@ describe('Xrm.WebApi', () => {
 
   it('execute_bound_action_from_get_metadata', async () => {
     const { webApi, seen } = setup(() => new HttpResponse(null, { status: 204 }));
-    // The OpenProject365 project.form.js request, as the script builds it.
+    // The project.form.js request of a real solution, as the script builds it.
     const request = {
-      entity: { entityType: 'op365_project', id: ID },
+      entity: { entityType: 'demo_project', id: ID },
       getMetadata: () => ({
         boundParameter: 'entity',
-        parameterTypes: { entity: { typeName: 'mscrm.op365_project', structuralProperty: 5 } },
+        parameterTypes: { entity: { typeName: 'mscrm.demo_project', structuralProperty: 5 } },
         operationType: 0,
-        operationName: 'op365_SaveBaseline',
+        operationName: 'demo_SaveBaseline',
       }),
     };
     const response = await online(webApi, 'execute')(request);
     expect(seen[0]!.method).toBe('POST');
-    expect(seen[0]!.path).toBe(`op365_projects(${ID})/Microsoft.Dynamics.CRM.op365_SaveBaseline`);
+    expect(seen[0]!.path).toBe(`demo_projects(${ID})/Microsoft.Dynamics.CRM.demo_SaveBaseline`);
     expect(seen[0]!.body).toEqual({});
     expect(response).toMatchObject({ ok: true, status: 204 });
   });
@@ -150,10 +150,10 @@ describe('Xrm.WebApi', () => {
       boundParameter: null,
       parameterTypes: { Status: { typeName: 'Edm.String', structuralProperty: 1 }, Count: { typeName: 'Edm.Int32', structuralProperty: 1 } },
       operationType: 0,
-      operationName: 'op365_Do',
+      operationName: 'demo_Do',
     });
     const response = (await online(webApi, 'execute')(new (Request as unknown as new () => object)())) as unknown as { ok: boolean; json(): Promise<unknown> };
-    expect(seen[0]!.path).toBe('op365_Do');
+    expect(seen[0]!.path).toBe('demo_Do');
     expect(seen[0]!.body).toEqual({ Status: 'Cancelled', Count: 3 });
     expect(response.ok).toBe(true);
     expect(await response.json()).toEqual({ Result: 'done' });
@@ -179,11 +179,11 @@ describe('Xrm.WebApi', () => {
           Target: { typeName: 'mscrm.crmbaseentity', structuralProperty: 5 },
         },
         operationType: 1,
-        operationName: 'op365_Calc',
+        operationName: 'demo_Calc',
       }),
     };
     await online(webApi, 'execute')(fnRequest);
-    expect(seen[1]!.path).toBe('op365_Calc(FieldName=@p1,Top=@p2,Target=@p3)');
+    expect(seen[1]!.path).toBe('demo_Calc(FieldName=@p1,Top=@p2,Target=@p3)');
     const params = new URLSearchParams(seen[1]!.search);
     expect(params.get('@p1')).toBe("'it''s'");
     expect(params.get('@p2')).toBe('5');
@@ -207,7 +207,7 @@ describe('Xrm.WebApi', () => {
           },
         },
         operationType: 1,
-        operationName: 'op365_Typed',
+        operationName: 'demo_Typed',
       }),
     };
     await online(webApi, 'execute')(typed);

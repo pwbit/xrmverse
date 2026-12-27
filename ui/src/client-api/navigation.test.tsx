@@ -60,41 +60,41 @@ describe('Xrm.Navigation', () => {
 
   it('open_form_create_with_parameters', async () => {
     const { nav, urls } = setup();
-    await nav.openForm!({ entityName: 'op365_project' }, { op365_name: 'From script', op365_budget: 12.5, op365_parentid: ID, op365_parentidname: 'Parent', op365_parentidtype: 'op365_project' });
+    await nav.openForm!({ entityName: 'demo_project' }, { demo_name: 'From script', demo_budget: 12.5, demo_parentid: ID, demo_parentidname: 'Parent', demo_parentidtype: 'demo_project' });
     const state = parseMainAspx(new URL(urls[0]!, 'http://x').search);
     expect(state.id).toBeUndefined();
-    expect(state.extraqs).toEqual({ op365_name: 'From script', op365_budget: '12.5', op365_parentid: ID, op365_parentidname: 'Parent', op365_parentidtype: 'op365_project' });
+    expect(state.extraqs).toEqual({ demo_name: 'From script', demo_budget: '12.5', demo_parentid: ID, demo_parentidname: 'Parent', demo_parentidtype: 'demo_project' });
 
     // The create form reads them as extraqs: each is converted to its column; one the form does not show is reported.
     const columns = [
-      attr('op365_name'),
-      attr('op365_budget', { kind: 'decimal' }),
-      attr('op365_active', { kind: 'bool' }),
-      attr('op365_parentid', { kind: 'lookup', targets: ['op365_project'] }),
+      attr('demo_name'),
+      attr('demo_budget', { kind: 'decimal' }),
+      attr('demo_active', { kind: 'bool' }),
+      attr('demo_parentid', { kind: 'lookup', targets: ['demo_project'] }),
     ];
-    const result = formParameterValues(columns, ['op365_name', 'op365_budget', 'op365_parentid', 'op365_active'], { ...state.extraqs, op365_active: '1', other: 'x', op365_budget2: '' }, () => 'op365_parentid');
+    const result = formParameterValues(columns, ['demo_name', 'demo_budget', 'demo_parentid', 'demo_active'], { ...state.extraqs, demo_active: '1', other: 'x', demo_budget2: '' }, () => 'demo_parentid');
     // Parameter names in any case, the lookup's name and type included.
-    const mixed = formParameterValues(columns, ['op365_parentid'], { OP365_ParentId: ID, op365_ParentIdName: 'Parent', OP365_PARENTIDTYPE: 'op365_project' }, () => 'op365_parentid');
-    expect(mixed).toEqual({ values: { op365_parentid: { id: ID, name: 'Parent', target: 'op365_project', nav: 'op365_parentid' } }, ignored: [] });
+    const mixed = formParameterValues(columns, ['demo_parentid'], { DEMO_ParentId: ID, demo_ParentIdName: 'Parent', DEMO_PARENTIDTYPE: 'demo_project' }, () => 'demo_parentid');
+    expect(mixed).toEqual({ values: { demo_parentid: { id: ID, name: 'Parent', target: 'demo_project', nav: 'demo_parentid' } }, ignored: [] });
     expect(result.values).toEqual({
-      op365_name: 'From script',
-      op365_budget: '12.5',
-      op365_active: true,
-      op365_parentid: { id: ID, name: 'Parent', target: 'op365_project', nav: 'op365_parentid' },
+      demo_name: 'From script',
+      demo_budget: '12.5',
+      demo_active: true,
+      demo_parentid: { id: ID, name: 'Parent', target: 'demo_project', nav: 'demo_parentid' },
     });
-    expect(result.ignored).toEqual(['other', 'op365_budget2']);
+    expect(result.ignored).toEqual(['other', 'demo_budget2']);
   });
 
   it('navigate_to_entitylist_inline', async () => {
     const { nav, urls } = setup();
-    await expect(nav.navigateTo!({ pageType: 'entitylist', entityName: 'op365_goodsreceipt' })).resolves.toBeUndefined();
-    expect(parseMainAspx(new URL(urls[0]!, 'http://x').search)).toEqual({ appId: APP, pageType: 'entitylist', etn: 'op365_goodsreceipt' });
+    await expect(nav.navigateTo!({ pageType: 'entitylist', entityName: 'demo_goodsreceipt' })).resolves.toBeUndefined();
+    expect(parseMainAspx(new URL(urls[0]!, 'http://x').search)).toEqual({ appId: APP, pageType: 'entitylist', etn: 'demo_goodsreceipt' });
     await nav.navigateTo!({ pageType: 'entitylist', entityName: 'account', viewId: `{${FORM}}`, viewType: 'userquery' }, { target: 1 });
     expect(parseMainAspx(new URL(urls[1]!, 'http://x').search)).toMatchObject({ viewId: FORM, viewType: 4230 });
     await nav.navigateTo!({ pageType: 'entityrecord', entityName: 'account', entityId: ID });
     expect(urls[2]).toContain(`pagetype=entityrecord&etn=account&id=${ID}`);
-    await nav.navigateTo!({ pageType: 'webresource', webresourceName: 'op365_/pages/decision.html', data: 'a=1&b=2' });
-    expect(parseMainAspx(new URL(urls[3]!, 'http://x').search)).toMatchObject({ pageType: 'webresource', name: 'op365_/pages/decision.html', data: 'a=1&b=2' });
+    await nav.navigateTo!({ pageType: 'webresource', webresourceName: 'demo_/pages/decision.html', data: 'a=1&b=2' });
+    expect(parseMainAspx(new URL(urls[3]!, 'http://x').search)).toMatchObject({ pageType: 'webresource', name: 'demo_/pages/decision.html', data: 'a=1&b=2' });
     // Learn: a list opens inline only; dashboards and custom pages are not in this version.
     await expect(nav.navigateTo!({ pageType: 'entitylist', entityName: 'account' }, { target: 2 })).rejects.toThrow('inline');
     await expect(nav.navigateTo!({ pageType: 'dashboard' })).rejects.toThrow('not available in this version');
@@ -135,7 +135,7 @@ describe('Xrm.Navigation', () => {
   it('dialog_window_close_closes_and_resolves', async () => {
     const { nav } = setup();
     let done = false;
-    const closed = inAct(() => nav.navigateTo!({ pageType: 'webresource', webresourceName: 'op365_/pages/decision.html' }, { target: 2, title: 'Decide' })).then((v) => {
+    const closed = inAct(() => nav.navigateTo!({ pageType: 'webresource', webresourceName: 'demo_/pages/decision.html' }, { target: 2, title: 'Decide' })).then((v) => {
       done = true;
       return v;
     });
@@ -155,7 +155,7 @@ describe('Xrm.Navigation', () => {
 
   it('dialog_window_close_is_installed_before_the_page_has_loaded', async () => {
     const { nav } = setup();
-    const closed = inAct(() => nav.navigateTo!({ pageType: 'webresource', webresourceName: 'op365_/pages/decision.html' }, { target: 2, title: 'Decide' }));
+    const closed = inAct(() => nav.navigateTo!({ pageType: 'webresource', webresourceName: 'demo_/pages/decision.html' }, { target: 2, title: 'Decide' }));
     const dialog = await screen.findByRole('dialog', { name: 'Decide' });
     const frame = await waitFor(() => {
       const f = dialog.querySelector('iframe');
@@ -178,9 +178,9 @@ describe('Xrm.Navigation', () => {
     vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
     try {
       const { nav } = setup();
-      const closed = inAct(() => nav.navigateTo!({ pageType: 'webresource', webresourceName: 'op365_/pages/decision.html' }, { target: 2, title: 'Decide' }));
+      const closed = inAct(() => nav.navigateTo!({ pageType: 'webresource', webresourceName: 'demo_/pages/decision.html' }, { target: 2, title: 'Decide' }));
       const dialog = await screen.findByRole('dialog', { name: 'Decide' });
-      const frame = await screen.findByTitle('Web resource op365_/pages/decision.html').then((f) => f as HTMLIFrameElement);
+      const frame = await screen.findByTitle('Web resource demo_/pages/decision.html').then((f) => f as HTMLIFrameElement);
       expect(dialog.contains(frame)).toBe(true);
       const win = frame.contentWindow!;
       const native = () => undefined;
@@ -213,8 +213,8 @@ describe('Xrm.Navigation', () => {
     try {
       const { nav } = setup();
       const before = vi.getTimerCount();
-      inAct(() => nav.navigateTo!({ pageType: 'webresource', webresourceName: 'op365_/pages/decision.html' }, { target: 2, title: 'Decide' }));
-      const frame = (await screen.findByTitle('Web resource op365_/pages/decision.html')) as HTMLIFrameElement;
+      inAct(() => nav.navigateTo!({ pageType: 'webresource', webresourceName: 'demo_/pages/decision.html' }, { target: 2, title: 'Decide' }));
+      const frame = (await screen.findByTitle('Web resource demo_/pages/decision.html')) as HTMLIFrameElement;
       // A window the shell cannot change: the install never succeeds.
       Object.defineProperty(frame.contentWindow!, 'close', { value: () => undefined, configurable: false, writable: false });
       // The poll starts in an effect after the frame renders: on a slow runner it may not be running yet when the frame is found.
@@ -230,11 +230,11 @@ describe('Xrm.Navigation', () => {
   });
 
   it('dialog_missing_webresource_shows_the_message', async () => {
-    server.use(http.get('*/WebResources/op365_/pages/gone.html', () => new HttpResponse(null, { status: 404 })));
+    server.use(http.get('*/WebResources/demo_/pages/gone.html', () => new HttpResponse(null, { status: 404 })));
     const { nav } = setup();
-    inAct(() => nav.navigateTo!({ pageType: 'webresource', webresourceName: 'op365_/pages/gone.html' }, { target: 2, title: 'Gone' }));
+    inAct(() => nav.navigateTo!({ pageType: 'webresource', webresourceName: 'demo_/pages/gone.html' }, { target: 2, title: 'Gone' }));
     const dialog = await screen.findByRole('dialog', { name: 'Gone' });
-    expect(await within(dialog).findByText('The web resource op365_/pages/gone.html does not exist or you do not have access to it.')).toBeInTheDocument();
+    expect(await within(dialog).findByText('The web resource demo_/pages/gone.html does not exist or you do not have access to it.')).toBeInTheDocument();
     expect(dialog.querySelector('iframe')).toBeNull();
   });
 
@@ -249,7 +249,7 @@ describe('Xrm.Navigation', () => {
     let done = false;
     const closed = inAct(() =>
       nav.navigateTo!(
-        { pageType: 'webresource', webresourceName: 'op365_/pages/decision.html', data: 'action=x&id=1' },
+        { pageType: 'webresource', webresourceName: 'demo_/pages/decision.html', data: 'action=x&id=1' },
         { target: 2, position: 1, width: { value: 480, unit: 'px' }, height: 320, title: 'Reject' },
       ),
     ).then((v) => {
@@ -262,7 +262,7 @@ describe('Xrm.Navigation', () => {
       expect(f).not.toBeNull();
       return f!;
     });
-    expect(frame.getAttribute('src')).toBe('/WebResources/op365_/pages/decision.html?data=action%3Dx%26id%3D1');
+    expect(frame.getAttribute('src')).toBe('/WebResources/demo_/pages/decision.html?data=action%3Dx%26id%3D1');
     expect(dialog.style.width).toBe('480px');
     expect(dialog.style.height).toBe('320px');
     expect(done).toBe(false);
@@ -312,12 +312,12 @@ describe('Xrm.Navigation', () => {
     expect(opened[1]!.url).toBe(`${location.origin}/relative/page`);
 
     const openWebResource = nav.openWebResource as unknown as (name: string, o?: unknown, data?: string) => void;
-    openWebResource('op365_/pages/receipt.html', { width: 600 }, 'id=1');
-    expect(opened[2]).toEqual({ url: '/WebResources/op365_/pages/receipt.html?data=id%3D1', target: '_blank', features: 'width=600' });
+    openWebResource('demo_/pages/receipt.html', { width: 600 }, 'id=1');
+    expect(opened[2]).toEqual({ url: '/WebResources/demo_/pages/receipt.html?data=id%3D1', target: '_blank', features: 'width=600' });
     expect(() => openWebResource('javascript:alert(1)')).toThrow('not a web resource name');
     // Learn: other parameters come appended to the name; the query is not part of the name.
-    openWebResource('op365_/pages/receipt.html?typename=account', undefined, 'id=1');
-    expect(opened[3]!.url).toBe('/WebResources/op365_/pages/receipt.html?typename=account&data=id%3D1');
+    openWebResource('demo_/pages/receipt.html?typename=account', undefined, 'id=1');
+    expect(opened[3]!.url).toBe('/WebResources/demo_/pages/receipt.html?typename=account&data=id%3D1');
     expect(() => (nav.openFile as unknown as () => void)()).toThrow('Xrm.Navigation.openFile is not available in this version');
   });
 

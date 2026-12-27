@@ -30,12 +30,12 @@ namespace Xrmd.Integration.Tests;
 /// The probes of the solution import, written on the code before the import's row writes move onto the model (S.2g2a, Decision 6):
 /// what an import answers and leaves in an organization on the Microsoft SDK (<c>import.txt</c>) and in one on the xrmverse SDK
 /// (<c>import-sdk-free.txt</c>), and what the importer hands the core and the metadata store (<c>core-calls.txt</c>,
-/// <c>store-calls.txt</c>); the OpenProject365 export, which is not public, has a file of its own (<c>import-openproject365.txt</c>).
+/// <c>store-calls.txt</c>); a real export that is not public has a file of its own, written by a test that stays private.
 /// Each probe writes its own files under <c>tests/fixtures/solution-transfer-golden/</c> (<see cref="CoreDump.AssertGolden"/>: written
 /// once, never rewritten). Every test runs on organization databases of its own, dropped when the test ends.
 /// </summary>
 [Collection("xrmd")]
-public sealed class SolutionImportProbeTests(XrmdFixture fx, Xunit.Abstractions.ITestOutputHelper output)
+public sealed partial class SolutionImportProbeTests(XrmdFixture fx, Xunit.Abstractions.ITestOutputHelper output)
 {
     private const string Golden = "solution-transfer-golden";
     private const string Api = "/api/data/v9.2/";
@@ -969,77 +969,5 @@ public sealed class SolutionImportProbeTests(XrmdFixture fx, Xunit.Abstractions.
         var secondGolden = GoldenText(fixtures, new StringBuilder(core.ToString()).Append("\u0001").Append(stored)).Split('\u0001');
         AssertGoldens(("core-calls.txt", golden[0] + secondGolden[0]), ("store-calls.txt", golden[1] + secondGolden[1]));
         Timed(clock, nameof(Import_calls_are_todays));
-    }
-
-    // ==== Imports_of_openproject365_are_todays ======================================================================================
-
-    /// <summary>
-    /// <c>import-openproject365.txt</c> (the export is not public: this test is skipped where it is missing): the import of
-    /// <c>OpenProject365_1_0_1_1.zip</c> over the Web API in an organization on the Microsoft SDK, then the rows; the same import through
-    /// <see cref="SolutionImporter.ImportInOwnTransactionAsync"/> on a recorded importer in a second organization (the core calls and the
-    /// store calls); the import in an organization on the xrmverse SDK, then the rows. A line longer than 400 characters is written
-    /// as its start, its length and its digest (<see cref="Compact"/>), so that the file stays small.
-    /// </summary>
-    [OpenProject365Fact]
-    public async Task Imports_of_openproject365_are_todays()
-    {
-        var clock = Stopwatch.StartNew();
-        var file = ("OpenProject365_1_0_1_1.zip", RealExport("OpenProject365_1_0_1_1.zip"));
-        var body = new JsonObject { ["CustomizationFile"] = Convert.ToBase64String(file.Item2) };
-        var text = new StringBuilder();
-        Org org;
-        await using (var kit = await CoreScenarioKit.StartAsync(fx, ownDatabase: true))
-        {
-            using var client = kit.CreateClient();
-            org = new Org(fx, kit.Services, kit.ConnectionString, client, 800, 899);
-            await org.StartAsync();
-            var dump = new WebApiComputeProbeTests.Dump(fx, client);
-            dump.Section("an organization on the Microsoft SDK");
-            dump.Text.Append(await org.NoteAsync());
-            dump.Text.Append(await org.RowsAsync());
-            var job = org.Take("import job 1");
-            body["ImportJobId"] = job.ToString("D");
-            await PostAsync(org, dump, "ImportSolution OpenProject365_1_0_1_1.zip", "ImportSolution", body);
-            text.Append(dump.Text);
-        }
-        await using (var kit = await CoreScenarioKit.StartAsync(fx, ownDatabase: true))
-        {
-            var calls = new List<string>();
-            var storeCalls = new List<string>();
-            await using var scope = kit.Services.CreateAsyncScope();
-            var importer = ActivatorUtilities.CreateInstance<SolutionImporter>(scope.ServiceProvider,
-                MetadataWriteRecorder.Wrap(kit.Store, storeCalls), new CoreCallRecorder(scope.ServiceProvider.GetRequiredService<IPipelineCore>(), calls));
-            string answer;
-            try
-            {
-                var result = await importer.ImportInOwnTransactionAsync(kit.Caller, file.Item2, new ImportOptions(org.Take("import job 2"), false, false), default);
-                answer = $"OK: import job {result.ImportJobId:D}, solution {org.Names.Role(result.SolutionId, "solution OpenProject365")}, warnings {I(result.Warnings.Count)}";
-            }
-            catch (Exception ex)
-            {
-                answer = "fault: " + WebApiRecordProbeTests.FaultText(ex);
-            }
-            org.Names.Name(kit.Caller.UserId, "user (second organization)");
-            text.Append("==== the core calls (a second organization on the Microsoft SDK) ====\n");
-            foreach (var line in calls) text.Append(line).Append('\n');
-            text.Append("< ").Append(answer).Append('\n');
-            text.Append("==== the store calls ====\n");
-            foreach (var line in storeCalls) text.Append(line).Append('\n');
-        }
-        await using (var host = fx.WithOwnDatabase(b => b.UseSetting("Sdk:Mode", "none")))
-        {
-            using var client = host.CreateClient();
-            var sdkFree = new Org(fx, host.Services, host.Services.GetRequiredService<IConfiguration>().GetConnectionString("Org")!, client, 0, -1);
-            await sdkFree.StartAsync();
-            var dump = new WebApiComputeProbeTests.Dump(fx, client);
-            dump.Section("an organization on the xrmverse SDK");
-            dump.Text.Append(await sdkFree.NoteAsync());
-            body["ImportJobId"] = org.Take("import job 3").ToString("D");
-            sdkFree.Names.Name(Fixed(802), "import job 3");
-            await PostAsync(sdkFree, dump, "ImportSolution OpenProject365_1_0_1_1.zip", "ImportSolution", body);
-            text.Append(sdkFree.Names.Normalize(Files(dump.Text.ToString(), [file])));
-        }
-        CoreDump.AssertGolden("import-openproject365.txt", Compact(GoldenText(org, text, file)), Golden);
-        Timed(clock, nameof(Imports_of_openproject365_are_todays));
     }
 }

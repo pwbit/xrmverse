@@ -11,20 +11,9 @@ namespace Xrmd.Solution.Tests;
 /// parameters and response properties in folders of their own, read into <see cref="PackageCustomApi"/> and written back
 /// with what xrmverse does not model (<c>iscustomizable</c>, the label sets, any unknown child) in place.
 /// </summary>
-public class CustomApiXmlTests
+public partial class CustomApiXmlTests
 {
     private const string Folder = "customapis/";
-
-    private static byte[] RealExport() =>
-        File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "fixtures", "solutions", "RealExports", "OpenProject365_1_0_1_1.zip"));
-
-    private static SolutionPackage ReadRealExport()
-    {
-        var (solution, customizations, files) = SolutionZip.Read(RealExport());
-        // Autonumber columns are refused (issue #38) before anything else is read: drop their formats.
-        foreach (var format in customizations.Descendants("AutoNumberFormat").ToList()) format.Remove();
-        return CustomizationsReader.Read(solution, customizations, files);
-    }
 
     /// <summary>The fixture solution with <paramref name="extra"/> archive entries added (text, UTF-8).</summary>
     private static SolutionPackage ReadWith(params (string Path, string Content)[] extra)
@@ -79,48 +68,6 @@ public class CustomApiXmlTests
     private static string ParameterPath(string api, string parameter) =>
         $"customapis/{api}/customapirequestparameters/{parameter}/customapirequestparameter.xml";
 
-    [OpenProject365Fact]
-    public void Real_export_custom_apis_are_read()
-    {
-        var package = ReadRealExport();
-
-        var apis = package.CustomApis!;
-        apis.Should().HaveCount(27);
-        apis.Sum(a => a.RequestParameters.Count).Should().Be(32);
-        apis.Sum(a => a.ResponseProperties.Count).Should().Be(23);
-        package.KeptFiles!.Keys.Should().NotContain(k => k.StartsWith(Folder, StringComparison.OrdinalIgnoreCase));
-        apis.Count(a => a.BindingType == 1).Should().Be(20);
-        apis.SelectMany(a => a.ResponseProperties).Should().OnlyContain(p => p.IsOptional == null);
-
-        var labour = apis.Single(a => a.UniqueName == "op365_GetLabourCost");
-        labour.IsFunction.Should().BeTrue();
-        labour.BindingType.Should().Be(0);
-        labour.BoundEntity.Should().BeNull();
-        labour.RequestParameters.Should().HaveCount(2);
-
-        var receipt = apis.Single(a => a.UniqueName == "op365_RegisterGoodsReceipt");
-        receipt.Name.Should().Be("Register Goods Receipt");
-        receipt.BindingType.Should().Be(1);
-        receipt.BoundEntity.Should().Be("op365_purchaseorder");
-        receipt.PluginTypeKey.Should().Be(new Guid("1cc5c8e2-fdcf-f111-a05b-7ced8d2d53e4"));
-        receipt.IsFunction.Should().BeFalse();
-        receipt.ExecutePrivilegeName.Should().BeNull();
-        var lines = receipt.RequestParameters.Single(p => p.UniqueName == "Lines");
-        lines.Type.Should().Be(11);
-        lines.IsOptional.Should().BeTrue();
-        lines.Name.Should().Be("op365_RegisterGoodsReceipt.Lines");
-        receipt.ResponseProperties.Single(p => p.UniqueName == "GoodsReceiptId").Type.Should().Be(12);
-        receipt.DisplayName.LocalizedLabels!.Single(l => l.LanguageCode == 1031).Label.Should().Be("Wareneingang erfassen");
-        receipt.DisplayName.UserLocalizedLabel!.Label.Should().Be("Register Goods Receipt");
-        receipt.Description.LocalizedLabels.Should().HaveCount(4);
-
-        // Kept: the modelled children are markers, iscustomizable and the label sets stay as they are.
-        receipt.Kept!.Element("iscustomizable")!.Value.Should().Be("1");
-        receipt.Kept!.Element("displayname")!.Elements("label").Should().HaveCount(4);
-        UnmodelledXml.IsMarker(receipt.Kept!.Element("bindingtype")!).Should().BeTrue();
-        UnmodelledXml.IsMarker(lines.Kept!.Element("type")!).Should().BeTrue();
-    }
-
     [Fact]
     public void Both_plugin_type_reference_forms_are_read()
     {
@@ -165,21 +112,6 @@ public class CustomApiXmlTests
 
         Normalized(files[ApiPath("xv_Sample")]).Should().Be(Normalized(Encoding.UTF8.GetBytes(SampleApi)));
         Normalized(files[ParameterPath("xv_Sample", "Subject")]).Should().Be(Normalized(Encoding.UTF8.GetBytes(SampleParameter)));
-    }
-
-    [OpenProject365Fact]
-    public void Custom_api_files_round_trip()
-    {
-        var (_, _, original) = SolutionZip.Read(RealExport());
-        var package = ReadRealExport();
-
-        var written = CustomizationsWriter.Files(package);
-
-        var expected = original.Where(f => f.Key.StartsWith(Folder, StringComparison.Ordinal)).ToList();
-        expected.Should().HaveCount(27 + 32 + 23);
-        written.Keys.Where(k => k.StartsWith(Folder, StringComparison.Ordinal)).Should().BeEquivalentTo(expected.Select(f => f.Key));
-        foreach (var (path, content) in expected)
-            Normalized(written[path]).Should().Be(Normalized(content), "{0} is written back as it was read", path);
     }
 
     [Fact]

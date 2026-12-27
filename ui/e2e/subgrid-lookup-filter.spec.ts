@@ -255,7 +255,7 @@ test.beforeAll(async () => {
   ids.a = await create(admin, 'accounts', { name: ACCOUNT_A });
   ids.b = await create(admin, 'accounts', { name: ACCOUNT_B });
   ids.holder = await create(admin, 'accounts', { name: HOLDER, 'parentaccountid@odata.bind': `/accounts(${ids.a})` });
-  // OpenProject365's plug-in on the create of a contact reads a table xrmverse does not have (known issue #172): when an
+  // The real export's plug-in on the create of a contact reads a table xrmverse does not have (known issue #172): when an
   // earlier spec of this run imported it, its step is off while the contacts are made, and on again after.
   const steps = await json<{ value: { sdkmessageprocessingstepid: string; statecode: number }[] }>(
     admin,

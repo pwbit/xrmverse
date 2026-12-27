@@ -12,7 +12,7 @@ namespace Xrmd.Solution.Tests;
 /// (<c>EntityName</c>, <c>AttributeName</c>, <c>CanRead</c>, <c>CanUpdate</c>, <c>CanCreate</c>, <c>CanReadUnmasked</c>), the
 /// shape of a real Dataverse export.
 /// </summary>
-public class FieldSecurityProfileXmlTests
+public partial class FieldSecurityProfileXmlTests
 {
     private static readonly Guid ProfileId = new("2d3c1b4a-5e6f-4a1b-9c2d-3e4f5a6b7c80");
 
@@ -77,23 +77,6 @@ public class FieldSecurityProfileXmlTests
         var again = CustomizationsReader.Read(s, c, f);
         again.FieldSecurityProfiles.Should().BeEquivalentTo(package.FieldSecurityProfiles);
         XmlNormalizer.Normalize(CustomizationsWriter.Write(again).Customizations).Should().Be(XmlNormalizer.Normalize(writtenCustomizations));
-    }
-
-    [OpenProject365Fact]
-    public void The_profile_of_a_real_export_is_read()
-    {
-        var zip = File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "fixtures", "solutions", "RealExports", "OpenProject365_1_0_1_1.zip"));
-        var (solution, customizations, files) = SolutionZip.Read(zip);
-        // Autonumber columns are refused (issue #38) before the profiles are reached: drop their formats.
-        foreach (var format in customizations.Descendants("AutoNumberFormat").ToList()) format.Remove();
-
-        var profile = CustomizationsReader.Read(solution, customizations, files).FieldSecurityProfiles.Should().ContainSingle().Subject;
-
-        profile.Id.Should().Be(new Guid("85a50f28-d6cf-f111-a05b-7ced8d2d53e4"));
-        profile.Name.Should().Be("OP365 Cost Visibility");
-        profile.Permissions.Should().HaveCount(9);
-        profile.Permissions.Should().ContainEquivalentOf(new PackageFieldPermission("op365_resource", "op365_hourlycost", 4, 4, 4, 0));
-        profile.Permissions.Should().ContainEquivalentOf(new PackageFieldPermission("op365_agentproposal", "op365_evidence", 4, 4, 0, 0));
     }
 
     [Fact]

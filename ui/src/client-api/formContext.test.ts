@@ -121,7 +121,7 @@ describe('formContext', () => {
   });
 
   it('form_selector_items_and_navigate_switches_form', async () => {
-    // The OpenProject365 account script: find the item by id and navigate to it.
+    // The pattern of a real account script: find the item by id and navigate to it.
     const customer = { ...simpleForm([field('xv_name')]), id: 'f83260a8-d6cf-f111-a05b-7ced8d2d53e4', name: 'Customer' };
     const supplier = { ...simpleForm([field('xv_name')]), id: '2c3360a8-d6cf-f111-a05b-7ced8d2d53e4', name: 'Supplier' };
     const m = mountForm(customer, contextOf([name], RECORD), { forms: [customer, supplier] });

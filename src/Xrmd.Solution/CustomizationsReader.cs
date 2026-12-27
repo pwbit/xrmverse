@@ -1196,7 +1196,7 @@ public static class CustomizationsReader
         /// The <c>Workflows</c> node (plan 2.14, rulings W2 and W22): each <c>Workflow</c> of category 0, 2 or 3 is a
         /// <see cref="PackageWorkflow"/> with its XAML file; any other child (another category, or a process without a
         /// <c>Category</c>, which cannot be classified) stays in the kept node. A node with no process of those categories is kept as
-        /// it is (OpenProject365's modern flows).
+        /// it is (the modern flows of a real export).
         /// </summary>
         private void ReadWorkflows(XElement node)
         {

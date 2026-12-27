@@ -1177,7 +1177,7 @@ describe('RecordPage form events', { timeout: RECORD_PAGE_TIMEOUT }, () => {
   });
 
   it('form_selector_navigate_switches_form_from_onload', async () => {
-    // The OpenProject365 account script: OnLoad opens the form the record belongs on.
+    // The pattern of a real account script: OnLoad opens the form the record belongs on.
     host().__log = [];
     setLibraryLoader(
       sourceLoader({
@@ -1202,7 +1202,7 @@ describe('RecordPage form events', { timeout: RECORD_PAGE_TIMEOUT }, () => {
   });
 
   it('xrm_installed_in_the_script_host_and_on_the_shell_while_the_app_is_open', async () => {
-    // The OpenProject365 pattern: OnLoad reads the user's language through Xrm, and Xrm.Page is the form being loaded.
+    // The pattern of a real solution: OnLoad reads the user's language through Xrm, and Xrm.Page is the form being loaded.
     host().__log = [];
     setLibraryLoader(
       sourceLoader({

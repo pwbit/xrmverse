@@ -283,7 +283,7 @@ per parameter; for a table-bound API, `Target` is an `EntityReference` to a reco
 From a plug-in it is an ordinary `Execute` of its organization service:
 
 ```csharp
-var response = service.Execute(new OrganizationRequest("op365_ExpireAgentProposals"));
+var response = service.Execute(new OrganizationRequest("demo_ExpireAgentProposals"));
 var count = (int)response.Results["Count"];
 ```
 

@@ -127,7 +127,7 @@ public class SystemSeedTests
             .Should().Be(CascadeType.Cascade);
     }
 
-    /// <summary>#122: the Dataverse column OpenProject365's TimeEntryValidate plug-in reads.</summary>
+    /// <summary>#122: the Dataverse column a plug-in of a real solution reads.</summary>
     [Fact]
     public void Systemuser_has_applicationid()
     {

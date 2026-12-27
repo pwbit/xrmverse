@@ -72,7 +72,7 @@ export interface CommandBarProps {
   leading?: Command[];
 }
 
-/** UI-1e ruling E6: the `ModernImage` names OpenProject365 uses, as Fluent 20 bundled icons
+/** UI-1e ruling E6: the `ModernImage` names a real solution export uses, as Fluent 20 bundled icons
  * (regular, filled on hover; filled in the modern renderer); any other name has no icon. */
 const AcceptIcon = bundleIcon(Checkmark20Filled, Checkmark20Regular);
 const DismissIcon = bundleIcon(Dismiss20Filled, Dismiss20Regular);

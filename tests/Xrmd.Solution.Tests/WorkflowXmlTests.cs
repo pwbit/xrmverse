@@ -9,7 +9,7 @@ namespace Xrmd.Solution.Tests;
 /// Plan 2.14, task 3 (rulings W2 and W22): the <c>Workflows</c> of <c>customizations.xml</c>. A process of category 0, 2 or 3 is read
 /// into a <see cref="PackageWorkflow"/> with its XAML file; any other category keeps today's kept-XML path.
 /// </summary>
-public sealed class WorkflowXmlTests
+public sealed partial class WorkflowXmlTests
 {
     private static readonly TestProcess Realtime = new("Create follow-up", "realtime-create-update", Mode: 1, CreateStage: 40,
         TriggerOnUpdate: "name,telephone1");
@@ -64,29 +64,6 @@ public sealed class WorkflowXmlTests
         var source = package.Sources![(ComponentType.Workflow, Realtime.Id.ToString("D"))];
         source.Files.Should().ContainKey(Realtime.FilePath);
         ComponentType.TableOf(ComponentType.Workflow).Should().Be("workflow");
-    }
-
-    [OpenProject365Fact]
-    public void Keeps_category_5_as_unsupported_xml()
-    {
-        // A built modern flow next to a classic one: only the classic one is read.
-        var flow = new TestProcess("Modern flow", null, Category: 5, PrimaryEntity: "none", TriggerOnCreate: false);
-        var package = Read(Realtime, flow);
-        package.Workflows.Should().ContainSingle().Which.Id.Should().Be(Realtime.Id);
-        var kept = package.Unsupported.Should().ContainSingle().Subject;
-        kept.Name.LocalName.Should().Be("Workflows");
-        kept.Elements("Workflow").Should().ContainSingle().Which.Attribute("Name")!.Value.Should().Be("Modern flow");
-        package.KeptFiles.Should().ContainKey(flow.FilePath);
-
-        // OpenProject365's nine modern flows: the Workflows node is kept as it is today, their JSON files are kept entries.
-        var (solution, customizations, files) = SolutionZip.Read(
-            File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "fixtures", "solutions", "RealExports", "OpenProject365_1_0_1_1.zip")));
-        var real = CustomizationsReader.Read(solution, customizations, files);
-        real.Workflows.Should().BeEmpty();
-        var workflows = real.Unsupported.Single(u => u.Name.LocalName == "Workflows");
-        XNode.DeepEquals(workflows, customizations.Root!.Element("Workflows")).Should().BeTrue("the node is kept unchanged");
-        workflows.Elements("Workflow").Should().HaveCount(9).And.OnlyContain(w => w.Element("Category")!.Value == "5");
-        real.KeptFiles!.Keys.Count(k => k.StartsWith("Workflows/", StringComparison.Ordinal)).Should().Be(9);
     }
 
     [Fact]

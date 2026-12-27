@@ -269,7 +269,7 @@ export function formParameterValues(
   const lookupParts = new Set([...byName.values()].filter((a) => a.kind === 'lookup').flatMap((a) => [`${a.logicalName}name`, `${a.logicalName}type`]));
   const values: FormValues = {};
   const ignored: string[] = [];
-  // Parameter names are matched without case, as the column names are (`op365_ParentIdName` is `op365_parentidname`).
+  // Parameter names are matched without case, as the column names are (`demo_ParentIdName` is `demo_parentidname`).
   const lower = Object.fromEntries(Object.entries(params).map(([k, v]) => [k.toLowerCase(), v]));
   for (const [key, raw] of Object.entries(params)) {
     const name = key.toLowerCase();

@@ -196,7 +196,7 @@ public sealed partial class MetadataStore
     /// <summary>
     /// Saves the relationship from <c>transactioncurrency</c> to the currency lookup of <paramref name="entityLogicalName"/> (ruling
     /// X4): <see cref="CurrencySchema.RelationshipName"/>, Delete Restrict and every other cascade NoCascade, referencing navigation
-    /// property <c>transactioncurrencyid</c> (#183: what Dataverse answers for <c>op365_project</c> and what Learn lists for its
+    /// property <c>transactioncurrencyid</c> (#183: what Dataverse answers for a custom table and what Learn lists for its
     /// tables), not custom. Called in the session that gives the table its currency pair. Idempotent: a relationship already saved
     /// for the lookup is kept as it is.
     /// </summary>

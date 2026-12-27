@@ -114,7 +114,7 @@ const DEFAULT_SCHEMA_NAMES: Record<string, string> = {
   account: 'Account',
   contact: 'Contact',
   role: 'Role',
-  op365_project: 'op365_Project',
+  demo_project: 'demo_Project',
 };
 
 /** Signs in a user (dev token) and answers the requests of the app picker and the app shell. Returns the paths read. */

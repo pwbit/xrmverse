@@ -5,14 +5,14 @@ import { subgridFetchXml, subgridLookupFetchXml } from './subgridQuery';
 
 const PROJECT = 'cccccccc-0000-0000-0000-000000000003';
 
-// OpenProject365's op365_project_timeentry_projectid: op365_TimeEntry.op365_ProjectId references op365_Project.
+// The demo_ sample relationship demo_project_timeentry_projectid: demo_TimeEntry.demo_ProjectId references demo_Project.
 const projectTimeEntries: LookupRelationship = {
-  schemaName: 'op365_project_timeentry_projectid',
-  referencingEntity: 'op365_timeentry',
-  referencingAttribute: 'op365_projectid',
-  referencedEntity: 'op365_project',
+  schemaName: 'demo_project_timeentry_projectid',
+  referencingEntity: 'demo_timeentry',
+  referencingAttribute: 'demo_projectid',
+  referencedEntity: 'demo_project',
 };
-const VIEW = `<fetch version="1.0" mapping="logical"><entity name="op365_timeentry"><attribute name="op365_hours" /><attribute name="op365_timeentryid" /><order attribute="op365_hours" descending="false" /></entity></fetch>`;
+const VIEW = `<fetch version="1.0" mapping="logical"><entity name="demo_timeentry"><attribute name="demo_hours" /><attribute name="demo_timeentryid" /><order attribute="demo_hours" descending="false" /></entity></fetch>`;
 
 const root = (xml: string) => parseXml(xml).documentElement;
 const entityOf = (xml: string) => root(xml).getElementsByTagName('entity')[0]!;
@@ -25,7 +25,7 @@ describe('subgridFetchXml', () => {
     expect(filters).toHaveLength(1);
     const conditions = kids(filters[0]!, 'condition');
     expect(conditions).toHaveLength(1);
-    expect(conditions[0]!.getAttribute('attribute')).toBe('op365_projectid');
+    expect(conditions[0]!.getAttribute('attribute')).toBe('demo_projectid');
     expect(conditions[0]!.getAttribute('operator')).toBe('eq');
     expect(conditions[0]!.getAttribute('value')).toBe(PROJECT);
     // The view's attributes and order stay.
@@ -94,11 +94,11 @@ describe('subgridFetchXml', () => {
   });
 
   it('view_of_another_table_fails_explicitly', () => {
-    expect(() => subgridFetchXml(`<fetch><entity name="account"/></fetch>`, projectTimeEntries, PROJECT)).toThrow(/op365_timeentry/);
+    expect(() => subgridFetchXml(`<fetch><entity name="account"/></fetch>`, projectTimeEntries, PROJECT)).toThrow(/demo_timeentry/);
   });
 
   it('existing_filter_is_kept_and_anded', () => {
-    const view = `<fetch><entity name="op365_timeentry"><attribute name="op365_hours"/><filter type="or"><condition attribute="statecode" operator="eq" value="0"/><condition attribute="op365_hours" operator="gt" value="1"/></filter></entity></fetch>`;
+    const view = `<fetch><entity name="demo_timeentry"><attribute name="demo_hours"/><filter type="or"><condition attribute="statecode" operator="eq" value="0"/><condition attribute="demo_hours" operator="gt" value="1"/></filter></entity></fetch>`;
     const entity = entityOf(subgridFetchXml(view, projectTimeEntries, PROJECT));
     const filters = kids(entity, 'filter');
     expect(filters).toHaveLength(1);
@@ -107,7 +107,7 @@ describe('subgridFetchXml', () => {
     const inner = kids(filters[0]!, 'filter')[0]!;
     expect(inner.getAttribute('type')).toBe('or');
     expect(kids(inner, 'condition')).toHaveLength(2);
-    expect(kids(filters[0]!, 'condition')[0]!.getAttribute('attribute')).toBe('op365_projectid');
+    expect(kids(filters[0]!, 'condition')[0]!.getAttribute('attribute')).toBe('demo_projectid');
   });
 
   it('record_id_is_escaped', () => {

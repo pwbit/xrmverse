@@ -405,7 +405,7 @@ in a restore mode (no `solution`, `solutioncomponent` or `importjob` rows, no Ac
 - Environment variables (`environmentvariabledefinitions/{schemaname}/`, component type **380**, #167): applied after the
   custom APIs. Each `environmentvariabledefinition.xml` becomes an `environmentvariabledefinition` row, found by `schemaname`
   without regard to case and updated (its `schemaname` stays as stored), else created with an id derived from the name. It is
-  a component of the solution whether or not `solution.xml` lists it under `RootComponents` (the OpenProject365 export lists
+  a component of the solution whether or not `solution.xml` lists it under `RootComponents` (a real export lists
   none), and it is layered like the other row components: a managed uninstall deletes it, and its value with it (Delete
   Cascade); uninstalling an upper managed solution restores the definition of the layer below, leaving the value as it is.
   The base language's labels fill `displayname` and `description`; every label, `iscustomizable` and any element xrmverse
@@ -425,7 +425,7 @@ in a restore mode (no `solution`, `solutioncomponent` or `importjob` rows, no Ac
   `version`), `compatibledatatypes` (the `of-type` of each bound property, comma-joined, then `dataset` for a control with a
   `data-set`), and the `<CustomControl>` element kept for the export. Every file of the manifest's folder (the manifest
   included) replaces the control's files, byte for byte, so a re-import with a new bundle serves the new one. It is a component
-  of the solution (listed under `RootComponents` by name, as in the OpenProject365 export) and is layered like a web resource:
+  of the solution (listed under `RootComponents` by name, as in a real export) and is layered like a web resource:
   a managed uninstall deletes the row and its files, and uninstalling an upper managed solution restores the control and the
   files of the layer below. The `Controls/` entries are no longer kept unread, and no warning names them. The table is written
   only by the import (see [System tables](system-tables.md)). A file whose path, relative to the manifest's folder, is longer

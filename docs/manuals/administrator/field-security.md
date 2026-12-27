@@ -172,8 +172,7 @@ imported in `customizations.xml` under `FieldSecurityProfiles`. Each `FieldSecur
 `name`, `description` and `fieldsecurityprofileid` and holds its `FieldPermission` elements in a `FieldPermissions`
 element. A permission's values are child elements, in this order: `EntityName`, `AttributeName`, `CanRead`,
 `CanUpdate`, `CanCreate`, `CanReadUnmasked`; `CanRead`, `CanUpdate` and `CanCreate` are 0 or 4, and `CanReadUnmasked` is
-imported as 0. This shape is confirmed against a real unmanaged Dataverse export
-(`tests/fixtures/solutions/RealExports/OpenProject365_1_0_1_1.zip`). Only the group names of a profile in the import log
+imported as 0. This shape is confirmed against a real unmanaged Dataverse export. Only the group names of a profile in the import log
 (`fieldSecurityProfiles`, `fieldSecurityProfile`) are not yet compared with Dataverse (checklist). On import:
 
 - a solution that carries profiles needs the create and write privileges on `fieldsecurityprofile` and `fieldpermission`

@@ -1,14 +1,14 @@
-// Helpers shared by formXml.test.ts and formXml.op365.test.ts (the tests on the OpenProject365 forms, kept out of the
-// public copy of the repository, see eng/public-export/manifest.txt).
+// Helpers shared by formXml.test.ts and the tests on the forms of the reference solution export (kept out of the public
+// copy of the repository, see eng/public-export/manifest.txt).
 import type { Cell, FormModel } from '../model/form';
 import { parseFormXml } from './formXml';
 
-/** A systemform row with the form XML <paramref formxml>: an OpenProject365 project main form unless overridden. */
+/** A systemform row with the form XML <paramref formxml>: a project main form of the demo_ sample unless overridden. */
 export function parseForm(name: string, formxml: string, over: Record<string, unknown> = {}): FormModel {
   return parseFormXml({
     systemformid: '{00000000-0000-0000-0000-000000000001}',
     name: name,
-    objecttypecode: 'op365_project',
+    objecttypecode: 'demo_project',
     type: 2,
     isdefault: false,
     formxml,

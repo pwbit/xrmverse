@@ -21,7 +21,7 @@ const ORG = 'eeeeeeee-0000-0000-0000-000000000001';
 const CURRENCY = 'ffffffff-0000-0000-0000-000000000001';
 const NODE = '33333333-0000-0000-0000-000000000001';
 
-const app: AppModel = { id: 'aaaaaaaa-0000-0000-0000-0000000000a1', uniqueName: 'op365_Projects', name: 'Projects', clientType: 4, components: { entities: [], views: [], forms: [] } };
+const app: AppModel = { id: 'aaaaaaaa-0000-0000-0000-0000000000a1', uniqueName: 'demo_Projects', name: 'Projects', clientType: 4, components: { entities: [], views: [], forms: [] } };
 const user: CurrentUser = {
   id: USER,
   name: 'Ursula User',
@@ -106,7 +106,7 @@ describe('Xrm.Utility', () => {
     expect((gc.getVersion as () => string)()).toBe('9.2.0.0');
     expect((gc.getCurrentAppUrl as () => string)()).toBe(`${location.origin}/main.aspx?appid=${app.id}`);
     await expect((gc.getCurrentAppName as () => Promise<string>)()).resolves.toBe('Projects');
-    await expect((gc.getCurrentAppProperties as () => Promise<Rec>)()).resolves.toMatchObject({ appId: app.id, displayName: 'Projects', uniqueName: 'op365_Projects' });
+    await expect((gc.getCurrentAppProperties as () => Promise<Rec>)()).resolves.toMatchObject({ appId: app.id, displayName: 'Projects', uniqueName: 'demo_Projects' });
     expect((gc.prependOrgName as (p: string) => string)('/WebResources/x.js')).toBe('/WebResources/x.js');
     window.history.replaceState(null, '', '/main.aspx?appid=1&pagetype=entityrecord&etn=account');
     expect((gc.getQueryStringParameters as () => Rec)()).toEqual({ appid: '1', pagetype: 'entityrecord', etn: 'account' });
@@ -140,28 +140,28 @@ describe('Xrm.Utility', () => {
     mockApps();
     const searches: URLSearchParams[] = [];
     server.use(
-      onPath('get', "EntityDefinitions(LogicalName='op365_wbsnode')", () =>
-        HttpResponse.json({ EntitySetName: 'op365_wbsnodes', PrimaryIdAttribute: 'op365_wbsnodeid', PrimaryNameAttribute: 'op365_name' }),
+      onPath('get', "EntityDefinitions(LogicalName='demo_wbsnode')", () =>
+        HttpResponse.json({ EntitySetName: 'demo_wbsnodes', PrimaryIdAttribute: 'demo_wbsnodeid', PrimaryNameAttribute: 'demo_name' }),
       ),
-      http.get('*/api/data/v9.2/op365_wbsnodes', ({ request }) => {
+      http.get('*/api/data/v9.2/demo_wbsnodes', ({ request }) => {
         searches.push(new URL(request.url).searchParams);
-        return HttpResponse.json({ value: [{ op365_wbsnodeid: NODE, op365_name: 'Design' }] });
+        return HttpResponse.json({ value: [{ demo_wbsnodeid: NODE, demo_name: 'Design' }] });
       }),
     );
     const { xrm, dialogs } = makeXrm();
     render(createElement(Providers, null, createElement(NotificationsProvider, null, createElement(DialogHostView, { host: dialogs }))));
     const picked = inAct(() => utility(xrm).lookupObjects!({
-      entityTypes: ['op365_wbsnode'],
-      filters: [{ entityLogicalName: 'op365_wbsnode', filterXml: '<filter><condition attribute="op365_projectid" operator="eq" value="x"/></filter>' }],
+      entityTypes: ['demo_wbsnode'],
+      filters: [{ entityLogicalName: 'demo_wbsnode', filterXml: '<filter><condition attribute="demo_projectid" operator="eq" value="x"/></filter>' }],
     })) as Promise<unknown>;
     await userEvent.click(await screen.findByRole('option', { name: 'Design' }));
     await userEvent.click(screen.getByRole('button', { name: 'Add' }));
-    await expect(picked).resolves.toEqual([{ id: `{${NODE.toUpperCase()}}`, name: 'Design', entityType: 'op365_wbsnode' }]);
+    await expect(picked).resolves.toEqual([{ id: `{${NODE.toUpperCase()}}`, name: 'Design', entityType: 'demo_wbsnode' }]);
     // The filter of the options narrows the search, as a lookup's PreSearch filter does.
-    expect(searches[0]!.get('fetchXml')).toContain('op365_projectid');
+    expect(searches[0]!.get('fetchXml')).toContain('demo_projectid');
 
     // Cancel is not a failure: an empty selection.
-    const cancelled = inAct(() => utility(xrm).lookupObjects!({ entityTypes: ['op365_wbsnode'] })) as Promise<unknown>;
+    const cancelled = inAct(() => utility(xrm).lookupObjects!({ entityTypes: ['demo_wbsnode'] })) as Promise<unknown>;
     await userEvent.click(await screen.findByRole('button', { name: 'Cancel' }));
     await expect(cancelled).resolves.toEqual([]);
     await expect(utility(xrm).lookupObjects!({ entityTypes: [] }) as Promise<unknown>).rejects.toThrow('entityTypes');
@@ -173,33 +173,33 @@ describe('Xrm.Utility', () => {
     const JOINED = '44444444-0000-0000-0000-000000000002';
     const searches: URLSearchParams[] = [];
     server.use(
-      onPath('get', "EntityDefinitions(LogicalName='op365_wbsnode')", () =>
-        HttpResponse.json({ EntitySetName: 'op365_wbsnodes', PrimaryIdAttribute: 'op365_wbsnodeid', PrimaryNameAttribute: 'op365_name' }),
+      onPath('get', "EntityDefinitions(LogicalName='demo_wbsnode')", () =>
+        HttpResponse.json({ EntitySetName: 'demo_wbsnodes', PrimaryIdAttribute: 'demo_wbsnodeid', PrimaryNameAttribute: 'demo_name' }),
       ),
       onPath('get', `savedqueries(${VIEW})`, () =>
         HttpResponse.json({
           savedqueryid: VIEW,
           name: 'Open nodes',
-          returnedtypecode: 'op365_wbsnode',
-          fetchxml: '<fetch><entity name="op365_wbsnode"><attribute name="op365_name"/><filter type="and"><condition attribute="statecode" operator="eq" value="0"/></filter></entity></fetch>',
+          returnedtypecode: 'demo_wbsnode',
+          fetchxml: '<fetch><entity name="demo_wbsnode"><attribute name="demo_name"/><filter type="and"><condition attribute="statecode" operator="eq" value="0"/></filter></entity></fetch>',
         }),
       ),
       onPath('get', `savedqueries(${JOINED})`, () =>
         HttpResponse.json({
           savedqueryid: JOINED,
           name: 'Joined',
-          returnedtypecode: 'op365_wbsnode',
-          fetchxml: '<fetch><entity name="op365_wbsnode"><link-entity name="op365_project" from="op365_projectid" to="op365_projectid"><filter><condition attribute="statecode" operator="eq" value="0"/></filter></link-entity></entity></fetch>',
+          returnedtypecode: 'demo_wbsnode',
+          fetchxml: '<fetch><entity name="demo_wbsnode"><link-entity name="demo_project" from="demo_projectid" to="demo_projectid"><filter><condition attribute="statecode" operator="eq" value="0"/></filter></link-entity></entity></fetch>',
         }),
       ),
-      http.get('*/api/data/v9.2/op365_wbsnodes', ({ request }) => {
+      http.get('*/api/data/v9.2/demo_wbsnodes', ({ request }) => {
         searches.push(new URL(request.url).searchParams);
-        return HttpResponse.json({ value: [{ op365_wbsnodeid: NODE, op365_name: 'Design' }] });
+        return HttpResponse.json({ value: [{ demo_wbsnodeid: NODE, demo_name: 'Design' }] });
       }),
     );
     const { xrm, dialogs } = makeXrm();
     render(createElement(Providers, null, createElement(NotificationsProvider, null, createElement(DialogHostView, { host: dialogs }))));
-    const picked = inAct(() => utility(xrm).lookupObjects!({ entityTypes: ['op365_wbsnode'], defaultViewId: `{${VIEW.toUpperCase()}}`, viewIds: [VIEW], searchText: 'Des' })) as Promise<unknown>;
+    const picked = inAct(() => utility(xrm).lookupObjects!({ entityTypes: ['demo_wbsnode'], defaultViewId: `{${VIEW.toUpperCase()}}`, viewIds: [VIEW], searchText: 'Des' })) as Promise<unknown>;
     // The search opens on the default view, with the search text, and only the view's rows are offered.
     expect(await screen.findByRole('combobox', { name: 'View' })).toHaveValue(VIEW);
     expect(await screen.findByRole('textbox')).toHaveValue('Des');
@@ -210,7 +210,7 @@ describe('Xrm.Utility', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Add' }));
     await expect(picked).resolves.toHaveLength(1);
     // A view that filters through related tables cannot be applied to the search: refused, no dialog.
-    await expect(utility(xrm).lookupObjects!({ entityTypes: ['op365_wbsnode'], viewIds: [JOINED] }) as Promise<unknown>).rejects.toThrow(
+    await expect(utility(xrm).lookupObjects!({ entityTypes: ['demo_wbsnode'], viewIds: [JOINED] }) as Promise<unknown>).rejects.toThrow(
       'Xrm.Utility.lookupObjects with a view that filters on related tables is not available in this version (stage after UI-1).',
     );
     // A view of a table the lookup does not offer: refused.

@@ -135,7 +135,7 @@ public sealed class ImportRecordBuilder(IMetadataStore metadata, IReadOnlyDictio
     }
 
     /// <summary>
-    /// A value Dataverse types otherwise than xrmverse (M6 run on the OP365 trial): a GUID in a lookup with one target
+    /// A value Dataverse types otherwise than xrmverse (M6 run on a real trial environment): a GUID in a lookup with one target
     /// (<c>owningbusinessunit</c> of organization-owned tables), an object type code as a number in a text column or as a table
     /// name in a whole number column (<c>objecttypecode</c>). An object type code that names no table is an error of the row.
     /// </summary>

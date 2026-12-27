@@ -16,7 +16,7 @@ internal static class SolutionManifestWriter
         if (roots is not null)
         {
             // Root components are grouped by type, the type compared as text ("29" before "9"). This is inferred from the
-            // reference folders: XrmSharedTest's zip lists types 1, 9, 29 and both clones list 1, 29, 9; OpenProject365 agrees.
+            // reference folders: XrmSharedTest's zip lists types 1, 9, 29 and both clones list 1, 29, 9; a second real solution agrees.
             // The order within one type is not shown by them; OrderBy is stable, so it stays as the zip gives it. Import looks
             // root components up by type and key, so this order only affects how Other/Solution.xml reads in git.
             var grouped = roots.Elements().OrderBy(r => (string?)r.Attribute("type") ?? "", StringComparer.Ordinal).ToList();

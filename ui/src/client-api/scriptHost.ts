@@ -18,7 +18,7 @@ export interface ScriptHost {
    * in `failed`. Rejects with an `AbortError` once the host is disposed.
    */
   load(libraries: string[]): Promise<void>;
-  /** The function a dotted name such as `OP365.Account.onLoad` points to, bound to its owner; undefined when it is not one. */
+  /** The function a dotted name such as `Demo.Account.onLoad` points to, bound to its owner; undefined when it is not one. */
   resolve(functionName: string): Function | undefined;
   dispose(): void;
 }

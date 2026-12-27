@@ -13,7 +13,7 @@ namespace Xrmd.Solution.Tests;
 /// into <see cref="PackageEnvironmentVariable"/> and written back with what xrmverse does not model (the label sets,
 /// <c>iscustomizable</c>, any unknown child) in place.
 /// </summary>
-public class EnvironmentVariableReaderTests
+public partial class EnvironmentVariableReaderTests
 {
     private const string Folder = "environmentvariabledefinitions/";
 
@@ -21,7 +21,7 @@ public class EnvironmentVariableReaderTests
 
     private static string ValuePath(string schema) => $"{Folder}{schema}/environmentvariablevalues.json";
 
-    /// <summary>A Boolean definition in the shape of the OpenProject365 export: two languages, no default, no value file.</summary>
+    /// <summary>A Boolean definition in the shape of a real solution export: two languages, no default, no value file.</summary>
     private const string BooleanDefinition = """
         <environmentvariabledefinition schemaname="xv_FeatureEnabled">
           <description default="Turns the feature on.">
@@ -55,15 +55,6 @@ public class EnvironmentVariableReaderTests
     private static SolutionPackage ReadRealShapes()
     {
         var (solution, customizations, files) = SolutionZip.Read(SolutionFixtureZip.BuildWithRealShapes());
-        return CustomizationsReader.Read(solution, customizations, files);
-    }
-
-    private static SolutionPackage ReadRealExport()
-    {
-        var zip = File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "fixtures", "solutions", "RealExports", "OpenProject365_1_0_1_1.zip"));
-        var (solution, customizations, files) = SolutionZip.Read(zip);
-        // Autonumber columns are refused (issue #38) before anything else is read: drop their formats.
-        foreach (var format in customizations.Descendants("AutoNumberFormat").ToList()) format.Remove();
         return CustomizationsReader.Read(solution, customizations, files);
     }
 
@@ -109,20 +100,6 @@ public class EnvironmentVariableReaderTests
         EnvironmentVariableReader.BaseLabel(variable, EnvironmentVariableSchema.DisplayName, 1033).Should().Be("Feature Enabled");
         EnvironmentVariableReader.BaseLabel(variable, EnvironmentVariableSchema.Description, 1031).Should().Be("Schaltet die Funktion ein.");
         EnvironmentVariableReader.BaseLabel(variable, EnvironmentVariableSchema.Hint, 1033).Should().BeNull();
-    }
-
-    [OpenProject365Fact]
-    public void Real_export_definitions_are_read()
-    {
-        var package = ReadRealExport();
-
-        package.EnvironmentVariables.Should().HaveCount(19).And.OnlyContain(v => v.SchemaName.StartsWith("op365_") && !v.HasValueFile);
-        package.KeptFiles!.Keys.Should().NotContain(k => k.StartsWith(Folder, StringComparison.OrdinalIgnoreCase));
-        var extraction = package.EnvironmentVariables.Single(v => v.SchemaName == "op365_InvoiceAiExtraction");
-        extraction.Type.Should().Be((int)VariableType.Boolean);
-        extraction.DefaultValue.Should().Be("yes");
-        package.EnvironmentVariables.Single(v => v.SchemaName == "op365_PurchaseOrderLibraryId").Source.Element("description")!
-            .Elements("label").Should().HaveCount(4);
     }
 
     [Fact]

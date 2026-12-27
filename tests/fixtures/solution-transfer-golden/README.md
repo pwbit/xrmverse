@@ -116,8 +116,8 @@ same role in each.
 | `core-calls.txt` | `Import_calls_are_todays` | The core calls of `s2g2unmanaged`, again, then without the field permission; `s2g2plugin`; `XrmverseFixture`, refused; `s2g2managed` 1.0.0.0, 2.0.0.0 as a holding solution, then (arranged: `DeleteAndPromote` and the unmanaged change) 2.0.0.0 with `OverwriteUnmanagedCustomizations`; then the second organization: `XrmverseFixture`, the overlay, `xrmCalcTest`, `xrmdWfTest` with `PublishWorkflows`. |
 | `store-calls.txt` | `Import_calls_are_todays` | The metadata store writes of the same imports, and after the first one the rows it wrote. |
 
-`Imports_of_openproject365_are_todays` writes a fifth file for an export that is not public; it is skipped where the export is
-missing, and its file is not part of the public repository.
+A private test writes a fifth file for an export that is not public; neither the test nor its file is part of the public
+repository.
 
 ## What the files show
 
@@ -221,12 +221,11 @@ activity and queue settings); `webapi-solution-golden` pins the parameter and an
 `AppModuleImportTests` and `RealExportImportTests` pin their component kinds' round trips. The probe repeats none of their
 assertions; its file holds the bytes of each export.
 
-`Exports_of_openproject365_are_todays` does the same for an export that is not public (`OpenProject365_1_0_1_1.zip`: imported,
-exported, the export imported into a second organization and exported again, compared) and writes `export-openproject365.txt`;
-it is skipped where the export is missing, and its file is not part of the public repository. Fixed ids are 3000 to 3249 and
-3250 to 3499.
+A private test does the same for an export that is not public (imported, exported, the export imported into a second
+organization and exported again, compared) and writes a file of its own; neither the test nor its file is part of the public
+repository. Fixed ids are 3000 to 3249 and 3250 to 3499.
 
-Measured on SQL Server: `Exports_are_todays` 0:44, `Exports_of_openproject365_are_todays` 1:15 (0:26 and 0:46 on PostgreSQL).
+Measured on SQL Server: `Exports_are_todays` 0:44, the private export test 1:15 (0:26 and 0:46 on PostgreSQL).
 The same files pass on both providers.
 
 ## The settings upgrades (`upgrades.txt`)

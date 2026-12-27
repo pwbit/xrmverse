@@ -19,13 +19,13 @@ namespace Xrmd.Integration.Tests;
 [Collection("real-export")]
 public sealed class WebResourceEndpointTests(XrmdFixture fx)
 {
-    private const string Script = "op365_/scripts/account.form.js";
-    private const string Page = "op365_/pages/decision.html";
+    private const string Script = "demo_/scripts/account.form.js";
+    private const string Page = "demo_/pages/decision.html";
 
     private OrganizationService Admin => ServiceFor(fx, fx.AdminObjectId);
 
     /// <summary>
-    /// The two web resources the tests read (plan 2.7a, Task 6: made through the SDK instead of importing the OpenProject365
+    /// The two web resources the tests read (plan 2.7a, Task 6: made through the SDK instead of importing a real
     /// export, so that the class runs on PostgreSQL too), with their original content again when a test changed it.
     /// </summary>
     private async Task ImportAsync()
@@ -130,7 +130,7 @@ public sealed class WebResourceEndpointTests(XrmdFixture fx)
     public async Task Unknown_is_404()
     {
         await ImportAsync();
-        (await GetAsync("/WebResources/op365_/scripts/none.js")).StatusCode.Should().Be(HttpStatusCode.NotFound);
+        (await GetAsync("/WebResources/demo_/scripts/none.js")).StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
 
     [Fact]
@@ -139,7 +139,7 @@ public sealed class WebResourceEndpointTests(XrmdFixture fx)
         await ImportAsync();
         await Admin.CreateAsync(new Entity("webresource")
         {
-            ["name"] = "op365_/bin/app" + Guid.NewGuid().ToString("N")[..6] + ".xap", ["webresourcetype"] = new OptionSetValue(8),
+            ["name"] = "demo_/bin/app" + Guid.NewGuid().ToString("N")[..6] + ".xap", ["webresourcetype"] = new OptionSetValue(8),
             ["content"] = Convert.ToBase64String([1, 2, 3]),
         });
         var created = (await Admin.RetrieveMultipleAsync(new Microsoft.Xrm.Sdk.Query.QueryExpression("webresource")

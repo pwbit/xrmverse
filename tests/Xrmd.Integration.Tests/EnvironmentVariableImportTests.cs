@@ -55,7 +55,7 @@ public sealed class EnvironmentVariableImportTests(XrmdFixture fx) : IAsyncLifet
     // ---- the solution file ------------------------------------------------------------------------------------------
 
     /// <summary>
-    /// A solution file holding only <paramref name="variables"/>, without <c>RootComponent</c> for them (as the OpenProject365
+    /// A solution file holding only <paramref name="variables"/>, without <c>RootComponent</c> for them (as a real
     /// export); <paramref name="files"/> may add or change archive entries.
     /// </summary>
     internal static byte[] Build(IReadOnlyList<TestVariable> variables, string version = "1.0.0.0", bool managed = false,

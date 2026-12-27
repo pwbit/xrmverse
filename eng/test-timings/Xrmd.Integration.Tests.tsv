@@ -172,7 +172,7 @@ Xrmd.Integration.Tests.CustomControlTablesTests	6.3
 Xrmd.Integration.Tests.PresentationSettingsTests	6.3
 Xrmd.Integration.Tests.RecordTeamTests	6.2
 Xrmd.Integration.Tests.SystemUserApplicationIdTests	6.1
-Xrmd.Integration.Tests.OpenProject365DashboardImportTests	6.1
+Xrmd.Integration.Tests.RealExportDashboardImportTests	6.1
 Xrmd.Integration.Tests.WebApiComponentProbeTests	5.9
 Xrmd.Integration.Tests.GitBindingEndpointsTests	5.9
 Xrmd.Integration.Tests.WebApiUnboundProbeTests	5.7
@@ -209,7 +209,7 @@ Xrmd.Integration.Tests.ComponentLayerStoreTests	3.8
 Xrmd.Integration.Tests.Stage20GoldenTests	3.8
 Xrmd.Integration.Tests.FileRowProbeTests	3.7
 Xrmd.Integration.Tests.Metadata.StoredMetadataJsonTests	3.7
-Xrmd.Integration.Tests.OpenProject365ChartImportTests	3.7
+Xrmd.Integration.Tests.RealExportChartImportTests	3.7
 Xrmd.Integration.Tests.ActivityWriteTests	3.6
 Xrmd.Integration.Tests.CliApplyMcpTests	3.6
 Xrmd.Integration.Tests.DuplicateEdgeProbeTests	3.6

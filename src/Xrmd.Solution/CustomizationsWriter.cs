@@ -39,7 +39,7 @@ public static class CustomizationsWriter
 
     /// <summary>
     /// The root nodes written only when the package has content for them: <c>Dashboards</c> (plan 3.5 UI-1f) after
-    /// <c>optionsets</c>, where the OpenProject365 export has it; an export without dashboards (xrmdWfTest) has no node.
+    /// <c>optionsets</c>, where a real export has it; an export without dashboards (xrmdWfTest) has no node.
     /// </summary>
     private static readonly HashSet<string> WrittenWhenPresent = new(StringComparer.Ordinal) { "Dashboards" };
 

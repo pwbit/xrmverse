@@ -14,9 +14,6 @@ namespace Xrmd.TestSupport;
 /// </summary>
 public static class SourceLayoutFixtures
 {
-    /// <summary>The solutions that have fixtures.</summary>
-    public static readonly string[] Solutions = ["OpenProject365", "XrmSharedTest", "xrmCalcTest"];
-
     private static string Root { get; } =
         Path.Combine(AppContext.BaseDirectory, "fixtures", "solutions", "SourceLayout");
 

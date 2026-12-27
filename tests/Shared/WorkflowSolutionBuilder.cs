@@ -18,7 +18,7 @@ public sealed record TestProcessTrigger(string Event, string Entity, int Scope =
 /// </summary>
 /// <param name="Name">The process name (unique per test run).</param>
 /// <param name="Fixture">The XAML fixture of <c>tests/fixtures/workflows</c> (without <c>.xaml</c>); null for a modern flow
-/// (category 5), which carries a <c>JsonFileName</c> instead, as in OpenProject365.</param>
+/// (category 5), which carries a <c>JsonFileName</c> instead, as in real exports.</param>
 /// <param name="Category">0 Workflow, 2 Business Rule, 3 Action, 5 Modern Flow, …</param>
 /// <param name="Mode">0 Background, 1 Real-time.</param>
 /// <param name="PrimaryEntity">The <c>PrimaryEntity</c>.</param>
@@ -43,7 +43,7 @@ public sealed record TestProcess(string Name, string? Fixture, int Category = 0,
 /// <summary>
 /// Builds an unmanaged (or managed) solution file holding classic processes (plan 2.14, task 3) with the hand-written XAML fixtures of
 /// <c>tests/fixtures/workflows</c> (provisional, ruling W25), and one JScript web resource, so that a test can see the other
-/// components of the file imported. The <c>Workflow</c> element follows the shape of OpenProject365's modern flows and our memory of
+/// components of the file imported. The <c>Workflow</c> element follows the shape of the modern flows of a real export and our memory of
 /// classic exports (checklist 1h): attributes <c>WorkflowId</c> and <c>Name</c>, then <c>XamlFileName</c>, <c>Type</c>, …,
 /// <c>ProcessTriggers</c>. Linked into Xrmd.Solution.Tests and Xrmd.Integration.Tests; the project must copy
 /// <c>tests/fixtures/workflows/*.xaml</c> to <c>fixtures/workflows</c>.

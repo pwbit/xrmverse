@@ -4,7 +4,7 @@ import { applyQuickFind, linkEntities, parseFetch, withAttributes, withDateRange
 const fetchOf = (savedquery: string) => /<fetch[ >][\s\S]*?<\/fetch>/.exec(savedquery)![0];
 
 // Invented views in the shape of a quick find view and of a public view of accounts (the tests on the views of the
-// OpenProject365 solution are in fetchXml.op365.test.ts).
+// reference solution export are private).
 const quickFind = `<savedquery><fetchxml><fetch version="1.0" mapping="logical">
   <entity name="account">
     <attribute name="name" /><attribute name="accountnumber" /><attribute name="primarycontactid" /><attribute name="accountid" />

@@ -22,13 +22,13 @@ namespace Xrmd.Integration.Tests;
 
 /// <summary>
 /// The twin pin of the solution package between the reader and the importer (S.2g2b, Decision 4): what the package holds of each
-/// input the solution goldens import (<c>package-lists.txt</c>, <c>package-lists-openproject365.txt</c>), and the diff solutions of the
+/// input the solution goldens import (<c>package-lists.txt</c>, and a private list for a real export that is not public), and the diff solutions of the
 /// migration (<c>diff-solutions.txt</c>). It is not an import or export golden: it records no answer, row or file of the server.
 /// Every item and label of the package is read as <see cref="object"/> and converted by its runtime type, so that the test reads the
 /// same whatever types the package's lists hold. Written once, never rewritten (<see cref="CoreDump.AssertGolden"/>).
 /// </summary>
 [Collection("xrmd")]
-public sealed class SolutionPackageTwinTests(XrmdFixture fx) : IDisposable
+public sealed partial class SolutionPackageTwinTests(XrmdFixture fx) : IDisposable
 {
     private const string PinDirectory = "solution-package-twin";
 
@@ -302,13 +302,6 @@ public sealed class SolutionPackageTwinTests(XrmdFixture fx) : IDisposable
     {
         var inputs = SolutionImportProbeTests.KnownFiles.Value.Append(("s2g2t labels", LabelsFile()));
         CoreDump.AssertGolden("package-lists.txt", Lists(inputs), PinDirectory);
-    }
-
-    [OpenProject365Fact]
-    public void Package_of_openproject365_is_todays()
-    {
-        CoreDump.AssertGolden("package-lists-openproject365.txt",
-            Lists([("OpenProject365_1_0_1_1.zip", SolutionImportProbeTests.RealExport("OpenProject365_1_0_1_1.zip"))]), PinDirectory);
     }
 
     // ---- Diff_solutions_are_todays --------------------------------------------------------------------------------------------

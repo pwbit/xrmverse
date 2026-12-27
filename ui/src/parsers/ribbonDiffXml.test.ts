@@ -79,7 +79,7 @@ function diff(specs: Spec[], extra = ''): string {
 const labelsXml = (id: string, titles: string) => `<LocLabels><LocLabel Id="${id}"><Titles>${titles}</Titles></LocLabel></LocLabels>`;
 
 describe('formCommands', () => {
-  it('parses_the_op365_rfq_send_shape', () => {
+  it('parses_the_demo_rfq_send_shape', () => {
     const { commands, warnings } = formCommands('xv_order', [SEND], 1033);
     expect(warnings).toEqual([]);
     expect(commands).toEqual([

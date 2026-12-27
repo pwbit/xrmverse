@@ -25,7 +25,7 @@ const model = (over: Partial<WebResourceModel> = {}): WebResourceModel => ({
   id: 'w',
   classId: '{9FDF5F91-88B1-47F4-AD53-C11EFC01A01D}',
   iframe: false,
-  url: 'op365_/pages/summary.html',
+  url: 'demo_/pages/summary.html',
   data: '',
   passParameters: false,
   restrictScripting: false,
@@ -55,17 +55,17 @@ describe('WebResourceControl', () => {
   it('webresource_control_src_with_data', async () => {
     const { frame, ready } = renderControl(model({ data: 'a=1&b=2' }));
     await ready();
-    expect(frame()!.getAttribute('src')).toBe('/WebResources/op365_/pages/summary.html?data=a%3D1%26b%3D2');
+    expect(frame()!.getAttribute('src')).toBe('/WebResources/demo_/pages/summary.html?data=a%3D1%26b%3D2');
     // Same origin: no sandbox.
     expect(frame()!.hasAttribute('sandbox')).toBe(false);
-    expect(frame()).toHaveAccessibleName('Web resource op365_/pages/summary.html');
+    expect(frame()).toHaveAccessibleName('Web resource demo_/pages/summary.html');
   });
 
   it('pass_parameters_appends_id_typename_orgname_lcids', async () => {
     const { frame, ready } = renderControl(model({ passParameters: true, data: 'x' }), { lcid: 1040, org: { uniqueName: 'xrmverse', languageId: 1033 } });
     await ready();
     expect(frame()!.getAttribute('src')).toBe(
-      `/WebResources/op365_/pages/summary.html?data=x&id=%7B${RECORD_ID.toUpperCase()}%7D&orglcid=1033&orgname=xrmverse&typename=xv_project&userlcid=1040`,
+      `/WebResources/demo_/pages/summary.html?data=x&id=%7B${RECORD_ID.toUpperCase()}%7D&orglcid=1033&orgname=xrmverse&typename=xv_project&userlcid=1040`,
     );
   });
 
@@ -125,14 +125,14 @@ describe('WebResourceControl', () => {
   });
 
   it('a_missing_web_resource_shows_the_message_and_no_frame', async () => {
-    server.use(http.get('*/WebResources/op365_/pages/summary.html', () => new HttpResponse(null, { status: 404 })));
+    server.use(http.get('*/WebResources/demo_/pages/summary.html', () => new HttpResponse(null, { status: 404 })));
     const { frame } = renderControl(model());
-    expect(await screen.findByText('The web resource op365_/pages/summary.html does not exist or you do not have access to it.')).toBeInTheDocument();
+    expect(await screen.findByText('The web resource demo_/pages/summary.html does not exist or you do not have access to it.')).toBeInTheDocument();
     expect(frame()).toBeNull();
   });
 
   it('a_server_failure_is_not_reported_as_missing', async () => {
-    server.use(http.get('*/WebResources/op365_/pages/summary.html', () => new HttpResponse(null, { status: 500, statusText: 'Boom' })));
+    server.use(http.get('*/WebResources/demo_/pages/summary.html', () => new HttpResponse(null, { status: 500, statusText: 'Boom' })));
     renderControl(model());
     expect(await screen.findByText(/500 Boom/)).toBeInTheDocument();
   });
@@ -167,12 +167,12 @@ describe('web resource control in formContext', () => {
 
   it('get_object_returns_content_window', async () => {
     const m = mount();
-    await screen.findByTitle('Web resource op365_/pages/summary.html');
+    await screen.findByTitle('Web resource demo_/pages/summary.html');
     const c = m.fc().getControl('w') as Ctl;
     expect(c.getControlType()).toBe('webresource');
     // Learn: getObject is the IFRAME element; its window is the content window.
     const el = c.getObject() as HTMLIFrameElement;
-    expect(el).toBe(screen.getByTitle('Web resource op365_/pages/summary.html'));
+    expect(el).toBe(screen.getByTitle('Web resource demo_/pages/summary.html'));
     expect(el.contentWindow).not.toBeNull();
     const pending = c.getContentWindow() as Promise<Window>;
     act(() => void el.dispatchEvent(new Event('load')));
@@ -187,19 +187,19 @@ describe('web resource control in formContext', () => {
 
   it('set_src_reloads', async () => {
     const m = mount(model({ data: 'a=1' }));
-    const first = (await screen.findByTitle('Web resource op365_/pages/summary.html')) as HTMLIFrameElement;
+    const first = (await screen.findByTitle('Web resource demo_/pages/summary.html')) as HTMLIFrameElement;
     const c = m.fc().getControl('w') as Ctl;
-    expect(c.getSrc()).toBe('/WebResources/op365_/pages/summary.html?data=a%3D1');
+    expect(c.getSrc()).toBe('/WebResources/demo_/pages/summary.html?data=a%3D1');
     expect(c.getInitialUrl()).toBe(c.getSrc());
-    act(() => void c.setSrc('/WebResources/op365_/pages/other.html?x=2'));
-    await waitFor(() => expect(screen.getByTitle('Web resource op365_/pages/summary.html').getAttribute('src')).toBe('/WebResources/op365_/pages/other.html?x=2'));
+    act(() => void c.setSrc('/WebResources/demo_/pages/other.html?x=2'));
+    await waitFor(() => expect(screen.getByTitle('Web resource demo_/pages/summary.html').getAttribute('src')).toBe('/WebResources/demo_/pages/other.html?x=2'));
     // A new address is a new frame, so the page loads again.
-    expect(screen.getByTitle('Web resource op365_/pages/summary.html')).not.toBe(first);
-    expect(c.getSrc()).toBe('/WebResources/op365_/pages/other.html?x=2');
-    expect(c.getObject()).toBe(screen.getByTitle('Web resource op365_/pages/summary.html'));
+    expect(screen.getByTitle('Web resource demo_/pages/summary.html')).not.toBe(first);
+    expect(c.getSrc()).toBe('/WebResources/demo_/pages/other.html?x=2');
+    expect(c.getObject()).toBe(screen.getByTitle('Web resource demo_/pages/summary.html'));
     // An external address is sandboxed from the moment it is set.
     act(() => void c.setSrc('https://example.org/'));
-    await waitFor(() => expect(screen.getByTitle('Web resource op365_/pages/summary.html').getAttribute('sandbox')).toBe('allow-scripts allow-forms allow-popups'));
+    await waitFor(() => expect(screen.getByTitle('Web resource demo_/pages/summary.html').getAttribute('sandbox')).toBe('allow-scripts allow-forms allow-popups'));
   });
 
   it('get_content_window_settles_for_a_sandboxed_frame_that_has_already_loaded', async () => {
@@ -214,22 +214,22 @@ describe('web resource control in formContext', () => {
 
   it('get_content_window_settles_with_the_new_frame_when_set_src_replaces_it_before_load', async () => {
     const m = mount();
-    const first = (await screen.findByTitle('Web resource op365_/pages/summary.html')) as HTMLIFrameElement;
+    const first = (await screen.findByTitle('Web resource demo_/pages/summary.html')) as HTMLIFrameElement;
     const c = m.fc().getControl('w') as Ctl;
     const pending = c.getContentWindow() as Promise<Window>;
-    act(() => void c.setSrc('/WebResources/op365_/pages/other.html'));
-    await waitFor(() => expect(screen.getByTitle('Web resource op365_/pages/summary.html')).not.toBe(first));
-    const second = screen.getByTitle('Web resource op365_/pages/summary.html') as HTMLIFrameElement;
+    act(() => void c.setSrc('/WebResources/demo_/pages/other.html'));
+    await waitFor(() => expect(screen.getByTitle('Web resource demo_/pages/summary.html')).not.toBe(first));
+    const second = screen.getByTitle('Web resource demo_/pages/summary.html') as HTMLIFrameElement;
     act(() => void second.dispatchEvent(new Event('load')));
     expect(await Promise.race([pending, new Promise((r) => setTimeout(() => r('hung'), 1000))])).toBe(second.contentWindow);
   });
 
   it('set_src_refuses_a_scheme_that_is_not_http', async () => {
     const m = mount();
-    await screen.findByTitle('Web resource op365_/pages/summary.html');
+    await screen.findByTitle('Web resource demo_/pages/summary.html');
     const c = m.fc().getControl('w') as Ctl;
     expect(() => c.setSrc('javascript:alert(1)')).toThrow('formContext.getControl("w").setSrc: javascript:alert(1) is not allowed');
     expect(() => c.setSrc(5)).toThrow('the address must be a string');
-    expect(c.getSrc()).toBe('/WebResources/op365_/pages/summary.html');
+    expect(c.getSrc()).toBe('/WebResources/demo_/pages/summary.html');
   });
 });

@@ -673,7 +673,7 @@ Forms are edited in the web admin's form designer; see [Forms](../administrator/
 ### Layout
 
 - Tabs are a tab list in order (`visible="false"` ones are not drawn; the first visible tab opens; arrow keys, Home and
-  End move between tabs). The OpenProject365 Project main form has eight: Summary, WBS, Gantt, Costs, Time, Materials,
+  End move between tabs). A real project main form has eight, for example: Summary, WBS, Gantt, Costs, Time, Materials,
   Purchasing and Team.
 - A tab's columns sit side by side at their percentage widths and their sections stack. A section has its label, its
   columns (a cell spans `colspan` of them) and its label position. `columns` is either a count of equal columns (`"2"`)
@@ -920,15 +920,6 @@ Since UI-1e, the form's command bar also shows the buttons a solution adds in it
   not load) is not shown, and the form warns "Command '{label}' is not available: {reason}". A caller who cannot read
   `solution` gets no custom commands and the warning "Custom commands could not be read: {message}".
 
-#### Verified on OpenProject365
-
-The export's purchase request form shows Submit and Cancel Request on a draft request,
-and hides Approve, Reject, Create RFQ and Create Order (its `FormStateRule`, `OrRule` and `ValueRule`s on `statuscode`).
-Submit runs `OP365.Purchasing.submitRequest` from `op365_/scripts/purchasing.js`, which calls the bound custom API
-`op365_SubmitPurchaseRequest` with `fetch` and the session cookie, shows its form notification and refreshes the form and
-the ribbon: the request is Submitted and the bar shows Approve and Reject. Approve asks through
-`Xrm.Navigation.openConfirmDialog` and leaves the request Approved, with Create RFQ and Create Order. The script and the
-diff run unmodified (`ui/e2e/model-driven-commands.spec.ts`, local only).
 
 ### Server messages added in UI-1b
 
@@ -964,7 +955,7 @@ library, an HTML page, a style sheet or an image keeps the address it has in Dat
 
 | URL | What it answers |
 |---|---|
-| `GET /WebResources/{name}` | The web resource whose `name` is the whole path after `/WebResources/` (`op365_/scripts/account.form.js`), matched in any case. |
+| `GET /WebResources/{name}` | The web resource whose `name` is the whole path after `/WebResources/` (`demo_/scripts/account.form.js`), matched in any case. |
 | `GET /%7b{anything}%7d/WebResources/{name}` | The same, under the cache-busting prefix Dataverse puts in its links; the prefix is ignored. |
 | `GET /ClientGlobalContext.js.aspx` | xrmverse's own short script for HTML web resources: it defines `GetGlobalContext()` from the app that hosts the page (its `parent`, or the `opener` of a window opened by `openWebResource`) and sets `window.Xrm` when the page has none. Outside the app, `GetGlobalContext()` throws. No Microsoft script is served or copied. |
 
@@ -985,7 +976,7 @@ library, an HTML page, a style sheet or an image keeps the address it has in Dat
   cookie"). When the cookie cannot be set, the shell shows a warning bar with the server's reason, because form scripts
   and web resources fail without it.
 - **Control files.** `GET /Controls/{name}/{path}` serves a file of an imported custom (PCF) control: `{name}` is the
-  `customcontrol` row's `name` (`op365_OP365.ProgressField`, any case) and `{path}` the file's path as its manifest writes
+  `customcontrol` row's `name` (`demo_Demo.ProgressField`, any case) and `{path}` the file's path as its manifest writes
   it, relative to the manifest folder (`ControlManifest.xml`, `bundle.js`, `strings/ProgressField.1033.resx`). Content type
   by extension (`.js` `text/javascript`, `.css` `text/css`, `.resx`/`.xml` `application/xml`, PNG, SVG, GIF, JPG images,
   else `application/octet-stream`); `ETag` is the SHA-256 of the content, `If-None-Match` answers 304,
@@ -995,10 +986,10 @@ library, an HTML page, a style sheet or an image keeps the address it has in Dat
 
 ## Form scripts
 
-A main form's `<formLibraries>` and `<events>` run as they do in Dataverse; OpenProject365's form scripts run unchanged.
+A main form's `<formLibraries>` and `<events>` run as they do in Dataverse; the form scripts of a real solution run unchanged.
 
 - **Script host.** Each open form gets a hidden, same-origin IFrame of its own (`about:blank`). The form's libraries
-  load into it in FormXml order as `<script src="/WebResources/{name}">`, so a library's globals (`var OP365 = …`) belong
+  load into it in FormXml order as `<script src="/WebResources/{name}">`, so a library's globals (`var Demo = …`) belong
   to that form. Leaving the form (another form, record or app) disposes the IFrame: the old form's handlers and timers
   stop, and the next form starts with fresh globals. The form's custom commands load their libraries into the same IFrame
   and a library is loaded once per form, as in Dataverse: a library that both an event handler and a command rule or
@@ -1226,13 +1217,6 @@ same context members), with these differences:
 Not available: `filtering`, `linking`, `addColumn` and `retrieveRecordCommand` throw "… is not available in this
 version" (see [the known limits](#known-limits-of-dataset-controls-ui-1e)).
 
-#### Verified on OpenProject365
-
-The project form's `WbsTreeGrid` (WBS tab) and `GanttChart` (Gantt tab) run in place of
-their subgrids with no fallback, unmodified. Both read the DataSet's `loading`, `error`, `columns` and `refresh()` and
-query the WBS nodes through `context.webAPI` themselves. Both draw a project's nodes; `WbsTreeGrid` also reads the
-project's currency symbol with `$expand=transactioncurrencyid` (#183). Checked by
-`ui/e2e/model-driven-pcf.spec.ts`, local only.
 
 ## Dashboards and charts
 
@@ -1306,16 +1290,6 @@ values, which the charts use: a group-by on a choice, a Yes/No or a status gives
 group-by on a lookup its name; `count` and `countcolumn` are formatted as whole numbers; other aggregates as their column
 (see the [known limits](#known-limits-of-dashboards-and-charts-ui-1f) for dates and money).
 
-### Verified on OpenProject365
-
-The four dashboards of the export open from the sitemap, unmodified. **Spend** draws its
-three charts over the view "Active Purchase Orders" (`Spend by Supplier` and `Spend by Project`, one bar per supplier or
-project; `Purchase Orders by Status`, one arc per status) and lists "Open Purchase Orders" and "Invoices to Review".
-**Resource Load**, **Time Approval** and **Timesheet** each run their dataset control (`ResourceLoad`, `TimeApproval`,
-`WeeklyTimesheet`) with no fallback: Time Approval lists the entries waiting for approval and Timesheet draws the week of
-the user's resource. Resource Load draws its toolbar and legend, then shows its own error "The resource load could not be
-loaded" (see [the known limits](#known-limits-of-dashboards-and-charts-ui-1f)). Checked by
-`ui/e2e/model-driven-dashboards.spec.ts`, local only.
 
 ## Timeline
 
@@ -1497,16 +1471,6 @@ a mention whose Entity is `8` or `systemuser` shows as a link to the user's reco
 display string as plain text; malformed `@[` text shows as typed. The server stores the text as written and does not check
 the mentions.
 
-#### Verified on OpenProject365
-
-On the project form, a task created from + gets the project as Regarding and the form
-comes back to the project after its first save (the test adds a main form for `task` first: see
-[the known limits](#known-limits-of-the-timeline-ui-1g)); a note with a file, the Notes chip, Complete and "Load more"
-work. The
-purchase order form (a table without activities) shows notes only. Checked by `ui/e2e/model-driven-timeline.spec.ts`,
-local only. With `xrmverse_TimelinePosts` on for the app, a post with a mention picked from the list, two replies, the
-delete of one reply (the count goes back from "2 replies" to "1 reply") and the Posts chip work on the project form:
-`ui/e2e/model-driven-timeline-posts.spec.ts`, local only.
 
 ## xrmverse extensions
 
@@ -1952,7 +1916,7 @@ None of these is silent: each is refused with an explicit error or stated here.
 - **`usersettings.paginglimit`** accepts any integer on the server (Learn gives no list); the shell pages by 25, 50, 75,
   100 or 250 and uses 50 for any other value.
 - **`*` in a `begins-with` quick find condition** is matched literally. Dataverse treats `*` as a wildcard in quick
-  find; the OpenProject365 quick find views use `like` only, where `*` is handled.
+  find; the quick find views of the real solution tested use `like` only, where `*` is handled.
 - **A lookup whose targets have no primary name** cannot be matched or sorted by name: a `like`-family condition or an
   `<order>` on it is refused with 400 `0x80040203`. Dataverse tables always have one, so this concerns only odd metadata.
 - **Choice labels follow the user's language.** The formatted value of a choice, a Yes/No column and an activity's status
@@ -2158,8 +2122,8 @@ None of these is silent: each is refused with an explicit error or stated here.
 - **`Url` actions are not run:** their command is not shown, with a warning.
 - **Other rules** (`SelectionCountRule`, `RecordPrivilegeRule`, `PageRule` and the rest) make their command unavailable,
   with a warning, as do platform rules (`Mscrm.*`) a diff only references.
-- **Modern commands** (`appaction` rows of the command designer) are not applied (#184), such as OpenProject365's single one
-  (`op365_project_savebaseline`, Save Baseline on the project form).
+- **Modern commands** (`appaction` rows of the command designer) are not applied (#184), such as a Save Baseline command
+  on a project form (`demo_project_savebaseline`).
 - **`Image16by16` web resource icons** are not shown; only the `ModernImage` names above have an icon.
 - **`getGrid()` and `Xrm.Utility.refreshParentGrid`** still throw "not available"; they moved to a later stage.
 - **Basic User can read `solution` rows**, including the kept XML, because the route reads them as the caller. That kept XML is not only ribbons: it also holds the

@@ -91,7 +91,7 @@ describe('timeline filters', () => {
   });
 
   it('fax_and_letter_not_in_shown_types_by_default', () => {
-    expect(defaultShownTypes(['task', 'fax', 'email', 'letter', 'op365_call'])).toEqual(['task', 'email', 'op365_call']);
+    expect(defaultShownTypes(['task', 'fax', 'email', 'letter', 'demo_call'])).toEqual(['task', 'email', 'demo_call']);
   });
 
   it('posts_filter_and_posts_by', () => {

@@ -11,8 +11,8 @@ existing file is never rewritten. `.gitattributes` turns off line-ending convers
 | File | Holds |
 |---|---|
 | `package-lists.txt` | One section `## {input}` for each solution file the import goldens use (`s2g2unmanaged`, the same without the field permission, `s2g2plugin`, `s2g2managed` 1.0.0.0 and 2.0.0.0, `XrmverseFixture`, the same with the `RealExportShapes` overlay, `xrmCalcTest_1_0_0_4.zip`, `xrmdWfTest_1_0_0_2.zip`) and for `s2g2t labels` (the unmanaged file with the display name of `new_s2g2item` in 1036 only and the description of `new_s2g2choice` in 1033 and 1036). |
-| `package-lists-openproject365.txt` | The same section for `OpenProject365_1_0_1_1.zip`, an export that is not public; its test is skipped where the export is missing. |
 | `diff-solutions.txt` | The diff solutions of the migration (`DiffSolutionBuilder.Build`) for four scenarios: one publisher, two publishers, an archive entry, and a column of another publisher on a new table. For each solution: its name, its version (build date and time written as `{date}.{time}`), and the text of its `solution.xml` and `customizations.xml`. |
+
 
 A section of `package-lists*.txt` has, in this order:
 

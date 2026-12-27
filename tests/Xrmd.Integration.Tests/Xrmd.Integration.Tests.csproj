@@ -46,6 +46,8 @@
     <Compile Include="..\Xrmd.Pipeline.Tests\Native\CraftedAssembly.cs" Link="Shared\CraftedAssembly.cs" />
     <Compile Include="..\Shared\SourceLayoutFixtures.cs" Link="Shared\SourceLayoutFixtures.cs" />
     <Compile Include="..\Shared\PrivateFixtures.cs" Link="Shared\PrivateFixtures.cs" />
+    <!-- Private (eng/public-export/manifest.txt): absent from the public copy, like the tests that use it. -->
+    <Compile Include="..\Shared\PrivateFixtures.*.cs" LinkBase="Shared" />
     <Compile Include="..\Shared\PublishedApps.cs" Link="Shared\PublishedApps.cs" />
     <Compile Include="..\Shared\FakeComputedColumns.cs" Link="Shared\FakeComputedColumns.cs" />
     <Compile Include="..\Shared\FakeRollupColumns.cs" Link="Shared\FakeRollupColumns.cs" />

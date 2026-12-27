@@ -5,7 +5,7 @@ import { labelFor } from './formXml';
 import { allCells, parseForm, rowOf, wrap } from './formXml.testSupport';
 import invented from './__fixtures__/forms/invented-all-features.xml?raw';
 
-/** The invented form with every feature. The tests on the OpenProject365 forms are in formXml.op365.test.ts. */
+/** The invented form with every feature. The tests on the forms of the reference solution export are private. */
 const parse = (over: Record<string, unknown> = {}) => parseForm('invented-all-features.xml', invented, { objecttypecode: 'account', ...over });
 
 describe('formXml snapshots', () => {
@@ -292,14 +292,14 @@ describe('web resource and IFRAME controls', () => {
   it('web_resource_parameters_are_read', () => {
     const f = control(
       '{9FDF5F91-88B1-47F4-AD53-C11EFC01A01D}',
-      '<Url>op365_/pages/x.html</Url><Data>a=1</Data><PassParameters>true</PassParameters><Security>false</Security><Scrolling>no</Scrolling><Border>true</Border>',
+      '<Url>demo_/pages/x.html</Url><Data>a=1</Data><PassParameters>true</PassParameters><Security>false</Security><Scrolling>no</Scrolling><Border>true</Border>',
     );
     expect(allCells(f)[0]!.control).toEqual({
       kind: 'webresource',
       id: 'w',
       classId: '{9FDF5F91-88B1-47F4-AD53-C11EFC01A01D}',
       iframe: false,
-      url: 'op365_/pages/x.html',
+      url: 'demo_/pages/x.html',
       data: 'a=1',
       passParameters: true,
       restrictScripting: false,

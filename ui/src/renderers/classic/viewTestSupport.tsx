@@ -13,7 +13,7 @@ const SITEMAP = `<SiteMap><Area Id="sales">${titled('Sales')}<Group Id="customer
 </Group></Area></SiteMap>`;
 
 /**
- * Invented (ruling R7: OpenProject365 has no link-entity view): the default public view with a link-entity column
+ * Invented (ruling R7: the reference solution export has no link-entity view): the default public view with a link-entity column
  * (`pc.emailaddress1`) and a hidden cell.
  */
 export const ACTIVE: MockView = {
@@ -22,10 +22,10 @@ export const ACTIVE: MockView = {
   entity: 'account',
   isdefault: true,
   layoutxml: `<grid name="resultset" jump="name" select="1" icon="1" preview="1"><row name="result" id="accountid">
-    <cell name="name" width="250" /><cell name="op365_vatnumber" width="130" /><cell name="primarycontactid" width="180" />
+    <cell name="name" width="250" /><cell name="demo_vatnumber" width="130" /><cell name="primarycontactid" width="180" />
     <cell name="pc.emailaddress1" width="200" /><cell name="accountid" width="100" ishidden="1" /></row></grid>`,
   fetchxml: `<fetch version="1.0" mapping="logical"><entity name="account">
-    <attribute name="name" /><attribute name="op365_vatnumber" /><attribute name="primarycontactid" /><attribute name="accountid" />
+    <attribute name="name" /><attribute name="demo_vatnumber" /><attribute name="primarycontactid" /><attribute name="accountid" />
     <order attribute="name" descending="false" />
     <filter type="and"><condition attribute="statecode" operator="eq" value="0" /></filter>
     <link-entity name="contact" from="contactid" to="primarycontactid" link-type="outer" alias="pc"><attribute name="emailaddress1" /></link-entity>
@@ -66,9 +66,9 @@ export const TABLES: Record<string, MockTable> = {
     primaryId: 'accountid',
     labels: {
       name: { 1033: 'Account Name', 1040: 'Nome account' },
-      op365_vatnumber: { 1033: 'VAT Number', 1040: 'Partita IVA' },
+      demo_vatnumber: { 1033: 'VAT Number', 1040: 'Partita IVA' },
       primarycontactid: { 1033: 'Primary Contact', 1040: 'Referente principale' },
-      op365_customertype: { 1033: 'Customer Type' },
+      demo_customertype: { 1033: 'Customer Type' },
     },
   },
   contact: { entitySetName: 'contacts', primaryId: 'contactid', labels: { emailaddress1: { 1033: 'Email' } } },
@@ -77,7 +77,7 @@ export const TABLES: Record<string, MockTable> = {
 export const ROW = {
   accountid: 'f0000000-0000-0000-0000-000000000001',
   name: 'Contoso',
-  op365_vatnumber: 'IT01234567890',
+  demo_vatnumber: 'IT01234567890',
   _primarycontactid_value: 'c0000000-0000-0000-0000-000000000001',
   [`_primarycontactid_value${FV}`]: 'Ada Lovelace',
   '_primarycontactid_value@Microsoft.Dynamics.CRM.lookuplogicalname': 'contact',

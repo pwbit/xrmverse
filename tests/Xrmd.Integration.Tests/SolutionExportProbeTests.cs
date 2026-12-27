@@ -19,7 +19,7 @@ namespace Xrmd.Integration.Tests;
 /// rewritten). The test runs on organization databases of its own, dropped when it ends.
 /// </summary>
 [Collection("xrmd")]
-public sealed class SolutionExportProbeTests(XrmdFixture fx, Xunit.Abstractions.ITestOutputHelper output)
+public sealed partial class SolutionExportProbeTests(XrmdFixture fx, Xunit.Abstractions.ITestOutputHelper output)
 {
     private const string Golden = "solution-transfer-golden";
     private const string Api = "/api/data/v9.2/";
@@ -511,52 +511,5 @@ public sealed class SolutionExportProbeTests(XrmdFixture fx, Xunit.Abstractions.
         CoreDump.AssertGolden("export.txt", org.Names.Normalize(Files(dump.Text.ToString())) + again.Names.Normalize(Files(roundTrip.Text.ToString())), Golden);
         output.WriteLine(string.Create(CultureInfo.InvariantCulture,
             $"{nameof(Exports_are_todays)}: {clock.Elapsed.TotalSeconds:F1} s ({(TestProvider.IsPostgres ? "PostgreSQL" : "SQL Server")})"));
-    }
-
-    // ==== Exports_of_openproject365_are_todays ======================================================================================
-
-    /// <summary>
-    /// <c>export-openproject365.txt</c>, for an export that is not public (skipped where it is missing): <c>OpenProject365_1_0_1_1.zip</c>
-    /// imported into an organization on the Microsoft SDK, then exported (its entries, <see cref="FileText"/>); the exported file
-    /// imported into a second organization and exported again, the two exports compared (<see cref="Compare"/>).
-    /// </summary>
-    [OpenProject365Fact]
-    public async Task Exports_of_openproject365_are_todays()
-    {
-        var clock = Stopwatch.StartNew();
-        await using var kit = await CoreScenarioKit.StartAsync(fx, ownDatabase: true);
-        using var client = kit.CreateClient();
-        var org = new SolutionImportProbeTests.Org(fx, kit.Services, kit.ConnectionString, client, 3000, 3249);
-        await org.StartAsync();
-        var dump = new WebApiComputeProbeTests.Dump(fx, client);
-        var file = RealExport("OpenProject365_1_0_1_1.zip");
-        var solution = UniqueName(file);
-        dump.Section("OpenProject365_1_0_1_1.zip");
-        await ImportAsync(org, dump, "OpenProject365_1_0_1_1.zip", file, org.Take("import job 1"));
-        var exported = await ExportAsync(dump, solution, "the export of " + solution);
-
-        await using var second = await CoreScenarioKit.StartAsync(fx, ownDatabase: true);
-        using var secondClient = second.CreateClient();
-        var again = new SolutionImportProbeTests.Org(fx, second.Services, second.ConnectionString, secondClient, 3250, 3499);
-        await again.StartAsync();
-        var roundTrip = new WebApiComputeProbeTests.Dump(fx, secondClient);
-        if (exported is not null)
-        {
-            roundTrip.Section("the round trip of OpenProject365_1_0_1_1.zip: its export imported into a second organization, then exported again");
-            await ImportAsync(again, roundTrip, "the export of " + solution, exported, again.Take("import job 1"));
-            var (status, body) = await roundTrip.CaseAsync("ExportSolution " + solution, HttpMethod.Post, Api + "ExportSolution",
-                new JsonObject { ["SolutionName"] = solution, ["Managed"] = false }.ToJsonString(), "application/json");
-            if (status == HttpStatusCode.OK)
-            {
-                var secondExport = Convert.FromBase64String(JsonNode.Parse(body)!["ExportSolutionFile"]!.GetValue<string>());
-                _files.Add(("the second export of " + solution, secondExport, true));
-                roundTrip.Line("  the two exports, entry by entry:");
-                roundTrip.Text.Append(Compare(exported, secondExport));
-            }
-        }
-        CoreDump.AssertGolden("export-openproject365.txt",
-            org.Names.Normalize(Files(dump.Text.ToString())) + again.Names.Normalize(Files(roundTrip.Text.ToString())), Golden);
-        output.WriteLine(string.Create(CultureInfo.InvariantCulture,
-            $"{nameof(Exports_of_openproject365_are_todays)}: {clock.Elapsed.TotalSeconds:F1} s ({(TestProvider.IsPostgres ? "PostgreSQL" : "SQL Server")})"));
     }
 }

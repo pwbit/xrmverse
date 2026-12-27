@@ -307,32 +307,3 @@ public sealed class ChartImportTests(XrmdFixture fx) : IAsyncLifetime
         }
     }
 }
-
-/// <summary>
-/// Plan 3.5 UI-1f (Appendix B): the three charts of <c>op365_purchaseorder</c> in the unmodified OpenProject365 export become
-/// rows. On the real-export database, as the other tests of the export.
-/// </summary>
-[Collection("real-export")]
-public sealed class OpenProject365ChartImportTests(XrmdFixture fx)
-{
-    private static readonly string Directory = Path.Combine(System.AppContext.BaseDirectory, "fixtures", "solutions", "RealExports");
-
-    [OpenProject365Fact]
-    public async Task OpenProject365_charts_import()
-    {
-        await fx.App.Services.GetRequiredService<SdkMessageCatalog>().EnsureAsync(default);
-        await ServiceFor(fx, fx.AdminObjectId).ExecuteAsync(new ImportSolutionRequest
-        {
-            CustomizationFile = File.ReadAllBytes(Path.Combine(Directory, "OpenProject365_1_0_1_1.zip")), ImportJobId = Guid.NewGuid(),
-        });
-
-        await using var conn = await TestProvider.OpenAsync(fx.ConnectionString);
-        await using var cmd = TestSql.Command(
-            "SELECT name, primaryentitytypecode FROM data.savedqueryvisualization WHERE primaryentitytypecode = N'op365_purchaseorder'", conn);
-        await using var rd = await cmd.ExecuteReaderAsync();
-        var charts = new List<(string, string)>();
-        while (await rd.ReadAsync()) charts.Add((rd.GetString(0), rd.GetString(1)));
-
-        charts.Select(c => c.Item1).Should().BeEquivalentTo("Spend by Supplier", "Spend by Project", "Purchase Orders by Status");
-    }
-}

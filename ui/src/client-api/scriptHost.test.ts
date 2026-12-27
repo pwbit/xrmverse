@@ -83,7 +83,7 @@ describe('script host', () => {
   });
 
   it('web_resource_url_keeps_slashes_and_encodes_the_rest', () => {
-    expect(webResourceUrl('op365_/scripts/account.form.js')).toBe('/WebResources/op365_/scripts/account.form.js');
+    expect(webResourceUrl('demo_/scripts/account.form.js')).toBe('/WebResources/demo_/scripts/account.form.js');
     expect(webResourceUrl('a b/c#d.js')).toBe('/WebResources/a%20b/c%23d.js');
   });
 });
